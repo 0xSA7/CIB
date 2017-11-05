@@ -1,5 +1,5 @@
 {
-    "appName": "RefPayApp",
+    "appName": "CIB",
     "version": "1.4",
     "configVersion": "1.4.0",
     "description": "VDE Payment Application",
@@ -12,7 +12,7 @@
             "os": "vos",
             "mode": "debug",
             "projectType": "Executable",
-            "executableFilename": "RefPayApp",
+            "executableFilename": "CIB",
             "binariesDir": "out/bin/vos-d",
             "distribDir": "out/dist/vos-d",
             "objectsDir": "out/obj/vos-d",
@@ -64,7 +64,7 @@
             "os": "vos",
             "mode": "release",
             "projectType": "Executable",
-            "executableFilename": "RefPayApp",
+            "executableFilename": "CIB",
             "binariesDir": "out/bin/vos-r",
             "distribDir": "out/dist/vos-r",
             "objectsDir": "out/obj/vos-r",
@@ -102,7 +102,7 @@
             "os": "vos2",
             "mode": "debug",
             "projectType": "Executable",
-            "executableFilename": "RefPayApp",
+            "executableFilename": "CIB",
             "binariesDir": "out/bin/vos2-d",
             "distribDir": "out/dist/vos2-d",
             "objectsDir": "out/obj/vos2-d",
@@ -205,7 +205,7 @@
             "os": "vos2",
             "mode": "release",
             "projectType": "Executable",
-            "executableFilename": "RefPayApp",
+            "executableFilename": "CIB",
             "binariesDir": "out/bin/vos2-r",
             "distribDir": "out/dist/vos2-r",
             "objectsDir": "out/obj/vos2-r",
@@ -291,7 +291,7 @@
             "os": "vrx",
             "mode": "debug",
             "projectType": "Executable",
-            "executableFilename": "RefPayApp",
+            "executableFilename": "CIB",
             "binariesDir": "out/bin/vrx-d",
             "distribDir": "out/dist/vrx-d",
             "objectsDir": "out/obj/vrx-d",
@@ -314,7 +314,7 @@
             "buildCommands": {
                 "postBuild": [
                     {
-                        "command": "$SDK\\bin\\vrxhdr.exe -h 7000000 -s 900000 -l net.lib=N:/net.lib -l ceif.lib=N:/ceif.lib -l ssl2.lib=N:/ssl2.lib -l CTLS.LIB=N:/CTLS.LIB -l ELOG.LIB=N:/ELOG.LIB -l VOYNS.LIB=I:/VOYNS.LIB out\\bin\\vrx-d\\RefPayApp.vsa"
+                        "command": "$SDK\\bin\\vrxhdr.exe -h 7000000 -s 900000 -l net.lib=N:/net.lib -l ceif.lib=N:/ceif.lib -l ssl2.lib=N:/ssl2.lib -l CTLS.LIB=N:/CTLS.LIB -l ELOG.LIB=N:/ELOG.LIB -l VOYNS.LIB=I:/VOYNS.LIB out\\bin\\vrx-d\\CIB.vsa"
                     },
                     {
                         "command": "$SDK\\bin\\vlr.exe -c bundle\\Debug\\vrx\\Config.txt bundle\\Debug\\vrx\\Config.$$$"
@@ -464,7 +464,7 @@
             "os": "vrx",
             "mode": "release",
             "projectType": "Executable",
-            "executableFilename": "RefPayApp",
+            "executableFilename": "CIB",
             "binariesDir": "out/bin/vrx-r",
             "distribDir": "out/dist/vrx-r",
             "objectsDir": "out/obj/vrx-r",
@@ -486,7 +486,7 @@
             "buildCommands": {
                 "postBuild": [
                     {
-                        "command": "$SDK\\bin\\vrxhdr.exe -h 7000000 -s 900000 -l ELOG.LIB=N:/ELOG.LIB out\\bin\\vrx-r\\RefPayApp.vsa"
+                        "command": "$SDK\\bin\\vrxhdr.exe -h 7000000 -s 900000 -l ELOG.LIB=N:/ELOG.LIB out\\bin\\vrx-r\\CIB.vsa"
                     },
                     {
                         "command": "$SDK\\bin\\vlr.exe -c bundle\\Release\\vrx\\Config.txt bundle\\Release\\vrx\\Config.$$$"
@@ -546,23 +546,23 @@
             ],
             "bundles": [
                 {
-                    "name": "dl.RefPayApp-vos-dbg",
-                    "outFile": "dl.RefPayApp-vos-dbg.tar",
-                    "outFileSigned": "dl.RefPayApp-vos-dbg-signed.tar",
+                    "name": "dl.CIB-vos-dbg",
+                    "outFile": "dl.CIB-vos-dbg.tar",
+                    "outFileSigned": "dl.CIB-vos-dbg-signed.tar",
                     "control": {
-                        "control": "Package: RefPayApp\nVersion: 4.0.0\nUser: usr1\n",
-                        "remove": "removebundle RefPayApp\nremovepkg RefPayApp_fonts"
+                        "control": "Package: CIB\nVersion: 4.0.0\nUser: usr1\n",
+                        "remove": "removebundle CIB\nremovepkg CIB_fonts"
                     },
                     "packages": [
                         {
-                            "name": "RefPayApp",
+                            "name": "CIB",
                             "control": {
-                                "control": "Package: RefPayApp\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
-                                "start": "RefPayApp.exe"
+                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "start": "CIB.exe"
                             },
                             "content": [
                                 {
-                                    "source": "$BIN_PATH\\RefPayApp.exe",
+                                    "source": "$BIN_PATH\\CIB.exe",
                                     "destination": "",
                                     "permission": "755"
                                 },
@@ -611,7 +611,7 @@
                         {
                             "name": "appuser.bundles",
                             "control": {
-                                "control": "Package: RefPayApp_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n"
+                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n"
                             },
                             "content": [
                                 {
@@ -624,7 +624,7 @@
                         {
                             "name": "dl.fonts",
                             "control": {
-                                "control": "Package: RefPayApp_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
+                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
                             },
                             "content": [
                                 {
@@ -646,23 +646,23 @@
             ],
             "bundles": [
                 {
-                    "name": "dl.RefPayApp-vos-rel",
-                    "outFile": "dl.RefPayApp-vos-rel.tar",
-                    "outFileSigned": "dl.RefPayApp-vos-rel-signed.tar",
+                    "name": "dl.CIB-vos-rel",
+                    "outFile": "dl.CIB-vos-rel.tar",
+                    "outFileSigned": "dl.CIB-vos-rel-signed.tar",
                     "control": {
-                        "control": "Package: RefPayApp\nUser: usr1\nVersion: 4.0.0\n",
-                        "remove": "removebundle RefPayApp\nremovepkg RefPayApp_fonts"
+                        "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\n",
+                        "remove": "removebundle CIB\nremovepkg CIB_fonts"
                     },
                     "packages": [
                         {
-                            "name": "RefPayApp",
+                            "name": "CIB",
                             "control": {
-                                "control": "Package: RefPayApp\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
-                                "start": "RefPayApp.exe"
+                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "start": "CIB.exe"
                             },
                             "content": [
                                 {
-                                    "source": "$BIN_PATH\\RefPayApp.exe",
+                                    "source": "$BIN_PATH\\CIB.exe",
                                     "destination": "",
                                     "permission": "755"
                                 },
@@ -711,7 +711,7 @@
                         {
                             "name": "appuser.bundles",
                             "control": {
-                                "control": "Package: RefPayApp_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n"
+                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n"
                             },
                             "content": [
                                 {
@@ -724,7 +724,7 @@
                         {
                             "name": "dl.fonts",
                             "control": {
-                                "control": "Package: RefPayApp_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
+                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
                             },
                             "content": [
                                 {
@@ -746,23 +746,23 @@
             ],
             "bundles": [
                 {
-                    "name": "dl.RefPayApp-vos2-dbg",
-                    "outFile": "dl.RefPayApp-vos2-dbg.tar",
-                    "outFileSigned": "dl.RefPayApp-vos2-dbg-signed.tar",
+                    "name": "dl.CIB-vos2-dbg",
+                    "outFile": "dl.CIB-vos2-dbg.tar",
+                    "outFileSigned": "dl.CIB-vos2-dbg-signed.tar",
                     "control": {
-                        "control": "Package: RefPayApp\nVersion: 4.0.0\nUser: usr1\n",
-                        "remove": "removebundle RefPayApp\nremovepkg RefPayApp_fonts"
+                        "control": "Package: CIB\nVersion: 4.0.0\nUser: usr1\n",
+                        "remove": "removebundle CIB\nremovepkg CIB_fonts"
                     },
                     "packages": [
                         {
-                            "name": "RefPayApp",
+                            "name": "CIB",
                             "control": {
-                                "control": "Package: RefPayApp\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
                                 "start": ""
                             },
                             "content": [
                                 {
-                                    "source": "$BIN_PATH\\RefPayApp.exe",
+                                    "source": "$BIN_PATH\\CIB.exe",
                                     "destination": "",
                                     "permission": "755"
                                 },
@@ -799,7 +799,7 @@
                             ]
                         },
                         {
-                            "name": "RefPayApp_RSC",
+                            "name": "CIB_RSC",
                             "control": {
                                 "control": "Package: resources\nUser: usr1\nVersion: 4.0.0\nGroup: system\n",
                                 "start": ""
@@ -810,9 +810,9 @@
                             ]
                         },
                         {
-                            "name": "RefPayApp_Config",
+                            "name": "CIB_Config",
                             "control": {
-                                "control": "Package: RefPayApp_Config\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "control": "Package: CIB_Config\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
                                 "start": ""
                             },
                             "content": [
@@ -826,7 +826,7 @@
                         {
                             "name": "dl.fonts",
                             "control": {
-                                "control": "Package: RefPayApp_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
+                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
                             },
                             "content": [
                                 {
@@ -848,23 +848,23 @@
             ],
             "bundles": [
                 {
-                    "name": "dl.RefPayApp-vos2-rel",
-                    "outFile": "dl.RefPayApp-vos2-rel.tar",
-                    "outFileSigned": "dl.RefPayApp-vos2-rel-signed.tar",
+                    "name": "dl.CIB-vos2-rel",
+                    "outFile": "dl.CIB-vos2-rel.tar",
+                    "outFileSigned": "dl.CIB-vos2-rel-signed.tar",
                     "control": {
-                        "control": "Package: RefPayApp\nVersion: 4.0.0\nUser: usr1\n",
-                        "remove": "removebundle RefPayApp\nremovepkg RefPayApp_fonts"
+                        "control": "Package: CIB\nVersion: 4.0.0\nUser: usr1\n",
+                        "remove": "removebundle CIB\nremovepkg CIB_fonts"
                     },
                     "packages": [
                         {
-                            "name": "RefPayApp",
+                            "name": "CIB",
                             "control": {
-                                "control": "Package: RefPayApp\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
-                                "start": "RefPayApp.exe"
+                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "start": "CIB.exe"
                             },
                             "content": [
                                 {
-                                    "source": "$BIN_PATH\\RefPayApp.exe",
+                                    "source": "$BIN_PATH\\CIB.exe",
                                     "destination": "",
                                     "permission": "755"
                                 },
@@ -898,8 +898,8 @@
                         {
                             "name": "dl.resources",
                             "control": {
-                                "control": "Package: RefPayApp\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
-                                "start": "RefPayApp.exe"
+                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "start": "CIB.exe"
                             },
                             "terminals": [
                                 "V200"
@@ -909,7 +909,7 @@
                         {
                             "name": "appuser.bundles",
                             "control": {
-                                "control": "Package: RefPayApp_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n"
+                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n"
                             },
                             "content": [
                                 {
@@ -922,7 +922,7 @@
                         {
                             "name": "dl.fonts",
                             "control": {
-                                "control": "Package: RefPayApp_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
+                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
                             },
                             "content": [
                                 {
@@ -944,22 +944,22 @@
             ],
             "bundles": [
                 {
-                    "name": "dl.RefPayApp-vrx-dbg",
-                    "outFile": "dl.RefPayApp-vrx-dbg.zip",
-                    "outFileSigned": "dl.RefPayApp-vrx-dbg-signed.zip",
+                    "name": "dl.CIB-vrx-dbg",
+                    "outFile": "dl.CIB-vrx-dbg.zip",
+                    "outFileSigned": "dl.CIB-vrx-dbg-signed.zip",
                     "terminals": [
                         "VX820"
                     ],
                     "content": [
                         {
                             "comment": "FTS file goes under the root",
-                            "source": "bundle\\Debug\\vrx\\RefPayApp.fst",
+                            "source": "bundle\\Debug\\vrx\\CIB.fst",
                             "destination": "",
                             "permission": "0755"
                         },
                         {
                             "comment": "List everything what goes under group 1 drive I (folder 1)",
-                            "source": "$BIN_PATH\\RefPayApp.vsa",
+                            "source": "$BIN_PATH\\CIB.vsa",
                             "destination": "1",
                             "permission": "0755"
                         },
@@ -1037,7 +1037,7 @@
                         },
                         {
                             "comment": "Comment",
-                            "source": "src\\Config\\Vrx\\images\\RefPayApp.png",
+                            "source": "src\\Config\\Vrx\\images\\CIB.png",
                             "destination": "www\\images",
                             "permission": "0755"
                         },
@@ -1092,22 +1092,22 @@
             ],
             "bundles": [
                 {
-                    "name": "dl.RefPayApp-vrx-rel",
-                    "outFile": "dl.RefPayApp-vrx-rel.zip",
-                    "outFileSigned": "dl.RefPayApp-vrx-rel-signed.zip",
+                    "name": "dl.CIB-vrx-rel",
+                    "outFile": "dl.CIB-vrx-rel.zip",
+                    "outFileSigned": "dl.CIB-vrx-rel-signed.zip",
                     "terminals": [
                         "VX820"
                     ],
                     "content": [
                         {
                             "comment": "FTS file goes under the root",
-                            "source": "bundle\\Release\\vrx\\RefPayApp.fst",
+                            "source": "bundle\\Release\\vrx\\CIB.fst",
                             "destination": "",
                             "permission": "755"
                         },
                         {
                             "comment": "List everything what goes under group 1 drive I (folder 1)",
-                            "source": "$BIN_PATH\\RefPayApp.vsa",
+                            "source": "$BIN_PATH\\CIB.vsa",
                             "destination": "1",
                             "permission": "755"
                         },

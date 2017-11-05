@@ -1,6 +1,6 @@
 [application]
-name=RefPayApp
-id=RefPayApp-App
+name=CIB
+id=CIB-App
 version=1.0.0
 headless=n
 ui=y
@@ -9,12 +9,12 @@ statusbar=y
 autolaunch=n
   
 [desktop]
-label=RefPayApp
-icon=images/RefPayApp.png   
+label=CIB
+icon=images/CIB.png   
 file=
 url=
 init-url=
-cmdline=../RefPayApp.vsa
+cmdline=../CIB.vsa
 region-name=0
  
 [app-runner]

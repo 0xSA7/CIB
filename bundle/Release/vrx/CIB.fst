@@ -7,9 +7,9 @@
 
 ;(1=in flash, 0=not in flash)
 
-0 ".\1\RefPayApp.vsa"
+0 ".\1\CIB.vsa"
 0 ".\1\launcher.out"
-0 ".\15\voyns.lib"
+0 ".\1\voyns.lib"
 0 ".\15\lsys.lib"
 [Security Level]/2
 
