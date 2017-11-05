@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+    <body>        
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <div class="content"><!--START [content]-->
+            <div class="body_header"><?var body_header ?></div>
+            <div style="height: 15px;"></div>
+            <div class="key_value_list key_value_list_w_hdr">
+                <table cellpadding="0" cellspacing="0" 
+                       border="0"
+                       style="width: 100%;">
+                    <?foreach key_value_items ||                                    
+                        (tr)
+                            (td class="key_value_list_l" valign="middle" align="left" width="105px" height="49px")
+                                (div)[left_text] (/div)
+                            (/td)
+                            (td class="key_value_list_r" valign="middle" align="left")
+                                (div)[right_text](/div)
+                            (/td)
+                        (/tr)
+                    | ?>
+                </table>
+            </div>
+        </div><!--END [content]-->
+        
+        <!--HELPERS-->
+        <!--To hide all helpers, please add "display_none" class to "helpers" class-->
+        <div class="helpers">
+            <table cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="height: 100%;">
+                <tr>
+                    <!--Negative icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block negative_helper_block <?var negative_or_positive?>_helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var negative_or_positive_text ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/x.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line negative_helper_block <?var negative_or_positive?>_helper_block"></div></td>
+                    
+                    <!--To hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line positive_helper_block <?var negative_or_positive?>_helper_block"></div></td>
+                    
+                    <!--Positive icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block positive_helper_block <?var negative_or_positive?>_helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var negative_or_positive_text ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/o.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                </tr>
+            </table>
+        </div>
+        
+        <!--HIDDEN BUTTONS-->
+        <button style="visibility: hidden;" accesskey="&#<?var access_bttn_key ?>;" action="return <?var bttn_negative_or_positive_retcode ?>"></button>
+        
+    </body>
+</html>

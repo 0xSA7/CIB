@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<Manifest Version="01.00">
+<Application Name="sec" Version="1.5.11-80" Type="APPLICATION" BundleName="sec" BundleVersion="1.5.11-80">
+<AppFile Name="scapp.out" HashAlgo="CMAC" Hash="c4df77c8df87763a0f4ed906069ed9f5" DestPath="I:1/scapp.out"/>
+<AppFile Name="libsec.vsl" HashAlgo="CMAC" Hash="5defb5e6892051c503af23c05483f055" DestPath="I:15/libsec.vsl"/>
+</Application>
+</Manifest>

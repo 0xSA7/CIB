@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>VFI templates testing</title>
+  <link rel="stylesheet" href="//code.jquery.com/qunit/qunit-1.19.0.css">
+</head>
+<body>
+  <div id="qunit"></div>
+  <div id="qunit-fixture"></div>
+  <script src="//code.jquery.com/jquery-1.11.3.js"></script>
+  <script src="//code.jquery.com/qunit/qunit-1.19.0.js"></script>
+  
+  <script src="helpers/parseHtml.js"></script>
+  <script src="libs/FVI_UT.js"></script>
+  
+  <script>
+      
+   var getDeviceFuncKey = function (){
+       var result = '';
+
+        $.ajax({
+            url: 'libs/DeviceFuncKey.json',
+            async: false,
+            success: function (data, textStatus, jqXHR) {
+                result = data;
+            }
+        });
+
+        return result;
+   };
+   
+   var DeviceFuncKey = getDeviceFuncKey();
+    
+   QUnit.module('800x480_Clr_Touch -> MX925');
+   var MX925 = new VFI_UT('800x480_Clr_Touch', DeviceFuncKey.MX925);
+   MX925.runAllTests();
+      
+   QUnit.module('480x272_Clr_Touch -> MX915');
+   var MX915 = new VFI_UT('480x272_Clr_Touch', DeviceFuncKey.MX915);
+   MX915.runAllTests();
+     
+   QUnit.module('320x480_Clr_Touch -> P400');
+   var P400 = new VFI_UT('320x480_Clr_Touch', DeviceFuncKey.P400);
+   P400.runAllTests();
+   
+   QUnit.module('240x320_Clr_NoTch -> P200');
+   var P200 = new VFI_UT('240x320_Clr_NoTch', DeviceFuncKey.P200);
+   P200.runAllTests();
+   
+   QUnit.module('240x320_Clr_Touch -> VX820');
+   var VX820 = new VFI_UT('240x320_Clr_Touch', DeviceFuncKey.VX820);
+   VX820.runAllTests();
+   
+   QUnit.module('320x240_Clr_NoTch -> E355');
+   var E355 = new VFI_UT('320x240_Clr_NoTch', DeviceFuncKey.E355);
+   E355.runAllTests();
+   
+   //hide screens for MX675, because its old design
+   /*
+   QUnit.module('320x240_Clr_NoTch_N5xM4 -> VX675');
+   var VX675 = new VFI_UT('320x240_Clr_NoTch_N5xM4', DeviceFuncKey.VX675);
+   VX675.runAllTests();
+    */
+   
+   //Hide old B&W devices for now
+   /*
+   QUnit.module('128x64_BnW_NoTch -> UX100');
+   var UX100 = new VFI_UT('128x64_BnW_NoTch');
+   UX100.runAllTests();
+   
+   QUnit.module('128x064_BnW_NoTch_AxM4xF4 -> VX520');
+   var VX520 = new VFI_UT('128x064_BnW_NoTch_AxM4xF4', DeviceFuncKey.VX520);
+   VX520.runAllTests();
+   */
+    
+   //collapsing all tests, even failed 
+   QUnit.testDone(function(args){
+       
+        if(args.failed) {
+            document.querySelector("#qunit-test-output-" + args.testId + " .qunit-assert-list").className += " qunit-collapsed";
+        }
+    }); 
+   
+  </script>
+</body>
+</html>

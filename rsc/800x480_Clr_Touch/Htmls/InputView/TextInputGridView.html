@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+    <body>        
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <!--CONTENT-->
+        <div class="content">
+           
+                
+                <div class="key_value_list">
+                    <table cellpadding="0" cellspacing="0" 
+                           border="0"
+                           style="width: 100%;">
+                        <?foreach key_value_items ||                                    
+                            (tr)
+                                (td class="key_value_list_l" valign="middle" align="left" width="380px")
+                                    (div)[left_text] (/div)
+                                (/td)
+                                (td class="key_value_list_r" valign="middle" align="left")
+                                    (div)[right_text](/div)
+                                (/td)
+                            (/tr)
+                        | ?>
+                    </table>
+                </div>
+                
+                <table cellpadding="0" cellspacing="0" 
+                    border="0"
+                    class="body_text_wrapper">
+                    <tr>
+                        <td>
+                            <div class="body_header"><?var body_header ?></div>
+                        </td>
+                    </tr>
+                </table>
+                
+                <!--INPUT-->                        
+                <table cellpadding="0" 
+                   cellspacing="0" 
+                   border="0"
+                   align="center">
+                   <tr>
+                       <td valign="top">
+                            <input type="<?var input_type ?>" 
+                               name="<?var input_name ?>"
+                               size="<?var input_size ?>" 
+                               maxlength="<?var input_maxlength ?>"
+                               allowed_chars="<?var input_allowed_chars ?>"
+                               precision="<?var input_precision ?>"
+                               mask="<?var input_mask ?>" 
+                               nocaret
+                               class="regular_input"
+                               style="padding: 10px;"
+                               placeholder="<?var input_placeholder ?>"
+                               action="return <?var input_retcode ?>"
+                               value="<?var input_value ?>"
+                               prefix="<?var input_prefix ?>" />
+                        </td>
+                        <td align="left" valign="top">
+                            <button class="regular_clear_bttn" accesskey="&#8;" action="return <?var bttn_clear_retcode ?>">
+                                <div class="clear_arrow"></div>
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            
+        </div>
+        
+        <button class="action_bttn positive_bttn"
+            style="width: 800px;"
+            accesskey="&#13;" 
+            action="return <?var bttn_positive_retcode ?>">
+            <div class="positive_icon"></div>
+        </button>
+        
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

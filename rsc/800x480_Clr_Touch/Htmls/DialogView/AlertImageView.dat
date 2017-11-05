@@ -1,0 +1,11 @@
+[value]
+img_path=../../
+disabled_back_bttn=disabled
+header_title=Header Title
+body_header=Body Header
+image_value_items=(<({"img_title" : "sim","img_path":"../../", "right_text" : "Lorem ipsum dolor sit amet."}, {"img_title" : "key", "img_path":"../../", "right_text" : "2Some text here Some text here Some text here Some text here "}, {"img_title" : "battery", "img_path":"../../", "right_text" : "Some text here Some text here Some text here"})>)
+negative_or_positive=positive
+access_bttn_key=
+bttn_negative_or_positive_retcode=
+negative_or_positive_text=Next
+bttn_symbol=o

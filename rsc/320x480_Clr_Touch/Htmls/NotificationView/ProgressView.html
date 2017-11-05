@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+    <body>   
+        
+        <!--HEADER-->
+        <div class="header_title <?var icon_title ?>_header_title"><?var header_title?></div>
+        
+        <!--CONTENT-->
+        <div class="content">
+            
+            <div class="alert">
+                <center style="padding-top: 73px; padding-bottom: 5px;">
+                    <img src="<?var img_path?>Images/<?var icon_title?>_icon.png" height="130px" alt="" />
+                </center>
+                <div class="body_header"><?var body_header ?></div>
+                <div class="body_message"><?var body_message ?></div>
+            </div>
+            
+        </div>
+        
+        <table cellpadding="0" cellspacing="0" border="0" class="bottom_bttns">
+            <tr>
+                <td valign="top">
+                    <!--PROGRESS BAR-->
+                    <div class="progress_bar"><!--START [progress_bar_MF]-->
+                        <table cellpadding="0" 
+                               cellspacing="0" 
+                               border="0"
+                               style="width: 100%; height: 100%;">
+                            <tr>
+                                <?foreach progress_items ||
+                                    (td)(div class="progress_bar_div_[key]")(/div)(/td)
+                                | ?>
+
+                            </tr>
+                        </table>
+                    </div><!--END [progress_bar_MF]-->
+                </td>
+            </tr>
+        </table>
+        
+        
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

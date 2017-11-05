@@ -1,0 +1,7 @@
+[value]
+img_path=../../
+header_title=Header Title
+body_header=Body Header
+key_value_items=(<({"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"})>)
+negative_or_positive=negative
+negative_or_positive_text=Cancel

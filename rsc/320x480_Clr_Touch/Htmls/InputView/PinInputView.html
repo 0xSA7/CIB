@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+    <body>     
+        
+        <!--HEADER-->
+        <div style="height: 30px;
+        background-color: #3f3f40;
+        font-size: 21px;
+        text-align: center;
+        line-height: 15px;
+        padding-top: 15px;
+        color: #fff;"><?var extra ?></div>
+        
+        <!--CONTENT-->
+        <div style="height: 405px; 
+        background-color: #fff;
+        overflow: hidden;">
+            
+            <div style="font-family: 'Berthold Akzidenz Grotesk BE';
+            font-size: 35px;
+            line-height: 20px;
+            text-align: center;
+            margin-top: 20px;
+            color: #221e1f;"><?var msgPIN ?></div>
+            
+            <div style="font-size: 21px;
+            text-align: center;
+            line-height: 15px;
+            padding-top: 15px;
+            padding-bottom: 20px;
+            color: #221e1f;"><?var extra2 ?></div>
+            
+            <!--INPUT-->
+            <div style="height: 66px;
+                width: 280px;
+                overflow: hidden;
+                background-color: #f0f0f1;
+                margin: 0px 20px 10px;
+                padding-top: 14px;">
+            <input type='pin' 
+                name='pin' 
+                action='return 0' 
+                minlength='<?var minPinLen?>' 
+                maxlength='<?var maxPinLen?>'
+                autosize
+                nocaret
+                style="width: 280px;
+                    margin: 0px 0px 0px 0px;
+                    height: 70px;
+                    color: #221e1f;
+                    background-color: #f0f0f1;
+                    border: 0;
+                    text-align: center;
+                    font-size: 34px;
+                    padding:0px 10px 7px 10px;" />
+        </div>
+        
+    </body>
+</html>

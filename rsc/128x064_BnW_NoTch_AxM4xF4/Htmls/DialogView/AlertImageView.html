@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <table style="width: 100%; height: 100%;"
+               border="0"
+               cellpadding="0"
+               cellspacing="0">
+            <tr>
+                <td class="wrapper_left">
+                    <table style="width: 100%; height: 100%;"
+                        border="0"
+                        cellpadding="0"
+                        cellspacing="0">
+                        <tr>
+                            <td align="center" 
+                                valign="middle"
+                                class="header_title"><?var header_title ?></td>
+                        </tr>
+                        <tr>
+                            <td valign="top" align="center">
+                                <h1 class="h1_b" style="padding: 2px 0px 2px 0px;"><?var body_header ?></h1>
+                                <div style="padding-left: 1px; font-size: 0px; line-height: 0px;">
+                                    
+                                    <div class="scroll_list" name="scroll_list"> 
+                                        <?foreach image_value_items ||
+                                            (div class="scroll_item")
+                                                (table cellpadding="0" 
+                                                   cellspacing="0" 
+                                                   border="0"
+                                                   style="width: 100%; height: 100%;")
+                                                    (tr)
+                                                        (td class="scroll_item_left" height="26px" valign="top")
+                                                            (img src="Images/[img_title].png"/)
+                                                        (/td)
+                                                        (td class="scroll_item_right" valign="top")
+                                                            (div)[right_text](/div)
+                                                        (/td)
+                                                    (/tr)
+                                                (/table)
+                                            (/div)
+                                        | ?>
+                                    </div>
+                                
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td class="wrapper_right">
+                    <table style="width: 100%; height: 100%;"
+                        border="0"
+                        cellpadding="0"
+                        cellspacing="0">
+                        <tr>
+                            <td valign="middle" 
+                                align="center" 
+                                class="bttn_wrapper">
+                                   <div style="height: 15px;"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td valign="middle" 
+                                align="center" 
+                                class="bttn_wrapper">
+                                    <button class="up" <?var bttn_prev_page_enability ?> accesskey="&#130;" action="call scroll_list.up(28px)"></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td valign="middle" 
+                                align="center"
+                                class="bttn_wrapper">
+                                    <button class="down" <?var bttn_next_page_enability ?> accesskey="&#131;" action="call scroll_list.down(28px)"></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td valign="middle" 
+                                align="center" 
+                                class="bttn_wrapper">
+                                   <button class="positive" accesskey="&#132;" action="return <?var bttn_positive_retcode ?>"></button> 
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        
+        <!--Hidden Buttons-->
+        <!-- Cancel -->
+        <button style="visibility: hidden;" accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>"></button>
+
+        <!-- Positive -->
+        <button style="visibility: hidden;" accesskey="&#13;" action="return <?var bttn_positive_retcode ?>"></button>
+
+        <!-- Up -->
+        <button style="visibility: hidden;" accesskey="&#138;" action="return <?var bttn_up_retcode ?>"></button>
+
+        <!-- Down -->
+        <button style="visibility: hidden;" accesskey="&#139;" action="return <?var bttn_down_retcode ?>"></button>
+        
+    </body>
+</html>

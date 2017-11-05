@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+    <body>  
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <!--CONTENT-->
+        <div class="content"><!--START [content]-->
+            <div style="height: 5px;"></div>
+            <!--max. amount buttons per screen: 3-->
+            <?foreach bttn_desc_items ||                                    
+                (button class="bttn_descr" 
+                        accesskey="[num_key]" 
+                        action="return [retcode]")
+                    (table cellpadding="0" 
+                        cellspacing="0" 
+                        border="0"
+                        style="width: 100%; height: 30px;")
+                        (tr)
+                            (td align="left" valign="top" width="1px")
+                                (div class="desc_num")[num_key](/div)
+                            (/td)
+                            (td valign="top")
+                                (div class="desc_header")[search_text](/div)
+                            (/td)
+                        (/tr)
+                        (/table)
+                        (table style="width: 100%; height: 40px;"
+                            cellpadding="0" 
+                            cellspacing="0" )
+                        (tr)
+                            (td valign="bottom" width="105px")
+                                (div class="desc_body" style="padding-left: 15px; padding-top: 3px;")[left_text_1](/div)
+                            (/td)
+                            (td valign="bottom")
+                                (div class="desc_body" style="text-align: left; padding-top: 3px;")[right_text_1](/div)
+                            (/td)
+                        (/tr)
+                        (tr)
+                            (td valign="top")
+                                (div class="desc_body" style="padding-left: 15px;")[left_text_2](/div)
+                            (/td)
+                            (td valign="top")
+                                (div class="desc_body" style="text-align: left;")[right_text_2](/div)
+                            (/td)
+                        (/tr)
+                    (/table)
+                (/button)
+            | ?>
+        </div><!--END [content]-->
+        
+        <div style="height: 45px;">
+            <button class="action_bttn navigation_bttn" 
+                <?var bttn_prev_page_enability ?>
+                accesskey="&#138;"
+                action="return <?var bttn_up_retcode ?>">
+                <div class="up_icon"></div>
+            </button><!--
+            --><button class="action_bttn right_action_bttn navigation_bttn"
+                accesskey="&#139;" 
+                <?var bttn_next_page_enability ?>
+                action="return <?var bttn_down_retcode ?>">
+                <div class="down_icon"></div>
+            </button>
+        </div>  
+                
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

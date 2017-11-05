@@ -1,0 +1,9 @@
+[value]
+img_path=../../
+disabled_back_bttn=disabled
+header_title=Header Title
+body_header=Body Header
+bttn_negative=Cancel
+about_array=(<({"name": "Label", "value": "Data"}, {"name": "Label", "value": "Data"}, {"name": "Label", "value": "Data"})>)
+bttn_prev_page_enability=
+bttn_next_page_enability=

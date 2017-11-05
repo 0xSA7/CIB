@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+    <body>   
+        <!--CONTENT-->
+        <div class="content" style="height: 196px;"><!--START [content]-->
+            <!--BUTTONS-->
+            <!-- first_fltr_bttn = first_fltr_bttn just for first button -->
+            <?foreach ui_buttons_list ||
+                (button class="regular_bttn [first_fltr_bttn]" accesskey="&[access_key];" action="return [retcode]" style="height: 49px;")
+                    (table cellpadding="0"
+                           cellspacing="0"
+                           border="0"
+                           style="height: 100%;
+                           width: 100%;")
+                        (tr)
+                            (td align="left" valign="middle")
+                                (div class="regular_bttn_text")[text](/div)
+                            (/td)
+                            (td align="right" valign="middle" width="1px")
+                                (div class="regular_bttn_num" style="padding-right: 20px;")[item_code](/div)
+                            (/td)
+                        (/tr)
+                    (/table)
+                (/button)
+            | ?> 
+        </div><!--END [content]-->
+        
+        <!--HELPERS-->
+        <!--To hide all helpers, please add "display_none" class to "helpers" class-->
+        <div class="helpers">
+            <table cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="height: 100%;">
+                <tr>
+                    <!--Negative icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var bttn_negative ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/x.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line"></div></td>
+                    
+                    <!--Up icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="center"><img src="<?var img_path?>Images/helpers/prev_<?var bttn_prev_page_enability?>_next_<?var bttn_next_page_enability?>.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line"></div></td>
+                    
+                    <!--Positive icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;Select</td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/o.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                </tr>
+            </table>
+        </div>
+        
+        <!--HIDDEN BUTTONS-->
+        <button style="visibility: hidden;"  accesskey="&#138;" <?var bttn_prev_page_enability?> action="return <?var bttn_up_retcode ?>"></button>
+        <button style="visibility: hidden;"  accesskey="&#139;" <?var bttn_next_page_enability?> action="return <?var bttn_down_retcode ?>"></button>
+        
+        <!-- Navigation buttons -->
+        <button style="visibility: hidden;" accesskey="&#129;" <?var bttn_prev_page_enability ?> action="return <?var bttn_up_retcode ?>"></button>
+        <button style="visibility: hidden;" accesskey="&#132;" <?var bttn_next_page_enability ?> action="return <?var bttn_down_retcode ?>"></button>
+
+    </body>
+</html>

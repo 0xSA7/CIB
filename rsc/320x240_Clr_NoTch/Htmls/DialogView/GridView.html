@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+    <body>          
+        <!-- HEADER H:40px -->
+        <div class="header"><?var header_title ?></div>
+            
+        <!-- CONTENT -->
+        <div class="content">
+            <div class="body_header"><?var body_header ?></div>
+            <div style="height: 0px;"></div>
+
+            <!--Grid list-->
+            <div class="grid_top">
+                <?foreach key_value_items ||
+                    (table cellpadding="0"
+                       cellspacing="0"
+                       border="0"
+                       class="grid")
+                    (tr)
+                        (td align="left" valign="middle" width="1px")
+                            (div class="grid_left")[left_text](/div)
+                        (/td)
+                        (td align="left" valign="middle")
+                            (div class="grid_right")[right_text](/div)
+                        (/td)
+                    (/tr)
+                (/table)| ?>
+            </div>
+        </div>
+        
+        <!--HELPERS-->
+        <!--To hide all helpers, please add "display_none" class to "helpers" class-->
+        <!--Also please comment <td width="1px;"><div class="helper_line"></div></td> line if needed -->
+        <div class="helpers">
+            <table cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="height: 100%;">
+                <tr>
+                    <!--Negative icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block negative_helper_block <?var negative_or_positive ?>_helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var negative_or_positive_text ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/x.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line negative_helper_block <?var negative_or_positive ?>_helper_block"></div></td>
+                    
+                    <!--Up icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;Up</td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/star.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <!-- Comment this line, if you have only No(cancel) and Yes(Enter) options available -->
+                    <!--
+                    <td width="1px;"><div class="helper_line"></div></td>
+                    -->
+                    <!--Down icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;Down</td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/hash.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line positive_helper_block <?var negative_or_positive ?>_helper_block"></div></td>
+                    
+                    <!--Positive icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block positive_helper_block <?var negative_or_positive ?>_helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var negative_or_positive_text ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/o.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                </tr>
+            </table>
+        </div>
+        
+        <!--HIDDEN BUTTONS-->
+        <button style="visibility: hidden;" accesskey="&#<?var access_bttn_key ?>;" action="return <?var bttn_negative_or_positive_retcode ?>" ></button>
+        
+    </body>
+</html>

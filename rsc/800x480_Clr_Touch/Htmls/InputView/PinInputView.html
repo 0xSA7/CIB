@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+    <body>     
+        
+        <!--HEADER-->
+        <div style="height: 55px;
+            background-color: #3f3f40;
+            font-size: 27px;
+            text-align: center;
+            line-height: 47px;
+            color: #fff;"><?var extra ?></div>
+        
+        <!--CONTENT-->
+        <div style="background-color: #fff;
+            height: 320px;
+            overflow: hidden;
+            width: 800px;">
+            
+            
+            <table cellpadding="0" cellspacing="0" 
+                border="0"
+                style="height: 80px;
+                    vertical-align: middle;
+                    width: 760px;
+                    text-align: center;
+                    margin: 0px auto;">
+                <tr>
+                    <td>
+                        <div style="font-weight: 700;
+                            font-size: 35px;
+                            line-height: 25px;
+                            text-align: center;
+                            color: #221e1f;"><?var msgPIN ?></div>
+                        <div style="font-size: 22px;
+                            text-align: center;
+                            line-height: 18px;
+                            padding-top: 10px;
+                            color: #221e1f;"><?var extra2 ?></div>
+                    </td>
+                </tr>
+            </table>
+                        
+            <!--INPUT-->
+                <input type='pin' 
+                    name='pin' 
+                    action='return 0' 
+                    minlength='<?var minPinLen?>' 
+                    maxlength='<?var maxPinLen?>'
+                    nocaret
+                    style="width: 760px;
+                        margin: 15px 20px;
+                        height: 125px;
+                        font-size: 60px;
+                        color: #221e1f;
+                        background-color: #f0f0f1;
+                        border: 0;
+                        text-align: center;
+                        padding:20px 10px 0px 10px;" />
+            
+        </div>
+       
+    </body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+    <body>        
+        
+        <table border="0"
+               cellpadding="0"
+               cellspacing="0"
+               class="table_wrapper"
+               style="">
+            
+            <!-- HEADER H:30px -->
+            <tr>
+                <td colspan="5" valign="top" height="30px">
+                    <div class="header"><!--START [header_bttn_MF]-->
+                        <div class="client_logo_idle"></div>
+                    </div><!--END [header_bttn_MF]-->
+                </td>
+            </tr>
+            
+            <!-- CONTENT -->
+            <tr>
+                <td colspan="5" valign="top" align="center">
+                    
+                    <div class="body_text">
+                        <div class="h1"><?var body_header ?></div>
+                        <div class="h4" style="padding-top: 10px;"><?var body_message ?></div>
+                        <div style="height: 10px;"></div>
+                    </div>
+                    
+                    <!--INPUT-->
+                    <input type="<?var input_type ?>" 
+                        name="<?var input_name ?>"
+                        size="<?var input_size ?>" 
+                        maxlength="<?var input_maxlength ?>"
+                        allowed_chars="<?var input_allowed_chars ?>"
+                        precision="<?var input_precision ?>"
+                        mask="<?var input_mask ?>" 
+                        autosize
+                        nocaret
+                        class="big_input"
+                        placeholder="<?var input_placeholder ?>"
+                        action="return <?var input_retcode ?>"
+                        value="<?var input_value ?>"
+                        prefix="<?var input_prefix ?>" />
+                    
+                </td>
+            </tr>
+            
+            <!--FOOTER H:40px-->
+            <tr>  
+                <td valign="bottom" align="left" height="40px" class="footer">
+                    <!--UP BUTTON-->
+                    <div style="width: 45px; margin-left: 10px;">
+                        <button class="action_bttn quarter_action_bttn config_bttn"
+                            accesskey="&#133;" 
+                            action="return <?var bttn_dots_retcode ?>">
+                            <div class="settings_bttn"></div>
+                        </button>
+                    </div>
+                </td>
+                <td valign="bottom" align="left" class="footer">
+                    <!--DOWN BUTTON-->
+                    <div style="width: 45px; margin-left: 10px;">
+                    </div>
+                </td>
+                <td valign="bottom" align="left" class="footer">
+                    <div style="width: 80px; margin-left: 10px; margin-right: 10px;">
+                        
+                    </div>
+                </td>
+                <td valign="bottom" align="right" class="footer">
+                    <div style="width:45px; margin-right: 10px;">
+                        <!--NEGATIVE BUTTON-->
+                        <button class="action_bttn quarter_action_bttn negative_bttn" 
+                            accesskey="&#36;" 
+                            action="return <?var bttn_negative_retcode ?>">
+                            <div class="circle_action_bttn negative_circle">x</div>
+                        </button>
+                    </div>
+                </td>
+                <td valign="bottom" align="right" class="footer">
+                    <div style="width: 45px; margin-right: 10px;">
+                        <!--POSITIVE BUTTON-->
+                        <button class="action_bttn quarter_action_bttn positive_bttn"
+                            accesskey="&#37;" 
+                            action="return <?var bttn_positive_retcode ?>">
+                            <div class="circle_action_bttn positive_circle">o</div>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            
+        </table>
+        
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+    <body>          
+        <!-- HEADER H:40px -->
+        <div class="header <?var image_name?>_header"><?var header_title ?></div>
+            
+        <!-- CONTENT -->
+        <div class="content">
+                    
+            <!--ICON-->
+            <center class="alert_icon">
+                <img src="<?var img_path?>Images/<?var image_name?>" height="76px" />
+            </center>
+
+            <!--TEXT-->
+            <div class="body_header"><?var body_header ?></div>
+            <div class="body_message"><?var body_message ?></div>
+                    
+        </div>
+                    
+        <!--HELPERS-->
+        <!--To hide all helpers, please add "display_none" class to "helpers" class-->
+        <!--Also please comment <td width="1px;"><div class="helper_line"></div></td> line if needed -->
+        <div class="helpers">
+            
+        </div>
+        
+        <!--HIDDEN BUTTONS-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

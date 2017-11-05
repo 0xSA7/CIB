@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+    <body>    
+         <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <!--INPUT-->
+        <input type="<?var input_type ?>" 
+            name="<?var input_name ?>"
+            size="<?var input_size ?>" 
+            maxlength="<?var input_maxlength ?>"
+            allowed_chars="<?var input_allowed_chars ?>"
+            precision="<?var input_precision ?>"
+            mask="<?var input_mask ?>" 
+            nocaret
+            class="input" style="margin:0px; width: 240px; height: 49px; padding-top: 2px;"
+            placeholder="<?var input_placeholder ?>"
+            action="return <?var input_retcode ?>"
+            value="<?var input_value ?>"
+            prefix="<?var input_prefix ?>" />
+
+        <button style="visibility: hidden;" accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>"></button>
+        <button style="visibility: hidden;"  accesskey="&#8;" action="return <?var bttn_clear_retcode?>"></button>
+    </body>
+</html>

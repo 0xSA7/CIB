@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+    <body>  
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <div class="content"><!--START [content]-->
+            <?foreach select_items ||(button class="regular_bttn" [disabled] accesskey="[num_key]" action="return [retcode]")
+                    (table cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        style="height: 100%;
+                        width: 100%;")
+                        (tr)
+                            (td align="left" valign="middle" width="1px")
+                                (div class="regular_bttn_num")[num_key](/div)
+                            (/td)
+                            (td align="left" valign="middle" width="349px")
+                                (div class="regular_bttn_text")[label_text](/div)
+                            (/td)
+                            (td align="left" valign="middle")
+                                (div class="regular_bttn_text regular_bttn_text_data")[data_text](/div)
+                            (/td)
+                        (/tr)
+                    (/table)
+                (/button)| ?>
+        </div><!--END [content]-->
+        
+        <div style="height: 80px;">
+            <button class="action_bttn navigation_bttn" 
+                <?var bttn_prev_page_enability ?>
+                accesskey="7"
+                action="return <?var bttn_up_retcode ?>">
+                <div class="up_icon"></div>
+            </button><!--
+            --><button class="action_bttn right_action_bttn navigation_bttn"
+                accesskey="9" 
+                <?var bttn_next_page_enability ?>
+                action="return <?var bttn_down_retcode ?>">
+                <div class="down_icon"></div>
+            </button>
+        </div>  
+                
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

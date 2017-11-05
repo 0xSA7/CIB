@@ -1,0 +1,8 @@
+[value]
+img_path=../../
+disabled_back_bttn=disabled
+header_title=Header Title
+body_header=Body Header
+body_message=Body Message
+image_name=wait.gif
+#image_name=removecard.gif

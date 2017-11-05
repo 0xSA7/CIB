@@ -1,0 +1,32 @@
+/*
+ * Purchase.h
+ *
+ *  Created on: Feb 18, 2015
+ *      Author: gssdev
+ */
+
+#ifndef PURCHASE_H_
+#define PURCHASE_H_
+
+#include "Transaction.h"
+#include "Framework\Core\Card\Card.h"
+#include "Framework\Core\Shared\Amount.h"
+#include "Framework\Core\Shared\GenericDataContainer.h"
+#include "emv/EMV_CT_Interface.h"
+
+namespace vfiafc {
+
+class Purchase : public Transaction {
+public:
+	Purchase(const TransactionParams& params);
+	virtual ~Purchase();
+	virtual bool execute(int& extendedError);
+
+private:
+	TransactionParams mPurchaseParams;
+
+	bool m_bOnlineStarted;
+};
+
+} /* namespace vfiafc */
+#endif /* PURCHASE_H_ */

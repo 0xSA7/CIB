@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+    <body>    
+         <table border="0"
+               cellpadding="0"
+               cellspacing="0"
+               class="table_wrapper"
+               style="height: 65px;">
+            
+            <!-- HEADER H:30px -->
+            <tr>
+                <td valign="top" height="30px">
+                    <div class="header">
+                        <div class="h3"><?var header_title ?></div>
+                    </div>
+                </td>
+            </tr>
+            
+            <!-- CONTENT -->
+            <tr>
+                <td colspan="2" valign="top" align="center">
+                    
+                    <div class="filter_wrapper">
+                        <table cellpadding="0" 
+                            cellspacing="0" 
+                            border="0"
+                            style="height: 100%;
+                            width: 100%;">
+                            <tr>
+                                <td align="center">
+                                    <button class="filter_cancel_bttn" accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>">
+                                        <div class="filter_cirlce">x</div>
+                                    </button>
+                                </td>
+                                <td>
+                                    <input class="filter_input" 
+                                           type="<?var input_type ?>" 
+                                            name="<?var input_name ?>"
+                                            size="<?var input_size ?>" 
+                                            maxlength="<?var input_maxlength ?>"
+                                            allowed_chars="<?var input_allowed_chars ?>"
+                                            precision="<?var input_precision ?>"
+                                            mask="<?var input_mask ?>" 
+                                            autosize
+                                            nocaret
+                                            placeholder="<?var input_placeholder ?>"
+                                            action="return <?var input_retcode ?>"
+                                            value="<?var input_value ?>" />
+                                </td>
+                                <td align="left" valign="top">
+                                    <button class="filter_clear_bttn" style="height: 25px;" accesskey="&#8;" action="return <?var bttn_clear_retcode ?>">
+                                        <div class="filter_arrow"></div>
+                                    </button>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                </td>
+            </tr>
+         </table>
+    </body>
+</html>

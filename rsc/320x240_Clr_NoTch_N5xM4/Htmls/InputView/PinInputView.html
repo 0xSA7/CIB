@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+    <body>        
+        
+        <table border="0"
+               cellpadding="0"
+               cellspacing="0"
+               style="width: 320px;
+               height: 220px;
+               background-color: #eeece8;">
+            
+            <!-- HEADER H:30px -->
+            <tr>
+                <td valign="top" height="30px">
+                    <div style="width: 300px;
+                        height: 30px;
+                        padding: 0px 10px;
+                        border: 0px;
+                        background-image: linear-gradient(to bottom, #009fe3 0%,#009fe3 28px,#006c9a 28px,#006c9a 100%);">
+                        <table cellpadding="0" 
+                               cellspacing="0" 
+                               border="0"
+                               style="width: 100%;
+                               height: 100%;">
+                            <tr>
+                                <td width="20" 
+                                    height="100%"
+                                    valign="middle"
+                                    align="left">
+                                </td>
+                                <td align="center" 
+                                    valign="top">
+                                    <div style="color: #fff;
+                                        font-size: 19px;
+                                        font-weight: bold;
+                                        line-height:17px;
+                                        padding-top: 7px;
+                                        text-align: center;">
+                                            <?var extra ?>
+                                    </div>
+                                </td>
+                                <td width="20" valign="middle"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+            
+            <!-- CONTENT -->
+            <tr>
+                <td valign="top" align="center">
+                    
+                    <div style="padding: 10px 10px 0px 10px;">
+                        <div style="font-size: 20px;
+                            line-height: 14px;
+                            text-align: center;
+                            padding-bottom: 10px;
+                            padding-top: 0px;
+                            color: #444344;">
+                            <?var msgPIN ?>
+                        </div>
+                        <div style="font-size: 13px;
+                            line-height: 9px;
+                            text-align: center;
+                            padding-bottom: 10px;
+                            color: #444344;">
+                                <?var extra2 ?>
+                        </div>
+                            
+                        <!--INPUT-->
+                        <div style="border-top: 0;
+                            border-right: 0;
+                            border-bottom: 2px solid #dbd9d6;
+                            border-left: 0;
+                            background-color: #ffffff;
+                            border-radius: 8px;
+                            height: 60px;
+                            width: 280px;
+                            padding: 0px 10px 0px 10px;
+                            text-align: center;
+                            vertical-align: middle;
+                            color: #444344;">
+                            <input type='pin' 
+                                name='pin' 
+                                action='return 0' 
+                                minlength='<?var minPinLen?>' 
+                                maxlength='<?var maxPinLen?>'
+                                style="height:40px;
+                                width: 280px;
+                                font-size: 50px;
+                                line-height: 20px;
+                                margin-top: 20px;
+                                border: 0px;
+                                background-color: #ffffff;
+                                text-align: center;
+                                vertical-align: middle;"/>
+                        </div>
+                    </div>
+                    
+                </td>
+            </tr>
+            
+            <!--FOOTER H:40px-->
+            <tr>
+                <td valign="bottom" align="left" height="40px" class="footer">
+                    
+                    <!--NEGATIVE BUTTON-->
+                    
+                </td>
+            </tr>
+            
+        </table>
+        
+    </body>
+</html>

@@ -1,0 +1,4 @@
+[value]
+img_path=../../
+header_title=Header Title
+select_items=(<({"disabled": "", "num_key": "1", "label_text": "Label", "data_text": "Data"}, {"disabled": "disabled", "num_key": "2", "label_text": "Label", "data_text": "Data"}, {"disabled": "", "num_key": "3", "label_text": "Label", "data_text": "Data"}, {"disabled": "", "num_key": "4", "label_text": "Label", "data_text": "Data"})>)

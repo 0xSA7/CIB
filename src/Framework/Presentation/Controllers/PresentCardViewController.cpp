@@ -1,0 +1,1007 @@
+/*
+ * File: PresentCardViewController.cpp
+ * Creation Date: 04/10/2014
+ * Author: Manoj Gupta
+ *
+ * Description: This VC is for handling the present card entry transactions on the 
+ *              terminal.
+ */
+//To be removed
+#ifdef _VRXEVO
+#include <svc_net.h>
+#endif
+#include <log/liblog.h>
+#include <html/gui.h>
+#include <tec/tec.h>
+
+#include <time.h>
+#include <iomanip>
+#include <sstream>
+#include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
+#include "Framework\Presentation\UI\Translation.h"
+// added
+#include "Framework\Core\Card\CardTags.h"
+#include "Framework\Core\Utilities\string_utils.h"
+
+#include "PresentCardViewController.h"
+#include "Framework\Core\PlatformSpecific\EventNames.h"
+#include "Framework\Core\Card\CardFactory.h"
+#include "Framework\Presentation\Views\PresentCardView.h"
+#include "Framework\Presentation\UI\UIDefines.h"
+#include "Framework\Core\Utilities\bcd_utils.h"
+#include "BViewController.h"
+#include "Framework\Core\Shared\AppException.h"
+#include "Framework\Core\Shared\TransactionInfo.h"
+#include "Framework\AppComponents\AppComponents.h"
+#include "AmountEntryViewController.h"
+#include "Framework\Core\Card\CardValidator.h"
+#include <typeinfo>
+
+#include "StatusVC.h"
+
+using namespace presentCardVC;
+
+//PresentCardViewController::PresentCardViewController(transaction::GenericDataContainer * dataContainer) :
+//        BViewController(view_controller::vcIDPresentCard)
+//        , card::PresentCardMonitor()
+//        //, card::CardValidator(AppComponents::getInstance()->getConfig())
+//{
+//    eventMask = EVENT_KBD | EVENT_USER;
+//    m_Card = 0;
+//
+//    m_FallbackOptions = 0;
+//    m_EnabledTechnologies = 0;
+//    m_TimeOut = 0;
+//    m_ValidationOptions = 0;
+//    m_CardResult = CARD_INTERNAL_ERROR;
+//    m_MonitorTechnologies = 0;
+//
+//    m_ChipMaxRetry = 3;
+//    m_ChipRetryCount = 0;
+//    m_RetryChip = false;
+//    m_Fallback = false;
+//    m_DataContainer = dataContainer;
+//    init();
+//}
+
+PresentCardViewController::PresentCardViewController(vfiafc::TransactionParams &params):
+        BViewController(view_controller::vcIDPresentCard), card::PresentCardMonitor()
+{
+    this->params = params;
+	mConfigProvider = AppComponents::getInstance()->getConfig();
+    eventMask = EVENT_KBD | EVENT_USER | EVENT_CTLS;
+    m_Card = NULL;
+	m_cancelled = false;
+
+    m_FallbackOptions = 0;
+    m_EnabledTechnologies = 0;
+    m_TimeOut = 0;
+    m_ValidationOptions = 0;
+    m_CardResult = CARD_INTERNAL_ERROR;
+    m_MonitorTechnologies = 0;
+
+    m_ChipMaxRetry = 3;
+    m_ChipRetryCount = 0;
+    m_RetryChip = false;
+    m_Fallback = false;
+    init();
+
+    cardValidator = new card::CardValidator();
+}
+
+//card::ICard * PresentCardViewController::getCard()
+//{
+//    return m_Card;
+//}
+
+void PresentCardViewController::init()
+{
+    PresentCardView *view = new PresentCardView();
+    view->setBackRetcode(VC_EVT_RET_INVALID);
+    view->setCancelRetcode(VC_EVT_RET_CANCEL);
+    view->setEnterRetcode(VC_EVT_RET_VALUE);
+    view->SetTimeoutInMillisecs(-1);
+    std::string str;
+	
+	common::Amount totalAmt = params.totalAmount;
+	view->setHeader(tr(UI_PRESENT_CARD));
+	view->setMessage(totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+	view->setTitle(params.name);
+  
+    addView(PresentCardViewId, view);
+    setActiveViewByName(PresentCardViewId);
+
+    // retrieve card options and configure
+    int option = 0;
+
+//    m_DataContainer->GetDataInt(TAG_CARD_ENABLED_TECHNOLOGIES, option);
+//    m_EnabledTechnologies = option;
+//    m_MonitorTechnologies = m_EnabledTechnologies;
+
+    m_MonitorTechnologies = card::ICard::MSR | card::ICard::CONTACT ;//| card::ICard::CTLS;
+
+    setTechnologies(m_MonitorTechnologies);
+    // make default timeout as 100
+    option = 100;
+//    m_DataContainer->GetDataInt(TAG_CARD_TIME_OUT, option);
+    m_TimeOut = option;
+
+//    m_DataContainer->GetDataInt(TAG_CARD_ALLOWED_FB_MODE, option);
+    m_FallbackOptions = option;
+
+//    m_DataContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION, option);
+    m_ValidationOptions = (unsigned int)option;
+    //config::ApplicationConfiguration::ledState = 0;
+
+    // Set Currency Code
+    str.clear();
+    std::string hexValue;
+//    if (mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE, str) && str != "NA")
+//    {
+//        strm.str(std::string());
+//        hexValue.clear();
+//
+//        strm << std::setw(4) << std::setfill('0') << std::right << str;
+//        utility::bcd::ascii_to_hex_buffer(strm.str(), hexValue);
+//        m_DataContainer->SetDataBinary(TAG_CARD_5F2A_TRANS_CURRENCY, hexValue.length(), hexValue.c_str());
+//        LOGF_TRACE("5F2A [%d] [%d]", hexValue[0], hexValue[1]);
+//    }
+
+    int fallbackTryCount = 0;
+//    if (mConfigProvider->get(config::CONFIG_TERMINAL_FALLBACK_TRY_COUNT, fallbackTryCount))
+//    {
+//        m_ChipMaxRetry = fallbackTryCount;
+//        DBGF_TRACE("Fallback try count[%d]", m_ChipMaxRetry);
+//    }
+
+    int currencyExponent = 0;
+//    if (mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent) && currencyExponent != 0)
+//    {
+//        m_DataContainer->SetDataInt(TAG_CARD_5F36_TXN_CURRENCY_EXPO, currencyExponent);
+//        LOGF_TRACE("5F36 [%d]", currencyExponent);
+//    }
+
+    LOGF_TRACE("[%d] [%d] [%d] [%u]", m_EnabledTechnologies, m_TimeOut, m_FallbackOptions, m_ValidationOptions);
+
+    if (m_MonitorTechnologies & card::ICard::CTLS)
+    {
+        // TODO[kasi]: This is work around and need to be corrected by EMV ADK
+        long ctlsTxnLimit = 0L;
+//        if (mConfigProvider->get(config::CONFIG_EMV_TERM_CONFIG_CTLS_LIMIT, ctlsTxnLimit) && (totalAmount >= ctlsTxnLimit))
+//        {
+//            LOGF_TRACE("Disabling CTLS bcz of Limit [%ld] [%ld]", ctlsTxnLimit, totalAmount);
+//            m_MonitorTechnologies &= ~card::ICard::CTLS;
+//        }
+//        else
+//        {
+            m_Card = card::CardFactory::GetCard(card::ICard::CTLS);
+            if (!m_Card)
+            {
+                m_MonitorTechnologies &= ~card::ICard::CTLS;
+            }
+            else
+            {
+                m_Card->setTransacitonType(params.type, params.name);
+                m_Card->setTransactionAmount(params.totalAmount, params.cashoutAmount);
+//                m_Card->SetCardContainer(m_DataContainer);
+                if (m_Card->InitSession() != CARD_SUCCESS)
+                {
+                    clearCard();
+                    DBGF_TRACE("CTLS InitSession session failed ");
+                    m_MonitorTechnologies &= ~card::ICard::CTLS;
+                }
+            }
+//        }
+    }
+    DBGF_TRACE("m_MonitorTechnologies [%x]", m_MonitorTechnologies);
+    int res = PresentCardMonitor::Start(m_MonitorTechnologies, m_TimeOut);
+    setTechnologies(m_MonitorTechnologies);
+}
+
+void PresentCardViewController::registerCardValidator(card::ICardValidator *cardValidator)
+{
+    if (this->cardValidator != NULL)
+    {
+        delete this->cardValidator;
+        this->cardValidator = NULL;
+    }
+
+    this->cardValidator = cardValidator;
+}
+
+bool PresentCardViewController::isCardAvailable()
+{
+    if (m_Card != NULL)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+int PresentCardViewController::handleCardRemovalEvent()
+{
+    int result = TerminateExecution;
+    if (m_RetryChip || m_Fallback)
+    {
+        int ret = restartCardMonitor();
+        if (ret != CARD_SUCCESS)
+        {
+            ERROR_RETURN(TerminateExecution);
+        }
+        m_Fallback = m_RetryChip = false;
+        result = ContinueExecution;
+
+    }
+    DBGF_TRACE("CardRemovalViewController::Card is removed [%d]", result);
+    return result;
+}
+
+int PresentCardViewController::handleCtlsEvent(long ledState)
+{
+    DBGF_TRACE("handleCtlsEvent... ledstate [%x]", ledState);
+//    BaseView * view = getView(PresentCardViewId);
+//    if (view == 0)
+//    {
+//        scheduleShowView();
+//        return ContinueExecution;
+//    }
+//    DBGF_TRACE("ledstate [%d] [%d]", ledState, config::ApplicationConfiguration::ledState);
+//    std::string ledPercent;
+//    switch (config::ApplicationConfiguration::ledState)
+//    {
+//        case 0:
+//            ledPercent = "0%";
+//            break;
+//
+//        case 1:
+//            ledPercent = "25%";
+//            break;
+//
+//        case 3:
+//            ledPercent = "50%";
+//            break;
+//
+//        case 7:
+//            ledPercent = "75%";
+//            break;
+//
+//        case 15:
+//            ledPercent = "100%";
+//            break;
+//    }
+//    if (!ledPercent.empty())
+//    {
+//        view->setHtmlVariables(presentCardView::presentcardProgressId, ledPercent);
+//        scheduleRefreshView();
+//    }
+
+    return ContinueExecution;
+}
+
+int PresentCardViewController::handleCardEvent()
+{
+    generic::StatusVC statusMsg;
+
+    statusMsg.setStyle(generic::WAIT_STYLE);
+    statusMsg.setTitle(params.name);
+    statusMsg.setHeader("Please Wait");
+    statusMsg.setMessage("Processing Now");
+    statusMsg.executeAsMessage();
+
+    int ret = TerminateExecution;
+    int tech = card::ICard::CARD_TECH_UNDEFINED;
+    int techResult = PresentCardMonitor::GetSelectedTechnology(tech);
+	m_cancelled = false;
+
+    DBGF_TRACE("PresentCardViewController::handleCardEvent: result [%d] selected technology = %d", techResult, tech);
+
+    // Deriving the card using card object and validation
+    switch (tech)
+    {
+        case card::ICard::MSR:
+            DBGF_TRACE("MSR:Card is swiped");
+            clearCard();
+            ret = processMSR();
+            break;
+
+        case card::ICard::CONTACT:
+            DBGF_TRACE("Contact:Card is inserted");
+            clearCard();
+            ret = processEMVContact();
+            break;
+
+        case card::ICard::CTLS:
+            DBGF_TRACE("CTLS:Card is tapped");
+            ret = processEMVContactless();
+            break;
+
+        case card::ICard::CARD_TECH_UNDEFINED:
+        default:
+            clearCard();
+            PresentCardMonitor::Stop();
+//            if (techResult == CARD_CHIP_NOT_INITIALIZED)
+//            {
+//                return processTechFallback();
+//            }
+
+            m_CardResult = CARD_BAD_DATA;
+//            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_BAD_DATA);
+            ERROR_RETURN(TerminateExecution);
+    }
+
+    return ret;
+}
+
+int PresentCardViewController::handleUIEvent(int retCode)
+{
+    int ret = TerminateExecution;
+    std::string keyPressed = "";
+	m_cancelled = false;
+
+    DBGF_TRACE("handleUIEvent [%d]", retCode);
+    switch (retCode)
+    {
+        case VC_EVT_RET_WAIT_TIMEOUT:
+            return ContinueExecution;
+
+        case VC_EVT_RET_TIMEOUT:
+            PresentCardMonitor::Stop();
+//            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_TIME_OUT);
+            ret = TerminateExecution;
+            break;
+
+        case VC_EVT_RET_BACK_BUTTON:
+        case VC_EVT_RET_CANCEL:
+        case VC_EVT_RET_CLEAR:
+			m_cancelled = true;
+            PresentCardMonitor::Stop();
+//            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_USER_ABORT);
+            ret = TerminateExecution;
+            break;
+
+        case KeyCode_0:
+        case KeyCode_1:
+        case KeyCode_2:
+        case KeyCode_3:
+        case KeyCode_4:
+        case KeyCode_5:
+        case KeyCode_6:
+        case KeyCode_7:
+        case KeyCode_8:
+        case KeyCode_9:
+        case VC_EVT_RET_VALUE:
+            if(!(m_MonitorTechnologies & card::ICard::MANUAL))
+            {
+                ret = ContinueExecution;
+                scheduleRefreshView();
+                break;
+            }
+
+            PresentCardMonitor::Stop();
+            if(retCode != VC_EVT_RET_VALUE)
+//                m_DataContainer->SetDataString(TAG_CARD_INITIAL_PAN_DIGIT, utility::inttostr(retCode - 10));
+
+            clearCard();
+//            ret = processManual();
+
+            break;
+
+        default:
+            PresentCardMonitor::Stop();
+//            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_USER_ABORT);
+            ret = TerminateExecution;
+            break;
+    }
+
+    return ret;
+}
+
+PresentCardViewController::~PresentCardViewController()
+{
+    clearCard();
+
+    if (cardValidator != NULL)
+    {
+        delete cardValidator;
+        cardValidator = NULL;
+    }
+}
+
+//int PresentCardViewController::processManual()
+//{
+//    m_Card = card::CardFactory::GetCard(card::ICard::MANUAL);
+//    if (0 == m_Card)
+//    {
+//        m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);
+//        ERROR_RETURN(TerminateExecution);
+//    }
+//
+//    m_Card->SetCardContainer(m_DataContainer);
+//    m_Card->InitSession();
+//    m_Card->StartCardTransaction();
+//
+//    ManualCardEntryViewController manualCardVC(m_DataContainer);
+//    manualCardVC.execute();
+//
+//    if(manualCardVC.getReturnType() != VC_EVT_RET_VALUE)
+//    {
+//        DBGF_TRACE("ManualCard Entry failed %d", manualCardVC.getReturnType());
+//        ERROR_RETURN(TerminateExecution);
+//    }
+//
+//    m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_SUCCESS);
+//    return TerminateExecution;
+//}
+
+int PresentCardViewController::processMSR()
+{
+    m_ChipRetryCount = 0;
+
+    m_Card = card::CardFactory::GetCard(card::ICard::MSR);
+    if (m_Card == NULL)
+    {
+//        m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);
+        ERROR_RETURN(TerminateExecution);
+    }
+
+    m_Card->setTransacitonType(params.type, params.name);
+    m_Card->setTransactionAmount(params.totalAmount, params.cashoutAmount);
+
+    DBGF_TRACE("init session");
+    m_Card->InitSession();
+    DBGF_TRACE("init session done");
+
+    DBGF_TRACE("init StartCardTransaction");
+    int cardResult = m_Card->StartCardTransaction();
+    DBGF_TRACE("StartCardTransaction returned %d", cardResult);
+    if (cardResult != CARD_SUCCESS)
+    {
+        ERROR_RETURN(TerminateExecution);
+    }
+
+    card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
+
+
+    if (validationRes == /*CARD_PROCESS_AS_CHIP*/card::CARD_VALIDATION_PROCESS_AS_CHIP)
+    {
+        int ret = 0;
+        // Assuming service code check is done in validation with the knowledge of fallback
+        m_MonitorTechnologies = card::ICard::CONTACT;
+        setPrompt(/*tr(UI_STR_INSERT_CARD)*/"my Insert Card");
+        if (restartCardMonitor() != CARD_SUCCESS)
+        {
+            ERROR_RETURN(TerminateExecution);
+        }
+        return ContinueExecution;
+    }
+    if (validationRes != card::CARD_VALIDATION_OK)
+       {
+           DBGF_ERROR("Card Validation failed. Clear card");
+           cardResult = CARD_UNKNOWN;
+           clearCard();
+   		//m_Card is invalid after clearCard. return here
+   		ERROR_RETURN(TerminateExecution);
+      }
+
+    m_Card->demoPinParams();
+
+    DBGF_TRACE("init ContinueCardTransaction");
+    cardResult = m_Card->ContinueCardTransaction();
+    DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
+
+
+
+    generic::StatusVC statusMsg;
+
+    statusMsg.setStyle(generic::WAIT_STYLE);
+    statusMsg.setTitle("Purchase");
+    statusMsg.setHeader("Please Wait");
+    statusMsg.setMessage("Processing Now");
+    statusMsg.executeAsMessage();
+
+    if (cardResult != CARD_SUCCESS)
+    {
+            ERROR_RETURN(TerminateExecution);
+    }
+
+    return TerminateExecution;
+}
+int PresentCardViewController::continueMSRProcessing()
+{
+
+}
+int PresentCardViewController::completeMSRProcessing()
+{
+
+}
+int PresentCardViewController::processEMVContact()
+{
+    m_Card = card::CardFactory::GetCard(card::ICard::CONTACT);
+    if (m_Card == NULL)
+    {
+//        m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);
+        ERROR_RETURN(TerminateExecution);
+    }
+    m_Card->setTransacitonType(params.type, params.name);
+    m_Card->setTransactionAmount(params.totalAmount, params.cashoutAmount);
+
+//    m_Card->SetCardContainer(m_DataContainer);
+    DBGF_TRACE("init session");
+    m_Card->InitSession();
+    DBGF_TRACE("init session done");
+
+    DBGF_TRACE("StartCardTransaction...");
+    int cardResult = m_Card->StartCardTransaction();
+    DBGF_TRACE("StartCardTransaction returned %d", cardResult);
+    if (cardResult != CARD_SUCCESS)
+    {
+        ERROR_RETURN(TerminateExecution);
+    }
+
+    card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
+    if (validationRes != card::CARD_VALIDATION_OK)
+    {
+        DBGF_ERROR("Card Validation failed. Clear card");
+        cardResult = CARD_UNKNOWN;
+        clearCard();
+        ERROR_RETURN(TerminateExecution);
+    }
+
+//    m_Card->demoPinParams();
+//
+//    DBGF_TRACE("init ContinueCardTransaction");
+//    cardResult = m_Card->ContinueCardTransaction();
+//    DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
+//
+//    if (cardResult != CARD_SUCCESS)
+//    {
+//    	m_cancelled = true;//--HSHM--130917--
+//        ERROR_RETURN(TerminateExecution);
+//    }
+//
+//    generic::StatusVC statusMsg;
+//
+//    statusMsg.setStyle(generic::WAIT_STYLE);
+//    statusMsg.setTitle(params.name);
+//    statusMsg.setHeader("Please Wait");
+//    statusMsg.setMessage("Processing Now");
+//    statusMsg.executeAsMessage();
+//
+////    m_DataContainer->SetDataInt(TAG_CARD_RESULT, cardResult);
+////    DBGF_TRACE("TAG_CARD_RESULT %d", cardResult);
+//
+////    int ret = analyseEmvContact(cardResult);
+////    DBGF_TRACE("analyseCTResult ret %d", ret);
+//
+    return TerminateExecution;
+}
+int PresentCardViewController::continueEMVContactProcessing()
+{
+	m_Card->demoPinParams();
+
+	    DBGF_TRACE("init ContinueCardTransaction");
+	    int cardResult = m_Card->ContinueCardTransaction();
+	    DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
+
+	    if (cardResult != CARD_SUCCESS)
+	    {
+	    	m_cancelled = true;//--HSHM--130917--
+	        ERROR_RETURN(TerminateExecution);
+	    }
+
+	    generic::StatusVC statusMsg;
+
+	    statusMsg.setStyle(generic::WAIT_STYLE);
+	    statusMsg.setTitle(params.name);
+	    statusMsg.setHeader("Please Wait");
+	    statusMsg.setMessage("Processing Now");
+	    statusMsg.executeAsMessage();
+	    return cardResult;
+}
+int PresentCardViewController::completeEMVContactProcessing()
+{
+	int cardResult = m_Card->CompleteCardTransaction();
+	DBGF_TRACE("completeEMVContactProcessing returned %d", cardResult);
+
+	if (cardResult != CARD_SUCCESS)
+	{
+		m_cancelled = true;//--HSHM--130917--
+		ERROR_RETURN(cardResult);
+	}
+    return cardResult;
+}
+int PresentCardViewController::processEMVContactless()
+{
+    m_ChipRetryCount = 0;
+
+    DBGF_TRACE("StartCardTransaction...");
+    int cardResult = m_Card->StartCardTransaction();
+    DBGF_TRACE("StartCardTransaction %d", cardResult);
+    if (cardResult == CARD_SUCCESS)
+    {
+//        cardResult = card::CardValidator::ValidateCard(m_DataContainer, m_ValidationOptions);
+    }
+
+//    m_DataContainer->SetDataInt(TAG_CARD_RESULT, cardResult);
+//    DBGF_TRACE("TAG_CARD_RESULT %d", cardResult);
+
+    int ret = analyseEMVContactless(cardResult);
+    DBGF_TRACE("analyseEMVContactless ret %d", ret);
+
+    // the next api should be called after present card screen
+    if (cardResult != CARD_SUCCESS)
+        return ret;
+
+    m_Card->demoPinParams();
+
+    DBGF_TRACE("init ContinueCardTransaction");
+    cardResult = m_Card->ContinueCardTransaction();
+    DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
+
+    generic::StatusVC statusMsg;
+
+    statusMsg.setStyle(generic::WAIT_STYLE);
+    statusMsg.setTitle(params.name);
+    statusMsg.setHeader("Please Wait");
+    statusMsg.setMessage("Processing Now");
+    statusMsg.executeAsMessage();
+
+    return ret;
+}
+int PresentCardViewController::continueEMVContactlessProcessing()
+{
+
+}
+int PresentCardViewController::completeEMVContactlessProcessing()
+{
+
+}
+int PresentCardViewController::analyseEMVContactless(int cardResult)
+{
+    int ret = 0;
+    int result = TerminateExecution;
+    DBGF_TRACE("analyseEMVContactless [%d]", cardResult);
+    switch (cardResult)
+    {
+        case CARD_SUCCESS:
+            result = TerminateExecution;
+            break;
+
+        case CARD_DECLINED:
+            result = TerminateExecution;
+            break;
+
+        case CARD_CTLS_MSR_FALLBACK:
+        {
+
+            m_MonitorTechnologies = card::ICard::MSR | card::ICard::CONTACT;
+            m_ValidationOptions &= ~VALIDATE_SERVICE_CODE;
+            setPrompt(tr(UI_STR_INSERT_SWIPE_CARD));
+            clearCard();
+            ret = restartCardMonitor();
+            if (ret != 0)
+            {
+                ERROR_RETURN(TerminateExecution);
+            }
+
+            m_Fallback = true;
+            long txnInfo = 0L;
+//            m_DataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+//            txnInfo |= TXN_INFO_CARD_FALLBACK_CTLS;
+//            m_DataContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+
+            result = ContinueExecution;
+            break;
+        }
+        case CARD_USE_OTHER_CARD:
+            m_Card->CloseSession();
+//            m_DataContainer->SetDataInt(TAG_CARD_CTLS_RETAP, 1);
+            setPrompt(tr(UI_STR_PRESENT_ANOTHER_CARD));
+            m_Card->InitSession();
+            ret = restartCardMonitor();
+            if (ret != 0)
+            {
+                clearCard();
+                ERROR_RETURN(TerminateExecution);
+            }
+            result = ContinueExecution;
+            break;
+
+        case CARD_CTLS_RETAP:
+            //m_MonitorTechnologies = card::ICard::CTLS;
+            m_Card->CloseSession();
+//            m_DataContainer->SetDataInt(TAG_CARD_CTLS_RETAP, 1);
+            setPrompt(tr(UI_STR_PRESENT_ANOTHER_CARD));
+            m_Card->InitSession();
+
+            ret = restartCardMonitor();
+            if (ret != 0)
+            {
+                clearCard();
+                ERROR_RETURN(TerminateExecution);
+            }
+            result = ContinueExecution;
+            break;
+
+        case CARD_CT_FRAMEWORK_INIT_FAILED:
+        case CARD_INTERNAL_ERROR:
+        case CARD_BACKSPC_PRESSED:
+        case CARD_USER_ABORT:
+        case CARD_BAD_TRACK2:
+        case CARD_BAD_DATA:
+        case CARD_BAD_LUHN:
+        case CARD_EXPIRED:
+        case CARD_NOT_SUPPORTED:
+        default:
+            ERROR_RETURN(TerminateExecution);
+    }
+    return result;
+}
+
+int PresentCardViewController::analyseEmvContact(int cardResult)
+{
+    int ret = 0;
+    int result = TerminateExecution;
+    DBGF_TRACE("analyseEmvContact [%d]", cardResult);
+    switch (cardResult)
+    {
+        case CARD_SUCCESS:
+            result = TerminateExecution;
+            break;
+
+        case CARD_CHIP_NOT_INITIALIZED:
+                result = processTechFallback();
+                break;
+
+#ifndef NO_CONTACT                                              // temp fix to build VOS
+        case CARD_CHIP_MSR_FALLBACK:
+        {
+            clearCard();
+            if (!(m_FallbackOptions & SCHEME_FALLBACK))
+            {
+                ERROR_RETURN(TerminateExecution);
+            }
+            m_MonitorTechnologies = card::ICard::MSR;
+            m_ValidationOptions &= ~VALIDATE_SERVICE_CODE;
+            setPrompt(tr(UI_STR_REMOVE_AND_SWIPE));
+            PresentCardMonitor::RemoveCard();
+            setTechnologies(m_MonitorTechnologies);
+//            m_Card->GetCardContainer()->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
+//            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
+
+            m_Fallback = true;
+            long txnInfo = 0L;
+            //m_DataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+            m_Card->GetCardContainer()->GetDataLong(TAG_TXN_INFO, txnInfo);
+            txnInfo |= TXN_INFO_CARD_FALLBACK_CT;
+            //m_DataContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+            m_Card->GetCardContainer()->SetDataLong(TAG_TXN_INFO, txnInfo);
+
+            result = ContinueExecution;
+
+            scheduleShowView();
+            break;
+        }
+#endif
+
+        case CARD_CHIP_NO_APPLICATION:
+        case CARD_CT_FRAMEWORK_INIT_FAILED:
+        case CARD_INTERNAL_ERROR:
+        case CARD_BACKSPC_PRESSED:
+        case CARD_USER_ABORT:
+        case CARD_BAD_TRACK2:
+        case CARD_BAD_DATA:
+        case CARD_BAD_LUHN:
+        case CARD_EXPIRED:
+        case CARD_NOT_SUPPORTED:
+        default:
+            ERROR_RETURN(TerminateExecution);
+    }
+    return result;
+}
+
+int PresentCardViewController::processTechFallback()
+{
+    int result = TerminateExecution;
+    int ret = 0;
+
+    if ((m_ChipRetryCount < m_ChipMaxRetry))
+    {
+#ifndef NO_CONTACT                                              // temp fix to build VOS
+        m_ChipRetryCount += 1;
+        clearCard();
+        m_MonitorTechnologies = card::ICard::CONTACT;
+        setPrompt(tr(UI_STR_REMOVE_AND_INSERT));
+        PresentCardMonitor::RemoveCard();
+        setTechnologies(m_MonitorTechnologies);
+        //m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
+//        m_Card->GetCardContainer()->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
+        m_RetryChip = true;
+        result = ContinueExecution;
+
+        scheduleShowView();
+#endif
+    }
+    else if (m_FallbackOptions & TECHNICAL_FALLBACK)
+    {
+        clearCard();
+        m_MonitorTechnologies = card::ICard::MSR;
+        m_ValidationOptions &= ~VALIDATE_SERVICE_CODE;
+        setPrompt(tr(UI_STR_REMOVE_AND_SWIPE));
+        PresentCardMonitor::RemoveCard();
+        setTechnologies(m_MonitorTechnologies);
+//        m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
+//        m_Card->GetCardContainer()->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
+
+        m_Fallback = true;
+        long txnInfo = 0L;
+//        m_DataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+        m_Card->GetCardContainer()->GetDataLong(TAG_TXN_INFO, txnInfo);
+        txnInfo |= TXN_INFO_CARD_FALLBACK_CT;
+//        m_DataContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+        m_Card->GetCardContainer()->SetDataLong(TAG_TXN_INFO, txnInfo);
+
+        result = ContinueExecution;
+
+        scheduleShowView();
+    }
+    else
+    {
+        ERROR_RETURN(TerminateExecution);
+    }
+
+    return result;
+}
+
+void PresentCardViewController::setTechnologies(int techs)
+{
+    BaseView * view = getView(PresentCardViewId);
+    if (typeid(*view) != typeid(PresentCardView))
+    {
+        DBGF_TRACE("Conversion failed");
+        return;
+    }
+
+    PresentCardView *presentCardView = dynamic_cast<PresentCardView *> (view);
+    presentCardView->setSwipeVisibility(false);
+    presentCardView->setInsertVisibility(false);
+    presentCardView->setTapVisibility(false);
+
+    if (techs & card::ICard::MSR)
+    {
+        presentCardView->setSwipeVisibility(true);
+    }
+
+    if (techs & card::ICard::CONTACT)
+    {
+        presentCardView->setInsertVisibility(true);
+    }
+
+    if (techs & card::ICard::CTLS)
+    {
+        presentCardView->setTapVisibility(true);
+    }
+}
+
+void PresentCardViewController::setPrompt(const std::string & header)
+{
+    BaseView * view = getView(PresentCardViewId);
+    if (typeid(*view) != typeid(PresentCardView))
+    {
+        DBGF_TRACE("Conversion failed");
+        return;
+    }
+
+    PresentCardView *presentCardView = dynamic_cast<PresentCardView *> (view);
+    presentCardView->setHeader(header);
+}
+
+void PresentCardViewController::clearCard()
+{
+    if (m_Card != NULL)
+    {
+        m_Card->CloseSession();
+        delete m_Card;
+    }
+    m_Card = NULL;
+}
+
+int PresentCardViewController::restartCardMonitor()
+{
+    int ret = 0;
+    ret = PresentCardMonitor::Start(m_MonitorTechnologies, m_TimeOut);
+    if (ret != 0)
+    {
+        ERROR_RETURN(CARD_INTERNAL_ERROR);
+    }
+    setTechnologies(m_MonitorTechnologies);
+    scheduleShowView();
+//    m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
+    return CARD_SUCCESS;
+}
+
+void PresentCardViewController::populate(vfiafc::TransactionParams &params)
+{
+    if (m_Card == NULL)
+    {
+        DBGF_TRACE("Card is not defined");
+        return;
+    }
+
+    transaction::GenericDataContainer *dataContainer = m_Card->GetCardContainer();
+    if (dataContainer == NULL)
+    {
+        DBGF_TRACE("Card's data container is not defined");
+        return;
+    }
+
+    params.accountType = common::DEFAULT;
+    params.cardType = common::CREDIT_CARD;
+    params.cardEntryMode = m_Card->getCardKind();
+    dataContainer->GetDataString(TAG_CARD_PAN, params.cardPAN);
+    DBGF_TRACE("PAN %s", params.cardPAN.c_str());
+    dataContainer->GetDataString(TAG_CARD_EXPIRY_DATE, params.cardExpiryDate);
+    DBGF_TRACE("Exp Date %s", params.cardExpiryDate.c_str());
+    params.cardCVV = "";
+    params.cvvBypassReason = card::ICard::CVV_REASON_UNDEFINED;
+    params.manualEntryType = card::ICard::UNSPECIFY;
+}
+int PresentCardViewController::continueCardProcessing()
+{
+
+	 if (m_Card == NULL)
+	    {
+	        DBGF_TRACE("Card is not defined");
+
+	        ERROR_RETURN(CARD_UNKNOWN);
+	    }
+
+	 switch(m_Card->getCardKind())
+	 {
+
+	 case card::ICard::MANUAL:
+		 break;
+	 case card::ICard::MSR:
+		 return continueMSRProcessing();
+	 case card::ICard::CONTACT:
+		 return continueEMVContactProcessing();
+	 case card::ICard::CTLS:
+		 return continueEMVContactlessProcessing();
+	 case card::ICard::POS_MSR:
+	 case card::ICard::POS_MANUAL:
+	 case card::ICard::CARD_TECH_UNDEFINED:
+		 break;
+	 }
+
+    ERROR_RETURN(CARD_UNKNOWN);
+}
+int PresentCardViewController::completeCardProcessing()
+{//--HSHM--
+	 if (m_Card == NULL)
+	    {
+	        DBGF_TRACE("Card is not defined");
+
+	        ERROR_RETURN(CARD_UNKNOWN);
+	    }
+
+	 switch(m_Card->getCardKind())
+		 {
+
+		 case card::ICard::MANUAL:
+			 break;
+		 case card::ICard::MSR:
+			 return completeMSRProcessing();
+		 case card::ICard::CONTACT:
+			 return completeEMVContactProcessing();
+		 case card::ICard::CTLS:
+			 return completeEMVContactlessProcessing();
+		 case card::ICard::POS_MSR:
+		 case card::ICard::POS_MANUAL:
+		 case card::ICard::CARD_TECH_UNDEFINED:
+			 break;
+		 }
+     ERROR_RETURN(CARD_UNKNOWN);
+}

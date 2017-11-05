@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <table style="width: 100%; height: 100%;"
+            border="0"
+            cellpadding="0"
+            cellspacing="0">
+            <tr>
+                <td align="center" 
+                    valign="middle"
+                    class="header_title"><?var header_title ?></td>
+            </tr>
+            <tr>
+                <td valign="top" align="center">
+                    <h1 class="h1_b" style="padding: 2px 0px 2px 0px;"><?var body_header ?></h1>
+                    <div style="padding-left: 1px; font-size: 0px; line-height: 0px;">
+
+                        <div class="scroll_list" name="scroll_list"> 
+                            <?foreach image_value_items ||
+                                (div class="scroll_item")
+                                    (table cellpadding="0" 
+                                       cellspacing="0" 
+                                       border="0"
+                                       style="width: 100%; height: 100%;")
+                                        (tr)
+                                            (td class="scroll_item_left" height="26px" valign="top")
+                                                (img src="Images/[img_title].png"/)
+                                            (/td)
+                                            (td class="scroll_item_right" valign="top")
+                                                (div)[right_text](/div)
+                                            (/td)
+                                        (/tr)
+                                    (/table)
+                                (/div)
+                            | ?>
+                        </div>
+
+                    </div>
+                </td>
+            </tr>
+        </table>
+                       
+        <!--Hidden Buttons-->
+        <!-- Cancel -->
+        <button style="visibility: hidden;" accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>"></button>
+
+        <!-- Positive -->
+        <button style="visibility: hidden;" accesskey="&#13;" action="return <?var bttn_positive_retcode ?>"></button>
+
+        <!-- Up -->
+        <button style="visibility: hidden;" accesskey="&#136;" action="call scroll_list.up(28px)"></button>
+
+        <!-- Down -->
+        <button style="visibility: hidden;" accesskey="&#134;" action="call scroll_list.down(28px)"></button>
+        
+    </body>
+</html>

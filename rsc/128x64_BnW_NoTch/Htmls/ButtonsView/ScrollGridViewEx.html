@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <table style="width: 100%; height: 100%;"
+            border="0"
+            cellpadding="0"
+            cellspacing="0">
+            <tr>
+                <td align="center" 
+                    valign="middle"
+                    class="header_title"><?var header_title ?></td>
+            </tr>
+            <tr>
+                <td valign="top" align="left">
+                    <h1 class="h1_b" style="padding: 2px 0px 0px 0px;"></h1>
+                    <!--BUTTONS-->
+                    <div style="padding-left: 2px;">
+                        <?foreach key_value_items ||
+                            (button class="bttn_desc")
+                                (table cellpadding="0" cellspacing="0" border="0" class="top_desc" accesskey="[num_key]" action="return [retcode]")
+                                    (tr)
+                                        (td class="search_text")(div)[search_text](/div)(/td)
+                                        (td class="search_num")[num_key](/td)
+                                    (/tr)
+                                (/table)
+                                (table cellpadding="0" cellspacing="0" border="0" class="bottom_desc")
+                                    (tr)
+                                        (td class="text_left" valign="top")(div style="padding-top: 3px;")[left_text_1](/div)(/td)
+                                        (td class="text_right" valign="top" align="right")(div style="padding-top: 3px;")[right_text_1](/div)(/td)
+                                    (/tr)
+                                    (tr)
+                                        (td class="text_left" valign="top")(div style="padding-bottom: 1px;")[left_text_2](/div)(/td)
+                                        (td class="text_right" valign="top" align="right")(div style="padding-bottom: 1px;")[right_text_2](/div)(/td)
+                                    (/tr)
+                                (/table)
+                            (/button)
+                        |?>
+                    </div>
+                </td>
+            </tr>
+        </table>
+        
+        <!--Hidden Buttons-->
+        <!-- Cancel -->
+        <button style="visibility: hidden;" accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>"></button>
+
+        <!-- Up -->
+        <button style="visibility: hidden;" accesskey="&#134;" action="return <?var bttn_up_retcode ?>"></button>
+
+        <!-- Down -->
+        <button style="visibility: hidden;" accesskey="&#136;" action="return <?var bttn_down_retcode ?>"></button>
+        
+    </body>
+</html>

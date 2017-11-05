@@ -1,0 +1,671 @@
+body {/*background-color: #eeece8;*/
+    background-color: #000;}
+/*==============================================================================
+    MAIN LAYERS
+==============================================================================*/
+table.table_wrapper {width: 100%;
+    height: 220px;
+    background-color: #f5f4f2;}
+.footer {background-color: #5d5c5d;}
+
+.display_none {height: 0px;
+    font-size: 0px;
+    line-height: 0px;
+    overflow: hidden;}
+
+/*==============================================================================
+    TEXT
+==============================================================================*/
+.body_text {padding: 10px 10px 0px 10px;
+    overflow: hidden;}
+div.h1 {font-size: 20px;
+    line-height: 14px;
+    text-align: center;
+    padding-bottom: 0px;
+    padding-top: 1px;
+    color: #444344;
+    font-weight: bold;}
+div.h4 {font-size: 13px;
+    line-height: 9px;
+    text-align: center;
+    padding-bottom: 0px;
+    color: #444344;}
+div.h3 {color: #fff;
+    font-size: 17px;
+    font-weight: bold;
+    line-height:15px;
+    padding-top: 8px;
+    text-align: center;}
+
+/*==============================================================================
+    HEADER
+==============================================================================*/
+.header {width: 320px;
+    height: 30px;
+    padding: 0px 10px;
+    border: 0px;}
+div.header {padding: 0px;}
+.header {background-image: linear-gradient(to bottom, #009fe3 0%,#009fe3 28px,#006c9a 28px,#006c9a 100%);}
+.header:active {background-image: linear-gradient(to bottom, #006c9a 0%,#006c9a 28px,#006c9a 28px,#006c9a 100%);}
+
+/*==============================================================================
+    SETTINGS
+==============================================================================*/
+div.settings_bttn {background-image: url('Images/transaction_gray.png');
+    background-repeat: no-repeat; 
+    width:19px;
+    height:5px;
+    vertical-align: top;
+    text-align: center;
+    margin-top: 1px;
+    margin-left: auto;
+    margin-right: auto;}
+button.config_bttn:active  div.settings_bttn {background-image: url('Images/transaction_gray_active.png');}
+
+/*==============================================================================
+    LOGO
+==============================================================================*/
+div.client_logo_idle {background-image: url('Images/client_logo.png');
+    width:82px;
+    height: 16px;
+    margin-top: 7px;
+    margin-left: auto;
+    margin-right: auto;}
+.header:active div.client_logo_idle {background-image: url('Images/client_logo_active.png');}
+
+/*==============================================================================
+    ACTION BUTTONS
+==============================================================================*/
+button.action_bttn {height: 30px;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 2px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+    margin-top: 5px;}
+
+div.circle_action_bttn {width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    margin-top: 0px;
+    color: #fff;
+    text-align: center;}
+
+div.text_action_bttn {color: #fff;
+    font-size: 19px;
+    text-align: center;
+    padding-top: 0px;
+    font-weight: bold;
+    margin-left: 20px;}
+
+button.quarter_action_bttn {width: 45px;}
+
+/*==============================================================================
+    NEGATIVE ACTION BUTTON
+==============================================================================*/
+.negative_bttn_wrapper button {margin-right: 55px;}
+button.negative_bttn {background-color: #DD1500;
+    border-bottom:2px solid #BD1903;}
+button.negative_bttn:active {background-color: #BD1903;
+    border-bottom:2px solid #BD1903;}
+
+div.negative_circle {background-color: #BD1903;
+    font-size: 19px;
+    line-height: 19px;
+    text-align: center;
+    margin-right: 12px;}
+button.negative_bttn:active div.negative_circle {background-color: #DD1500;}
+
+/*==============================================================================
+    POSITIVE ACTION BUTTON
+==============================================================================*/
+button.positive_bttn {background-color: #6BE03F;
+    border-bottom:2px solid #4DC92B;}
+button.positive_bttn:active {background-color: #4DC92B;
+    border-bottom:2px solid #4DC92B;}
+
+div.positive_circle {background-color: #4DC92B;
+    font-size: 20px;
+    line-height: 19px;
+    font-weight: bold;
+    text-align: center;
+    margin-right: 12px;}
+button.positive_bttn:active div.positive_circle {background-color: #6BE03F;}
+
+/*==============================================================================
+    SELECT ACTION BUTTON
+==============================================================================*/
+button.select_bttn {background-color: #dbdad8;
+    border-top: 0;
+    border-right: 0;
+    border-left: 0;
+    border-bottom: 2px solid #989898;}
+div.select_text {color: #acabaa;
+    font-size: 16px;
+    text-align: center;
+    padding-top: 0px;
+    font-weight: bold;}
+button.select_bttn:active {background-color: #989898;}
+button.select_bttn:active div.select_text {color: #fff;}
+
+/*==============================================================================
+    CONFIGURATION/SETTINGS ACTION BUTTON
+==============================================================================*/
+button.config_bttn {background-color: #dbdad8;
+    border-top: 0;
+    border-right: 0;
+    border-left: 0;
+    border-bottom: 2px solid #989898;}
+button.config_bttn:active {background-color: #989898;}
+
+/*==============================================================================
+    UP ACTION BUTTON
+==============================================================================*/
+button.scroll_bttn {background-color: #dbdad8;
+    border-top: 0;
+    border-right: 0;
+    border-left: 0;
+    border-bottom: 2px solid #989898;}
+
+button.up_bttn {}
+
+div.up_arrow {background-image: url('Images/arrow_up.png');
+    width: 18px;
+    height: 12px;
+    margin-left: 14px;}
+button.up_bttn:active div.up_arrow {background-image: url('Images/arrow_up_active.png');}
+
+div.down_arrow {background-image: url('Images/arrow_down.png');
+    width:18px;
+    height: 12px;
+    margin-left: 14px;}
+button.down_bttn:active div.down_arrow {background-image: url('Images/arrow_down_active.png');}
+
+button.scroll_bttn:active {background-color: #989898;}
+button.scroll_bttn:disabled {background-color: #5d5c5d;
+    border-color: #5d5c5d;}
+button.scroll_bttn:disabled div.up_arrow,
+button.scroll_bttn:disabled div.down_arrow,
+button.scroll_bttn:disabled div.back_arrow {background-image: linear-gradient(to bottom, #5d5c5d 0%,#5d5c5d 28px,#5d5c5d 28px,#5d5c5d 100%);}
+
+/*==============================================================================
+    BACK BUTTON
+==============================================================================*/
+div.back_arrow {background-image: url('Images/arrow_left.png');
+    height: 18px;
+    width: 12px;
+    margin-left: 15px;
+    margin-top: 2px;}
+div.back_arrow:active {background-image: url('Images/arrow_left_active.png');}
+
+/*==============================================================================
+    BIG INPUT WITHOUT CLEAR BUTTON
+==============================================================================*/
+input.big_input {border-top: 0;
+    border-right: 0;
+    border-bottom: 2px solid #dbd9d6;
+    border-left: 0;
+    background-color: #ffffff;
+    border-radius: 8px;
+    height: 60px;
+    width: 300px;
+    padding: 8px 10px 2px 10px;
+    text-align: center;
+    vertical-align: middle;
+    color: #444344;}
+input.big_input:focus {}
+
+/*==============================================================================
+    FILTER INPUT WITH CANCEL AND CLEAR BUTTONS
+==============================================================================*/
+.filter_wrapper {height: 25px;
+    width: 300px;
+    padding: 5px 10px;
+    background-color: #5D5C5D;}
+
+button.filter_cancel_bttn {background-color: #da1a17;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 2px solid #bb1c14;
+    border-bottom-left-radius: 8px;
+    border-top-left-radius: 8px;
+    height: 25px;
+    width: 30px;}
+div.filter_cirlce {width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background-color: #bb1c14;
+    color: #ffffff;
+    padding: 0px;
+    margin: 0px 0px 0px 0px;
+    font-size: 17px;
+    line-height: 17px;
+    text-align: center;}
+button.filter_cancel_bttn:active {background-color: #bb1c14;}
+button.filter_cancel_bttn:active div.filter_cirlce {background-color: #da1a17;
+    color: #ffffff;}
+
+input.filter_input {height: 25px;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 2px solid #dbd9d6;
+    background-color: #ffffff;
+    color: #5d5c5d;
+    width: 240px;
+    padding: 5px;
+    text-align: right;
+    color: #444344;
+    font-size: 14px;
+    font-family: Lato;}
+input.regular_input {width: 270px;
+    height: 30px;
+    border-bottom-left-radius: 8px;
+    border-top-left-radius: 8px;}
+
+button.filter_clear_bttn {background-color: #ffcc00;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 2px solid #fab726;
+    border-bottom-right-radius: 8px;
+    border-top-right-radius: 8px;
+    height: 30px;
+    width: 30px;}
+div.filter_arrow {background-image: url('Images/filter_arrow.png');
+    height: 18px;
+    width: 12px;
+    margin-top: 1px;
+    margin-left: 8px;}
+button.filter_clear_bttn:active {background-color: #fab726;}
+button.filter_clear_bttn:active div.filter_arrow { background-image: url('Images/filter_arrow_active.png');}
+
+button.filter_bttn {border-top: 0;
+    border-bottom: 0;
+    border-left: 1px solid #5D5C5D;
+    border-right: 1px solid #5D5C5D;
+    height: 30px;
+    width: 211px;
+    text-align: center;
+    vertical-align: middle;
+    background-color: transparent;
+    border-radius: 8px;
+    color: #aeadab;
+    font-family: Lato;
+    font-size: 18px;}
+
+td.filter_circle_wrapper {border: 0px solid #ff0000;
+    background-image: linear-gradient(to bottom, #ffffff 0%,#ffffff 27px,#ebeae8 27px,#ebeae8 100%);
+    height: 30px;
+    border-bottom-right-radius: 8px;
+    border-top-right-radius: 8px;}
+div.filter_bttn_div_circle {width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background-color: #ebeae8;
+    color: #aeadab;
+    font-size: 13px;
+    line-height: 16px;
+    font-family: Lato;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0px;
+    margin: 1px 5px 0px 0px;}
+
+td.filter_text_wrapper {background-image: linear-gradient(to bottom, #ffffff 0%,#ffffff 27px,#ebeae8 27px,#ebeae8 100%);}
+div.filter_bttn_div_text {padding-left: 10px;
+    color: #999896;
+    font-size: 15px;
+    font-family: Lato;
+    vertical-align: middle;
+    text-align: left;}
+
+td.filter_bttn_icon_wrapper {width: 30px;
+    border: 0px solid #ff0000;
+    background-image: linear-gradient(to bottom, #dbdad8 0%,#dbdad8 27px,#aeadab 27px,#aeadab 100%);
+    height: 30px;
+    border-bottom-left-radius: 8px;
+    border-top-left-radius: 8px;}
+div.filter_bttn_icon {background-image: url('Images/search.png');
+    height: 17px;
+    width: 17px;}
+
+button.filter_bttn:active {background-color: transparent;}
+button.filter_bttn:active td.filter_bttn_icon_wrapper {background-image: linear-gradient(to bottom, #aeadab 0%,#aeadab 27px,#aeadab 27px,#aeadab 100%);}
+button.filter_bttn:active div.filter_bttn_icon {background-image: url('Images/search_active.png');}
+button.filter_bttn:active td.filter_circle_wrapper {background-image: linear-gradient(to bottom, #ebeae8 0%,#ebeae8 27px,#ebeae8 27px,#ebeae8 100%);}
+button.filter_bttn:active div.filter_bttn_div_circle {background-color: #aeadab;
+    color: #ebeae8;}
+button.filter_bttn:active td.filter_text_wrapper {background-image: linear-gradient(to bottom, #ebeae8 0%,#ebeae8 27px,#ebeae8 27px,#ebeae8 100%);}
+
+/*==============================================================================
+    LONG BUTTON
+==============================================================================*/
+button.long_bttn {border-top: 0px;
+    border-left: 0px;
+    border-right: 0px;
+    border-bottom: 2px solid #006c9a;
+    height: 38px;
+    width: 145px;
+    text-align: center;
+    vertical-align: middle;
+    background-color: #009fe3;
+    border-radius: 8px;
+    font-size: 12px;
+    padding: 5px 5px 5px 5px;
+    margin-top: 10px;
+    margin-bottom: 0px;
+    margin-left: 4px;
+    margin-right: 3px;}
+button.long_bttn.first_fltr_bttn {background-color: #6ce03f;
+    border-color: #4dc92b;}
+
+div.long_bttn_circle {width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background-color: #006c9a;
+    color: #fff;
+    font-size: 13px;
+    line-height: 18px;
+    font-family: Lato;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0px;
+    margin: 0px 0px 0px 0px;
+    font-weight: bold;}
+
+div.long_bttn_square {width: 30px;
+    height: 15px;
+    border-radius: 4px;
+    background-color: #f5f4f2;
+    color: #444243;
+    font-size: 11px;
+    line-height: 14px;
+    font-family: Lato;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0px 0px 0px 0px;
+    margin: 1px 0px 0px 0px;
+    font-weight: bold;}
+
+div.long_bttn_text {color: #ffffff;
+    font-size: 13px;
+    line-height: 11px;
+    text-align: left;
+    padding-top: 2px;
+    padding-left: 0px;}
+
+button.long_bttn:active {background-color: #006c9a;
+    border-color: #006c9a;}
+button.long_bttn.first_fltr_bttn:active {background-color: #4dc92b;
+    border-color: #4dc92b;}
+
+button.long_bttn:active div.long_bttn_circle {background-color: #009fe3;
+    color: #fff;}
+button.long_bttn:active div.long_bttn_square {}
+button.long_bttn:active div.long_bttn_text{color: #009fe3;}
+button.long_bttn.first_fltr_bttn:active div.long_bttn_text{color: #6ce03f;}
+
+button.img_bttn {margin-top: 0px;
+    margin-bottom: 20px;
+    width: 300px;
+    height: 65px;}
+button.lmt_bttn {margin-top: 0px;
+    margin-bottom: 10px;}
+
+button.key_val_bttn {border: 0;
+    padding: 0;
+    height: 25px;
+    width: 300px;}
+td.key_val_left {border-bottom: 2px solid #006c9a;
+    background-color: #009fe3;
+    border-bottom-left-radius: 8px;
+    border-top-left-radius: 8px;
+    width: 150px;}
+td.key_val_left div {padding-left: 6px;}
+td.key_val_middle {border-bottom: 2px solid #dbd9d6;
+    background-color: #ffffff;}
+td.key_val_middle div {color: #444344;
+    padding-left: 5px;}
+td.key_val_right {border-bottom: 2px solid #dbd9d6;
+    color: #a60c34;
+    background-color: #ffffff;
+    border-bottom-right-radius: 8px;
+    border-top-right-radius: 8px;}
+td.key_val_right div {margin-right: 5px;
+    background-color: #dbd9d6;
+    color: #989898;}
+button.key_val_bttn div.long_bttn_circle {height: 18px;
+    width: 18px;
+    vertical-align: top;
+    line-height: 16px;}
+
+button.key_val_bttn:active td.key_val_left {background-color: #006c9a;}
+button.key_val_bttn:active td.key_val_left div {color: #009fe3;}
+button.key_val_bttn:active td.key_val_middle {background-color: #dbd9d6;}
+button.key_val_bttn:active td.key_val_middle div {color: #444344;}
+button.key_val_bttn:active td.key_val_right {background-color: #dbd9d6;}
+button.key_val_bttn:active td.key_val_right div {background-color: #fff;
+    color: #989898;}
+button.key_val_bttn:disabled td.key_val_right div {background-color: #fff;
+    color: #fff;}
+
+button.flat_bttn {width: 300px;
+    height: 25px;
+    padding: 3px 5px;}
+button.flat_bttn div.long_bttn_circle {height: 18px;
+    width: 18px;
+    vertical-align: top;
+    line-height: 16px;}
+
+/*==============================================================================
+    TWO COLUMN LIST
+==============================================================================*/
+div.two_col_list {background-image: linear-gradient(to right, #015477 0%,#015477 150px,#dbd9d6 150px,#dbd9d6 100%);
+    overflow: hidden;
+    width: 300px;
+    border-radius: 8px;
+    padding-bottom: 1px;}
+table.two_col_list {overflow: hidden;
+    width: 100%;
+    border-radius: 8px;
+    background-image: linear-gradient(to right, #006c9a 0%,#006c9a 150px,#ffffff 150px,#ffffff 100%);}
+table.two_col_list div {padding-left: 10px;
+    padding-right: 10px;
+    font-size: 13px;
+    line-height: 13px;}
+
+td.two_col_list_left {height:26px;
+    border-bottom: 1px solid #006c9a;
+    background-color: #009fe3;
+    width: 150px;
+    color: #fff;
+    font-weight: bold;
+    overflow: hidden;}
+td.two_col_list_right {border-bottom: 1px solid #dbd9d6;
+    color: #444344;
+    overflow: hidden;}
+td.two_col_list_right div {line-height: 13px;}
+
+/*==============================================================================
+    TWO COLUMN LIST FOR 5 rows with text and TEXT in the top of page
+==============================================================================*/
+div.two_col_w_text {}
+div.two_col_w_text td.two_col_list_left {height: 26px;}
+
+/*==============================================================================
+    TWO COLUMN LIST FOR 2 rows with text and input in page
+==============================================================================*/
+div.ext_msg {}
+div.ext_msg td.two_col_list_left {height: 26px;}
+
+/*==============================================================================
+    TWO COLUMN LIST FOR 6 rows, in right side can be a lot of text
+==============================================================================*/
+div.two_col_list_sm{}
+div.two_col_list_sm td.two_col_list_right div {line-height: 14px;
+    font-size: 14px;}
+
+/*==============================================================================
+    TWO COLUMN LIST FOR 6 rows per page
+==============================================================================*/
+div.two_col_full_list {}
+div.two_col_full_list td.two_col_list_left {height: 26px;}
+
+/*==============================================================================
+    TWO COLUMN LIST FOR 3 rows with text and TEXT in the top of page and button/buttons in the bottom
+==============================================================================*/
+div.two_col_img_list {background-image: linear-gradient(to right, #006c9a 0%,#006c9a 40px,#dbd9d6 40px,#dbd9d6 100%);}
+div.two_col_img_list table {background-image: linear-gradient(to right, #006c9a 0%,#006c9a 40px,#ffffff 40px,#ffffff 100%);}
+div.two_col_img_list td.two_col_list_left {width: 40px;
+    height: 34px;}
+div.two_col_img_list table div {line-height: 12px;
+    font-size: 12px;
+    padding: 5px 10px 5px 10px;}
+
+/*==============================================================================
+    ALERT
+==============================================================================*/
+div.alert_wrapper {height: 108px;
+    background-color: #fff;
+    width: 280px;
+    margin: 10px 10px 0px 10px;
+    border-radius: 8px;
+    padding: 10px;
+    border-bottom: 2px solid #dbd9d6;
+    overflow: hidden;}
+div.password_alert_wrapper {height: 68px;}
+div.alert_wrapper.about_wrapper {padding: 0px;
+    height: 128px;
+    width: 300px;}
+div.section_body {margin:5px 5px 10px 5px;
+    font-size: 12px;
+    line-height: 13px;
+    padding: 0px;
+    color: #444344;}
+
+/*==============================================================================
+    Splash and screensaver
+==============================================================================*/
+.splash_saver {width: 320px;
+    height: 240px;
+    overflow: hidden;
+    background-color: #009fe3;}
+
+.progress_wrapper {height: 30px;}
+.progress_wrapper div.h4 {text-align: left;
+    margin-left: 30px;
+    width: 260px;
+    color: #fff;}
+div.solid_progress { height: 5px;
+    overflow: hidden;
+    background-color: #fff;
+    width: 260px;}
+div.solid_progress_div {height: 5px;
+    background-color: #006c9a;}
+
+/*==============================================================================
+    PRESENT CARD
+==============================================================================*/
+div.ctls_disabled {height: 0px; overflow: hidden; font-size: 0px; line-height: 0px; padding: 0px; margin: 0px;}
+.present_card_alert {height:130px; 
+    border-radius: 8px;
+    border-top: 0px solid #dbd9d6;
+    border-right: 0px solid #dbd9d6;
+    border-bottom: 2px solid #dbd9d6;
+    border-left: 0px solid #dbd9d6;
+    background-color: #ffffff;
+    width: 300px;}
+.ctls_card_table_ {width: 100%;}
+.ctls_card_table_disabled {width: 160px;}
+
+/*==============================================================================
+    LEDS
+==============================================================================*/
+table.leds { background-color: #eeece8;}
+div.led {width: 10px; height: 20px; border: 2px solid #cccccc;
+    background-color: #7f7f7f;
+    margin-top: 5px;}
+div.led_on {background-color: #4DC92B;}
+
+
+/*==============================================================================
+    PROGRESS BAR
+==============================================================================*/
+div.progress_bar { height: 30px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #ffffff;
+    width: 298px;
+    margin-bottom: 5px;
+    margin-top: 5px;}
+table.progress_bar {border-radius: 8px;
+    height: 30px;
+    width:298px;}
+div.progress_bar_div_full {background-color: #009fe3;
+    height: 28px;
+    border-bottom: 2px solid #006c9a;
+    width: 28px;
+    margin-right: 2px;}
+div.progress_bar_div_empty {background-color: #e4e4e3;
+    border-bottom: 2px solid #bbbbbb;
+    height: 28px;
+    width: 28px;
+    margin-right: 2px;}
+
+/*==============================================================================
+    STATUS BAR
+==============================================================================*/
+.status_wrapper {width: 320px;
+    height: 20px;
+    background-color: #434343;
+    overflow: hidden;}
+div.status_date_time,
+span.status_date_time,
+td.bettery_percent{color: #b6b6b6;
+    font-size: 12px;
+    line-height: 18px;
+    font-family: Lato;
+    font-weight: normal;}
+span.small_time {font-size: 9px;}
+div.img {padding-top: 5px;}
+
+/*==============================================================================
+    Button with two lines of description
+==============================================================================*/
+button.bttn_descr {border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 2px solid #dbd9d6;
+    margin-top: 10px;
+    margin-bottom: 0px;
+    margin-left: 4px;
+    margin-right: 4px;
+    width: 145px;
+    height: 60px;
+    background-image: linear-gradient(to bottom, #009fe3 0%,#009fe3 23px,#006c9a 23px,#006c9a 25px, #ffffff 25px, #ffffff 100%);
+    border-radius: 8px;
+    vertical-align: top;}
+button.bttn_descr:active {background-image: linear-gradient(to bottom, #006c9a 0%,#006c9a 23px,#006c9a 23px,#006c9a 25px, #ffffff 25px, #ffffff 100%);}
+div.desc_header {font-size: 13px;
+    height: 26px;
+    color: #ffffff;
+    line-height: 20px;
+    padding: 0px 5px;
+    text-align: left;}
+div.desc_body {font-size: 11px;
+    color: #444344;
+    text-align: left;
+    line-height: 13px;
+    padding: 0px 0px;}
+button.bttn_descr div.long_bttn_circle {margin-top: 3px;
+    margin-right: 5px;
+    width: 18px;
+    height: 18px;
+    line-height: 16px;
+    font-size: 11px;
+    border-radius: 9px;}
+button.bttn_descr div.long_bttn_circle:active {background-color: #009fe3;
+    color: #006c9a;}

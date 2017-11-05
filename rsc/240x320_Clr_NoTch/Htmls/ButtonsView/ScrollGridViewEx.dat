@@ -1,0 +1,6 @@
+[value]
+img_path=../../
+bttn_prev_page_enability=enabled
+bttn_next_page_enability=enabled
+header_title=Header Title
+bttn_desc_items=(<({"search_text": "Body Header", "num_key": "1", "left_text_1": "label", "right_text_1": "Data", "left_text_2": "Label", "right_text_2": "Data"}, {"search_text": "Body Header", "num_key": "2", "left_text_1": "label", "right_text_1": "Data", "left_text_2": "Label", "right_text_2": "Data"}, {"search_text": "Body Header", "num_key": "3", "left_text_1": "label", "right_text_1": "Data", "left_text_2": "Label", "right_text_2": "Data"})>)

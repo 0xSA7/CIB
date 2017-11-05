@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+    <body>        
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <!--CONTENT-->
+        <div class="content" style="height: 245px;">
+            
+            <div class="alert">
+                <center style="padding-top: 32px; padding-bottom: 11px;">
+                    <img src="<?var img_path?>Images/<?var image_name?>" height="90px" alt="" />
+                </center>
+                <div class="body_header"><?var body_header ?></div>
+                <div class="body_message"><?var body_message ?></div>
+            </div>
+            
+        </div>
+        
+        <!--HELPERS-->
+        <div class="helpers"></div>
+        
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

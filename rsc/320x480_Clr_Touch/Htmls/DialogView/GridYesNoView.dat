@@ -1,0 +1,7 @@
+[value]
+disabled_back_bttn=disabled
+header_title=Header Title
+body_header=Body Header
+key_value_items=(<({"left_text": "Left Text", "right_text": "Right Text"}, {"left_text": "Left Text", "right_text": "Right Text"}, {"left_text": "Left Text", "right_text": "Right Text"}, {"left_text": "Left Text", "right_text": "Right Text"} )>)
+bttn_positive=TEXT
+bttn_negative=TEXT

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+    <body>        
+        
+        <!--HEADER-->
+        <button class="header" style="height: 87px;" accesskey="&#138;" action="return <?var bttn_dots_retcode ?>">
+            <table cellpadding="0" cellspacing="0" border="0" style="width: 100%; height: 100%;">
+                <tr>
+                    <td valign="top"><div style="margin-top: 25px;"><img src="<?var img_path?>Images/company_logo_full.png" /></div></td>
+                </tr>
+                <tr>
+                    <td valign="bottom"><div class="dots"></div></td>
+                </tr>
+            </table>
+        </button>
+        
+        <!--CONTENT-->
+        <div class="content" style="height: 125px;">
+            
+            <table cellpadding="0" cellspacing="0" 
+                border="0"
+                class="body_text_wrapper">
+                <tr>
+                    <td>
+                        <div class="body_header"><?var body_header ?></div>
+                        <div class="body_message"><?var body_message ?></div>
+                    </td>
+                </tr>
+            </table>
+            
+            <!--INPUT-->
+            <input type="<?var input_type ?>" 
+                name="<?var input_name ?>"
+                size="<?var input_size ?>" 
+                maxlength="<?var input_maxlength ?>"
+                allowed_chars="<?var input_allowed_chars ?>"
+                precision="<?var input_precision ?>"
+                mask="<?var input_mask ?>" 
+                autosize
+                nocaret
+                class="input"
+                placeholder="<?var input_placeholder ?>"
+                action="return <?var input_retcode ?>"
+                value="<?var input_value ?>"
+                prefix="<?var input_prefix ?>" />
+        </div>
+        
+        <div style="height: 45px;">
+            <button class="action_bttn negative_bttn" 
+                accesskey="&#27;" 
+                action="return <?var bttn_negative_retcode ?>">
+                <div class="negative_icon"></div>
+            </button><!--
+            --><button class="action_bttn right_action_bttn positive_bttn"
+                accesskey="&#13;"
+                action="return <?var bttn_positive_retcode ?>">
+                <div class="positive_icon"></div>
+            </button>
+        </div>  
+        
+        
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

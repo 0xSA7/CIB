@@ -1,0 +1,49 @@
+/*
+ * AppComponents.h
+ *
+ *  Created on: Feb 10, 2015
+ *      Author: Alex Paniutin
+ */
+
+#ifndef APPCOMPONENTS_H_
+#define APPCOMPONENTS_H_
+
+#include "Framework\AppComponents\Config\IConfigProvider.h"
+#include "Framework\AppComponents\Acquirer\IAcquirer.h"
+#include "Framework\AppComponents\Journal\IJournal.h"
+#include "Framework\AppComponents\Config\NetworkProfile.h"
+
+/*
+ *
+ */
+class AppComponents
+{
+public:
+    virtual ~AppComponents();
+    static AppComponents* getInstance();
+
+    config::IConfigProvider* getConfig();
+    void registerConfigProvider(config::IConfigProvider *customConfigProvider);
+
+    IAcquirer* getAcquirer();
+	void registerAcquirer(IAcquirer* acquirer);
+
+	journal::IJournal* getJournal();
+	void registerJournal(journal::IJournal* journal);
+
+	NetworkProfile *getNetworkProfile() { return &mNetworkProfile; }
+
+private:
+    AppComponents();
+    void cleanup();
+
+    static AppComponents* m_pInstance;
+
+private:
+    config::IConfigProvider* mConfigProvider;
+    IAcquirer* mAcquirer;
+    journal::IJournal* mJournal;
+	NetworkProfile mNetworkProfile;
+};
+
+#endif /* APPCOMPONENTS_H_ */

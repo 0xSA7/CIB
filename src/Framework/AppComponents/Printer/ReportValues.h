@@ -1,0 +1,183 @@
+//////////////////////////////////////////////////////////////////////////
+
+
+
+
+class ReportHTMLVars
+{
+public:
+
+	enum ID
+	{
+		rvLogoHeight,
+		rvLogoOverflow,
+		rvMerchantNameHeight,
+		rvMerchantNameOverflow,
+		rvAddrLine1Height, 
+		rvAddrLine1Overflow,
+		rvAddrLine2Height, 
+		rvAddrLine2Overflow,
+		rvAddrLine3Height, 
+		rvAddrLine3Overflow
+
+	};
+
+	typedef std::map<ID, std::string> MapID2Val;
+
+
+	const char *GetVarName(ID idVar)
+	{
+		MapID2Val::const_iterator i = _mapValID2Name.find(idVar);
+		if(i == _mapValID2Name.end())
+			return NULL;
+
+		return (i->second.c_str());
+	}
+
+
+	static ReportHTMLVars *GetInstance()
+	{
+		static ReportHTMLVars *p = NULL;
+		if(!p)
+		{
+			p = new ReportHTMLVars;
+		}
+
+		return p;
+	}
+
+private:
+	ReportHTMLVars() { FillMap();}
+	
+	MapID2Val _mapValID2Name;
+
+	void FillMap()
+	{
+		_mapValID2Name.insert(MapID2Val::value_type(rvLogoHeight, "height_logo"));
+		_mapValID2Name.insert(MapID2Val::value_type(rvLogoOverflow, "overflow_logo"));
+
+
+
+
+	}
+
+};
+
+
+
+#define		HEIGHT_AUTO		"auto"
+#define		HEIGHT_ZERO		"0px"
+//#define		OVFL_VISIBLE	"visible"
+//#define		OVFL_HIDDEN		"hidden"
+#define		OVFL_VISIBLE	""
+#define		OVFL_HIDDEN		"height: 0px; overflow: hidden"
+//////////////////////////////////////////////////////////////////////////
+#define		INV_STYLE_CLASS		"h3_white" 
+#define		DEF_RESULT_CLASS	"h7_black" 
+
+#define RFC_LOGO_HEIGHT						"logo_height"
+#define RFC_LOGO_OVERFLOW					"logo_overflow"
+#define RFC_MRCH_NAME_HEIGHT				"mrch_name_height"
+#define RFC_MRCH_NAME_OVERFLOW				"mrch_name_overflow"
+#define RFC_MRCH_NAME						"mrch_name"
+
+#define RFC_MRCH_CUST_COPY					"mrch_cust_copy"
+#define RFC_MRCH_CUST_COPY_HEIGHT			"mrch_cust_copy_height"
+#define RFC_MRCH_CUST_COPY_OVERFLOW			"mrch_cust_copy_overflow"
+
+#define RFC_DUP_COPY_HEIGHT					"dup_copy_height"
+#define RFC_DUP_COPY_OVERFLOW				"dup_copy_overflow"
+
+#define RFC_DELETED_OVERFLOW				"deleted_overflow"
+#define RFC_NOT_PROCESSED_OVERFLOW			"np_overflow"
+
+#define RFC_DEMO_COPY_HEIGHT				"demo_height"
+#define RFC_DEMO_COPY_OVERFLOW				"demo_overflow"
+
+//#define RFC_MERCH_DETAILS_HEIGHT			"merch_details_height"
+//#define RFC_MERCH_DETAILS_OVERFLOW			"merch_details_overflow"
+#define RFC_MERCH_ID_VAL					"merch_id_val"
+#define RFC_TERM_ID_VAL						"term_id_val"
+#define RFC_USER_ID_VAL						"user_id_val"
+#define RFC_USER_ID_OVERFLOW				"userid_overflow"
+
+#define RFC_BATCH_NUM_VAL					"batch_num_val"
+#define RFC_STAN_INV_OVERFLOW				"staninv_overflow"
+#define RFC_STAN_INV_VAL					"stan_inv_val"
+#define RFC_STAN_INV_SW_VER_OVERFLOW		"staninv_swver_overflow"
+#define RFC_STAN_INV_NAMEVAL				"stan_inv_name_and_val"
+#define RFC_SW_VER_NAMEVAL					"sw_ver_name_and_val"
+
+#define RFC_SRV_ID_OVERFLOW					"serverid_overflow"
+#define RFC_SRV_ID_VAL						"server_id_val"
+
+
+#define RFC_DATETIME_VAL_OVERFLOW			"datetime_overflow"
+#define RFC_DATETIME_VAL					"datetime"
+#define RFC_DATE_VAL						"date_val"
+#define RFC_TIME_VAL						"time_val"
+
+
+//#define RFC_TRANS_TYPE_HEIGHT				"trans_type_height"
+//#define RFC_TRANS_TYPE_OVERFLOW			"trans_type_overflow"
+#define RFC_TRANS_TYPE						"trans_type"
+
+#define RFC_OFFLINE_HEIGHT					"offline_height"
+#define RFC_OFFLINE_OVERFLOW				"offline_overflow"
+
+#define RFC_TRANS_DETAILS_HEIGHT			"trans_details_height"
+#define RFC_TRANS_DETAILS_OVERFLOW			"trans_details_overflow"
+#define RFC_TRANS_DETAILS_OBJ				"trans_details_obj"
+#define RFC_TRANS_ITEM_NAME					"ti_name"
+#define RFC_TRANS_ITEM_VAL					"ti_val"
+
+#define RFC_EMV_DATA_OVERFLOW				"emv_data_overflow"
+#define RFC_EMV_DATA_OBJ					"emv_data_obj"
+#define RFC_DATA_ITEM_NAME					"di_name"
+#define RFC_DATA_ITEM_VAL					"di_val"
+
+#define RFC_TRANS_TOTAL1_HEIGHT				"trans_total1_height"
+#define RFC_TRANS_TOTAL1_OVERFLOW			"trans_total1_overflow"
+#define RFC_TRANS_TOTAL1					"trans_total1"
+#define RFC_TRANS_TOTAL1_VAL				"trans_total1_val"
+
+#define RFC_TRANS_TOTAL2_HEIGHT				"trans_total2_height"
+#define RFC_TRANS_TOTAL2_OVERFLOW			"trans_total2_overflow"
+#define RFC_TRANS_TOTAL2					"trans_total2"
+#define RFC_TRANS_TOTAL2_VAL				"trans_total2_val"
+
+#define RFC_TRANS_TOTAL3_HEIGHT				"trans_total3_height"
+#define RFC_TRANS_TOTAL3_OVERFLOW			"trans_total3_overflow"
+#define RFC_TRANS_TOTAL3					"trans_total3"
+#define RFC_TRANS_TOTAL3_VAL				"trans_total3_val"
+
+
+#define RFC_TIPLINE_OVERFLOW				"tip_overflow"
+#define RFC_TOTAL_TIPLINE_OVERFLOW			"totalwithtip_overflow"
+#define RFC_SIGNLINE_OVERFLOW				"sign_line_overflow"
+
+
+#define RFC_TRANS_RES1_HEIGHT				"trans_res1_height"
+#define RFC_TRANS_RES1_OVERFLOW				"trans_res1_overflow"
+#define RFC_TRANS_RES1						"trans_res1"
+
+
+#define RFC_TRANS_RES2_HEIGHT				"trans_res2_height"
+#define RFC_TRANS_RES2_OVERFLOW				"trans_res2_overflow"
+#define RFC_TRANS_RES2						"trans_res2"
+
+#define RFC_TRANS_RES3_OVERFLOW				"trans_res3_overflow"
+#define RFC_TRANS_RES3						"trans_res3"
+#define RFC_TRANS_RES3_CLASS				"trans_res3_class"
+
+#define RFC_FOOTER_OVERFLOW     			"footerline1_overflow"
+#define RFC_FOOTER     						"footerline1"
+
+#define RFC_FOOTER_LOGO_OVERFLOW			"footer_logo_overflow"
+
+
+
+
+
+
+

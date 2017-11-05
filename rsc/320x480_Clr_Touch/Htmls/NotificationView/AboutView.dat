@@ -1,0 +1,6 @@
+[value]
+img_path=../../
+disabled_back_bttn=disabled
+header_title=About
+body_header=General Information
+about_array=(<({"name": "OS Version", "value": "Qx883580"}, {"name": "ADK Version", "value": "1.5"}, {"name": "Soft TID", "value": "xxxxxxxxx"})>)

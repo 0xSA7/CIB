@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <table style="width: 100%; height: 100%;"
+            border="0"
+            cellpadding="0"
+            cellspacing="0">
+            <tr>
+            <tr>
+                <td align="center" 
+                    valign="middle"
+                    class="header_title"
+                    colspan="2"><?var header_title ?></td>
+            </tr>
+            <tr>
+                <td valign="top" align="left">
+                    <h1 class="h1_b" style="padding: 1px 0px 0px 0px;"></h1>
+                    <!--BUTTONS-->
+                   <div style="padding-left: 2px;">
+                    <?foreach select_items ||
+                        (button class="long_bttn" accesskey="[num_key]" action="return [retcode]")
+                            (table style="width: 100%; height: 100%;"
+                                border="0"
+                                cellpadding="0"
+                                cellspacing="0")
+                                (tr)
+                                    (td align="left"
+                                        valign="middle")
+                                        (div class="long_bttn_text")[text](/div)
+                                    (/td)
+                                    (td align="right"
+                                        valign="middle")
+                                        (div class="long_bttn_r")[num_key](/div)
+                                    (/td)
+                                (/tr)
+                            (/table)
+                        (/button)
+                    | ?>
+                   </div>
+                </td>
+            </tr>
+        </table>
+                
+        <!--Hidden Buttons-->
+        <!-- Cancel -->
+        <button style="visibility: hidden;" accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>"></button>
+
+        <!-- Up -->
+        <button style="visibility: hidden;" accesskey="&#134;" action="return <?var bttn_up_retcode ?>"></button>
+
+        <!-- Down -->
+        <button style="visibility: hidden;" accesskey="&#136;" action="return <?var bttn_down_retcode ?>"></button>
+        
+    </body>
+</html>

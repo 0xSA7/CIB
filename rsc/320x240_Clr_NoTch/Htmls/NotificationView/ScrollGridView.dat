@@ -1,0 +1,4 @@
+[value]
+img_path=../../
+header_title=Header Title
+key_value_items=(<({"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"})>)

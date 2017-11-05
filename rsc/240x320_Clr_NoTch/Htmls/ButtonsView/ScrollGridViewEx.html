@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+    <body>        
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <!--CONTENT-->
+        <div class="content"><!--START [content]-->
+            <div style="height: 5px;"></div>
+            <!--max. amount buttons per screen: 3-->
+            <?foreach bttn_desc_items ||                                    
+                (button class="bttn_descr" 
+                        accesskey="[num_key]" 
+                        action="return [retcode]")
+                    (table cellpadding="0" 
+                        cellspacing="0" 
+                        border="0"
+                        style="width: 100%; height: 30px;")
+                        (tr)
+                            (td align="left" valign="top" width="1px")
+                                (div class="desc_num")[num_key](/div)
+                            (/td)
+                            (td valign="top")
+                                (div class="desc_header")[search_text](/div)
+                            (/td)
+                        (/tr)
+                        (/table)
+                        (table style="width: 100%; height: 45px;"
+                            cellpadding="0" 
+                            cellspacing="0" )
+                        (tr)
+                            (td valign="bottom" width="105px")
+                                (div class="desc_body" style="padding-left: 15px; padding-top: 3px;")[left_text_1](/div)
+                            (/td)
+                            (td valign="bottom")
+                                (div class="desc_body" style="text-align: left; padding-top: 3px;")[right_text_1](/div)
+                            (/td)
+                        (/tr)
+                        (tr)
+                            (td valign="top")
+                                (div class="desc_body" style="padding-left: 15px;")[left_text_2](/div)
+                            (/td)
+                            (td valign="top")
+                                (div class="desc_body" style="text-align: left;")[right_text_2](/div)
+                            (/td)
+                        (/tr)
+                    (/table)
+                (/button)
+            | ?>
+        </div><!--END [content]-->
+        
+        <!--HELPERS-->
+        <!--To hide all helpers, please add "display_none" class to "helpers" class-->
+        <div class="helpers">
+            <table cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="height: 100%;">
+                <tr>
+                    <!--Negative icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var bttn_negative ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/x.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line"></div></td>
+                    
+                    <!--Up icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="center"><img src="<?var img_path?>Images/helpers/prev_<?var bttn_prev_page_enability?>_next_<?var bttn_next_page_enability?>.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line"></div></td>
+                    
+                    <!--Positive icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var bttn_positive ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/o.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                </tr>
+            </table>
+        </div>
+        
+        <!--HIDDEN BUTTONS-->
+        <button style="visibility: hidden;"  accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>"></button>
+        <button style="visibility: hidden;"  accesskey="&#138;" <?var bttn_prev_page_enability?> action="return <?var bttn_up_retcode ?>"></button>
+        <button style="visibility: hidden;"  accesskey="&#139;" <?var bttn_next_page_enability?> action="return <?var bttn_down_retcode ?>"></button>
+        
+        <!-- Navigation buttons -->
+        <button style="visibility: hidden;" accesskey="&#129;" <?var bttn_prev_page_enability ?> action="return <?var bttn_up_retcode ?>"></button>
+        <button style="visibility: hidden;" accesskey="&#132;" <?var bttn_next_page_enability ?> action="return <?var bttn_down_retcode ?>"></button>
+        
+    </body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        
+        <table class="splash_wrapper"
+            cellpadding="0" 
+            cellspacing="0" 
+            border="0">
+            <tr>
+                <td align="center" valign="bottom" style="height: 37px;">
+                    <div style="font-size: 32px; color: #fff;">
+                        VERIFONE
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td valign="bottom" class="progress_wrapper">
+                    <div class="splash_h3"><?var body_header ?></div>
+                    
+                    <div class="progress_bar" style="margin-bottom: 2px;"><!--START [progress_bar]-->
+                        <div class="progress_bar_div" style="width: <?var full_MF ?>;"></div>
+                    </div><!--END [progress_bar]-->
+                </td>
+            </tr>
+        </table>
+
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+
+    </body>
+</html>

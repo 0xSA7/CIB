@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+    <body>        
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <!--CONTENT-->
+        <div class="content"><!--START [content]-->
+            <?foreach select_items ||(button class="regular_bttn" accesskey="[num_key]" action="return [retcode]")
+                    (table cellpadding="0"
+                           cellspacing="0"
+                           border="0"
+                           style="height: 100%;
+                           width: 100%;")
+                        (tr)
+                            (td align="left" valign="middle" width="1px")
+                                (div class="regular_bttn_num")[num_key](/div)
+                            (/td)
+                            (td align="left" valign="middle")
+                                (div class="regular_bttn_text")[text](/div)
+                            (/td)
+                        (/tr)
+                    (/table)
+                (/button)| ?>
+        </div><!--END [content]-->
+                
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

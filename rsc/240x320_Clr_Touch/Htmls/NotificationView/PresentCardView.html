@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+    <body>    
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <div class="ctls_card_table_">
+            <table style="width: 150px; margin-left: 50px;">
+                <tr>
+                    <td>
+                        <div class="led"></div>
+                    </td>
+                    <td>
+                        <div class="led"></div>
+                    </td>
+                    <td>
+                        <div class="led"></div>
+                    </td>
+                    <td>
+                        <div class="led"></div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+                                
+        <table cellpadding="0" 
+            cellspacing="0" 
+            border="0"
+            class="present_card">
+            <tr>
+                <td valign="top">
+                    <div style="padding: 0px"><!--START [present_card_wrapper]-->
+                        <table cellpadding="0"
+                               cellspacing="0"
+                               border="0"
+                               align="center"
+                               class=""
+                               style="width: 1px; height: 80px;">
+                            <tr>
+                                <?foreach select_card_technology ||
+                                    (td align="center")
+                                        (div style="padding: 0px 5px;")(img src="[img_path]Images/[key].png" /)(/div)
+                                    (/td)
+                                | ?>                                            
+                            </tr>
+                        </table>
+                    </div><!--END [present_card_wrapper]-->
+
+                    <div style="height: 10px;"></div>
+                    <div class="body_header"><?var body_header ?></div>
+                    <div class="body_message"><?var body_message ?></div>
+                </td>
+            </tr>
+        </table>
+        
+        <div class="helpers">
+        </div>
+
+        
+        <!--Hidden buttons-->
+        <!-- Ok -->
+        <button accesskey="&#13;" style="visibility: hidden" action="return <?var bttn_enter_retcode ?>"></button>
+        
+        <!-- Cancel -->
+        <button accesskey="&#27;" style="visibility: hidden" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+        <!-- Numeric -->        
+        <button accesskey='1' style="visibility: hidden" action="return 11"></button>
+        <button accesskey='2' style="visibility: hidden" action="return 12"></button>
+        <button accesskey='3' style="visibility: hidden" action="return 13"></button>
+        <button accesskey='4' style="visibility: hidden" action="return 14"></button>
+        <button accesskey='5' style="visibility: hidden" action="return 15"></button>
+        <button accesskey='6' style="visibility: hidden" action="return 16"></button>
+        <button accesskey='7' style="visibility: hidden" action="return 17"></button>
+        <button accesskey='8' style="visibility: hidden" action="return 18"></button>
+        <button accesskey='9' style="visibility: hidden" action="return 19"></button>
+        <button accesskey='0' style="visibility: hidden" action="return 10"></button>
+        
+    </body>
+</html>

@@ -1,0 +1,5 @@
+[value]
+header_title=Header Title
+body_header=Body Header
+key_value_items=(<({"left_text": "Left Text", "right_text": "Right Text"}, {"left_text": "Left Text", "right_text": "Right Text"}, {"left_text": "Left Text", "right_text": "Right Text"}, {"left_text": "Left Text", "right_text": "Right Text"})>)
+negative_or_positive=positive

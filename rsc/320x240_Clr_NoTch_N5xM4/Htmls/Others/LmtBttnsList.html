@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+    <body>        
+        
+        <table border="0"
+               cellpadding="0"
+               cellspacing="0"
+               class="table_wrapper"
+               style="">
+            
+            <!-- HEADER H:30px -->
+            <tr>
+                <td valign="top" height="30px" colspan="5">
+                    <div class="header">
+                        <table cellpadding="0" 
+                               cellspacing="0" 
+                               border="0"
+                               style="width: 100%;
+                               height: 100%;">
+                            <tr>
+                                <td align="center" 
+                                    valign="top">
+                                    <div class="h3"><?var header_title ?></div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+            
+            <!-- CONTENT -->
+            <tr>
+                <td valign="top" align="left" colspan="5">
+                    
+                    <div class="body_text">
+                        <div class="h1"><?var body_header ?></div>
+                        <div class="<?ifz body_message display_none?>">
+                            <div class="h4" style="padding-top: 10px;"><?var body_message ?></div>   
+                        </div>
+                    </div>
+                    <div style="height: 10px;"></div>
+                    
+                    <!--BUTTONS-->
+                    <div style="padding-left: 6px;">
+                    <?foreach select_items ||
+                        (button class="long_bttn lmt_bttn" accesskey="[num_key]" action="return [retcode]")
+                            (table cellpadding="0"
+                                   cellspacing="0"
+                                   border="0"
+                                   style="height: 100%;
+                                   width: 100%;")
+                                (tr)
+                                    (td align="left" valign="middle")
+                                        (div class="long_bttn_text")[text](/div)
+                                    (/td)
+                                    (td align="right" valign="middle")
+                                        (div class="long_bttn_circle")[num_key](/div)
+                                    (/td)
+                                (/tr)
+                            (/table)
+                        (/button)
+                    | ?>
+                    </div>
+                    
+                </td>
+            </tr>
+            
+            <!--FOOTER H:40px-->
+            <tr>  
+                <td valign="bottom" align="left" height="40px" class="footer">
+                    <div style="width: 45px; margin-left: 10px;">
+                       <!--BACK BUTTON-->
+                        <button class="action_bttn quarter_action_bttn scroll_bttn back_bttn"
+                            accesskey="&#133;" 
+                            <?var disabled_back_bttn ?>
+                            action="return <?var bttn_back_retcode ?>">
+                            <div class="back_arrow"></div>
+                        </button>
+                    </div>
+                </td>
+                <td valign="bottom" align="left" class="footer">
+                    <div style="width: 45px; margin-left: 10px;">
+                        
+                    </div>
+                </td>
+                <td valign="bottom" align="left" class="footer">
+                    <div style="width: 80px; margin-left: 10px; margin-right: 10px;">
+                        
+                    </div>
+                </td>
+                <td valign="bottom" align="" class="footer">
+                    <div style="width:45px; margin-right: 10px; height: 40px;">
+                    </div>
+                </td>
+                <td valign="bottom" align="" class="footer">
+                    <div style="width: 45px; margin-right: 10px; height: 40px;">
+                    </div>
+                </td>
+            </tr>
+            
+        </table>
+        
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

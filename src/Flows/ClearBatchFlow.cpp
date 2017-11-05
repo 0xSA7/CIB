@@ -1,0 +1,56 @@
+
+#include "ClearBatchFlow.h"
+
+#include <log/liblog.h>
+
+#include "Framework\AppComponents\FinancialTransactions\UploadAdvice.h"
+#include "Framework\Presentation\Controllers\AlertYesNoViewController.h"
+
+namespace RefPayApp {
+
+ClearBatchFlow::ClearBatchFlow()  : BaseFlow() {
+	params.type = common::CLEAR_BATCH;
+	params.name = "Clear Batch";
+}
+
+ClearBatchFlow::~ClearBatchFlow() {
+	// TODO Auto-generated destructor stub
+}
+
+FlowReturn ClearBatchFlow::execute() {
+
+	if(!confirmTxn())
+		return FLOW_RET_CANCEL;
+
+	showProgress();
+
+	vfiafc::TransactionParams params;
+	vfiafc::Transaction p(params);
+
+	if(p.DeleteJrn() != SUCCESS) {
+		showError("Delete failed");
+		return FLOW_RET_FAIL;
+	}
+
+	showSuccessMessage();
+
+	return FLOW_RET_OK;
+}
+
+bool ClearBatchFlow::confirmTxn()
+{
+	generic::AlertYesNoViewController vc;
+	vc.setTitle(params.name);
+	vc.setHeader("Warning");
+	vc.setMessage("Are you sure you want to delete all registered transactions?");
+	vc.execute();
+
+	if(vc.getReturnType() == VC_EVT_RET_YES)
+	{
+		return true;
+	}
+
+	return false;
+}
+
+} /* namespace RefPayApp */

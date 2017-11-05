@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <table style="width: 100%; height: 100%;"
+               border="0"
+               cellpadding="0"
+               cellspacing="0">
+            <tr>
+                <td class="wrapper_left">
+                    <table style="width: 100%; height: 100%;"
+                        border="0"
+                        cellpadding="0"
+                        cellspacing="0">
+                        <tr>
+                            <td align="center" 
+                                valign="middle"
+                                class="header_title"
+                                colspan="2"><?var header_title ?></td>
+                        </tr>
+                        <tr>
+                            <td valign="middle" 
+                                align="center"
+                                style="width: 32px;
+                                border-right: 1px solid #000000;">
+                                <img src="Images/<?var icon_title ?>.png" alt="" class="alert_image" />
+                            </td>
+                            <td valign="top" align="center">
+                                
+                                <h1 class="h1_b" style="padding: 2px 0px 1px 0px; border-bottom: 1px solid #000000;"><?var body_header ?></h1>
+                                <h1 class="h1_b" style="padding: 1px 0px;"><?var body_message ?></h1>
+                                
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td class="wrapper_right">
+                    <table style="width: 100%; height: 100%;"
+                        border="0"
+                        cellpadding="0"
+                        cellspacing="0">
+                        <tr>
+                            <td valign="top" 
+                                align="center" 
+                                class="all_bttns_wrapper <?var negative_or_positive ?>_wrapper">
+                                    <button class="<?var negative_or_positive ?>" accesskey="&#<?var access_bttn_key ?>" action="return <?var bttn_negative_or_positive_retcode ?>"></button>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        
+        <!--Hidden Buttons-->
+        <!-- Cancel -->
+        <button style="visibility: hidden;" accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>"></button>
+
+        <!-- Negative -->
+        <button style="visibility: hidden;" accesskey="&#27;" action="return <?var bttn_negative_retcode ?>"></button>
+
+        <!-- Positive -->
+        <button style="visibility: hidden;" accesskey="&#13;" action="return <?var bttn_positive_retcode ?>"></button>
+        
+    </body>
+</html>

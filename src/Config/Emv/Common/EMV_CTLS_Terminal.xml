@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no" ?>
+<TerminalData>
+  <CL_Modes_Supported>00001FFF</CL_Modes_Supported>
+  <TermTyp>22</TermTyp>
+  <CountryCodeTerm>0840</CountryCodeTerm>
+  <CurrencyTrans>0840</CurrencyTrans>
+  <ExpTrans>02</ExpTrans>
+  <SuppLang>0100000000000000000000000000000000000000</SuppLang>
+  <IFD_SerialNumber>02345678</IFD_SerialNumber>
+  <FlowOptions>00000000000000000000</FlowOptions>
+  <MaxCTLSTranslimit>00000000</MaxCTLSTranslimit>
+  <BeepVolume>000A</BeepVolume>
+  <KernelVersion>EP2.00l -- MK2.00l -- VK2.1.3l -- AK2.0.0l</KernelVersion>
+  <FrameworkVersion></FrameworkVersion></TerminalData>

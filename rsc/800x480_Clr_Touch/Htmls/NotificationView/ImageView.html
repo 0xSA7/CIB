@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+    <body>    
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <!--CONTENT-->
+        <div class="content">
+            
+            <div class="alert">
+                <center>
+                    <img src="<?var img_path?>Images/<?var image_name?>" height="160px" alt="" />
+                </center>
+                
+                <table cellpadding="0" cellspacing="0" 
+                    border="0"
+                    class="body_text_wrapper">
+                    <tr>
+                        <td>
+                            <div style="height: 15px;"></div>
+                            <div class="body_header"><?var body_header ?></div>
+                            <div class="body_message"><?var body_message ?></div>
+                        </td>
+                    </tr>
+                </table>
+                
+            </div>
+            
+        </div>
+        
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

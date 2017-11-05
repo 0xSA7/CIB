@@ -1,0 +1,8 @@
+[value]
+img_path=../../
+header_title=Header Title
+body_header=Body Header
+body_message=Body Message
+bttn_negative=CLEAR
+bttn_positive=ENTER
+input_placeholder=0.00

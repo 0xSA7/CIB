@@ -1,0 +1,201 @@
+//////////////////////////////////////////////////////////////////////////
+/**
+ * @brief Represents common
+ */
+
+#ifndef SHARED_COMMON_H_
+#define SHARED_COMMON_H_
+
+#include <string>
+#include <list>
+
+#ifndef BENDIGO
+#define BENDIGO //TODO macro declaration should be moved in make rules
+#endif
+
+//#include "ViewControllerType.h"
+
+namespace common
+{
+    enum CommErrorCodes
+    {
+        commSuccess,           ///< Success in Communicating with Host
+        commInitError,         ///< Failure in initialing the communication
+        commConnectError,      ///< Comm Connect failure (Host Connect Failure)
+        commGetFDError,        ///< Failure in getting the Socket Descriptor
+        commSendError,         ///< Failure in sending the data to Host
+        commRecvError,         ///< Failure in Receiving the data from the Host
+        commDisconnectError    ///< Comm Disconnect failure (Host DisConnect Failure)
+        
+    };
+
+	enum CID_INFO
+	{
+		TC = 0x40,
+		ARQC = 0x80,
+		AAC = 0x00
+	};
+
+	enum TransactionState
+	{
+		INITIAL = 0,
+		CARD_CAPTURE = 1,
+		CONFIGURE_CVM_COMPLETE = 2,                                                
+		HOST_CONTACT = 3,
+		HOST_COMM_IN_PROGRESS = 4,
+		HOST_COMM_COMPLETE = 5,
+		PRINT_MERCH_COPY_COMPLETE =6,
+		PROCESS_SIGNATURE_COMPLETE=7,
+		PRINT_CUST_COPY_COMPLETE=8,
+		AUTO_SETTLEMENT_IN_PROGRESS =10,
+		SETTLEMENT_REQUEST_SENT=11,
+		REVERSAL_IN_PROGRESS=12,
+		PRINT_SETTLEMENT_COMPLETE=13,
+		OFFLINE_PROCESS_COMPLETE=16,
+		COMPLETED =17,
+
+		ERROR = 1000
+	};
+
+	enum TransactionType
+	{
+		UNDEFINED = 0,
+		PURCHASE,
+		CASH_OUT,
+		REFUND,
+		PRE_AUTH,
+		COMPLETION,
+		CANCELLATION,
+		TIP_ADJUST,
+		VOID,
+		LOGON,
+		RKI,
+		MANUAL_SETTLEMENT,
+		AUTO_SETTLEMENT,
+		FORCED_SETTLEMENT,
+		FORCED_CONFIG_SETTLEMENT,
+		MEMORY_FULL_SETTLEMENT,
+		REPORTS,
+		REPORT_SUBTOTALS,
+		REPORT_DETAIL,
+		REPORT_LAST_SETTLEMENT,
+		REPORT_TERMINAL_STAT,
+		REPORT_TIPS_TOTAL,
+		REPORT_TIPS_DETAIL,
+		REPORT_PENDING_OFFLINES,
+		REPORT_CONFIG,
+		REPORT_CONFIG_TERMINAL,
+		REPORT_CONFIG_CARDS,
+		REPORT_CONFIG_AID,
+		REPORT_CONFIG_SCHEMES,
+		REPORT_EMV_DEBUG,
+		BATCH_TOTAL,
+		BATCH_REVIEW,
+		VOUCHER_ENTRY,
+		VOUCHER_ENTRY_PURCHASE,
+		VOUCHER_ENTRY_REFUND,
+		MERCHANT_DEPOSIT,
+		REPRINTS,
+        REPRINT_LAST,
+		REPRINT_ANY,
+		MANUAL_CONFIG_UPDATE,
+		REVERSAL,
+		CLEAR_REVERSAL,
+		CLEAR_ADVICE,
+		UPLOAD_ADVICE,
+		CLEAR_OFFLINES,
+		BOOT,
+        PREIDLE,
+        IDLE,
+		RESET_TERMINAL,
+		CONTACT_VHQ_SERVER,
+		SOFTWARE_UPDATE,
+		SCHEDULED_CONFIG,
+		UNDER_CONSTRUCTION,
+		ADD_SERVER,
+		MODIFY_SERVER,
+		DELETE_SERVER,
+		SERVER_PASSWORD,
+		SELECT_COMMS,
+		SELECT_NII,
+		DIAL_SETTINGS,
+		IP_SETTINGS,
+		GPRS_SETTINGS,
+		USER_MANAGEMENT,
+		DEBUG_LOGS,
+		REPORT_USER_TOTALS,
+		ABOUT,
+		DISPLAY_TEST,
+		MSR_TEST,
+		SMARTCARD_TEST,
+		CONTACTLESS_TEST,
+		PRINTER_TEST,
+		KEYPAD_TEST,
+		COMM_TEST,
+		CALIBRATE_SCREEN_TEST,
+		PFR,
+		MEMORY_INFO,
+		CLEAR_BATCH,
+		TERMINAL_SETUP,
+		COMMS_SETTINGS,
+		// Should be at last
+		TRANSACTION_END
+	};
+	
+	enum TransactionStatus
+	{
+		UNKNOWN = 0,
+		APPROVED,
+		DECLINED,
+		CANCELLED,
+	};
+
+	enum AccountType
+	{
+	    DEFAULT = 0,
+		SAVINGS = 10,
+		CHEQUE = 20,
+		CREDIT = 30
+	};
+
+	enum CardType
+	{
+	    CREDIT_CARD = 1,
+	    DEBIT_CARD,
+	    DUAL_CARD,
+	    CHARGE_CARD
+	};
+
+	enum PinStatus
+	{
+		PIN_NOT_PROMPTED = 0,
+		PIN_PROMPTED_AND_CANCELLED,
+		PIN_PROMPTED_AND_TIMEDOUT,
+		PIN_PROMPTED_AND_ENTERED,
+		PIN_PROMPTED_AND_BYPASSED
+	};
+
+	struct SerializedStruct {
+		std::list<std::string> fieldNames;
+		std::list<std::string> fieldValues;
+	};
+
+	enum ConfigDldType
+	{
+		CFG_DLD_NOTREQUIRED,
+	    IMMEDIATE,
+	    SCHEDULED,
+		FORCE=9
+	};
+
+	// These are the transaction thresholds.
+	// They are used to handle memory full settlements
+	enum MemoryFullTransactionThresholds
+	{
+        TRANSACTION_THRESHOLD_1 = 950,
+        TRANSACTION_THRESHOLD_2 = 1000
+	};
+
+}//namespace common
+
+#endif //SHARED_COMMON_H_

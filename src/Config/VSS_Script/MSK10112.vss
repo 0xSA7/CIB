@@ -1,0 +1,997 @@
+SCRIPT MSK10112    //for DATA encryption use MSK ENGINE 3DES ECB
+
+SUBDEV 00h        // Script Number: 0
+
+DEF_BLK 255 2
+
+
+// Slots description
+
+// Key Type | Slots
+// ---------|---------
+// TMK (MSK)| 0-1
+// PPK      | 2-3
+// MGK      | 4-5
+// MVK      | 6-7
+// DEK      | 8-9
+// DDK      | 10-11
+// KEK      | 12-13
+// -------------------
+
+// 101 -    Intermediate value for MAC
+// 102 -    Intermediate value for PIN Block Format
+// 103 -    place holder for PIN digits for PIN confirmation feature
+
+
+////////////////////////////
+//
+// Script status macros
+//
+//
+// enhancements for test: added macros: 0dh, och, 0ah
+//
+////////////////////////////
+
+//----------------------------------------------------------------------------------------
+//  TEST_TMK_ENGINE
+///
+///  @brief  Tests if TMK key is loaded if not returns with error.
+///      
+
+MACRO 35h    
+  LENGTH 0
+  
+  LDA   0  //try to load first part of key
+  LDA   1  //try to load second part of key
+EOM 0
+//----------------------------------------------------------------------------------------
+
+//----------------------------------------------------------------------------------------
+//  TEST_TMK_ENGINE   - same as 35h
+///
+///  @brief  Tests if TMK key is loaded if not returns with error.
+///      
+
+MACRO 1Dh
+  LENGTH 0
+  
+  LDA   0  //try to load first part of key
+  LDA   1  //try to load second part of key
+EOM 0
+//----------------------------------------------------------------------------------------
+
+
+//----------------------------------------------------------------------------------------
+//  TEST_KEY_FOR_DATA
+///
+///  @brief  Tests if key for data is loaded if not returns with error.
+///      
+
+MACRO 36h    
+  LENGTH 1
+
+  GETA 0       // get key type
+  MOV_A_B0
+  LDAI 0400000000000000   // Encryption Data type
+  CMPA_B0_BEQ Lab_DEK
+
+  // DDK          decryption data type
+  LDA   10     //try to load first part of key
+  LDA   11     //try to load second part of key
+  BRA Lab_End
+  
+  // DEK
+  Lab_DEK:
+  LDA   8      //try to load first part of key
+  LDA   9      //try to load second part of key
+
+  Lab_End:
+
+EOM 0
+//----------------------------------------------------------------------------------------
+
+//----------------------------------------------------------------------------------------
+//  TEST_KEY_FOR_MAC
+///
+///  @brief  Tests if key for MAC is loaded if not returns with error.
+///      
+
+MACRO 38h    
+  LENGTH 1
+
+  GETA 0      // get key type
+  MOV_A_B0
+  LDAI 0200000000000000  // generate MAC type
+  CMPA_B0_BEQ Lab_MGK
+
+  // MVK          verify MAC type
+  LDA   6     //try to load first part of key
+  LDA   7     //try to load second part of key
+  BRA Lab_MAC_End
+  
+  // MGK
+  Lab_MGK:
+  LDA   4     //try to load first part of key
+  LDA   5     //try to load second part of key
+
+  Lab_MAC_End:
+ 
+EOM 0
+//----------------------------------------------------------------------------------------
+
+//----------------------------------------------------------------------------------------
+//  TEST_KEY_FOR_PIN
+///
+///  @brief  Tests if key for PIN is loaded if not returns with error.
+///      
+
+MACRO 37h    
+  LENGTH 0
+ 
+  LDA   2     //try to load first part of key
+  LDA   3     //try to load second part of key
+EOM 0
+//----------------------------------------------------------------------------------------
+
+//----------------------------------------------------------------------------------------
+//  SCRIPT_CHECK_INIT
+///
+///  @brief  This macro checks if script has not been already initialized. If script wasn't
+///      initialized it returns with error.
+///     
+
+MACRO 33h    
+  LENGTH 0
+  
+  SETA                    // clear the pin block comparison slot
+  STA 103
+EOM 0
+
+
+//----------------------------------------------------------------------------------------
+//  SCRIPT_GET_KEY_SET_INIT
+///
+///  @brief  This macro can provide a delta for Key Set Table.
+///     
+
+//MACRO 32h
+//  LENGTH 0
+//EOM 0
+
+
+//----------------------------------------------------------------------------------------
+//  SCRIPT_INIT
+///
+///  @brief  This macro initialize the script. It should be executed after script install.
+///     
+
+MACRO 30h  //Init script, this macro should be execute after script install
+  LENGTH 0
+  SETA        // clear the pin block comparison slot
+  STA 103
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+
+////////////////////////////
+//
+//MSK ENGINE key loading
+//
+////////////////////////////
+
+//--------------------------------------------------------------------------------------
+//  LOAD_TMK_KEY
+///
+///  @brief      This macro loads TMK key for MSK engine.
+///  
+///  @param[in]  16 bytes of TMK key
+///
+///  @return    nothing
+///
+
+MACRO 11h  
+  LENGTH 16   //check if in CB is 8 bytes of first and 8 bytes of second key
+
+  DELETE 0 255  // delete all keys if TMK loaded
+  
+  GETA 0  //copy first key from CB into A
+  STA  0  //store first key into slot #0
+
+  GETA 8  //copy second key from CB into A
+  STA  1  //store second key into slot #1
+
+  
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  LOAD_KEY_ENC_DATA_MSK_INIT
+///  
+///  @brief 
+///
+///  @param[in]
+///
+///  @return    nothing
+///
+
+MACRO EEh
+  LENGTH 1
+  // next operators are only for test
+  GETA 0      // get key type
+  MOV_A_X     // Load key type into X register. Only one byte.
+
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  LOAD_KEY_ENC_DATA_MSK
+///  
+///  @brief  This macro loads DATA key for MSK engine and encrypt it with TMK key.
+///    Before execution you should load TMK key using macro LOAD_TMK_KEY_GISKE or LOAD_TMK_KEY.
+///
+///  @param[in]  16 bytes of DATA key.
+///
+///  @return    nothing
+///
+
+MACRO 15h   //Load key for data encryption key and decrypt it
+	LENGTH 16
+	
+	GETA 0      //get first key
+	ALGO_DES112 //select 3DES algorithm
+	SELECT 0    //select TMK key
+	DECB	      //dencrypt first key 
+	STA  8      //store decrypted first key
+
+	GETA 8      //get second key
+	DECB  	    //decrypt it
+	STA  9      //store decrypted second key
+
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  LOAD_KEY_DEC_DATA_MSK
+///  
+///  @brief  This macro loads DATA key for MSK engine and encrypt it with TMK key.
+///    Before execution you should load TMK key using macro LOAD_TMK_KEY_GISKE or LOAD_TMK_KEY.
+///
+///  @param[in]  16 bytes of DATA key.
+///
+///  @return    nothing
+///
+
+MACRO 18h   //Load key for data encryption key and decrypt it
+  LENGTH 16
+
+	GETA 0      //get first key
+	ALGO_DES112 //select 3DES algorithm
+	SELECT 0    //select TMK key
+	DECB	      //dencrypt first key 
+	STA  10     //store decrypted first key
+
+	GETA 8      //get second key
+	DECB  	    //decrypt it
+	STA  11     //store decrypted second key
+EOM 0
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  LOAD_KEY_PIN_MSK
+///  
+///  @brief  
+///
+
+MACRO 16h
+  LENGTH 16
+  
+	GETA 0      //get first key
+	ALGO_DES112 //select 3DES algorithm
+	SELECT 0    //select TMK key
+	DECB	      //dencrypt first key 
+	STA  2      //store decrypted first key
+
+	GETA 8      //get second key
+	DECB  	    //decrypt it
+	STA  3      //store decrypted second key
+EOM 0
+
+
+//--------------------------------------------------------------------------------------
+//  LOAD_KEY_GEN_MAC_MSK
+///  
+///  @brief  
+///
+
+MACRO 17h
+  LENGTH 16
+  
+	GETA 0      //get first key
+	ALGO_DES112 //select 3DES algorithm
+	SELECT 0    //select TMK key
+	DECB	      //dencrypt first key 
+	STA  4      //store decrypted first key
+
+	GETA 8      //get second key
+	DECB  	    //decrypt it
+	STA  5      //store decrypted second key
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  LOAD_KEY_VER_MAC_MSK
+///  
+///  @brief  
+///
+
+MACRO 19h
+  LENGTH 16
+  
+	GETA 0      //get first key
+	ALGO_DES112 //select 3DES algorithm
+	SELECT 0    //select TMK key
+	DECB	      //dencrypt first key 
+	STA  6      //store decrypted first key
+
+	GETA 8      //get second key
+	DECB  	    //decrypt it
+	STA  7      //store decrypted second key
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  LOAD_KEY_KEK_MSK
+///  
+///  @brief  
+///
+
+MACRO 1Ah
+  LENGTH 16
+  
+	GETA 0      //get first key
+	ALGO_DES112 //select 3DES algorithm
+	SELECT 0    //select TMK key
+	DECB	      //dencrypt first key 
+	STA  12     //store decrypted first key
+
+	GETA 8      //get second key
+	DECB  	    //decrypt it
+	STA  13     //store decrypted second key
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//---------------------------------------------------------------------------------------
+//  MACRO_RETRIEVE_STATUS
+///  
+///  @brief  Retrieve the Key Status.
+///
+///  @param[in]  nothing
+///
+///  @return    8 bytes Status
+///
+
+MACRO B0h
+  LENGTH 0
+
+  LDAI 0000000000000002    // Load A default status
+  SENDA 0                  // Copy the Status from A to the CB
+EOM 8
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  ENCRYPT_INIT
+///
+///  @brief  Initialize data encryption. It does not accept parameters and noting return.
+///
+///  @return nothing
+///
+
+MACRO 40h //encrypt data init
+  LENGTH 8
+  GETA 0        // copy IV [8 bytes]
+  MOV_A_IV      // Move A to IV
+
+EOM 0 //return nothing
+
+//--------------------------------------------------------------------------------------
+
+
+//---------------------------------------------------------------------------------------
+//  ENCRYPT_CBC_ITERATION
+///
+///  @brief  This macro is used for CBC data encryption.
+///
+///  @param[in]  8 bytes for encryption
+///
+///  @return    8 bytes encrypted data
+///
+
+MACRO 43h
+  LENGTH 8
+
+  GETA 0      // Get the 8 bytes of data
+  ALGO_DES112 // Select the algorithm  
+  SELECT 8    // select key slot
+
+  ECBC        // 3DES encrypt the data with KMACs
+  SENDA 0     // Copy A (encrypted data) to CB offset 0
+EOM 8
+
+//--------------------------------------------------------------------------------------
+//  ENCRYPT_FINISH
+///
+///  @brief  This macro finalizes data encryption. It does not accept parameters and noting return.
+///
+
+MACRO 42h //encrypt data finish
+  LENGTH 0 //do nothing
+  
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  DECRYPT_INIT
+///
+///  @brief  This macro initialize data encryption. It does not accept parameters and nothing return.
+///
+///  return nothing
+///
+
+MACRO 50h //decrypt data init
+  LENGTH 8
+  GETA 0        // copy IV [8 bytes]
+  MOV_A_IV      // Move A to IV
+EOM 0  //return 0 bytes
+
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  DECRYPT_ITERATION
+///
+///  @brief  This macro is used for data decryption.
+///
+///  @param[in]  8 bytes of data for decryption
+///
+///  @return    8 bytes decrypted data
+///
+
+MACRO 51h //decrypt data iteration
+  LENGTH 8    //chek if there is 8-bytes of data in the CB
+
+  GETA  0     //get 8 bytes from CB into A
+  ALGO_DES112 //select decryption algorithm
+  SELECT 10   //select key slots
+  DECB        //decrypt selected data
+  SENDA 0     //copy decrypted data from A into CB
+EOM 8         //return 0 bytes
+
+//--------------------------------------------------------------------------------------
+
+//---------------------------------------------------------------------------------------
+//  DECRYPT_CBC_ITERATION
+///
+///  @brief  This macro is used for CBC data decryption.
+///
+///  @param[in]  8 bytes for decryption
+///
+///  @return    8 bytes decrypted data
+///
+
+MACRO 53h
+  LENGTH 8    //chek if there is 8-bytes of data in the CB
+
+  GETA  0     //get 8 bytes from CB into A
+  ALGO_DES112 //select decryption algorithm
+  SELECT 10   //select key slots
+  DCBC        //decrypt selected data
+  SENDA 0     //copy decrypted data from A into CB
+EOM 8  //return 0 bytes
+
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  DECRYPT_FINISH
+///
+///  @brief  This macro finalize data decryption.  It does not accept parameters and noting return.
+///
+
+MACRO 52h //decrypt data finish
+  LENGTH 0    //do nothing
+
+EOM 0
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  MAC_GENERATE_INIT
+///
+///  @brief    This macro initialize MAC generation. It returns nothing.
+///  
+///  @param[in]  8 bytes of initialization vector.
+///
+///  @return   nothing
+///
+
+MACRO 60h //MAC init
+  LENGTH 8    //in CB should be 8-bytes - initialization vector (IV) for MAC
+
+  GETA 0      //copy IV to A
+  STA 101     //store IV into slot #101
+EOM 0   //return nothing
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  MAC_GENERATE_ITERATION
+///
+///  @brief  This macro iterates MAC generation. It returns nothing.
+///
+///  @param[in]  8 bytes of data
+///
+///  @return    nothing
+///
+
+MACRO 61h //MAC iteration
+  LENGTH 8      // block i of 8-bytes
+
+  LDA 101       // Copy contents of temporay slot to A
+  MOV_A_IV      // Move A to IV
+
+  ALGO_DES112   // Select the algorithm  
+  SELECT 4      // Select the MAC key
+  GETA 0        // Get the 8 bytes of data
+  ECBC          // 3DES encrypt the data with MAC key
+  STA 101       // Copy A to slot temporary slot
+EOM 0  //return nothing
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  MAC_GENERATE_FINISH
+///
+///  @brief  This macro finalize MAC generation. It does not accept parameters.
+///
+///  @return  8 bytes of MAC
+///
+
+MACRO 62h //mac finish
+  LENGTH 0
+
+  LDA 101      // Copy contents of temporay slot to A
+  SENDA 0      // Copy the MAC to the CB
+EOM 8          // return 8-bytes (MAC)
+
+//--------------------------------------------------------------------------------------
+
+
+//---------------------------------------------------------------------------------------
+//  MAC_VERIFY_INIT
+///
+///  @brief  This macro initialize MAC verification. It returns nothing.
+///  
+///  @param[in]  8 bytes of initialization vector.
+///
+///  @return   nothing
+///
+
+MACRO 63h
+  LENGTH 8      // 8-bytes - initialization vector (IV) for MAC
+
+  GETA 0        // copy IV to A
+  STA 101       // store IV into temporary slot
+EOM 0
+
+//---------------------------------------------------------------------------------------
+//  MAC_VERIFY_ITERATION
+///
+///  @brief  This macro iterates MAC verification. It returns nothing.
+///
+///  @param[in]  8 bytes of data
+///
+///  @return    nothing
+///
+
+MACRO 64h
+  LENGTH 8      // block i of 8-bytes
+
+  LDA 101       // Copy contents of temporay slot to A
+  MOV_A_IV      // Move A to IV
+
+  ALGO_DES112   // Select the algorithm  
+  SELECT 6      // Select the MAC key
+  GETA 0        // Get the 8 bytes of data
+  ECBC          // 3DES encrypt the data with MAC key
+  STA 101       // Copy A to slot temporary slot
+EOM 0
+
+//---------------------------------------------------------------------------------------
+//  MAC_VERIFY_FINISH
+///
+///  @brief  This macro finalizes MAC verification. The MAC to verify is passed as the parameter.
+///
+///  @param[in]  4 bytes of MAC
+///
+///  @return    nothing
+///
+
+MACRO 65h
+  LENGTH 4
+
+  LDA 101       // Copy contents of temporay slot to A
+  LSRA 32       // Right shift the MAC to get the first 4 bytes of the MAC
+  MOV_A_B0      // Move the computed MAC to B0
+  GETA 0        // Get the host computed MAC to A
+  LSRA 32       // Right shift the host MAC to get the first 4 bytes of the MAC
+  CMPA_B0       // Compare the computed MAC with the host MAC, if the comparison fails macro will return error
+EOM 0
+
+
+//--------------------------------------------------------------------------------------
+//  PIN_INIT
+///
+///  This macro initialize PIN encryption. It does not accept parameters and returns nothing.
+///
+///  @return  nothing
+///
+
+MACRO 70h //enter and encrypt pin init
+  LENGTH 0
+EOM 0
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  ISO_0_PREPARE
+///
+///  This macro prepare ISO-0 PIN Block Format for encryption. It returns nothing.
+///
+///  @param[in] 6 bytes of PAN
+///
+///  @return  nothing
+///
+
+MACRO 71h
+  LENGTH  6  //check if in the CB is 6 bytes of PAN (2 digits per byte)
+  
+  GETA 0      // copy 6 bytes of PAN into A
+  MOV_A_B1    // save PAN for use later
+   
+  SETA        // set all A bytes to 0xFF - now A will look like FFFFFFFFFFFFFFFF
+  GETPIN0     // get pin digits into A   - now A will look like 1234FFFFFFFFFFFF
+  LSRA 8      // shift right 8 bits      - now A will look like 001234FFFFFFFFFF
+  GETPINNB    // get pin digits number   - now A will look like 041234FFFFFFFFFF
+  
+  CMPA_BEQ 103 PIN_OK  // pin block comparison logic
+  LDXI 0
+  CMPA_BNE 103 CONT
+PIN_OK:
+  LDXI 1
+CONT:
+  SENDX 0
+  STA 103     // store pin block for comparison in next call
+
+  MOV_A_B0    // copy pin block into B0
+  MOV_B1_A    // restore PAN
+  LSRA  16    // shift right by 2 bytes
+
+  XORA_B0     // XOR PIN block with 6 bytes of PAN
+  STA   102   // store part of PIN block into #102 slot
+EOM 1         // "1" - entered PIN is the same as stored PIN, "0" - PINs are different
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  ISO_0_PREPARE_PIN_0
+///
+///  This macro prepare ISO-0 PIN Block Format with 0 PIN digits for encryption. It returns nothing.
+///
+///  @param[in] 6 bytes of PAN
+///
+///  @return  nothing
+///
+
+MACRO 80h
+  LENGTH  6  //check if in the CB is 6 bytes of PAN (2 digits per byte)
+  
+  SETA       //set all A bytes 0xFF
+  LSRA    8  //shift rigth
+   
+  MOV_A_B0   //copy it into B0
+  
+  GETA  0    //copy 6 bytes of PAN
+  LSRA  16   //shift right by 2 bytes
+  XORA_B0    //XOR PIN block with 6 bytes of PAN
+  STA   102  //store part of PIN block into #102 slot
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  ISO_1_PREPARE
+///
+///  This macro prepare ISO-1 PIN Block Format for encryption.
+///
+/// @param[in]   6 bytes of STAN
+///
+///  @return  nothing
+///
+
+MACRO 72h
+  LENGTH  6   //check if in the CB is 6 bytes of STAN (2 digits per byte)
+  
+  SETA        //set all A bytes 0xFF
+  GETPIN0     //get pin digits into A
+  LSRA    8   //shift right
+  GETPINNB    //get pin digits number
+    
+  MOV_A_B0    //copy it into B0
+  LDXI    1   //load number of ISO into X
+  CLRA        //clear A register
+  MOV_X_A     //copy X into first byte of A
+  LSLA   4    //shift A by 4 bits left
+  ORA_B0      //OR A and B0 to set in first part of first byte ISO number
+  
+  MOV_A_B0    //copy it into B0
+  
+  GETA  0     //copy 6 bytes of STAN
+  LSRA  16    //shift right by 2 bytes
+  XORA_B0     //XOR PIN block with 6 bytes of PAN
+  STA   102   //store part of PIN block into #102 slot
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  ISO_1_PREPARE_PIN_0
+///
+///  This macro prepare ISO-1 PIN Block Format with 0 PIN digits for encryption.
+///
+/// @param[in]   6 bytes of STAN
+///
+///  @return  nothing
+///
+
+MACRO 81h
+  LENGTH 6   //check if in the CB is 6 bytes of STAN (2 digits per byte)
+  
+  SETA       //set all A bytes 0xFF
+  LSRA   8   //shift right
+  MOV_A_B0
+  
+  LDXI   10h //load number of ISO and number of PIN digits into X
+  CLRA       //clear A register
+  MOV_X_A    //copy X into first byte of A
+  ORA_B0     //OR A and B0 to set in first part of first byte ISO number
+  
+  MOV_A_B0
+  
+  GETA  0    //copy 6 bytes of STAN
+  LSRA  16   //shift right by 2 bytes
+  XORA_B0    //XOR PIN block with 6 bytes of STAN
+  STA   102  //store part of PIN block into #102 slot
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  ISO_2_PREPARE
+///
+///  This macro prepare ISO-2 PIN Block Format for encryption. It does not accept parameters and returns nothing.
+///
+///  @return  nothing
+///
+
+MACRO 73h
+  LENGTH 0  
+  
+  SETA      //set all A bytes to FF
+  GETPIN0      //get pin digits into A
+  LSRA    8   //shift right
+  GETPINNB    //get pin digits number
+  
+  MOV_A_B0  //copy it into B0
+  LDXI    2  //load number of ISO into X
+  CLRA     //clear A register
+  MOV_X_A    //copy X into first byte of A
+  LSLA   4  //shift A by 4 bits left
+  ORA_B0    //OR A and B0 to set in first part of first byte ISO number
+  
+  STA   102   //store part of PIN block into #102 slot
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  ISO_2_PREPARE_PIN_0
+///
+///  This macro prepare ISO-2 PIN Block Format with 0 PIN digits for encryption. It does not accept parameters and returns nothing.
+///
+///  @return  nothing
+///
+
+MACRO 82h
+  LENGTH 0  
+  
+  SETA        //set all A bytes to FF
+  LSRA    8   //shift right
+    
+  MOV_A_B0    //copy it into B0
+  LDXI    20h //load number of ISO and number of PIN digits into X
+  CLRA        //clear A register
+  MOV_X_A     //copy X into first byte of A
+  ORA_B0      //OR A and B0 to set in first part of first byte ISO number
+  
+  STA   102   //store part of PIN block into #102 slot
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  ISO_3_PREPARE
+///
+///  This macro prepare ISO-3 PIN Block Format for encryption. It returns nothing.
+///
+///  @param[in] 6 bytes of PAN
+///
+///  @return  nothing
+///
+
+MACRO 74h
+  LENGTH  6   //check if in the CB is 6 bytes of PAN (2 digits per byte)
+  
+  SETA        //set all A bytes 0xFF
+  GETPIN0     //get pin digits into A
+  LSRA    8   //shift right
+  GETPINNB    //get pin digits number
+    
+  MOV_A_B0    //copy it into B0
+  LDXI    3   //load number of ISO into X
+  CLRA        //clear A register
+  MOV_X_A     //copy X into first byte of A
+  LSLA   4    //shift A by 4 bits left
+  ORA_B0      //OR A and B0 to set in first part of first byte ISO number
+  
+  MOV_A_B0    //copy it into B0
+  
+  GETA  0     //copy 6 bytes of PAN
+  LSRA  16    //shift right by 2 bytes
+  XORA_B0     //XOR PIN block with 6 bytes of PAN
+  STA   102   //store part of PIN block into #102 slot
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  ISO_3_PREPARE_PIN_0
+///
+///  This macro prepare ISO-3 PIN Block Format with 0 PIN digits for encryption. It returns nothing.
+///
+///  @param[in] 6 bytes of PAN
+///
+///  @return  nothing
+///
+
+MACRO 83h
+  LENGTH  6   //check if in the CB is 6 bytes of PAN (2 digits per byte)
+  
+  SETA        //set all A bytes 0xFF
+  LSRA    8   //shift right
+      
+  MOV_A_B0
+  LDXI   30h  //load number of ISO and number of PIN digits into X
+  CLRA        //clear A register
+  MOV_X_A     //copy X into first byte of A
+  ORA_B0      //OR A and B0 to set in first part of first byte ISO number
+  
+  MOV_A_B0
+  
+  GETA  0     //copy 6 bytes of PAN
+  LSRA  16    //shift right by 2 bytes
+  XORA_B0     //XOR PIN block with 6 bytes of PAN
+  STA   102   //store part of PIN block into #102 slot
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+//  PIN_ITERATION
+///
+///  This macro encrypt prepared ISO Pin Block Format. It does not accept parameters and returns nothing.
+///
+
+MACRO 75h
+  LENGTH 0
+
+  LDA   102   //load PIN Block Format from slot #102
+  ALGO_DES112 //select encryption algorithm
+  SELECT 2    //select key for PIN encryption
+  EECB        //encrypt PIN
+  STA 102     //store result into slot #102
+EOM 0
+
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+//  PIN_FINISH
+///
+///  This macro finalize pin encryption. It does not accept parameters.
+///
+///  @return  encrypted PIN Block Format
+///
+
+MACRO 76h        //enter and encrypt pin finish
+  LENGTH 0       
+  LDA    102     //get encrypted PIN Block Format into A
+  SENDA  0       //copy it into CB
+EOM 8            //return 8 bytes of PIN Block Format
+
+//--------------------------------------------------------------------------------------
+
+
+//----------------------------------------------------------------------------------------
+//  PIN_CANCEL
+///
+///  This macro gets the PIN fom keyboard buffer where it is deleted and deletes
+///  it also from slots.
+///
+///  @param[in] nothing
+///
+///  @return  nothing
+///
+
+MACRO 77h
+  LENGTH  0
+
+  GETPIN0     // get pin digits into A
+
+  SETA        // clear the pin block from slots
+  STA 102
+  STA 103
+EOM 0
+//--------------------------------------------------------------------------------------
+
+
+//---------------------------------------------------------------------------------------
+//  MACRO_SELECT_KEY_SET_ID_1
+///  
+///  @brief  Loads the Merchant Key Start Slot Index for Merchant 1.
+///
+///  @param[in]  nothing
+///
+///  @return    nothing
+///
+
+MACRO C7h
+  LENGTH 0
+  CLRA        // Load A with Merchant 1 start slot index
+  STA 100     // Store value in Merchant Start Slot Index
+
+EOM 0
+
+
+//--------------------------------------------------------------------------------------
+//  UPDATE_FINALIZE  
+///
+///  @brief  This macro finalize key update.  It does not accept parameters and noting return.
+///
+
+MACRO 1Bh 
+  LENGTH 0    //do nothing
+
+EOM 0
+//--------------------------------------------------------------------------------------

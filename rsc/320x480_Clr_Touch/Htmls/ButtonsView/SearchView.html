@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+    <body> 
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <!--INPUT-->                        
+        <table cellpadding="0" 
+           cellspacing="0" 
+           border="0"
+           style="height: 50px;"
+           align="center">
+           <tr>
+               <td align="left" valign="top">
+                    <button class="regular_cancel_bttn" accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>" style="height: 50px;">
+                        <div class="cancel_sign"></div>
+                    </button>
+                </td>
+                <td valign="top">
+                    <input type="<?var input_type ?>" 
+                       name="<?var input_name ?>"
+                       size="<?var input_size ?>" 
+                       maxlength="<?var input_maxlength ?>"
+                       allowed_chars="<?var input_allowed_chars ?>"
+                       precision="<?var input_precision ?>"
+                       mask="<?var input_mask ?>" 
+                       autosize
+                       nocaret
+                       class="regular_input"
+                       style="height: 50px; padding: 10px 10px; width: 220px;"
+                       placeholder="<?var input_placeholder ?>"
+                       action="return <?var input_retcode ?>"
+                       value="<?var input_value ?>"
+                       prefix="<?var input_prefix ?>" />
+                </td>
+                <td align="left" valign="top">
+                    <button class="regular_clear_bttn" accesskey="&#8;" action="return <?var bttn_clear_retcode ?>" style="height: 50px; width: 50px;">
+                        <div class="clear_arrow"></div>
+                    </button>
+                </td>
+            </tr>
+        </table>
+        
+    </body>
+</html>

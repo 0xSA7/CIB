@@ -1,0 +1,150 @@
+{
+	"title": "Apply Theme",
+	"default": "Blue",
+	"themes": [
+		{
+			"name": "Blue",
+			"devices":[
+				{
+					"name": "VX820", 
+					"SourcePathToCSS": "rsc/Themes/Blue/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX820/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Blue/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX680", 
+					"SourcePathToCSS": "rsc/Themes/Blue/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX680/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Blue/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX6803G", 
+					"SourcePathToCSS": "rsc/Themes/Blue/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX6803G/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Blue/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX690", 
+					"SourcePathToCSS": "rsc/Themes/Blue/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX690/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Blue/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "MX925", 
+					"SourcePathToCSS": "rsc/Themes/Blue/800x480_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/MX925/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Blue/800x480_Clr_Touch/preview.png"
+				}
+			]
+		}, 
+
+		{
+			"name": "Crimson",
+			"devices":[
+				{
+					"name": "VX820", 
+					"SourcePathToCSS": "rsc/Themes/Crimson/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX820/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Crimson/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX680", 
+					"SourcePathToCSS": "rsc/Themes/Crimson/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX680/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Crimson/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX6803G", 
+					"SourcePathToCSS": "rsc/Themes/Crimson/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX6803G/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Crimson/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX690", 
+					"SourcePathToCSS": "rsc/Themes/Crimson/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX690/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Crimson/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "MX925", 
+					"SourcePathToCSS": "rsc/Themes/Crimson/800x480_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/MX925/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Crimson/800x480_Clr_Touch/preview.png"
+				}
+			]
+		}, 
+
+		{
+			"name": "Green",
+			"devices":[
+				{
+					"name": "VX820", 
+					"SourcePathToCSS": "rsc/Themes/Green/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX820/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Green/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX680", 
+					"SourcePathToCSS": "rsc/Themes/Green/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX680/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Green/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX6803G", 
+					"SourcePathToCSS": "rsc/Themes/Green/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX6803G/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Green/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX690", 
+					"SourcePathToCSS": "rsc/Themes/Green/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX690/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Green/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "MX925", 
+					"SourcePathToCSS": "rsc/Themes/Green/800x480_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/MX925/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Green/800x480_Clr_Touch/preview.png"
+				}
+			]
+		},
+
+		{
+			"name": "Purple",
+			"devices":[
+				{
+					"name": "VX820", 
+					"SourcePathToCSS": "rsc/Themes/Purple/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX820/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Purple/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX680", 
+					"SourcePathToCSS": "rsc/Themes/Purple/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX680/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Purple/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX6803G", 
+					"SourcePathToCSS": "rsc/Themes/Purple/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX6803G/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Purple/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "VX690", 
+					"SourcePathToCSS": "rsc/Themes/Purple/240x320_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/VX690/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Purple/240x320_Clr_Touch/preview.png"
+				}, 
+				{
+					"name": "MX925", 
+					"SourcePathToCSS": "rsc/Themes/Purple/800x480_Clr_Touch/style.css", 
+					"DestPathToCSS": "rsc/MX925/Styles/style.css",
+					"PathToScreenShot": "rsc/Themes/Purple/800x480_Clr_Touch/preview.png"
+				}
+			]
+		}
+		
+	]
+}

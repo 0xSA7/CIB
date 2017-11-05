@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+    <body>   
+        <table border="0"
+               cellpadding="0"
+               cellspacing="0"
+               class="table_wrapper"
+               style="height: 155px;">
+            
+            <!-- CONTENT -->
+            <tr>
+                <td colspan="5" valign="top" align="left">
+                       
+                    <div style="padding-left: 6px;">
+                        <!--BUTTONS-->
+                        <!-- first_fltr_bttn = first_fltr_bttn just for first button -->
+                        <?foreach ui_buttons_list ||
+                            (button class="long_bttn flat_bttn [first_fltr_bttn]" accesskey="&[access_key];" action="return [retcode]")
+                                (table cellpadding="0"
+                                       cellspacing="0"
+                                       border="0"
+                                       style="height: 100%;
+                                       width: 100%;")
+                                    (tr)
+                                        (td align="left" valign="middle")
+                                            (div class="long_bttn_text")[text](/div)
+                                        (/td)
+                                        (td align="right" valign="middle")
+                                            (div class="long_bttn_square")[item_code](/div)
+                                        (/td)
+                                    (/tr)
+                                (/table)
+                            (/button)
+                        | ?>
+                    </div>
+                </td>
+            </tr>
+            
+            <!--FOOTER H:40px-->
+            <tr>  
+                <td valign="bottom" align="left" height="40px" class="footer">
+                    <div style="width: 45px; margin-left: 10px;">
+                       <!--BACK BUTTON-->
+                        <button class="action_bttn quarter_action_bttn scroll_bttn back_bttn"
+                            accesskey="&#133;" 
+                            <?var disabled_back_bttn ?>
+                            action="return <?var bttn_back_retcode ?>">
+                            <div class="back_arrow"></div>
+                        </button>
+                    </div>
+                </td>
+                <td valign="bottom" align="left" class="footer">
+                    <div style="width: 45px; margin-left: 10px;">
+                        
+                    </div>
+                </td>
+                <td valign="bottom" align="left" class="footer">
+                    <div style="width: 80px; margin-left: 10px; margin-right: 10px;">
+                        
+                    </div>
+                </td>
+                <td valign="bottom" align="" class="footer">
+                    <div style="width:45px; margin-right: 10px; height: 40px;">
+                         <!--UP BUTTON-->
+                        <button class="action_bttn quarter_action_bttn scroll_bttn up_bttn"
+                            <?var bttn_prev_page_enability ?> 
+                            accesskey="&#136;"
+                            action="return <?var bttn_up_retcode ?>">
+                            <div class="up_arrow"></div>
+                        </button>
+                    </div>
+                </td>
+                <td valign="bottom" align="" class="footer">
+                    <div style="width: 45px; margin-right: 10px; height: 40px;">
+                        <!--DOWN BUTTON-->
+                        <button class="action_bttn quarter_action_bttn scroll_bttn down_bttn"
+                            <?var bttn_next_page_enability ?> 
+                            accesskey="&#137;" 
+                            action="return <?var bttn_down_retcode ?>">
+                            <div class="down_arrow"></div>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            
+        </table>
+    </body>
+</html>

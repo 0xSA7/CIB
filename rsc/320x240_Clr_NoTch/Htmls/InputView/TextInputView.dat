@@ -1,0 +1,9 @@
+[value]
+img_path=../../
+disabled_back_bttn=disabled
+header_title=Header Title
+input_placeholder=Placeholder
+body_header=Body Header
+body_message=Body Message
+json_array=(<({"left_text":"Amount ","right_text":"£ 99,999.99"})>)
+bttn_positive=Enter

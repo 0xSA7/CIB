@@ -1,0 +1,5 @@
+[value]
+header_title=Header Title
+body_header=Body Header
+body_message=Body Message
+select_items=(<({"text" : "Button Text", "num_key" : "1"}, {"text" : "Button Text", "num_key" : "2"}, {"text" : "Button Text", "num_key" : "3"}, {"text" : "Button Text", "num_key" : "4"})>)

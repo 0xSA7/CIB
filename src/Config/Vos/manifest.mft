@@ -1,0 +1,12 @@
+[application]
+name=RefPayApp
+id=RefPayApp-App
+version=1.0.0
+headless=n
+statusbar=y
+autolaunch=n
+
+[desktop]
+label=RefPayApp
+cmdline=../RefPayApp.exe
+envs=HOME=/home/usr1

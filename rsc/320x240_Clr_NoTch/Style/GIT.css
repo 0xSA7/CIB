@@ -1,0 +1,401 @@
+body {background-color: #fff;
+    font-family: "Open Sans";}
+
+/*==============================================================================
+    MAIN LAYERS
+==============================================================================*/
+.display_none {height: 0px;
+    font-size: 0px;
+    line-height: 0px;
+    overflow: hidden;}
+
+/*==============================================================================
+    STATUS BAR
+==============================================================================*/
+.status_wrapper {width: 320px;
+    height: 20px;
+    background-color: #000;
+    overflow: hidden;}
+div.status_date_time,
+span.status_date_time,
+td.bettery_percent{color: #fff;
+    font-size: 11px;
+    line-height: 18px;}
+span.small_time {font-size: 9px;}
+.status_wrapper div.img {padding-top: 5px;}
+
+/*==============================================================================
+    HEADER
+==============================================================================*/
+div.header {height: 39px;
+    padding: 0px 10px;
+    width: 300px;
+    font-size: 20px;
+    font-weight: 400;
+    overflow: hidden;
+    text-align: center;
+    color: #fff;
+    background-color: #00adee;
+    line-height: 35px;}
+table.header {height: 39px;
+    width: 320px;
+    font-size: 20px;
+    font-weight: 400;
+    overflow: hidden;
+    text-align: center;
+    color: #fff;
+    background-color: #00adee;
+    border-bottom: 1px solid #fff;}
+
+div.header.OK_header {background-color: #87c43f;}
+div.header.attention_header {background-color: #f1bd19;}
+div.header.error_header {background-color: #ec2e09;}
+
+/*==============================================================================
+    TEXT
+==============================================================================*/
+div.body_header {font-weight: 700;
+    font-size: 26px;
+    line-height: 13px;
+    text-align: center;
+    margin-top: 10px;
+    color: #221e1f;}
+div.body_message {font-size: 14px;
+    text-align: center;
+    line-height: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    color: #221e1f;}
+
+/*==============================================================================
+    CONTENT
+==============================================================================*/
+div.content {height: 156px;
+    overflow: hidden;}
+
+/*==============================================================================
+    LEFT CONTENT
+==============================================================================*/
+td.content_left {width: 275px;}
+
+/*==============================================================================
+    Regular button
+==============================================================================*/
+button.regular_bttn {width: 100%;
+    height: 39px;
+    overflow: hidden;
+    padding: 0px;
+    margin: 0px;
+    border-top: 0px;
+    border-left: 0px;
+    border-right: 0px;
+    background-color: #fff;
+    border-bottom: 1px solid #eee;
+    color: #221e1f;
+    font-size: 17px;}
+div.regular_bttn_num {width: 40px;
+    text-align: center;
+    color: #6c6d6f;}
+button.regular_bttn:active {background-color: #cfd1d2;}
+
+button.bottom_bttn {background-color: #7f8083;
+    color: #fff;}
+div.bottom_bttn_num {color: #fff;}
+button.bottom_bttn:active {background-color: #221e1f;}
+
+button.first_fltr_bttn {background-color: #87c43f;
+    color: #fff;
+    border-bottom: 1px solid #fff;}
+button.first_fltr_bttn:active {background-color: #71a03b;}
+button.first_fltr_bttn div.regular_bttn_num {color: #fff;}
+div.text {color: #221e1f;
+    font-size: 17px;
+    padding-right: 15px;}
+
+button.bttn_descr {height: 145px;
+    border-top: 0px;
+    border-bottom: 1px solid #eee;
+    border-left: 0px;
+    border-right: 0px;
+    margin: 0px;
+    padding: 0px;
+    background-color: #fff;}
+button.bttn_descr div.grid_left,
+button.bttn_descr div.grid_right {font-size: 17px;
+    line-height: 14px;}
+button.bttn_descr div.grid_left {padding-left: 16px;}
+button.bttn_descr div.grid_right {width: 120px;}
+div.desc_header {height: 44px;
+    background-color: #00adee;
+    color: #fff;
+    line-height: 36px;
+    font-size: 17px;}
+div.desc_header div.regular_bttn_num {color: #fff;
+    width: 40px;}
+button.bttn_descr:active div.desc_header {background-color: #158fc2;}
+
+/*==============================================================================
+    RIGHT CONTENT (ACTION BUTTONS)
+==============================================================================*/
+td.content_right {width: 45px;
+    background-color: #f0f0f1;}
+button.action_bttn {width: 45px;
+    height: 45px;
+    overflow: hidden;
+    padding: 0px;
+    margin: 0px;
+    border-top: 0px;
+    border-left: 0px;
+    border-right: 0px;
+    border-bottom: 1px solid #fff;}
+div.action_icon {height: 23px;
+    width: 23px;
+    margin-left: 11px;
+    margin-top: 1px;}
+button.action_bttn:disabled {background-color: #f0f0f1;
+    color: #f0f0f1;}
+button.action_bttn:disabled div.action_icon {background-image: linear-gradient(to bottom, #f0f0f1 0%,#f0f0f1 100%);}
+
+button.neg_action_bttn {background-color: #ec2e09;}
+div.neg_bttn_icon {background-image: url('../../Images/no.png');}
+    
+button.neg_action_bttn:active {background-color: #bb2716;}
+
+button.pos_action_bttn {background-color: #87c43f;}
+div.pos_bttn_icon {background-image: url('../../Images/yes.png');}
+button.pos_action_bttn:active {background-color: #71a03b;}
+
+button.up_action_bttn,
+button.down_action_bttn {background-color: #cfd1d2;}
+div.down_bttn_icon {background-image: url('../../Images/down.png');}
+div.up_bttn_icon {background-image: url('../../Images/up.png');}
+button.up_action_bttn:active,
+button.down_action_bttn:active {background-color: #221e1f;}
+button.down_action_bttn:active div.down_bttn_icon {background-image: url('../../Images/down_active.png');}
+button.up_action_bttn:active div.up_bttn_icon {background-image: url('../../Images/up_active.png');}
+
+button.dots_action_bttn {background-color: #cfd1d2;}
+div.dots_bttn_icon {background-image: url('../../Images/dots.png');}
+button.dots_action_bttn:active {background-color: #221e1f;}
+button.dots_action_bttn:active div.dots_bttn_icon {background-image: url('../../Images/dots_active.png');}
+
+button.neg_action_bttn.positive,
+button.pos_action_bttn.negative {background-color: #f0f0f1;
+    color: #f0f0f1;}
+button.neg_action_bttn.positive div.action_icon,
+button.pos_action_bttn.negative div.action_icon {background-image: linear-gradient(to bottom, #f0f0f1 0%,#f0f0f1 100%);}
+
+/*==============================================================================
+    ALERT
+==============================================================================*/
+center.alert_icon {margin: 15px 0px 5px 0px;
+    padding: 0px;}
+
+/*==============================================================================
+    INPUT
+==============================================================================*/
+input.big_input {width: 235px;
+    background-color: #f0f0f1;
+    margin-left: 20px;
+    text-align: center;
+    border: 0px;
+    height: 76px;
+    padding: 3px 20px 6px 20px;}
+
+input.regular_input {width: 230px;
+    background-color: #f0f0f1;
+    text-align: center;
+    border: 0px;
+    height: 44px;
+    padding: 5px;
+    text-align: right;}
+
+input.small_input {padding: 18px 20px 20px 20px;}
+
+button.clear_bttn {background-color: #f1bd19;}
+button.clear_bttn:active {background-color: #c69b29;}
+div.clear_bttn_icon {background-image: url('../../Images/clear.png');}
+
+/*==============================================================================
+    GRID (KEY-VALUE LIST)
+==============================================================================*/
+div.grid_top {border-top: 1px solid #eee;
+    margin-top: 9px;}
+table.grid {width: 100%;}
+table.grid td {height: 39px;
+    overflow: hidden;
+    padding: 0px;
+    margin: 0px;
+    border-top: 0px;
+    border-left: 0px;
+    border-right: 0px;
+    background-color: #fff;
+    border-bottom: 1px solid #eee;
+    color: #221e1f;
+    font-size: 17px;}
+div.grid_left {width: 130px;
+    padding-left: 20px;}
+div.grid_right {color: #6c6d6f;}
+
+/*==============================================================================
+    Buttons in the bottom of screen
+==============================================================================*/
+.scanning {width: 100%;
+    background-color: #7f8083;
+    color: #fff;
+    height: 44px;
+    vertical-align: middle;
+    border-bottom: 1px solid #eee;}
+div.spinner_text {padding-left: 10px;}
+
+/*==============================================================================
+    TOGGLE BUTTON
+==============================================================================*/
+button.toggle_bttn,
+div.toggle_bttn{width: 55px;
+    border: 0px solid #000;
+    height: 20px;
+    font-size: 14px;
+    line-height: 16px;
+    text-align: left;
+    padding: 0px;
+    margin: 0px 10px 0px 0px;
+    overflow: hidden;
+    background-color: #fff;
+    color: #221e1f;}
+div.toggle_on_num {display: inline-block;
+    width: 15px;
+    background-color: #158fc2;
+    color: #fff;
+    text-align: center;
+    height: 16px;
+    margin-right: 2px;}
+div.toggle_bttn div.toggle_on_num,
+div.toggle_bttn div.toggle_off_num {margin-top: 2px;
+    background-color: #fff;}
+div.toggle_text {display: inline-block;
+    width: 30px;
+    text-align: center;}
+div.toggle_off_num {display: inline-block;
+    width: 15px;
+    background-color: #babcbe;
+    color: #221e1f;
+    text-align: center;
+    height: 16px;
+    margin-left: 2px;}
+
+button.toggle_bttn.toggle_on div.toggle_off_num,
+div.toggle_bttn.toggle_on div.toggle_off_num{height: 0px;
+    width: 0px;
+    overflow: hidden;
+    margin: 0px;}
+button.toggle_bttn.toggle_off div.toggle_on_num,
+div.toggle_bttn.toggle_off div.toggle_on_num{height: 0px;
+    width: 0px;
+    overflow: hidden;
+    margin: 0px;}
+button.toggle_bttn.toggle_on div.toggle_text{color: #158fc2;}
+button.toggle_bttn.toggle_off div.toggle_text{color: #babcbe;}
+
+div.toggle_bttn.toggle_on {background-color: #158fc2;}
+div.toggle_bttn.toggle_off {background-color: #babcbe;}
+
+div.toggle_bttn.toggle_on div.toggle_on_num {color: #158fc2;}
+
+div.toggle_bttn.toggle_on div.toggle_text,
+div.toggle_bttn.toggle_off div.toggle_text{color: #fff;}
+
+/*==============================================================================
+    CHECKBOX
+==============================================================================*/
+div.checkbox {margin: 0px 10px;
+    width: 24px;
+    height: 20px;}
+div.checkbox_on {background-image: url('../../Images/check.png');}
+div.checkbox_off {background-image: url('../../Images/uncheck.png');}
+
+/*==============================================================================
+    PROGRESS BAR
+==============================================================================*/
+div.progress_bar {height: 156px;
+    background-color: #00adee;}
+div.progress_bar_div_full {background-color: #158fc2;
+    height: 10%;
+    width: 100%;}
+div.progress_bar_div_empty {background-color: #00adee;
+    height: 10%;
+    width: 100%;}
+
+/*==============================================================================
+    ABOUT
+==============================================================================*/
+div.about_header {height: 44px;
+    padding: 0px 15px;
+    font-size: 18px;
+    font-weight: 400;
+    overflow: hidden;
+    text-align: left;
+    color: #fff;
+    background-color: #00adee;
+    border-top: 1px solid #fff;
+    line-height: 37px;}
+div.about_body {width: 290px;
+    overflow: hidden;
+    color: #221e1f;
+    font-size: 17px;
+    line-height: 17px;
+    padding: 0px 15px;}
+div.about_top {margin-top: 15px;}
+div.about_bottom {color: #6c6d6f;
+    font-size: 15px;}
+
+table.splash {background-color: #00adee;
+    height: 240px;
+    width: 320px;
+    overflow: hidden;
+    border: 0;}
+table.splash div.body_message {text-align: left;
+    color: #fff;}
+div.progress_wrapper {padding: 0px 30px;
+    width: 260px;}
+div.solid_progress {background-color: #158fc2;
+    height: 10px;}
+div.solid_progress_div {background-color: #007faf;
+    height: 10px;}
+
+div.helpers {height: 25px;
+    background-color: #000;
+    color: #fff;
+    overflow: hidden;
+    font-size: 17px;
+    line-height: 10px;}
+div.helper_block {width: 80px;
+    height: 25px;
+    font-size: 12px;
+    line-height: 22px;
+    margin-top: 0px;
+    text-align: center;}
+div.helper_line {height: 25px;
+    width: 1px;
+    background-image: linear-gradient(to bottom, #000 0%,#000 5,#fff 5px,#fff 20px, #000 20px, #000 100%);}
+td.helper_text {background-color: #000;}
+
+div.helper_block.display_none {height: 0px;
+    font-size: 0px;
+    line-height: 0px;
+    overflow: hidden;}
+div.helpers.display_none {height: 0px;
+    font-size: 0px;
+    line-height: 0px;
+    overflow: hidden;}
+div.negative_helper_block.positive_helper_block,
+div.positive_helper_block.negative_helper_block,
+div.helper_line.positive_helper_block.negative_helper_block,
+div.helper_line.negative_helper_block.positive_helper_block,
+div.helper_line.display_none,
+div.helper_line.disabled,
+div.helper_block.disabled {height: 0px;
+    font-size: 0px;
+    line-height: 0px;
+    overflow: hidden;
+    background-image: linear-gradient(to bottom, #000 0%,#000 5,#000 5px,#000 20px, #000 20px, #000 100%);}

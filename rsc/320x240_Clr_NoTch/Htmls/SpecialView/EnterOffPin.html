@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+    <body>          
+        <!-- HEADER H:40px -->
+        <div style="height: 39px;
+            padding: 0px 10px;
+            width: 300px;
+            font-size: 20px;
+            font-weight: 400;
+            overflow: hidden;
+            text-align: center;
+            color: #fff;
+            background-color: #00adee;
+            line-height: 35px;
+            background-color: #3f3f40;"><?var extra ?></div>
+            
+        <!-- CONTENT -->
+        <div style="height: 156px;">
+                                     
+            <!--TEXT-->
+            <div style="font-weight: 700;
+                font-size: 26px;
+                line-height: 13px;
+                text-align: center;
+                margin-top: 10px;
+                color: #221e1f;"><?var msgPIN ?></div>
+            <div style="font-size: 14px;
+                text-align: center;
+                line-height: 10px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+                color: #221e1f;"><?var extra2 ?></div>
+                    
+            <input type='pin' 
+                name='pin' 
+                action='return 0' 
+                minlength='<?var minPinLen?>' 
+                maxlength='<?var maxPinLen?>'
+                style="width: 300px;
+                background-color: #f0f0f1;
+                margin-left: 10px;
+                text-align: center;
+                border: 0px;
+                font-size: 40px;
+                height: 87px;
+                padding: 12px 20px 0px 20px;"/>
+                    
+        </div>
+        
+            
+        <!--HELPERS-->
+        <!--To hide all helpers, please add "display_none" class to "helpers" class-->
+        <div style="height: 25px; background-color: #000; width: 100%; overflow: hidden; color: #fff;">
+            <table cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="height: 100%;">
+                <tr>
+                    <!--Negative icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div style="width: 80px;
+                            height: 25px;
+                            font-size: 12px;
+                            line-height: 22px;
+                            margin-top: 0px;
+                            text-align: center;">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;Cancel</td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/x.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div style="height: 25px; width: 1px; background-image: linear-gradient(to bottom, #000 0%,#000 5,#fff 5px,#fff 20px, #000 20px, #000 100%);"></div></td>
+                    
+                    <!--Up icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div style="width: 80px; background-color: #000;">
+                        </div>
+                    </td>
+                    
+                    <!-- Comment this line, if you have only No(cancel) and Yes(Enter) options available -->
+                    
+                    <td width="1px;"><div style="width: 1px;"></div></td>
+                    
+                    <!--Down icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div style="width: 80px; background-color: #000;">
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div style="height: 25px; width: 1px; background-image: linear-gradient(to bottom, #000 0%,#000 5,#fff 5px,#fff 20px, #000 20px, #000 100%);"></div></td>
+                    
+                    <!--Positive icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div style="width: 80px;
+                            height: 25px;
+                            font-size: 12px;
+                            line-height: 22px;
+                            margin-top: 0px;
+                            text-align: center;">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;Enter</td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/o.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                </tr>
+            </table>
+        </div>
+        
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

@@ -1,0 +1,8 @@
+[value]
+img_path=../../
+bttn_positive=Yes
+bttn_negative=No
+bttn_prev_page_enability=enabled
+bttn_next_page_enability=enabled
+header_title=Header Title
+key_value_items=(<({"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"})>)

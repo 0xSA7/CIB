@@ -1,0 +1,1960 @@
+<?xml version="1.0" ?>
+<f:format filter="xmlfile" library_version="0.1.0" xmlns:f="http://www.verifone.com/adk/information-service/schema/datafile">
+  <!-- infosvc format file automatically generated: 11/02/2015 - 14:35:04 -->
+  <!--                                                                    -->
+  <!-- DO NOT CHANGE THIS FILE MANUALLY OR YOUR APP'S DB/KEYS WILL BE OUT OF SYNC -->
+  <!--                                                                    -->
+  <record_type name="HOST_MERCHANT_CONFIG">
+    <xattr name="path" value="/data/HOST_MERCHANT_CONFIG/MERCHANT_CONFIG"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="ACQUIRER_ID" type="TEXT">
+      <xattr name="path" value="ACQUIRER_ID"/>
+    </field>
+    <field name="CARD_ACCEPTOR_ID" type="TEXT">
+      <xattr name="path" value="CARD_ACCEPTOR_ID"/>
+    </field>
+    <field name="BUSINESS_DAY_HOST" type="TEXT">
+      <xattr name="path" value="BUSINESS_DAY_HOST"/>
+    </field>
+    <field name="BUSINESS_DAY_TERMINAL" type="TEXT">
+      <xattr name="path" value="BUSINESS_DAY_TERMINAL"/>
+    </field>
+    <field name="BATCH_NUMBER" type="TEXT">
+      <xattr name="path" value="BATCH_NUMBER"/>
+    </field>
+    <field name="FIRST_LOGON_TIME" type="TEXT">
+      <xattr name="path" value="FIRST_LOGON_TIME"/>
+    </field>
+  </record_type>
+  <record_type name="HOST_MERCHANT_CONFIG_DEFINITION">
+    <xattr name="path" value="/data/HOST_MERCHANT_CONFIG_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="MERCHANT">
+    <xattr name="path" value="/data/MERCHANT/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="MERCHANT_NAME" type="TEXT">
+      <xattr name="path" value="MERCHANT_NAME"/>
+    </field>
+    <field name="MERCHANT_ADDRESS" type="TEXT">
+      <xattr name="path" value="MERCHANT_ADDRESS"/>
+    </field>
+    <field name="MERCHANT_PASSWORD" type="TEXT">
+      <xattr name="path" value="MERCHANT_PASSWORD"/>
+    </field>
+    <field name="ADVERTISING_TEXT" type="TEXT">
+      <xattr name="path" value="ADVERTISING_TEXT"/>
+    </field>
+    <field name="RECEIPT_HEADER_LOGO_FILE_NAME" type="TEXT">
+      <xattr name="path" value="RECEIPT_HEADER_LOGO_FILE_NAME"/>
+    </field>
+    <field name="RECEIPT_FOOTER_LOGO_FILE_NAME" type="TEXT">
+      <xattr name="path" value="RECEIPT_FOOTER_LOGO_FILE_NAME"/>
+    </field>
+    <field name="INVOICE_NUMBER" type="TEXT">
+      <xattr name="path" value="INVOICE_NUMBER"/>
+    </field>
+    <field name="MAX_TIP_PERCENTAGE" type="TEXT">
+      <xattr name="path" value="MAX_TIP_PERCENTAGE"/>
+    </field>
+    <field name="MAX_REFUND_LIMIT" type="INTEGER">
+      <xattr name="path" value="MAX_REFUND_LIMIT"/>
+    </field>
+    <field name="CREDIT_TXN_LIMIT" type="INTEGER">
+      <xattr name="path" value="CREDIT_TXN_LIMIT"/>
+    </field>
+    <field name="DEBIT_TXN_LIMIT" type="INTEGER">
+      <xattr name="path" value="DEBIT_TXN_LIMIT"/>
+    </field>
+    <field name="MANUAL_ENTRY_ENABLED" type="INTEGER">
+      <xattr name="path" value="MANUAL_ENTRY_ENABLED"/>
+    </field>
+    <field name="PURCHASE_ENABLED" type="INTEGER">
+      <xattr name="path" value="PURCHASE_ENABLED"/>
+    </field>
+    <field name="VOID_ENABLED" type="INTEGER">
+      <xattr name="path" value="VOID_ENABLED"/>
+    </field>
+    <field name="TIP_ADJ_ENABLED" type="INTEGER">
+      <xattr name="path" value="TIP_ADJ_ENABLED"/>
+    </field>
+    <field name="SUCHARGE_ENABLED" type="INTEGER">
+      <xattr name="path" value="SUCHARGE_ENABLED"/>
+    </field>
+    <field name="TECHNICAL_FALLBACK_ENABLED" type="INTEGER">
+      <xattr name="path" value="TECHNICAL_FALLBACK_ENABLED"/>
+    </field>
+    <field name="LOGON_STATE" type="INTEGER">
+      <xattr name="path" value="LOGON_STATE"/>
+    </field>
+    <field name="MERCHANT_CATEGORY_CODE" type="INTEGER">
+      <xattr name="path" value="MERCHANT_CATEGORY_CODE"/>
+    </field>
+    <field name="MAX_TIP_ALLOWED" type="INTEGER">
+      <xattr name="path" value="MAX_TIP_ALLOWED"/>
+    </field>
+    <field name="RECEIPT_FOOTER" type="TEXT">
+      <xattr name="path" value="RECEIPT_FOOTER"/>
+    </field>
+    <field name="RECEIPT_HEADER" type="TEXT">
+      <xattr name="path" value="RECEIPT_HEADER"/>
+    </field>
+    <field name="PROMPT_CUSTOMER_COPY" type="TEXT">
+      <xattr name="path" value="PROMPT_CUSTOMER_COPY"/>
+    </field>
+    <field name="ALLOW_PRE_AUTHORISATION" type="TEXT">
+      <xattr name="path" value="ALLOW_PRE_AUTHORISATION"/>
+    </field>
+    <field name="ALLOW_EFB" type="INTEGER">
+      <xattr name="path" value="ALLOW_EFB"/>
+    </field>
+    <field name="ALLOW_SALE" type="TEXT">
+      <xattr name="path" value="ALLOW_SALE"/>
+    </field>
+    <field name="ALLOW_REFUND_ONLINE" type="TEXT">
+      <xattr name="path" value="ALLOW_REFUND_ONLINE"/>
+    </field>
+    <field name="ALLOW_REFUND_OFFLINE" type="TEXT">
+      <xattr name="path" value="ALLOW_REFUND_OFFLINE"/>
+    </field>
+    <field name="ALLOW_TIPPING" type="TEXT">
+      <xattr name="path" value="ALLOW_TIPPING"/>
+    </field>
+    <field name="ALLOW_VOID_ADJUSTMENT" type="TEXT">
+      <xattr name="path" value="ALLOW_VOID_ADJUSTMENT"/>
+    </field>
+    <field name="ALLOW_VOID_OFFLINE" type="TEXT">
+      <xattr name="path" value="ALLOW_VOID_OFFLINE"/>
+    </field>
+    <field name="ALLOW_VOID_SALE" type="TEXT">
+      <xattr name="path" value="ALLOW_VOID_SALE"/>
+    </field>
+    <field name="ALLOW_VOID_REFUND" type="TEXT">
+      <xattr name="path" value="ALLOW_VOID_REFUND"/>
+    </field>
+    <field name="ALLOW_VOID_TIP" type="TEXT">
+      <xattr name="path" value="ALLOW_VOID_TIP"/>
+    </field>
+    <field name="ALLOW_MERCHANT_DEPOSIT" type="TEXT">
+      <xattr name="path" value="ALLOW_MERCHANT_DEPOSIT"/>
+    </field>
+    <field name="ALLOW_TXN_ADJUST" type="TEXT">
+      <xattr name="path" value="ALLOW_TXN_ADJUST"/>
+    </field>
+    <field name="ALLOW_CASH_BACK" type="TEXT">
+      <xattr name="path" value="ALLOW_CASH_BACK"/>
+    </field>
+    <field name="PASSWORD_ADJUST" type="TEXT">
+      <xattr name="path" value="PASSWORD_ADJUST"/>
+    </field>
+    <field name="PASSWORD_MANAGER" type="TEXT">
+      <xattr name="path" value="PASSWORD_MANAGER"/>
+    </field>
+    <field name="PASSWORD_OFFLINE" type="TEXT">
+      <xattr name="path" value="PASSWORD_OFFLINE"/>
+    </field>
+    <field name="PASSWORD_REFUND" type="TEXT">
+      <xattr name="path" value="PASSWORD_REFUND"/>
+    </field>
+    <field name="PASSWORD_SETTLEMENT" type="TEXT">
+      <xattr name="path" value="PASSWORD_SETTLEMENT"/>
+    </field>
+    <field name="PASSWORD_SUPERVISOR" type="TEXT">
+      <xattr name="path" value="PASSWORD_SUPERVISOR"/>
+    </field>
+    <field name="PASSWORD_TERMINAL" type="TEXT">
+      <xattr name="path" value="PASSWORD_TERMINAL"/>
+    </field>
+    <field name="PASSWORD_TERMINAL_STATISTICS" type="TEXT">
+      <xattr name="path" value="PASSWORD_TERMINAL_STATISTICS"/>
+    </field>
+    <field name="PASSWORD_TIP" type="TEXT">
+      <xattr name="path" value="PASSWORD_TIP"/>
+    </field>
+    <field name="PASSWORD_VOID" type="TEXT">
+      <xattr name="path" value="PASSWORD_VOID"/>
+    </field>
+    <field name="LIMIT_MAX_CASH_AMOUNT" type="TEXT">
+      <xattr name="path" value="LIMIT_MAX_CASH_AMOUNT"/>
+    </field>
+    <field name="LIMIT_REFUND_FLOOR" type="TEXT">
+      <xattr name="path" value="LIMIT_REFUND_FLOOR"/>
+    </field>
+    <field name="LIMIT_REFUND_MAX" type="TEXT">
+      <xattr name="path" value="LIMIT_REFUND_MAX"/>
+    </field>
+    <field name="LIMIT_REFUND_PASSWORD" type="TEXT">
+      <xattr name="path" value="LIMIT_REFUND_PASSWORD"/>
+    </field>
+    <field name="LIMIT_SALE_FLOOR" type="TEXT">
+      <xattr name="path" value="LIMIT_SALE_FLOOR"/>
+    </field>
+    <field name="LIMIT_MAX_DAILY_OFFLINE" type="TEXT">
+      <xattr name="path" value="LIMIT_MAX_DAILY_OFFLINE"/>
+    </field>
+    <field name="ENABLE_MOTO" type="TEXT">
+      <xattr name="path" value="ENABLE_MOTO"/>
+    </field>
+    <field name="SETTLEMENT_STATE" type="INTEGER">
+      <xattr name="path" value="SETTLEMENT_STATE"/>
+    </field>
+    <field name="LAST_AUTO_SETTLE_DATE" type="TEXT">
+      <xattr name="path" value="LAST_AUTO_SETTLE_DATE"/>
+    </field>
+    <field name="LAST_SETTLEMENT_INFO" type="TEXT">
+      <xattr name="path" value="LAST_SETTLEMENT_INFO"/>
+    </field>
+    <field name="CONFIG_IMPL_INDICATOR" type="TEXT">
+      <xattr name="path" value="CONFIG_IMPL_INDICATOR"/>
+    </field>
+  </record_type>
+  <record_type name="MERCHANT_DEFINITION">
+    <xattr name="path" value="/data/MERCHANT_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="SPS_PARAMETERS">
+    <xattr name="path" value="/data/SPS_PARAMETERS/REC"/>
+    <field name="TAG" type="TEXT">
+      <xattr name="path" value="TAG"/>
+    </field>
+    <field name="LENGTH" type="INTEGER">
+      <xattr name="path" value="LENGTH"/>
+    </field>
+    <field name="VALUE" type="BLOB">
+      <xattr name="path" value="VALUE"/>
+    </field>
+    <field name="FORMAT" type="TEXT">
+      <xattr name="path" value="FORMAT"/>
+    </field>
+    <field name="VALIDATION_TYPE" type="INTEGER">
+      <xattr name="path" value="VALIDATION_TYPE"/>
+    </field>
+    <field name="VALIDATION_DATA" type="TEXT">
+      <xattr name="path" value="VALIDATION_DATA"/>
+    </field>
+    <field name="STATUS" type="TEXT">
+      <xattr name="path" value="STATUS"/>
+    </field>
+    <field name="CONFIG_NAME" type="TEXT">
+      <xattr name="path" value="CONFIG_NAME"/>
+    </field>
+    <field name="KEY_ID" type="TEXT">
+      <xattr name="path" value="KEY_ID"/>
+    </field>
+    <field name="CATEGORY" type="TEXT">
+      <xattr name="path" value="CATEGORY"/>
+    </field>
+  </record_type>
+  <record_type name="SPS_PARAMETERS_DEFINITION">
+    <xattr name="path" value="/data/SPS_PARAMETERS_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="SPS_CONFIG">
+    <xattr name="path" value="/data/SPS_CONFIG/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="ACQUIRER_NAME" type="TEXT">
+      <xattr name="path" value="ACQUIRER_NAME"/>
+    </field>
+    <field name="AIIC" type="TEXT">
+      <xattr name="path" value="AIIC"/>
+    </field>
+    <field name="BATCH_LIMIT" type="TEXT">
+      <xattr name="path" value="BATCH_LIMIT"/>
+    </field>
+    <field name="BAUD_RATE_SELECTION" type="TEXT">
+      <xattr name="path" value="BAUD_RATE_SELECTION"/>
+    </field>
+    <field name="CARRIER_TIMEOUT" type="TEXT">
+      <xattr name="path" value="CARRIER_TIMEOUT"/>
+    </field>
+    <field name="ENABLE_SETTLEMENT" type="TEXT">
+      <xattr name="path" value="ENABLE_SETTLEMENT"/>
+    </field>
+    <field name="FIIC" type="TEXT">
+      <xattr name="path" value="FIIC"/>
+    </field>
+    <field name="MAX_DIGITS_AMOUNT" type="TEXT">
+      <xattr name="path" value="MAX_DIGITS_AMOUNT"/>
+    </field>
+    <field name="NII_SWITCH" type="TEXT">
+      <xattr name="path" value="NII_SWITCH"/>
+    </field>
+    <field name="NII_TMS" type="TEXT">
+      <xattr name="path" value="NII_TMS"/>
+    </field>
+    <field name="NUMBER_OF_RETIRES" type="TEXT">
+      <xattr name="path" value="NUMBER_OF_RETIRES"/>
+    </field>
+    <field name="PHONE_PABX_PREFIX" type="TEXT">
+      <xattr name="path" value="PHONE_PABX_PREFIX"/>
+    </field>
+    <field name="PHONE_PRIMARY_AUTH_NUM" type="TEXT">
+      <xattr name="path" value="PHONE_PRIMARY_AUTH_NUM"/>
+    </field>
+    <field name="PHONE_PRIMARY_SETTLEMENT" type="TEXT">
+      <xattr name="path" value="PHONE_PRIMARY_SETTLEMENT"/>
+    </field>
+    <field name="PHONE_PRIMARY_TMS" type="TEXT">
+      <xattr name="path" value="PHONE_PRIMARY_TMS"/>
+    </field>
+    <field name="PHONE_SECONDARY_AUTH" type="TEXT">
+      <xattr name="path" value="PHONE_SECONDARY_AUTH"/>
+    </field>
+    <field name="PHONE_SECONDARY_SETTLEMENT" type="TEXT">
+      <xattr name="path" value="PHONE_SECONDARY_SETTLEMENT"/>
+    </field>
+    <field name="PHONE_SECONDARY" type="TEXT">
+      <xattr name="path" value="PHONE_SECONDARY"/>
+    </field>
+    <field name="REDIAL_DELAY" type="TEXT">
+      <xattr name="path" value="REDIAL_DELAY"/>
+    </field>
+    <field name="STARTING_BATCH_NUMBER" type="TEXT">
+      <xattr name="path" value="STARTING_BATCH_NUMBER"/>
+    </field>
+    <field name="STARTING_STAN" type="TEXT">
+      <xattr name="path" value="STARTING_STAN"/>
+    </field>
+    <field name="TPDU" type="TEXT">
+      <xattr name="path" value="TPDU"/>
+    </field>
+    <field name="TRICKLE_FEED_LIMIT" type="TEXT">
+      <xattr name="path" value="TRICKLE_FEED_LIMIT"/>
+    </field>
+    <field name="PRIMARY_AUTH_IP_ADDRESS" type="TEXT">
+      <xattr name="path" value="PRIMARY_AUTH_IP_ADDRESS"/>
+    </field>
+    <field name="PRIMARY_DLL_HOST_IP" type="TEXT">
+      <xattr name="path" value="PRIMARY_DLL_HOST_IP"/>
+    </field>
+    <field name="SECONDARY_AUTH_IP" type="TEXT">
+      <xattr name="path" value="SECONDARY_AUTH_IP"/>
+    </field>
+    <field name="ACCESS_POINT_NAME" type="TEXT">
+      <xattr name="path" value="ACCESS_POINT_NAME"/>
+    </field>
+    <field name="PPP_USER_NAME" type="TEXT">
+      <xattr name="path" value="PPP_USER_NAME"/>
+    </field>
+  </record_type>
+  <record_type name="SPS_CONFIG_DEFINITION">
+    <xattr name="path" value="/data/SPS_CONFIG_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="TERMINAL">
+    <xattr name="path" value="/data/TERMINAL/TERM"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="MODEL" type="TEXT">
+      <xattr name="path" value="MODEL"/>
+    </field>
+    <field name="COUNTRY_CODE" type="TEXT">
+      <xattr name="path" value="COUNTRY_CODE"/>
+    </field>
+    <field name="CURRENCY_CODE" type="TEXT">
+      <xattr name="path" value="CURRENCY_CODE"/>
+    </field>
+    <field name="SW_VER" type="TEXT">
+      <xattr name="path" value="SW_VER"/>
+    </field>
+    <field name="IDLE_LOGO_FILE_NAME" type="TEXT">
+      <xattr name="path" value="IDLE_LOGO_FILE_NAME"/>
+    </field>
+    <field name="IDLE_DISPLAY_TXT" type="TEXT">
+      <xattr name="path" value="IDLE_DISPLAY_TXT"/>
+    </field>
+    <field name="TERM_PWD" type="TEXT">
+      <xattr name="path" value="TERM_PWD"/>
+    </field>
+    <field name="MERCHANT_PWD" type="TEXT">
+      <xattr name="path" value="MERCHANT_PWD"/>
+    </field>
+    <field name="SUPER_PWD" type="TEXT">
+      <xattr name="path" value="SUPER_PWD"/>
+    </field>
+    <field name="TIP_ADJUST_PWD" type="TEXT">
+      <xattr name="path" value="TIP_ADJUST_PWD"/>
+    </field>
+    <field name="DEMO_PWD" type="TEXT">
+      <xattr name="path" value="DEMO_PWD"/>
+    </field>
+    <field name="VOID_PWD" type="TEXT">
+      <xattr name="path" value="VOID_PWD"/>
+    </field>
+    <field name="REFUND_PWD" type="TEXT">
+      <xattr name="path" value="REFUND_PWD"/>
+    </field>
+    <field name="SETTLE_PWD" type="TEXT">
+      <xattr name="path" value="SETTLE_PWD"/>
+    </field>
+    <field name="SETUP_PWD" type="TEXT">
+      <xattr name="path" value="SETUP_PWD"/>
+    </field>
+    <field name="OFFLINE_PWD" type="TEXT">
+      <xattr name="path" value="OFFLINE_PWD"/>
+    </field>
+    <field name="MAX_OFFLINE_TXN_COUNT" type="INTEGER">
+      <xattr name="path" value="MAX_OFFLINE_TXN_COUNT"/>
+    </field>
+    <field name="AUTO_TXN_BACK_OFF_TIME" type="INTEGER">
+      <xattr name="path" value="AUTO_TXN_BACK_OFF_TIME"/>
+    </field>
+    <field name="USER_ENTRY_TIMEOUT" type="INTEGER">
+      <xattr name="path" value="USER_ENTRY_TIMEOUT"/>
+    </field>
+    <field name="ERR_MSG_TIMEOUT" type="INTEGER">
+      <xattr name="path" value="ERR_MSG_TIMEOUT"/>
+    </field>
+    <field name="OOB_CONFIG_REQUIRED" type="TEXT">
+      <xattr name="path" value="OOB_CONFIG_REQUIRED"/>
+    </field>
+    <field name="TERM_BEEP_ENABLED" type="TEXT">
+      <xattr name="path" value="TERM_BEEP_ENABLED"/>
+    </field>
+    <field name="KBD_LOCK_ENABLED" type="TEXT">
+      <xattr name="path" value="KBD_LOCK_ENABLED"/>
+    </field>
+    <field name="ERR_BEEP_ENABLED" type="TEXT">
+      <xattr name="path" value="ERR_BEEP_ENABLED"/>
+    </field>
+    <field name="PREDIAL_ENABLED" type="TEXT">
+      <xattr name="path" value="PREDIAL_ENABLED"/>
+    </field>
+    <field name="DEMO_MODE_ENABLED" type="TEXT">
+      <xattr name="path" value="DEMO_MODE_ENABLED"/>
+    </field>
+    <field name="EXTENDED_PWD_ENABLED" type="TEXT">
+      <xattr name="path" value="EXTENDED_PWD_ENABLED"/>
+    </field>
+    <field name="MANUAL_ENTRY_ENABLED" type="TEXT">
+      <xattr name="path" value="MANUAL_ENTRY_ENABLED"/>
+    </field>
+    <field name="PURCHASE_ENABLED" type="TEXT">
+      <xattr name="path" value="PURCHASE_ENABLED"/>
+    </field>
+    <field name="CASHOUT_ENABLED" type="TEXT">
+      <xattr name="path" value="CASHOUT_ENABLED"/>
+    </field>
+    <field name="REFUND_ENABLED" type="TEXT">
+      <xattr name="path" value="REFUND_ENABLED"/>
+    </field>
+    <field name="VOID_ENABLED" type="TEXT">
+      <xattr name="path" value="VOID_ENABLED"/>
+    </field>
+    <field name="TIP_ADJ_ENABLED" type="TEXT">
+      <xattr name="path" value="TIP_ADJ_ENABLED"/>
+    </field>
+    <field name="TIP_AT_TABLE_ENABLED" type="TEXT">
+      <xattr name="path" value="TIP_AT_TABLE_ENABLED"/>
+    </field>
+    <field name="UMT_OFFSET_ACTION" type="TEXT">
+      <xattr name="path" value="UMT_OFFSET_ACTION"/>
+    </field>
+    <field name="UMT_OFFSET_IN_MINUTES" type="TEXT">
+      <xattr name="path" value="UMT_OFFSET_IN_MINUTES"/>
+    </field>
+    <field name="AUTO_SETTLE_TIME" type="TEXT">
+      <xattr name="path" value="AUTO_SETTLE_TIME"/>
+    </field>
+    <field name="CONF_CHECK_TIME" type="TEXT">
+      <xattr name="path" value="CONF_CHECK_TIME"/>
+    </field>
+    <field name="CURRENCY_SIGN" type="TEXT">
+      <xattr name="path" value="CURRENCY_SIGN"/>
+    </field>
+    <field name="CURRENCY_NAME" type="TEXT">
+      <xattr name="path" value="CURRENCY_NAME"/>
+    </field>
+    <field name="CURRENCY_DECIMALS" type="INTEGER">
+      <xattr name="path" value="CURRENCY_DECIMALS"/>
+    </field>
+    <field name="PRIVACY_LEVEL" type="TEXT">
+      <xattr name="path" value="PRIVACY_LEVEL"/>
+    </field>
+    <field name="BAUD_RATE" type="TEXT">
+      <xattr name="path" value="BAUD_RATE"/>
+    </field>
+    <field name="SIGNATURE_CHECK_TIMEOUT" type="TEXT">
+      <xattr name="path" value="SIGNATURE_CHECK_TIMEOUT"/>
+    </field>
+    <field name="DATE_FORMAT" type="TEXT">
+      <xattr name="path" value="DATE_FORMAT"/>
+    </field>
+    <field name="ZERO_SETTLEMENT_ENABLED" type="TEXT">
+      <xattr name="path" value="ZERO_SETTLEMENT_ENABLED"/>
+    </field>
+    <field name="ENABLE_SETTLEMENT" type="TEXT">
+      <xattr name="path" value="ENABLE_SETTLEMENT"/>
+    </field>
+    <field name="MAX_PIN_SIZE" type="TEXT">
+      <xattr name="path" value="MAX_PIN_SIZE"/>
+    </field>
+    <field name="MIN_PIN_SIZE" type="TEXT">
+      <xattr name="path" value="MIN_PIN_SIZE"/>
+    </field>
+    <field name="PIN_ENTRY_TIMEOUT" type="TEXT">
+      <xattr name="path" value="PIN_ENTRY_TIMEOUT"/>
+    </field>
+    <field name="TRANSACTION_TIMEOUT" type="TEXT">
+      <xattr name="path" value="TRANSACTION_TIMEOUT"/>
+    </field>
+    <field name="TRICKLE_FEED" type="TEXT">
+      <xattr name="path" value="TRICKLE_FEED"/>
+    </field>
+    <field name="TERMINAL_MESSAGE" type="TEXT">
+      <xattr name="path" value="TERMINAL_MESSAGE"/>
+    </field>
+    <field name="TERMINAL_MESSAGE_ACTION" type="TEXT">
+      <xattr name="path" value="TERMINAL_MESSAGE_ACTION"/>
+    </field>
+    <field name="ALLOW_FULL_PAN_PRINT" type="TEXT">
+      <xattr name="path" value="ALLOW_FULL_PAN_PRINT"/>
+    </field>
+    <field name="DEMO_MODE_TIMEOUT" type="TEXT">
+      <xattr name="path" value="DEMO_MODE_TIMEOUT"/>
+    </field>
+    <field name="IDLE_TIMEOUT" type="TEXT">
+      <xattr name="path" value="IDLE_TIMEOUT"/>
+    </field>
+    <field name="MERCHANT_PWD_ENABLED" type="TEXT">
+      <xattr name="path" value="MERCHANT_PWD_ENABLED"/>
+    </field>
+    <field name="LAST_CONFIG_DOWNLOAD_TIME" type="TEXT">
+      <xattr name="path" value="LAST_CONFIG_DOWNLOAD_TIME"/>
+    </field>
+    <field name="CONFIG_UPDATE_TYPE" type="TEXT">
+      <xattr name="path" value="CONFIG_UPDATE_TYPE"/>
+    </field>
+    <field name="CONFIG_UPDATE_STATE" type="INTEGER">
+      <xattr name="path" value="CONFIG_UPDATE_STATE"/>
+    </field>
+    <field name="CONFIG_REQUIRED" type="INTEGER">
+      <xattr name="path" value="CONFIG_REQUIRED"/>
+    </field>
+    <field name="TIP_ENTRY_METHOD" type="INTEGER">
+      <xattr name="path" value="TIP_ENTRY_METHOD"/>
+    </field>
+    <field name="SETTLEMENT_BACK_OFF_TIME" type="TEXT">
+      <xattr name="path" value="SETTLEMENT_BACK_OFF_TIME"/>
+    </field>
+    <field name="MAX_SETTLEMENT_RETRIES" type="INTEGER">
+      <xattr name="path" value="MAX_SETTLEMENT_RETRIES"/>
+    </field>
+    <field name="FAILED_SETTLEMENT_RETRY_COUNT" type="INTEGER">
+      <xattr name="path" value="FAILED_SETTLEMENT_RETRY_COUNT"/>
+    </field>
+    <field name="SCREEN_SAVER_TIMEOUT" type="INTEGER">
+      <xattr name="path" value="SCREEN_SAVER_TIMEOUT"/>
+    </field>
+    <field name="FALLBACK_TRY_COUNT" type="INTEGER">
+      <xattr name="path" value="FALLBACK_TRY_COUNT"/>
+    </field>
+    <field name="MAX_CONFIG_DLD_RETRIES" type="INTEGER">
+      <xattr name="path" value="MAX_CONFIG_DLD_RETRIES"/>
+    </field>
+    <field name="CONFIG_DLD_RETRY_CNT" type="INTEGER">
+      <xattr name="path" value="CONFIG_DLD_RETRY_CNT"/>
+    </field>
+    <field name="CONFIG_DWD_BACKOFF_TIME" type="INTEGER">
+      <xattr name="path" value="CONFIG_DWD_BACKOFF_TIME"/>
+    </field>
+    <field name="BACKLIGHT_TIME" type="INTEGER">
+      <xattr name="path" value="BACKLIGHT_TIME"/>
+    </field>
+    <field name="SLEEP_TIME" type="INTEGER">
+      <xattr name="path" value="SLEEP_TIME"/>
+    </field>
+    <field name="POWER_OFF_TIME" type="INTEGER">
+      <xattr name="path" value="POWER_OFF_TIME"/>
+    </field>
+    <field name="PROMPT_SERVER_PASSWORD" type="TEXT">
+      <xattr name="path" value="PROMPT_SERVER_PASSWORD"/>
+    </field>
+    <field name="SOFTWARE_DOWNLOAD_TIME" type="TEXT">
+      <xattr name="path" value="SOFTWARE_DOWNLOAD_TIME"/>
+    </field>
+    <field name="SOFTWARE_IMPLEMENTATION_TIME" type="TEXT">
+      <xattr name="path" value="SOFTWARE_IMPLEMENTATION_TIME"/>
+    </field>
+    <field name="APP_INSTALLATION_DATE_TIME" type="TEXT">
+      <xattr name="path" value="APP_INSTALLATION_DATE_TIME"/>
+    </field>
+    <field name="CANCELLED_ENTRY_TIME_OUT" type="INTEGER">
+      <xattr name="path" value="CANCELLED_ENTRY_TIME_OUT"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_DISPLAY" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_DISPLAY"/>
+    </field>
+    <field name="WARNING_MESSAGE_TIMEOUT" type="TEXT">
+      <xattr name="path" value="WARNING_MESSAGE_TIMEOUT"/>
+    </field>
+    <field name="LOGGING_ENABLED" type="TEXT">
+      <xattr name="path" value="LOGGING_ENABLED"/>
+    </field>
+    <field name="SUPPORTED_INTERFACES" type="INTEGER">
+      <xattr name="path" value="SUPPORTED_INTERFACES"/>
+    </field>
+    <field name="CONFIG_IMPL_INDICATOR" type="INTEGER">
+      <xattr name="path" value="CONFIG_IMPL_INDICATOR"/>
+    </field>
+  </record_type>
+  <record_type name="TERMINAL_DEFINITION">
+    <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="HOST">
+    <xattr name="path" value="/data/HOST/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="PRIMARY_PROFILE_ID" type="TEXT">
+      <xattr name="path" value="PRIMARY_PROFILE_ID"/>
+    </field>
+    <field name="SECONDARY_PROFILE_ID" type="TEXT">
+      <xattr name="path" value="SECONDARY_PROFILE_ID"/>
+    </field>
+    <field name="SENT_TIME_OUT" type="TEXT">
+      <xattr name="path" value="SENT_TIME_OUT"/>
+    </field>
+    <field name="RESPONSE_TIME_OUT" type="TEXT">
+      <xattr name="path" value="RESPONSE_TIME_OUT"/>
+    </field>
+    <field name="CONNECTION_RETRIES" type="TEXT">
+      <xattr name="path" value="CONNECTION_RETRIES"/>
+    </field>
+  </record_type>
+  <record_type name="HOST_DEFINITION">
+    <xattr name="path" value="/data/HOST_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="ACQUIRER">
+    <xattr name="path" value="/data/ACQUIRER/REC"/>
+    <field name="ID" type="TEXT">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="ACQUIRER_NAME" type="TEXT">
+      <xattr name="path" value="ACQUIRER_NAME"/>
+    </field>
+    <field name="TERMINAL_ID" type="TEXT">
+      <xattr name="path" value="TERMINAL_ID"/>
+    </field>
+    <field name="AIIC" type="TEXT">
+      <xattr name="path" value="AIIC"/>
+    </field>
+    <field name="NETWORK_PROFILE_ID" type="TEXT">
+      <xattr name="path" value="NETWORK_PROFILE_ID"/>
+    </field>
+    <field name="PRIORITY" type="TEXT">
+      <xattr name="path" value="PRIORITY"/>
+    </field>
+    <field name="HOST_IP_PROFILE_ID" type="TEXT">
+      <xattr name="path" value="HOST_IP_PROFILE_ID"/>
+    </field>
+    <field name="HOST_DIAL_PROFILE_ID" type="TEXT">
+      <xattr name="path" value="HOST_DIAL_PROFILE_ID"/>
+    </field>
+    <field name="ACQUIRER_RESPONSE_TIMEOUT" type="TEXT">
+      <xattr name="path" value="ACQUIRER_RESPONSE_TIMEOUT"/>
+    </field>
+    <field name="MAX_TIP_PERCENTAGE" type="TEXT">
+      <xattr name="path" value="MAX_TIP_PERCENTAGE"/>
+    </field>
+    <field name="STAN" type="TEXT">
+      <xattr name="path" value="STAN"/>
+    </field>
+    <field name="NII" type="TEXT">
+      <xattr name="path" value="NII"/>
+    </field>
+    <field name="MAC_ENABLED" type="TEXT">
+      <xattr name="path" value="MAC_ENABLED"/>
+    </field>
+    <field name="TIME_SYNC_WITH_HOST_ENABLED" type="TEXT">
+      <xattr name="path" value="TIME_SYNC_WITH_HOST_ENABLED"/>
+    </field>
+    <field name="OFFLINE_TXN_ENABLED" type="TEXT">
+      <xattr name="path" value="OFFLINE_TXN_ENABLED"/>
+    </field>
+    <field name="MESSAGE_ENCRYPTION_ENABLED" type="TEXT">
+      <xattr name="path" value="MESSAGE_ENCRYPTION_ENABLED"/>
+    </field>
+    <field name="SETTLEMENT_ENABLED" type="TEXT">
+      <xattr name="path" value="SETTLEMENT_ENABLED"/>
+    </field>
+    <field name="LOGON_ENABLED" type="TEXT">
+      <xattr name="path" value="LOGON_ENABLED"/>
+    </field>
+    <field name="RKI_STATE" type="TEXT">
+      <xattr name="path" value="RKI_STATE"/>
+    </field>
+    <field name="BATCH_LIMIT" type="TEXT">
+      <xattr name="path" value="BATCH_LIMIT"/>
+    </field>
+    <field name="NII_SWITCH" type="TEXT">
+      <xattr name="path" value="NII_SWITCH"/>
+    </field>
+    <field name="NII_TMS" type="TEXT">
+      <xattr name="path" value="NII_TMS"/>
+    </field>
+    <field name="NUMBER_OF_RETIRES" type="TEXT">
+      <xattr name="path" value="NUMBER_OF_RETIRES"/>
+    </field>
+    <field name="STARTING_STAN" type="TEXT">
+      <xattr name="path" value="STARTING_STAN"/>
+    </field>
+    <field name="TPDU" type="TEXT">
+      <xattr name="path" value="TPDU"/>
+    </field>
+    <field name="TRICKLE_FEED_LIMIT" type="TEXT">
+      <xattr name="path" value="TRICKLE_FEED_LIMIT"/>
+    </field>
+    <field name="CONNECT_PROFILE_PATH" type="TEXT">
+      <xattr name="path" value="CONNECT_PROFILE_PATH"/>
+    </field>
+    <field name="NETWORK_PROFILE_PATH" type="TEXT">
+      <xattr name="path" value="NETWORK_PROFILE_PATH"/>
+    </field>
+    <field name="ACTIVE_MEDIA" type="TEXT">
+      <xattr name="path" value="ACTIVE_MEDIA"/>
+    </field>
+    <field name="SSL_ENABLED" type="TEXT">
+      <xattr name="path" value="SSL_ENABLED"/>
+    </field>
+    <field name="KEY_EXCHANGE_STATE" type="TEXT">
+      <xattr name="path" value="KEY_EXCHANGE_STATE"/>
+    </field>
+  </record_type>
+  <record_type name="ACQUIRER_DEFINITION">
+    <xattr name="path" value="/data/ACQUIRER_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="CARD">
+    <xattr name="path" value="/data/CARD/REC"/>
+    <field name="CARD_ABBREVATION" type="TEXT">
+      <xattr name="path" value="CARD_ABBREVATION"/>
+    </field>
+    <field name="CARD_NAME" type="TEXT">
+      <xattr name="path" value="CARD_NAME"/>
+    </field>
+    <field name="PAN_RANGE_LOW" type="TEXT">
+      <xattr name="path" value="PAN_RANGE_LOW"/>
+    </field>
+    <field name="PAN_RANGE_HIGH" type="TEXT">
+      <xattr name="path" value="PAN_RANGE_HIGH"/>
+    </field>
+    <field name="ISSUER_NUMBER" type="TEXT">
+      <xattr name="path" value="ISSUER_NUMBER"/>
+    </field>
+    <field name="ACQUIRER_NUMBER" type="TEXT">
+      <xattr name="path" value="ACQUIRER_NUMBER"/>
+    </field>
+    <field name="MIN_PAN_DIGIT" type="TEXT">
+      <xattr name="path" value="MIN_PAN_DIGIT"/>
+    </field>
+    <field name="MAX_PAN_DIGIT" type="TEXT">
+      <xattr name="path" value="MAX_PAN_DIGIT"/>
+    </field>
+    <field name="CVV2_DIGITS" type="TEXT">
+      <xattr name="path" value="CVV2_DIGITS"/>
+    </field>
+    <field name="DEFAULT_ACCOUNT" type="INTEGER">
+      <xattr name="path" value="DEFAULT_ACCOUNT"/>
+    </field>
+    <field name="FLOOR_LIMIT" type="TEXT">
+      <xattr name="path" value="FLOOR_LIMIT"/>
+    </field>
+    <field name="SURCHARGE_TYPE" type="TEXT">
+      <xattr name="path" value="SURCHARGE_TYPE"/>
+    </field>
+    <field name="SURCHARGE_PERCENTAGE" type="TEXT">
+      <xattr name="path" value="SURCHARGE_PERCENTAGE"/>
+    </field>
+    <field name="FIXED_SURCHARGE" type="TEXT">
+      <xattr name="path" value="FIXED_SURCHARGE"/>
+    </field>
+    <field name="MANUAL_PAN_ENTRY_ENABLED" type="TEXT">
+      <xattr name="path" value="MANUAL_PAN_ENTRY_ENABLED"/>
+    </field>
+    <field name="LUHN_CHECK_ENABLED" type="TEXT">
+      <xattr name="path" value="LUHN_CHECK_ENABLED"/>
+    </field>
+    <field name="EXPIRY_DATE_CHECK_ENABLED" type="TEXT">
+      <xattr name="path" value="EXPIRY_DATE_CHECK_ENABLED"/>
+    </field>
+    <field name="SERVICE_CODE_CHECK_ENABLED" type="TEXT">
+      <xattr name="path" value="SERVICE_CODE_CHECK_ENABLED"/>
+    </field>
+    <field name="ACCOUNT_SELECTION_ENABLED" type="TEXT">
+      <xattr name="path" value="ACCOUNT_SELECTION_ENABLED"/>
+    </field>
+    <field name="SAVINGS_ENABLED" type="TEXT">
+      <xattr name="path" value="SAVINGS_ENABLED"/>
+    </field>
+    <field name="CHEQUE_ENABLED" type="TEXT">
+      <xattr name="path" value="CHEQUE_ENABLED"/>
+    </field>
+    <field name="CREDIT_ENABLED" type="TEXT">
+      <xattr name="path" value="CREDIT_ENABLED"/>
+    </field>
+    <field name="CCV2_PROMPT_ENABLED" type="TEXT">
+      <xattr name="path" value="CCV2_PROMPT_ENABLED"/>
+    </field>
+    <field name="PURCHASE_TXN_ENABLED" type="TEXT">
+      <xattr name="path" value="PURCHASE_TXN_ENABLED"/>
+    </field>
+    <field name="REFUND_ENABLED" type="TEXT">
+      <xattr name="path" value="REFUND_ENABLED"/>
+    </field>
+    <field name="CREDIT_REFUND_OFFLINE_ENABLED" type="TEXT">
+      <xattr name="path" value="CREDIT_REFUND_OFFLINE_ENABLED"/>
+    </field>
+    <field name="DEBIT_FBKE_ENABLED" type="TEXT">
+      <xattr name="path" value="DEBIT_FBKE_ENABLED"/>
+    </field>
+    <field name="CREDIT_FBKE_ENABLED" type="TEXT">
+      <xattr name="path" value="CREDIT_FBKE_ENABLED"/>
+    </field>
+    <field name="PURCHASE_DEBIT_FBKV_ENABLED" type="TEXT">
+      <xattr name="path" value="PURCHASE_DEBIT_FBKV_ENABLED"/>
+    </field>
+    <field name="REFUND_DEBIT_FBKV_ENABLED" type="TEXT">
+      <xattr name="path" value="REFUND_DEBIT_FBKV_ENABLED"/>
+    </field>
+    <field name="PURCHASE_CREDIT_FBKV_ENABLED" type="TEXT">
+      <xattr name="path" value="PURCHASE_CREDIT_FBKV_ENABLED"/>
+    </field>
+    <field name="REFUND_CREDIT_FBKV_ENABLED" type="TEXT">
+      <xattr name="path" value="REFUND_CREDIT_FBKV_ENABLED"/>
+    </field>
+    <field name="CASHBACK_DEBIT_ENABLED" type="TEXT">
+      <xattr name="path" value="CASHBACK_DEBIT_ENABLED"/>
+    </field>
+    <field name="CASHBACK_CREDIT_ENABLED" type="TEXT">
+      <xattr name="path" value="CASHBACK_CREDIT_ENABLED"/>
+    </field>
+    <field name="CASHOUT_DEBIT_ENABLED" type="TEXT">
+      <xattr name="path" value="CASHOUT_DEBIT_ENABLED"/>
+    </field>
+    <field name="CASHOUT_CREDIT_ENABLED" type="TEXT">
+      <xattr name="path" value="CASHOUT_CREDIT_ENABLED"/>
+    </field>
+    <field name="PRE_AUTH_ENABLED" type="TEXT">
+      <xattr name="path" value="PRE_AUTH_ENABLED"/>
+    </field>
+    <field name="TIP_ADJ_ENABLED" type="TEXT">
+      <xattr name="path" value="TIP_ADJ_ENABLED"/>
+    </field>
+    <field name="MERCHANT_DEPOSIT_ENABLED" type="TEXT">
+      <xattr name="path" value="MERCHANT_DEPOSIT_ENABLED"/>
+    </field>
+    <field name="VOID_PURCHASE_ENABLED" type="TEXT">
+      <xattr name="path" value="VOID_PURCHASE_ENABLED"/>
+    </field>
+    <field name="VOID_REFUND_ENABLED" type="TEXT">
+      <xattr name="path" value="VOID_REFUND_ENABLED"/>
+    </field>
+    <field name="VOID_TIP_ADJ_ENABLED" type="TEXT">
+      <xattr name="path" value="VOID_TIP_ADJ_ENABLED"/>
+    </field>
+    <field name="PIN_PROCESSING_ENABLED" type="TEXT">
+      <xattr name="path" value="PIN_PROCESSING_ENABLED"/>
+    </field>
+    <field name="PIN_BYPASS_ENABLED" type="TEXT">
+      <xattr name="path" value="PIN_BYPASS_ENABLED"/>
+    </field>
+    <field name="MASK_EXPIRY_DATE_ENABLED" type="TEXT">
+      <xattr name="path" value="MASK_EXPIRY_DATE_ENABLED"/>
+    </field>
+    <field name="MASK_PAN_ENABLED" type="TEXT">
+      <xattr name="path" value="MASK_PAN_ENABLED"/>
+    </field>
+    <field name="RFU1" type="TEXT">
+      <xattr name="path" value="RFU1"/>
+    </field>
+    <field name="RFU2" type="TEXT">
+      <xattr name="path" value="RFU2"/>
+    </field>
+    <field name="RFU3" type="TEXT">
+      <xattr name="path" value="RFU3"/>
+    </field>
+    <field name="RFU4" type="TEXT">
+      <xattr name="path" value="RFU4"/>
+    </field>
+    <field name="RFU5" type="TEXT">
+      <xattr name="path" value="RFU5"/>
+    </field>
+    <field name="RFU6" type="TEXT">
+      <xattr name="path" value="RFU6"/>
+    </field>
+    <field name="RFU7" type="TEXT">
+      <xattr name="path" value="RFU7"/>
+    </field>
+    <field name="RFU8" type="TEXT">
+      <xattr name="path" value="RFU8"/>
+    </field>
+    <field name="RFU9" type="TEXT">
+      <xattr name="path" value="RFU9"/>
+    </field>
+  </record_type>
+  <record_type name="CARD_DEFINITION">
+    <xattr name="path" value="/data/CARD_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="ISSUER">
+    <xattr name="path" value="/data/ISSUER/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="ISSUER_NAME" type="TEXT">
+      <xattr name="path" value="ISSUER_NAME"/>
+    </field>
+    <field name="ISSUER_ABBREVATION" type="TEXT">
+      <xattr name="path" value="ISSUER_ABBREVATION"/>
+    </field>
+    <field name="SURCHARGE_TYPE" type="TEXT">
+      <xattr name="path" value="SURCHARGE_TYPE"/>
+    </field>
+    <field name="SURCHARGE_PERCENTAGE" type="TEXT">
+      <xattr name="path" value="SURCHARGE_PERCENTAGE"/>
+    </field>
+    <field name="SURCHARGE_AMOUNT" type="TEXT">
+      <xattr name="path" value="SURCHARGE_AMOUNT"/>
+    </field>
+    <field name="DEFAULT_ACCOUNT_TYPE" type="TEXT">
+      <xattr name="path" value="DEFAULT_ACCOUNT_TYPE"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_SWIPE_MC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_SWIPE_MC"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_SWIPE_CC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_SWIPE_CC"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_EMV_MC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_EMV_MC"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_EMV_CC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_EMV_CC"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_MANUAL_MC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_MANUAL_MC"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_MANUAL_CC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_MANUAL_CC"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_CTLS_MC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_CTLS_MC"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_CTLS_CC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_CTLS_CC"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_EFB_MC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_EFB_MC"/>
+    </field>
+    <field name="PAN_TRUNC_FORMAT_EFB_CC" type="TEXT">
+      <xattr name="path" value="PAN_TRUNC_FORMAT_EFB_CC"/>
+    </field>
+    <field name="PIN_BYPASS_ENABLED" type="TEXT">
+      <xattr name="path" value="PIN_BYPASS_ENABLED"/>
+    </field>
+    <field name="CVV_ON_MANUAL_ENTRY_ENABLED" type="TEXT">
+      <xattr name="path" value="CVV_ON_MANUAL_ENTRY_ENABLED"/>
+    </field>
+    <field name="CVV_ON_SWIPE_ENABLED" type="TEXT">
+      <xattr name="path" value="CVV_ON_SWIPE_ENABLED"/>
+    </field>
+    <field name="MANUAL_ENTRY_ENABLED" type="TEXT">
+      <xattr name="path" value="MANUAL_ENTRY_ENABLED"/>
+    </field>
+    <field name="MERCHANT_COPY_ENABLED" type="TEXT">
+      <xattr name="path" value="MERCHANT_COPY_ENABLED"/>
+    </field>
+    <field name="CUSTOMER_COPY_ENABLED" type="TEXT">
+      <xattr name="path" value="CUSTOMER_COPY_ENABLED"/>
+    </field>
+    <field name="EXPIRY_DATE_CHECK_ENABLED" type="TEXT">
+      <xattr name="path" value="EXPIRY_DATE_CHECK_ENABLED"/>
+    </field>
+    <field name="LUHN_CHECK_ENABLED" type="TEXT">
+      <xattr name="path" value="LUHN_CHECK_ENABLED"/>
+    </field>
+    <field name="ACCOUNT_SELECTION_ENABLED" type="TEXT">
+      <xattr name="path" value="ACCOUNT_SELECTION_ENABLED"/>
+    </field>
+    <field name="MASK_EXPIRY_DATE_ON_MC_ENABLED" type="TEXT">
+      <xattr name="path" value="MASK_EXPIRY_DATE_ON_MC_ENABLED"/>
+    </field>
+    <field name="MASK_EXPIRY_DATE_ON_CC_ENABLED" type="TEXT">
+      <xattr name="path" value="MASK_EXPIRY_DATE_ON_CC_ENABLED"/>
+    </field>
+  </record_type>
+  <record_type name="ISSUER_DEFINITION">
+    <xattr name="path" value="/data/ISSUER_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="EMV_TERM_CONFIG">
+    <xattr name="path" value="/data/EMV_TERM_CONFIG/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="TERMINAL_TYPE" type="TEXT">
+      <xattr name="path" value="TERMINAL_TYPE"/>
+    </field>
+    <field name="DEFAULT_KERNEL_CONFIG_ID_CONTACT" type="TEXT">
+      <xattr name="path" value="DEFAULT_KERNEL_CONFIG_ID_CONTACT"/>
+    </field>
+    <field name="DEFAULT_KERNEL_CONFIG_ID_CONTACTLESS" type="TEXT">
+      <xattr name="path" value="DEFAULT_KERNEL_CONFIG_ID_CONTACTLESS"/>
+    </field>
+    <field name="COUNTRY_CODE" type="TEXT">
+      <xattr name="path" value="COUNTRY_CODE"/>
+    </field>
+    <field name="TERM_CAP_CONT" type="TEXT">
+      <xattr name="path" value="TERM_CAP_CONT"/>
+    </field>
+    <field name="TERM_ADD_CAP_CONT" type="TEXT">
+      <xattr name="path" value="TERM_ADD_CAP_CONT"/>
+    </field>
+    <field name="TERM_CAP_CTLS" type="TEXT">
+      <xattr name="path" value="TERM_CAP_CTLS"/>
+    </field>
+    <field name="TERM_ADD_CAP_CTLS" type="TEXT">
+      <xattr name="path" value="TERM_ADD_CAP_CTLS"/>
+    </field>
+    <field name="CURRENCY_TRANS" type="TEXT">
+      <xattr name="path" value="CURRENCY_TRANS"/>
+    </field>
+    <field name="SUPP_LANG" type="TEXT">
+      <xattr name="path" value="SUPP_LANG"/>
+    </field>
+    <field name="IFD_SERIAL_NUMBER" type="TEXT">
+      <xattr name="path" value="IFD_SERIAL_NUMBER"/>
+    </field>
+    <field name="KERNEL_VERSION" type="TEXT">
+      <xattr name="path" value="KERNEL_VERSION"/>
+    </field>
+    <field name="FRAMEWORK_VERSION" type="TEXT">
+      <xattr name="path" value="FRAMEWORK_VERSION"/>
+    </field>
+    <field name="EMV_ENABLED" type="TEXT">
+      <xattr name="path" value="EMV_ENABLED"/>
+    </field>
+    <field name="CONTACTLESS_ENABLED" type="TEXT">
+      <xattr name="path" value="CONTACTLESS_ENABLED"/>
+    </field>
+    <field name="RFU3" type="TEXT">
+      <xattr name="path" value="RFU3"/>
+    </field>
+    <field name="TECHNICAL_FALLBACK_ENABLED" type="TEXT">
+      <xattr name="path" value="TECHNICAL_FALLBACK_ENABLED"/>
+    </field>
+    <field name="RFU5" type="TEXT">
+      <xattr name="path" value="RFU5"/>
+    </field>
+    <field name="RFU6" type="TEXT">
+      <xattr name="path" value="RFU6"/>
+    </field>
+    <field name="RFU7" type="TEXT">
+      <xattr name="path" value="RFU7"/>
+    </field>
+    <field name="RFU8" type="TEXT">
+      <xattr name="path" value="RFU8"/>
+    </field>
+    <field name="RFU9" type="TEXT">
+      <xattr name="path" value="RFU9"/>
+    </field>
+    <field name="RFU10" type="TEXT">
+      <xattr name="path" value="RFU10"/>
+    </field>
+    <field name="RFU11" type="TEXT">
+      <xattr name="path" value="RFU11"/>
+    </field>
+    <field name="RFU12" type="TEXT">
+      <xattr name="path" value="RFU12"/>
+    </field>
+    <field name="RFU13" type="TEXT">
+      <xattr name="path" value="RFU13"/>
+    </field>
+    <field name="RFU14" type="TEXT">
+      <xattr name="path" value="RFU14"/>
+    </field>
+    <field name="RFU15" type="TEXT">
+      <xattr name="path" value="RFU15"/>
+    </field>
+    <field name="RFU16" type="TEXT">
+      <xattr name="path" value="RFU16"/>
+    </field>
+    <field name="CTLS_TTQ" type="TEXT">
+      <xattr name="path" value="CTLS_TTQ"/>
+    </field>
+    <field name="CTLS_LIMIT" type="INTEGER">
+      <xattr name="path" value="CTLS_LIMIT"/>
+    </field>
+  </record_type>
+  <record_type name="EMV_TERM_CONFIG_DEFINITION">
+    <xattr name="path" value="/data/EMV_TERM_CONFIG_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="EMV_AID_CONFIG">
+    <xattr name="path" value="/data/EMV_AID_CONFIG/REC"/>
+    <field name="AID_LABEL" type="TEXT">
+      <xattr name="path" value="AID_LABEL"/>
+    </field>
+    <field name="AID_LENGTH" type="TEXT">
+      <xattr name="path" value="AID_LENGTH"/>
+    </field>
+    <field name="AID" type="TEXT">
+      <xattr name="path" value="AID"/>
+    </field>
+    <field name="AID_DOMESTIC_FLOOR_LIMIT_CONTACTLESS" type="TEXT">
+      <xattr name="path" value="AID_DOMESTIC_FLOOR_LIMIT_CONTACTLESS"/>
+    </field>
+    <field name="AID_DOMESTIC_FLOOR_LIMIT_CONTACT" type="TEXT">
+      <xattr name="path" value="AID_DOMESTIC_FLOOR_LIMIT_CONTACT"/>
+    </field>
+    <field name="AID_INTL_FLOOR_LIMIT_CONTACTLESS" type="TEXT">
+      <xattr name="path" value="AID_INTL_FLOOR_LIMIT_CONTACTLESS"/>
+    </field>
+    <field name="AID_INTL_FLOOR_LIMIT_CONTACT" type="TEXT">
+      <xattr name="path" value="AID_INTL_FLOOR_LIMIT_CONTACT"/>
+    </field>
+    <field name="AID_DOMESTIC_CVM_LIMIT_CONTACTLESS" type="TEXT">
+      <xattr name="path" value="AID_DOMESTIC_CVM_LIMIT_CONTACTLESS"/>
+    </field>
+    <field name="AID_INTL_CVM_LIMIT_CONTACTLESS" type="TEXT">
+      <xattr name="path" value="AID_INTL_CVM_LIMIT_CONTACTLESS"/>
+    </field>
+    <field name="AID_DOMESTIC_MAX_TRANS_LIMIT_CONTACTLESS" type="TEXT">
+      <xattr name="path" value="AID_DOMESTIC_MAX_TRANS_LIMIT_CONTACTLESS"/>
+    </field>
+    <field name="AID_INTL_MAX_TRANS_LIMIT_CONTACTLESS" type="TEXT">
+      <xattr name="path" value="AID_INTL_MAX_TRANS_LIMIT_CONTACTLESS"/>
+    </field>
+    <field name="AID_VERSION1" type="TEXT">
+      <xattr name="path" value="AID_VERSION1"/>
+    </field>
+    <field name="AID_VERSION2" type="TEXT">
+      <xattr name="path" value="AID_VERSION2"/>
+    </field>
+    <field name="AID_VERSION3" type="TEXT">
+      <xattr name="path" value="AID_VERSION3"/>
+    </field>
+    <field name="DEFAULT_ACCOUNT" type="INTEGER">
+      <xattr name="path" value="DEFAULT_ACCOUNT"/>
+    </field>
+    <field name="ENABLE" type="TEXT">
+      <xattr name="path" value="ENABLE"/>
+    </field>
+    <field name="FULL_EMV_REFUND" type="TEXT">
+      <xattr name="path" value="FULL_EMV_REFUND"/>
+    </field>
+    <field name="RFU3" type="TEXT">
+      <xattr name="path" value="RFU3"/>
+    </field>
+    <field name="RFU4" type="TEXT">
+      <xattr name="path" value="RFU4"/>
+    </field>
+    <field name="RFU5" type="TEXT">
+      <xattr name="path" value="RFU5"/>
+    </field>
+    <field name="PARTIAL_SELECTION" type="TEXT">
+      <xattr name="path" value="PARTIAL_SELECTION"/>
+    </field>
+    <field name="DISABLE_PRE_AUTH" type="TEXT">
+      <xattr name="path" value="DISABLE_PRE_AUTH"/>
+    </field>
+    <field name="DISABLE_ACCT_SELECTION" type="TEXT">
+      <xattr name="path" value="DISABLE_ACCT_SELECTION"/>
+    </field>
+    <field name="ENABLE_EMV_DEBIT" type="TEXT">
+      <xattr name="path" value="ENABLE_EMV_DEBIT"/>
+    </field>
+    <field name="RFU10" type="TEXT">
+      <xattr name="path" value="RFU10"/>
+    </field>
+    <field name="RFU11" type="TEXT">
+      <xattr name="path" value="RFU11"/>
+    </field>
+    <field name="RFU12" type="TEXT">
+      <xattr name="path" value="RFU12"/>
+    </field>
+    <field name="RFU13" type="TEXT">
+      <xattr name="path" value="RFU13"/>
+    </field>
+    <field name="RFU14" type="TEXT">
+      <xattr name="path" value="RFU14"/>
+    </field>
+    <field name="RFU15" type="TEXT">
+      <xattr name="path" value="RFU15"/>
+    </field>
+    <field name="RFU16" type="TEXT">
+      <xattr name="path" value="RFU16"/>
+    </field>
+  </record_type>
+  <record_type name="EMV_AID_CONFIG_DEFINITION">
+    <xattr name="path" value="/data/EMV_AID_CONFIG_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="EMV_CAPK_KEYS">
+    <xattr name="path" value="/data/EMV_CAPK_KEYS/REC"/>
+    <field name="ID" type="TEXT">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="RID" type="BLOB">
+      <xattr name="path" value="RID"/>
+    </field>
+    <field name="CAPK_INDEX" type="BLOB">
+      <xattr name="path" value="CAPK_INDEX"/>
+    </field>
+    <field name="CAPK_MODULUS_LENGTH" type="INTEGER">
+      <xattr name="path" value="CAPK_MODULUS_LENGTH"/>
+    </field>
+    <field name="CAPK_MODULUS" type="BLOB">
+      <xattr name="path" value="CAPK_MODULUS"/>
+    </field>
+    <field name="CAPK_EXPONENT_LENGTH" type="INTEGER">
+      <xattr name="path" value="CAPK_EXPONENT_LENGTH"/>
+    </field>
+    <field name="CAPK_EXPONENT" type="BLOB">
+      <xattr name="path" value="CAPK_EXPONENT"/>
+    </field>
+    <field name="HASH_VALUE" type="BLOB">
+      <xattr name="path" value="HASH_VALUE"/>
+    </field>
+    <field name="EXPIRY_DATE" type="BLOB">
+      <xattr name="path" value="EXPIRY_DATE"/>
+    </field>
+  </record_type>
+  <record_type name="EMV_CAPK_KEYS_DEFINITION">
+    <xattr name="path" value="/data/EMV_CAPK_KEYS_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="SERVER_CONFIG">
+    <xattr name="path" value="/data/SERVER_CONFIG/REC"/>
+    <field name="SERVER_ID" type="TEXT">
+      <xattr name="path" value="SERVER_ID"/>
+    </field>
+    <field name="SERVER_PWD" type="TEXT">
+      <xattr name="path" value="SERVER_PWD"/>
+    </field>
+  </record_type>
+  <record_type name="SERVER_CONFIG_DEFINITION">
+    <xattr name="path" value="/data/SERVER_CONFIG_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="APCA_CARD">
+    <xattr name="path" value="/data/APCA_CARD/REC"/>
+    <field name="ISSUER_NUMBER" type="BLOB">
+      <xattr name="path" value="ISSUER_NUMBER"/>
+    </field>
+    <field name="BIN" type="BLOB">
+      <xattr name="path" value="BIN"/>
+    </field>
+    <field name="OPTIONS" type="BLOB">
+      <xattr name="path" value="OPTIONS"/>
+    </field>
+  </record_type>
+  <record_type name="APCA_CARD_DEFINITION">
+    <xattr name="path" value="/data/APCA_CARD_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="EMVCT_SCHEME_CONFIG">
+    <xattr name="path" value="/data/EMVCT_SCHEME_CONFIG/REC"/>
+    <field name="SCHEME_NAME" type="TEXT">
+      <xattr name="path" value="SCHEME_NAME"/>
+    </field>
+    <field name="RID" type="TEXT">
+      <xattr name="path" value="RID"/>
+    </field>
+    <field name="TAC_DEFAULT" type="TEXT">
+      <xattr name="path" value="TAC_DEFAULT"/>
+    </field>
+    <field name="TAC_DENIAL" type="TEXT">
+      <xattr name="path" value="TAC_DENIAL"/>
+    </field>
+    <field name="TAC_ONLINE" type="TEXT">
+      <xattr name="path" value="TAC_ONLINE"/>
+    </field>
+    <field name="TARGET_PERCENTAGE" type="TEXT">
+      <xattr name="path" value="TARGET_PERCENTAGE"/>
+    </field>
+    <field name="MAX_TARGET_PERCENTAGE" type="TEXT">
+      <xattr name="path" value="MAX_TARGET_PERCENTAGE"/>
+    </field>
+    <field name="THRESHOLD_LIMIT" type="TEXT">
+      <xattr name="path" value="THRESHOLD_LIMIT"/>
+    </field>
+    <field name="DEFAULT_TDOL" type="TEXT">
+      <xattr name="path" value="DEFAULT_TDOL"/>
+    </field>
+    <field name="DEFAULT_DDOL" type="TEXT">
+      <xattr name="path" value="DEFAULT_DDOL"/>
+    </field>
+    <field name="TRANSACTION_CATEGORY_CODE" type="TEXT">
+      <xattr name="path" value="TRANSACTION_CATEGORY_CODE"/>
+    </field>
+    <field name="ADDITIONAL_SCHEME_TAGS" type="TEXT">
+      <xattr name="path" value="ADDITIONAL_SCHEME_TAGS"/>
+    </field>
+    <field name="EMV_ENABLED" type="TEXT">
+      <xattr name="path" value="EMV_ENABLED"/>
+    </field>
+    <field name="CONTACTLESS_ENABLED" type="TEXT">
+      <xattr name="path" value="CONTACTLESS_ENABLED"/>
+    </field>
+    <field name="DOMESTIC_PIN_BYPASS_ENABLED" type="TEXT">
+      <xattr name="path" value="DOMESTIC_PIN_BYPASS_ENABLED"/>
+    </field>
+    <field name="INTNL_PIN_BYPASS_ENABLED" type="TEXT">
+      <xattr name="path" value="INTNL_PIN_BYPASS_ENABLED"/>
+    </field>
+    <field name="DOMESTIC_TECH_FALLBACK_ENABLED" type="TEXT">
+      <xattr name="path" value="DOMESTIC_TECH_FALLBACK_ENABLED"/>
+    </field>
+    <field name="INTNL_TECH_FALLBACK_ENABLED" type="TEXT">
+      <xattr name="path" value="INTNL_TECH_FALLBACK_ENABLED"/>
+    </field>
+    <field name="TC_UPLOAD_ENABLED" type="TEXT">
+      <xattr name="path" value="TC_UPLOAD_ENABLED"/>
+    </field>
+    <field name="KEY_REVOCATION_ENABLED" type="TEXT">
+      <xattr name="path" value="KEY_REVOCATION_ENABLED"/>
+    </field>
+    <field name="AAC_UPLOAD_ENABLED" type="TEXT">
+      <xattr name="path" value="AAC_UPLOAD_ENABLED"/>
+    </field>
+    <field name="RFU1" type="TEXT">
+      <xattr name="path" value="RFU1"/>
+    </field>
+    <field name="RFU2" type="TEXT">
+      <xattr name="path" value="RFU2"/>
+    </field>
+    <field name="RFU3" type="TEXT">
+      <xattr name="path" value="RFU3"/>
+    </field>
+    <field name="RFU4" type="TEXT">
+      <xattr name="path" value="RFU4"/>
+    </field>
+    <field name="RFU5" type="TEXT">
+      <xattr name="path" value="RFU5"/>
+    </field>
+    <field name="RFU6" type="TEXT">
+      <xattr name="path" value="RFU6"/>
+    </field>
+    <field name="RFU7" type="TEXT">
+      <xattr name="path" value="RFU7"/>
+    </field>
+  </record_type>
+  <record_type name="EMVCT_SCHEME_CONFIG_DEFINITION">
+    <xattr name="path" value="/data/EMVCT_SCHEME_CONFIG_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="EMVCTLS_SCHEME_CONFIG">
+    <xattr name="path" value="/data/EMVCTLS_SCHEME_CONFIG/REC"/>
+    <field name="SCHEME_NAME" type="TEXT">
+      <xattr name="path" value="SCHEME_NAME"/>
+    </field>
+    <field name="RID" type="TEXT">
+      <xattr name="path" value="RID"/>
+    </field>
+    <field name="TAC_DEFAULT" type="TEXT">
+      <xattr name="path" value="TAC_DEFAULT"/>
+    </field>
+    <field name="TAC_DENIAL" type="TEXT">
+      <xattr name="path" value="TAC_DENIAL"/>
+    </field>
+    <field name="TAC_ONLINE" type="TEXT">
+      <xattr name="path" value="TAC_ONLINE"/>
+    </field>
+    <field name="TARGET_PERCENTAGE" type="TEXT">
+      <xattr name="path" value="TARGET_PERCENTAGE"/>
+    </field>
+    <field name="MAX_TARGET_PERCENTAGE" type="TEXT">
+      <xattr name="path" value="MAX_TARGET_PERCENTAGE"/>
+    </field>
+    <field name="THRESHOLD_LIMIT" type="TEXT">
+      <xattr name="path" value="THRESHOLD_LIMIT"/>
+    </field>
+    <field name="DEFAULT_TDOL" type="TEXT">
+      <xattr name="path" value="DEFAULT_TDOL"/>
+    </field>
+    <field name="DEFAULT_DDOL" type="TEXT">
+      <xattr name="path" value="DEFAULT_DDOL"/>
+    </field>
+    <field name="TRANSACTION_CATEGORY_CODE" type="TEXT">
+      <xattr name="path" value="TRANSACTION_CATEGORY_CODE"/>
+    </field>
+    <field name="ADDITIONAL_SCHEME_TAGS" type="TEXT">
+      <xattr name="path" value="ADDITIONAL_SCHEME_TAGS"/>
+    </field>
+    <field name="EMV_ENABLED" type="TEXT">
+      <xattr name="path" value="EMV_ENABLED"/>
+    </field>
+    <field name="CONTACTLESS_ENABLED" type="TEXT">
+      <xattr name="path" value="CONTACTLESS_ENABLED"/>
+    </field>
+    <field name="DOMESTIC_PIN_BYPASS_ENABLED" type="TEXT">
+      <xattr name="path" value="DOMESTIC_PIN_BYPASS_ENABLED"/>
+    </field>
+    <field name="DOMESTIC_TECH_FALLBACK_ENABLED" type="TEXT">
+      <xattr name="path" value="DOMESTIC_TECH_FALLBACK_ENABLED"/>
+    </field>
+    <field name="INTNL_PIN_BYPASS_ENABLED" type="TEXT">
+      <xattr name="path" value="INTNL_PIN_BYPASS_ENABLED"/>
+    </field>
+    <field name="INTNL_TECH_FALLBACK_ENABLED" type="TEXT">
+      <xattr name="path" value="INTNL_TECH_FALLBACK_ENABLED"/>
+    </field>
+    <field name="TC_UPLOAD_ENABLED" type="TEXT">
+      <xattr name="path" value="TC_UPLOAD_ENABLED"/>
+    </field>
+    <field name="KEY_REVOCATION_ENABLED" type="TEXT">
+      <xattr name="path" value="KEY_REVOCATION_ENABLED"/>
+    </field>
+    <field name="AAC_UPLOAD_ENABLED" type="TEXT">
+      <xattr name="path" value="AAC_UPLOAD_ENABLED"/>
+    </field>
+    <field name="RFU1" type="TEXT">
+      <xattr name="path" value="RFU1"/>
+    </field>
+    <field name="RFU2" type="TEXT">
+      <xattr name="path" value="RFU2"/>
+    </field>
+    <field name="RFU3" type="TEXT">
+      <xattr name="path" value="RFU3"/>
+    </field>
+    <field name="RFU4" type="TEXT">
+      <xattr name="path" value="RFU4"/>
+    </field>
+    <field name="RFU5" type="TEXT">
+      <xattr name="path" value="RFU5"/>
+    </field>
+    <field name="RFU6" type="TEXT">
+      <xattr name="path" value="RFU6"/>
+    </field>
+    <field name="RFU7" type="TEXT">
+      <xattr name="path" value="RFU7"/>
+    </field>
+  </record_type>
+  <record_type name="EMVCTLS_SCHEME_CONFIG_DEFINITION">
+    <xattr name="path" value="/data/EMVCTLS_SCHEME_CONFIG_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="EMV_REVOCATION_CONFIG">
+    <xattr name="path" value="/data/EMV_REVOCATION_CONFIG/REC"/>
+    <field name="RID" type="TEXT">
+      <xattr name="path" value="RID"/>
+    </field>
+    <field name="CAPK_INDEX" type="TEXT">
+      <xattr name="path" value="CAPK_INDEX"/>
+    </field>
+    <field name="CAPK_SERIAL_NUMBER" type="TEXT">
+      <xattr name="path" value="CAPK_SERIAL_NUMBER"/>
+    </field>
+  </record_type>
+  <record_type name="EMV_REVOCATION_CONFIG_DEFINITION">
+    <xattr name="path" value="/data/EMV_REVOCATION_CONFIG_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="USER_CONFIG">
+    <xattr name="path" value="/data/USER_CONFIG/REC"/>
+    <field name="USER_ID" type="INTEGER">
+      <xattr name="path" value="USER_ID"/>
+    </field>
+    <field name="PASSWORD" type="TEXT">
+      <xattr name="path" value="PASSWORD"/>
+    </field>
+    <field name="LOCK_TIME" type="TEXT">
+      <xattr name="path" value="LOCK_TIME"/>
+    </field>
+    <field name="USR_GROUP" type="TEXT">
+      <xattr name="path" value="USR_GROUP"/>
+    </field>
+    <field name="STATUS" type="TEXT">
+      <xattr name="path" value="STATUS"/>
+    </field>
+  </record_type>
+  <record_type name="USER_CONFIG_DEFINITION">
+    <xattr name="path" value="/data/USER_CONFIG_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="USER_MANAGEMENT">
+    <xattr name="path" value="/data/USER_MANAGEMENT/REC"/>
+    <field name="USER_LIMIT" type="TEXT">
+      <xattr name="path" value="USER_LIMIT"/>
+    </field>
+    <field name="SUPER_LIMIT" type="INTEGER">
+      <xattr name="path" value="SUPER_LIMIT"/>
+    </field>
+    <field name="ADMIN_LOCK_TIME" type="INTEGER">
+      <xattr name="path" value="ADMIN_LOCK_TIME"/>
+    </field>
+    <field name="MAX_USERS" type="INTEGER">
+      <xattr name="path" value="MAX_USERS"/>
+    </field>
+    <field name="MAX_TRIES" type="INTEGER">
+      <xattr name="path" value="MAX_TRIES"/>
+    </field>
+    <field name="SEND_UID" type="INTEGER">
+      <xattr name="path" value="SEND_UID"/>
+    </field>
+    <field name="HOST_PASSWORD_VALIDATION" type="INTEGER">
+      <xattr name="path" value="HOST_PASSWORD_VALIDATION"/>
+    </field>
+    <field name="ENABLE_USER_MGMT" type="INTEGER">
+      <xattr name="path" value="ENABLE_USER_MGMT"/>
+    </field>
+    <field name="RESET_ADMIN_PASSWORD" type="INTEGER">
+      <xattr name="path" value="RESET_ADMIN_PASSWORD"/>
+    </field>
+  </record_type>
+  <record_type name="USER_MANAGEMENT_DEFINITION">
+    <xattr name="path" value="/data/USER_MANAGEMENT_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+  <record_type name="LOGo_PARAM">
+    <xattr name="path" value="/data/LOGo_PARAM/REC"/>
+    <field name="ID" type="BLOB">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="LOGO_HEADER1" type="BLOB">
+      <xattr name="path" value="LOGO_HEADER1"/>
+    </field>
+    <field name="LOGO_HEADER2" type="BLOB">
+      <xattr name="path" value="LOGO_HEADER2"/>
+    </field>
+    <field name="LOGO_HEADER3" type="BLOB">
+      <xattr name="path" value="LOGO_HEADER3"/>
+    </field>
+    <field name="LOGO_HEADER4" type="BLOB">
+      <xattr name="path" value="LOGO_HEADER4"/>
+    </field>
+    <field name="LOGO_HEADER_LENGTH" type="INTEGER">
+      <xattr name="path" value="LOGO_HEADER_LENGTH"/>
+    </field>
+    <field name="LOGO_TRAILER1" type="BLOB">
+      <xattr name="path" value="LOGO_TRAILER1"/>
+    </field>
+    <field name="LOGO_TRAILER2" type="BLOB">
+      <xattr name="path" value="LOGO_TRAILER2"/>
+    </field>
+    <field name="LOGO_TRAILER3" type="BLOB">
+      <xattr name="path" value="LOGO_TRAILER3"/>
+    </field>
+    <field name="LOGO_TRAILER4" type="BLOB">
+      <xattr name="path" value="LOGO_TRAILER4"/>
+    </field>
+    <field name="LOGO_TRAILER_LENGTH" type="INTEGER">
+      <xattr name="path" value="LOGO_TRAILER_LENGTH"/>
+    </field>
+  </record_type>
+  <record_type name="LOGo_PARAM_DEFINITION">
+    <xattr name="path" value="/data/LOGo_PARAM_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
+</f:format>

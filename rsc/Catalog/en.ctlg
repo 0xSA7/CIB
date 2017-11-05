@@ -1,0 +1,833 @@
+about=About
+about_message=About message
+software_ver=Software Version
+afc=AFC
+build=Build
+build_num=Build Number
+date=Date
+build_date=Build Date
+tid=Terminal Identifier
+ppid=PPID 
+serial_no=Serial Number
+model_name=Model Name
+gui_ver=GUI Version
+emv_ver=EMV Version
+print_ver=Print Version
+tran_type=Tran Type
+txn_approved=Approved
+ok=OK
+
+message=Message
+button_cancel=CANCEL
+button_ok=OK
+
+bttn_ok=OK
+bttn_no=NO
+bttn_yes=YES
+bttn_clear=CLEAR
+bttn_enter=ENTER
+
+option_no=No
+option_yes=Yes
+
+card_header=CARD
+please_remove_card=Please Remove Card
+present_card=Present Card
+remove_insert_card=Remove Card and Reinsert
+remove_swipe_card=Remove Card and Swipe
+swipe_card=Swipe Card
+insert_chip=Insert Card
+insert_swipe_card=Swipe or Insert Card
+present_another_card=Present Another Card
+
+#Merchant Selection
+merchant=Merchant
+select_merchant=Select Merchant
+merchant_1=Merchant 1
+merchant_2=Merchant 2
+
+function_menu=Function Menu
+update_type=Update Type
+refresh_all=Refresh All
+update_only=Update Only
+
+#Transaction Types
+transaction_type=Transaction Type
+transaction_purchase=Purchase
+transaction_logon=Logon
+transaction_rki=Remote Key Initialisation
+transaction_refund=Refund
+transaction_preauth=Pre-Auth
+transaction_completion=Completion
+transaction_cancellation=Cancellation
+transaction_settlement=Settlement
+transaction_config_update=Configuration Update
+transaction_cashout=Cash Out
+transaction_tip_adjust=Tip Adjust
+transaction_reprints=Reprints
+transaction_void=Void
+transaction_batch_total=Batch Totals
+transaction_batch_review=Batch Review
+transaction_voucher_entry=Voucher Entry
+transaction_settings=Settings
+transaction_reports=Reports
+transaction_deposit=Deposit
+transaction_merchant_deposit=Merchant Deposit
+transaction_clear_reversal=Clear Reversal
+transaction_reversal=Upload Reversal
+transaction_clear_advice=Clear Advice
+transaction_upload_advice=Upload Advice
+transaction_reset_terminal=Reset Terminal
+config_download_required=Configuration Update Required
+journal_update_error=Journal Update Error
+transaction_clear_offlines=Clear Offlines
+journal_retrieval_error= Journal Retrieval Error
+transaction_clear_batch=Clear Batch Data
+transaction_calibration_test=Touchscreen Calibration
+
+# Pending Transactions
+pending_transaction=Pending Transaction
+clear_advice=Clear Advice
+upload_advice=Upload Advice
+clear_offlines=Clear Offlines
+total_advices=Total Advices:
+upload_now=Upload Now
+upload_completed=Upload Completed
+print_pending=Print Pending
+advice_present=Advice Present
+reversal_present=Reversal Present
+advice_and_reversal_present=Advice / Reversal Present
+cleared=Cleared!
+
+#Account types
+select_account=Account
+account_saving=Savings
+account_cheque=Cheque
+account_credit=Credit
+select_acc_to_use=Select an Account to Use
+select_app_to_use=Select application to use
+select_application=Application
+
+#Logging
+logging_header=Debug Logs
+enable_logging=Enable Logs
+disable_logging=Disable Logs
+apply_changes=Restarting to apply changes
+logs_enabled=Logs Enabled
+logs_disabled=Logs Disabled
+
+#Card types
+card_visa=Visa
+card_mc=MC
+card_eftpos=eftpos
+card_emv_selection=EMV Application Selection 
+
+#flat menu items
+flatmenu_purchase=Purchase
+flatmenu_cashout=Cash Out
+flatmenu_refund=Refund
+flatmenu_preauth=Pre-Authorisation
+flatmenu_preauth_completion=Pre-Auth Completion
+flatmenu_preauth_cancellation=Pre-Auth Cancellation
+flatmenu_batch_review=Batch Review
+flatmenu_tip_adjustment=Tip Adjustment
+flatmenu_void=Void
+flatmenu_logon=Logon
+flatmenu_settlement=Settlement
+flatmenu_subtotals_report=Subtotals Report
+flatmenu_batchtotal=Batch Totals
+flatmenu_voucher_purchase=Voucher Entry Purchase
+flatmenu_voucher_refund=Voucher Entry Refund
+flatmenu_merchant_deposit=Merchant Deposit
+flatmenu_reprint_last=Reprint Last Receipt
+flatmenu_reprint_any=Reprint Any Receipt
+flatmenu_settlement_report=Last Settlement Report
+flatmenu_detail_report=Detail Report
+flatmenu_pending_offlines_report=Pending Offlines Report
+flatmenu_terminal_stat_report=Statistics Report
+flatmenu_tips_total_report=Tip/Server Total Report
+flatmenu_tips_detail_report=Tip/Server Detail Report
+flatmenu_config_report=Configuration Report
+flatmenu_config_update=Configuration Update
+flatmenu_rki=Remote Key Initialisation
+flatmenu_contact_verifonehq=Contact VerifoneHQ
+flatmenu_clear_batch=Clear Batch
+flatmenu_clear_reversal=Clear Reversal
+flatmenu_clear_advice=Clear Advice
+flatmenu_upload_advice=Upload Advice
+flatmenu_clear_offlines=Clear Offlines
+flatmenu_add_server=Add Server
+flatmenu_modify_server=Modify Server
+flatmenu_delete_server=Delete Server
+flatmenu_server_password=Server Password
+flatmenu_power_save=Power Save Setup
+flatmenu_select_comm=Communications
+flatmenu_select_nii=Select NII
+flatmenu_dial_settings=Dial Settings
+flatmenu_ip_settings=IP Settings
+flatmenu_gprs3g_settings=GPRS/3G Settings
+flatmenu_wifi_settings=Wi-Fi Settings
+flatmenu_display_test=Display Test
+flatmenu_touchscreen_calibration=Touchscreen Calibration
+flatmenu_keypad_test=Keypad Test
+flatmenu_magstripe_test=Magstripe Test
+flatmenu_smartcard_test=Smartcard Test
+flatmenu_ctls_test=Contactless Test
+flatmenu_printer_test=Printer Test
+flatmenu_communication_test=Communications Test
+flatmenu_gprs_diagnostics=GPRS Diagnostics
+flatmenu_reset_terminal=Reset Terminal
+flatmenu_about=About
+flatmenu_meminfo=Memory Information
+flatmenu_debug_logs=Debug Logs
+flatmenu_user_management=User Management
+flatmenu_user_totals_report=User Detail Report
+flatmenu_select_comm_title=Communications
+flatmenu_terminal_setup=Terminal Setup
+flatmenu_comms_settings=Communication Settings
+
+addserver_title=Add Sever
+addserver_enter_password=Password
+addserver_reenter_password=Re-Enter Password
+addserver_server_id=Server ID
+server_added=Server Added
+server_not_added=Server was not added
+addserver_failed=Failed
+addserver_password_mismatch=Passwords mismatch
+addserver_error=Error
+addserver_exists=Exists
+addserver_server=Server
+addserver_next_button_caption=NEXT
+addserver_invalid=Invalid
+password_prompt=Password Prompt
+
+#Merchant Password Entry
+merchant_pass=Merchant Password
+password_required=Password Required
+
+#Transaction Entries
+enter_transaction_pass=Transaction Password
+
+#Server Entries
+server_id=Server Identifier
+enter_stan_inv=STAN/INV
+
+#Amount Entry
+enter_amount=Enter Amount
+total_amount=Total
+enter_total_amount=Total
+enter_cashout_amount=Cash Out
+enter_amount_variation=Amount Variation
+confirm_total=Confirm Total
+enter_to_continue=Or press ENTER to continue
+
+#Pin Entry
+enter_pin=PIN
+enter_pin_or_ok=PIN
+enter_for_signature=Enter for Signature
+
+#Processing
+processing_now=Processing Now
+
+#Cashout
+cashout=Cash Out
+
+#void
+proceed_with_void_message=Proceed with Void?
+
+#Tip Entries
+tip_adjust_message=Tips Adjust
+enter_tip_amount_message=Tip Amount
+tip_percentage=Tip Percentage
+enter_tip_percentage=Tip (%)
+tip_percentage_5=5%
+tip_percentage_10=10%
+tip_percentage_15=15%
+tip_percentage_other=Other
+tip_purchase_amt=Purchase Amount
+tip_total_amount=Total Amount
+tip_amount_selection_option=Select how to add a tip amount
+tip_select_percent=Select percentage to add
+
+#Printing
+printing_please_wait=Printing Please Wait
+printing_copy_please_wait=Printing Copy Please Wait
+print_customer_copy=Print Customer Copy
+
+#Signature
+approved=Approved
+confirm=Confirm
+signature_required=Approved With Signature
+signature_match=Signature Valid
+signature_mismatch=Signature Not Accepted
+signature_verify=Verify Signature
+internal_error=Internal Error
+
+#Manual Card Entry
+enter_card_number=Card Number
+enter_expiry_date=Expiry Date 
+enter_cvv_number=CVV
+enter_card_present_mode=Card Present Mode
+enter_cvv_bypass_reason=Select Reason
+card_not_supported=Card Not Supported
+
+#Reprints
+reprints_message=Reprints
+retrieve_by_message=Search By
+reprint_any_receipt=Reprint Any Receipt
+reprint_last_receipt=Reprint Last Receipt
+last_receipt=Last Receipt
+any_receipt=Any Receipt
+
+#Batch Review
+batch_review_message=Batch Review
+select_transaction_message=Select Transaction
+batch_empty=Batch Empty
+confirm_void_message=Confirm Void?
+
+#User Management
+user_management=User Management
+set_limits=Set Limits
+user_setup=User Setup
+admin=Admin
+current_password=Current Password
+enter_new_password=New Password
+confirm_password=Confirm Password
+user_id=User ID
+super_id=Super ID
+select_group=Select Group
+reset=Reset
+preset=Pre-set
+users=Users
+super=Super
+set_password=Set Password
+add_user=Add User
+delete_user=Delete User
+edit_user=Edit User
+list_print=List Users
+confirm_addition=Confirm Addition
+user_added=User Added
+user_updated=User Updated
+user_deleted=User Deleted
+display_users=Display Users
+super_group_limit=Super Group Limit
+users_group_limit=Users Group Limit
+user_limit_exceeded=User Limit Exceeded
+admin_password=Admin Password
+exceeds_merchant_limit=Exceeds merchant limit. Proceed and accept risk ?
+
+select_trans_type=Select Trans Type 
+please_select=Plese select
+not_provided=Not Provided
+not_readable=Not Readable
+not_on_card=Not on Card
+
+enter_voucher=Voucher
+enter_transaction_password=Transaction Password
+enter_auth_id=Auth ID
+
+select_preauth=Select Pre-Auth
+
+nii=NII
+wpa=WPA
+wep2=WEP2
+wep=WEP
+none=NONE
+
+#Reset Terminal
+reset_erase_info=All totals and terminal info will be erased.
+reset_erase_terminal=Erasing terminal details
+reset_reboot_terminal=Rebooting Terminal
+
+refresh_all=Refresh All
+
+# Terminal Setup
+setup_req=Setup Required
+terminal_setup=Setup
+terminal_identifier=Terminal Identifier
+keys_loaded=Keys Loaded
+key_tampered=Tamper Detected. Please Return Terminal For Repair.
+key_load_error=Key Load Error. Please Return Terminal For Repair.
+key_status_check_error=Key Status Check Failure
+
+#OutOfBox
+enter_tid=Terminal Identifier
+prefer_media=Preferred Comms
+dial=Dial
+ethernet=Ethernet
+wifi=Wi-Fi
+gprs=GPRS
+gprs3g=GPRS/3G
+pabx_code_required=PABX Code
+pabx_code=PABX Code
+enter_pabx=PABX Code
+wait_for_dialtone=Wait for Dial Tone
+select_dial_type=Please Select Dial Type
+enter_phone_no=Phone Number
+tone=Tone
+pulse=Pulse
+enter_NII=NII
+select_IP_address=IP Address Setup
+dhcp=DHCP
+fixed=Fixed
+enter_terminal_ip=Terminal IP Address
+enter_gateway_ip=Gateway IP Address
+enter_subnet_mask=Subnet Mask
+enter_primary_dns=Primary DNS
+enter_secondary_dns=Secondary DNS
+select_host_address_type=Host Address Type
+IP_address=IP/URL
+url=URL
+enter_host_ip=Host URL or IP Address
+enter_host_url=Host URL
+enter_host_port=Host IP Port
+use_ssl=Use SSL
+enter_gprs_phone_no=GPRS Phone Number
+enter_gprs_apn=APN
+enter_gprs_username=Username
+enter_gprs_password=Password
+enter_ssid=SSID
+enter_channel=Channel
+select_encry_type=Please Select Encryption
+dial_details_req=Dialup Details
+setup=Setup
+skip=Skip
+IP_details_req=TCP/IP Details
+enter_key_index=Key Index
+enter_wep_key=WEP Key
+enter_pre_shared_key=Pre-Shared Key
+comms_settings=Comms Settings
+select_comms=Select Comms 
+dial_settings=Dial Settings
+ip_settings=IP Settings
+gprs_settings=GPRS Settings
+phone_no=Phone Number
+dial_method=Dial Method
+validate_err=Entered data is not valid
+dial_start=Dial Start
+wait_for_dial_tone=Wait for Dial Tone
+dial_immediately=Dial Immediately
+invalid_ip=Invalid IP
+rki_Required=RKI Required
+
+#Tip processing
+add_tip=Add Tip
+tip_method=Tip Method
+tip_amount=Tip Amount
+tip_percent=Tip Percent
+tip_none=None
+
+#General words
+gen_purchase=Purchase
+gen_refund=Refund
+gen_total=Total
+get_completion=Completion
+get_cancellation=Cancellation
+gen_enter_time=Time
+gen_enter_time_placeholder=HHMMSS
+gen_enter_auth_id=Auth ID
+gen_amount=Amount
+gen_time=Time
+gen_date=Date
+gen_stan=STAN
+gen_auth_id=Auth ID
+gen_trans=Trans
+gen_pan=PAN
+gen_cancel=Cancel
+gen_reprint=Reprint
+gen_tip=Tip
+gen_void=Void
+gen_ask_confirmation=Are you sure
+gen_enter_password=Password
+gen_please_wait=Please Wait
+gen_communications=Communications
+gen_next=NEXT
+gen_successful=Successful
+gen_failed=Failed
+tran_declined=Transaction Declined
+tran_approved=Approved
+gen_start=START
+gen_application=Application
+gen_percentage=Percentage
+gen_delete=Delete
+gen_setup=Setup
+gen_transaction=Transaction
+gen_user=User
+gen_group=Group
+gen_display=Display
+gen_print=Print
+gen_terminal_id=Terminal ID
+continue_offline=Continue Offline?
+unable_to_complete_online=Cannot be completed online
+gen_continue=CONTINUE
+gen_build=Build
+gen_security=Security
+gen_technology=Technology
+cancelled=Cancelled
+alert=Alert
+success=Success
+error=Error
+proceed=Proceed
+batch_date=BATCH DATE:
+clear_now=. (MMDD) CLEAR NOW?
+
+
+#Warning message
+invalid_amount=Invalid Amount
+invalid_input=Invalid Input
+exceeds_limit=Exceeds Limit
+invalid_cash_amount=Invalid Cash Amount
+over_allowed_amount=Over Allowed Amount
+cashout_amt_over_limit=Cash Out Amount Over Limit
+invalid_length=Invalid Length
+record_not_found=Record Not Found
+tip_adjusted_cannot_be_voided=Tip adjusted, Cannot be voided
+no_emv_data=No EMV Data
+already_voided=Already Voided
+already_tip_adjusted=Already Tip Adjusted 
+no_pending_advice=No Pending Advice
+
+#Error message
+txn_cancelled=Transaction Cancelled
+txn_declined=Transaction Declined
+invalid_terminal_id=Invalid Terminal ID
+invalid_entry=Invalid Entry
+end_of_batch=End of Batch
+invalid_time=Invalid Time
+txn_not_allwd=Not Allowed
+server_not_defined=Server Not Defined
+invalid_tip_amount=Invalid Tip Amount
+invalid_total_amount=Invalid Total Amount
+invalid_tip_percent=Invalid Tip Percent
+maximum_allowed=Maximum Allowed
+card_expired=Expired Card
+invalid_date=Invalid Date
+card_luhn_error=Invalid Card Number
+card_blocked=Card Blocked
+card_read_error_please_try_again=Card Read Error Please Try Again..
+card_length_error=Bad Card Length
+card_invalid_cvv=Invalid CVV
+manual_entry_not_allowed=Manual Entry Not Allowed
+merchant_not_allowed=Merch Not Allowed
+amount_max_limit_exceeded=Max Amt. Exceeded
+offline_transaction_daily_limit_exceeded=TRANS AMOUNT EXCEEDS DAILY LIMIT
+password_mismatch=Password Mismatch
+settlement_cutover_required=SETTLEMENT CUTOVER REQUIRED
+txn_not_supported=Transaction not supported
+no_printer_avail=Printer is not available
+battery_low_soc=Low battery charge level
+refund_amount_over_limit=REFUND AMOUNT OVER LIMIT
+valid_for_touch_screen_only=Valid Only For Touch Screen
+manual_logon_req=Manual Logon Required
+memory_full_settle_warning=Memory is low. Please perform settlement soon
+memory_full_settle_error=Memory is too low. Please perform settlement now.
+
+
+# Response text - host response
+approved_resp=APPROVED
+honour_id=HONOUR WITH ID
+approved_partial=APPROVED PARTIAL
+approved_vip=APPROVED VIP
+approved_updated_track3=APPROVED UPDATE TRACK 3
+do_not_honour=DO NOT HONOUR
+no_account_of_requested_type=NO ACCOUNT OF REQUESTED TYPE
+invalid_amount_resp=INVALID AMOUNT
+do_not_honour_pickup=DO NOT HONOUR PICK UP
+contact_acquirer=CONTACT ACQUIRER
+routing_error=ROUTING ERROR
+system_malfunction=SYSTEM MALFUNCTION
+exceeds_withdrawal_amount_limit=EXCEEDS WITHDRAWAL AMOUNT LIMIT
+expired_card=EXPIRED CARD
+suspected_fraud=SUSPECTED FRAUD
+restricted_card=RESTRICTED CARD
+call_acquirer_security=CALL ACQUIRER SECURITY
+pin_tries_exceeded=PIN TRIES EXCEEDED
+refer_to_card_issuer=REFER TO CARD ISSUER
+refer_to_card_issuer_spl=REFER TO CARD ISSUER SPECIAL
+invalid_merchant=INVALID MERCHANT
+invalid_card_number=INVALID CARD NUMBER
+unacceptable_fee=UNACCEPTABLE FEE
+function_not_supported=FUNCTION NOT SUPPORTED
+not_sufficient_funds=NOT SUFFICIENT FUNDS
+pin_incorrect=PIN INCORRECT
+no_card_record=NO CARD RECORD
+tran_not_permitted_cardholder=TRAN NOT PERMITTED CARDHOLDER
+tran_not_permitted_terminal=TRAN NOT PERMITTED TERMINAL
+security_violation=SECURITY VIOLATION
+exceeds_withdrawal_frequency_limit=EXCEEDS WITHDRAWAL FREQUENCY LIMIT
+violation_of_law=VIOLATION OF LAW
+expired_card_pickup=EXPIRED CARD PICK UP
+suspected_fraud_pickup=SUSPECTED FRAUD PICK UP
+contact_acquirer_pickup=CONTACT ACQUIRER PICK UP
+restricted_card_pickup=RESTRICTED CARD PICK UP
+call_acquirer_security_pickup=CALL ACQUIRER SECURITY PICK UP
+pin_tries_exceeded_pickup=PIN TRIES EXCEEDED PICK UP
+special_conditions_pickup=SPECIAL CONDITIONS PICK UP
+lost_card_pickup=LOST CARD PICK UP
+stolen_card_pickup=STOLEN CARD PICK UP
+file_action_successful=FILE ACTION SUCCESSFUL
+file_action_not_supported=FILE ACTION NOT SUPPORTED
+switch_totals_not_available=SWITCH TOTALS NOT AVAILABLE
+file_record_not_found=FILE RECORD NOT FOUND
+switch_response_msg=Switch Response  
+file_field_edit_error=FILE FIELD EDIT ERROR
+file_locked_out=FILE LOCKED OUT
+file_action_not_successful=FILE ACTION NOT SUCCESSFUL
+format_error=FORMAT ERROR
+file_duplicate_record_rejected=FILE DUPLICATE RECORD REJECTED
+unknown_file=UNKNOWN FILE
+reconciled=SETTLEMENT COMPLETED  
+not_reconciled=SETTLEMENT FAILED  
+reconcilation_declined=SETTLEMENT DECLINED
+switch_totals_balanced=SWITCH TOTALS BALANCED
+switch_totals_not_balanced=SWITCH TOTALS NOT BALANCED
+switch_totals_not_available=SWITCH TOTALS NOT AVAILABLE
+already_settled=ALREADY SETTLED
+future_settlement_not_allowed=FUTURE SETTLEMENT NOT ALLOWED
+invalid_transaction=INVALID TRANSACTION
+re-enter_transaction=RE-ENTER TRANSACTION
+acquirer_not_supported=ACQUIRER NOT SUPPORTED
+cutover_in_progress=CUTOVER IN PROGRESS
+issuer_or_switch_inoperative=ISSUER OR SWITCH INOPERATIVE
+card_issuer_timed_out=CARD ISSUER TIMED OUT
+duplicate_transmission=DUPLICATE TRANSMISSION
+cutover_or_checkpoint_error=CUTOVER OR CHECKPOINT ERROR
+security_error_no_action=SECURITY ERROR NO ACTION
+request_in_progress=REQUEST IN PROGRESS
+invalid_action_code=INVALID ACTION CODE
+mac_error=MAC ERROR
+invalid_userid_or_password=INVALID USER ID / PASSWORD
+no_reversal_pending=No Reversal Pending
+reversal_cleared=Reversal Cleared
+no_repeat_advice= No Repeat Advice
+call_helpdesk_msg=CALL HELPDESK
+card_approved_y1=Card Approved Y1
+card_approved_y3=Card Approved Y3
+card_declined_z1=Card Declined Z1
+card_declined_z3=Card Declined Z3
+
+# User defined errors
+user_timeout=Operator Timeout
+user_cancel=Operator Abort
+comms_error=Comms Error
+unknown_error=Unknown Error
+card_removed=Card Removed
+
+# BootUp Messages
+bootup_init_msg=Loading...
+bootup_appl_init_msg=Initialization
+bootup_config_init=Initialising Configuration
+bootup_initialised=Initialised
+bootup_EMV_config=Initialising EMV Configuration
+bootup_EMV_CTLS_config=Initialising EMV CTLS Configuration
+bootup_init_failed_msg=CONFIGURATION ERROR.
+
+bootup_TMS_init=Initialising TMS 
+bootup_TMS_init_error=TMS Initialization Error
+bootup_not_on_duet=Not on Duet base
+bootup_no_printer=Printer is not available. Some transactions will be disabled
+bootup_com_init_failed=Failed to initialize COM component, the application may be unstable
+
+TMS_register_app_status=TMS RegisterApp Status
+TMS_register_app_error=TMS RegisterApp Error
+TMS_contact_server_status=TMS Contact Server Status
+TMS_contact_server_error=TMS Contact Server Error
+
+TMS_software_download=Software download
+TMS_software_install=Software Install
+
+Software_Installation=Software Installation
+Bendigo=Bendigo
+Installing_Software=Installing Software...
+
+Software_Download=Software Download
+Downloading_Software=Downloading Software...
+
+printer_error=Printer Error
+battery_warning=Battery Warning
+battery_error=Battery Error
+
+self_test=Self Test
+fatal_error_display_test_failed=Fatal Error Display Test Failed
+keys_not_loaded=Keys Not Loaded
+emv_contactless_test_failed=EMV Contactless Test Failed
+printer_may_not_be_operational=Printer may not be operational
+battery_may_not_be_operational=Battery may not be operational
+emv_contatctless_software_version_is_not_comptable=EMV Contactless Software Version is not Comptable
+printer_software_version_is_not_comptable=Printer Software Version is not Comptable
+security_software_version_is_not_comptable=Security Software Version is not Comptable
+adk_security_check_failed=ADK Security Check Failed
+communication_software_version_is_not_comptable=Communication Software Version is not Comptable
+user_interface_software_version_is_not_comptable=User Interface Software Version is not Comptable
+emv_software_version_is_not_comptable=EMV Software Version is not Comptable
+msr_software_version_is_not_comptable=MSR Software Version is not Comptable
+display_test=Display Test
+return_for_service=Return for Service
+adk_printer_check_failure=ADK Printer Check Failure
+adk_communication_check_failure=ADK Communication Check Failure
+software_version_test=Software Version Test
+error_code=Error Code
+msr_may_not_be_operational=MSR may not be operational
+emvct_may_not_be_operational= EMV  may not be operational
+emv_contactless_may_not_be_operational=EMV Contactles may not be operational
+
+
+#Pin
+msgPIN=PIN
+msgAmount=Enter for Signature
+
+# Reports
+reports_reports=Reports
+reports_subtotals=Subtotals Report
+reports_detail=Detail Report
+reports_last_settlement_rcpt=Last Settlement Rcpt
+reports_terminal_statistics=Terminal Statistics
+reports_tips_report=Tips Report
+reports_tip_server_total_report=Tip/Server Total Report
+reports_tip_server_detail_report=Server Detail Report
+reports_pending_offline=Pending Offline
+reports_config_report=Config Report
+reports_cfg_terminal=Terminal Config Report
+reports_cfg_cards=Cards Config Report
+reports_cfg_appid=AID Config Report
+reports_cfg_schemes=Scheme Config Report
+reports_emv_debug=EMV Data Report
+reports_totals_report=Totals Report
+reports_prompt_one_or_all=Report One or All Servers ?
+reports_one=One
+reports_all=All
+enter_server_id=Server ID
+not_supported_by_rc1=Not Supported in RC-1
+reports_print_err=Failed to Print
+reports_print_err2=Continue without printing?
+No_Tip_Detail_Found=No Tip Detail Found
+reports_no_settlement_found=No Settlement Details Found
+
+#About section
+about_verinfo=Version Information
+about_communication=Communication
+about_battery=Battery
+
+# Battery Info
+batt_serial_num=Battery Serial Number
+batt_full_charge=Full Charge Capacity
+batt_remaining_capacity=Remaining Charge
+batt_voltage=Voltage
+
+# GPRS/3G info
+no_sim_present=No SIM Present
+sim_present=SIM Present
+sim_status=SIM Status
+sim_network=SIM Network
+sim_imei=IMEI
+sim_imsi=IMSI
+sim_rat=RAT
+sim_freq=Frequency
+signal_strength=Signal Strength
+not_available=Not Available
+
+# Module Info
+emv_contact_lib_ver=EMV Contact Lib Ver
+emv_ctls_lib_ver=EMV Ctls Lib Ver
+emv_contact_kernel_ver=EMV Contact Kernel Version
+emv_ctls_kernel_ver=EMV Ctls Kernel Version
+sec_api_version=SEC API Ver
+sec_host_version=SEC Host Ver
+sec_comp_version=SEC Component Ver
+
+# Network Info
+IP_Address=IP Address
+Gateway_IP=Gateway
+Subnet_Mask=Subnet Mask
+DNS_1=DNS1
+DNS_2=DNS2
+network_conn_state=State
+connected=Connected
+not_connected=Not Connected
+static=STATIC
+dhcp=DHCP
+ip_type=Connection Type
+
+# OS Info
+OS_Version=OS Version
+EOS_Version=EOS Version
+EMV_Version=EMV Version
+CTLS_Version=CTLS Version
+ADK_Version=ADK Package
+
+# Dial Info
+Dial_Prefix=Dial Prefix
+Dial_Type=Dial Type
+wait_for_tone = Wait For Tone
+Blind=Blind
+
+# VHQ / TMS
+contact_verifonehq_server=Contact VerifoneHQ
+vhq_contact_request_added_to_queue=Request Added to Queue
+vhq_contact_request_failed=Requested to contact VerifoneHQ failed
+
+# Interactive Test
+printer_test=Printer Test
+printer_test_succesful=Printer Test Successful
+ptinter_test_failure=Printer Test Failure
+printer_may_not_be_operational=Printer May Not Be Operational
+printer_status_is_operational=Printer Status Is Operational
+would_you_like_to_print_test_receipt=Would you like to print test receipt?
+is_printed_receipt_is_fine=Receipt Printed Fine ?
+display_test_message=Press ENTER to display different colour screens. Press CANCEL to exit
+msr_test=MSR Test
+track1=Track 1
+track2=Track 2
+msr_test_successful=MSR Test Successful
+card_read_error=Card Read Error
+aborted_by_user=Aborted by user
+card_not_presented=Card Not Presented
+card_bad_track1=Card Bad Track 1
+smart_card_read_error=Smart Card Read Error
+smartcard_test=SmartCard Test
+contactless_test=Contactless Test
+smartcard_test_success=Smartcard Test Succesful
+error_caused_by_terminal=Error Caused by Terminal
+error_caused_by_smartcard=Error Caused by Smartcard
+card_removed_by_user=Card Removed by User
+smartcard_initialisation_error=Smartcard Inirialisation Error
+invalid_parameter_provided=Invalid Parameter Provided
+communication_test=Communication Test
+communication_test_successful=Communication Test Successful
+communication_test_failed=Communication Test Failed
+communication_server_initialisation_failed=Communication server initialisation failed
+error_while_connecting_host=Error while connecting host
+error_while_connection_close=Error while connection close
+error_in_sending_data_to_host=Error in sending data to host
+error_in_receiving_data=Error in receiving data
+socket_connection_failed=Socket Connection failed
+invalid_connection_parameter_provided=Invalid Connection Parameter Provided
+communication_server_not_initialised=Communication server not initialised
+device_already_connected=Device is already connected
+connection_already_in_use=Connection already in use
+host_detail_is_invalid_please_check_host_ip=Host Detail is Invalid Please check Host IP
+connection_timeout=Connection TimeOut
+sim_verification_is_pending=SIM card Verification is pending
+sim_card_not_found=SIM Card not found
+sim_power_up_failure=SIM Power up Failure
+sim_puk_verification_error=SIM PUK verification Error
+terminal_is_not_connected_to_base=Terminal is not connected to Base
+network_signal_not_availabe=Network Signal not available
+dial_tone_not_found=Dial Tone not found
+network_switch_not_responding=Network switch not responding
+line_is_already_in_use=Line is already in use
+remote_server_is_busy=Remote Server is busy
+lan_cable_not_connected=LAN cable is not connected
+press_any_key_to_test=Press any key to test
+press_cancel_to_exit=Press Cancel to exit
+contactless_test_success=Contactless Test Successful
+printed_receipt_is_not_fine=Printed Receipt not Fine
+paper_roll_jammed=Paper Roll Jammed
+printer_head_open=Printed Head Open
+paper_roll_empty=Paper Roll Empty
+afcapp_ver=Application Version
+
+
+
+
+"

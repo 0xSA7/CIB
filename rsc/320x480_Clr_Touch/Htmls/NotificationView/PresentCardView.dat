@@ -1,0 +1,8 @@
+[value]
+header_title=Header Title
+body_message=Body Message
+body_header=Body Header
+select_card_technology=(<({"key": "swipe_small", "img_path":"../../"}, {"key": "chip_small", "img_path":"../../"}, {"key": "tap_small", "img_path":"../../"})>)
+#select_card_technology=(<({"key": "swipe_small", "img_path":"../../"}, {"key": "chip_small", "img_path":"../../"})>)
+select_ctls_schemes=(<({"key": "Eftpos"},{"key": "Mastercard"}, {"key": "Visa"}, {"key": "AmaricanExpress"})>)
+ctls_enability=

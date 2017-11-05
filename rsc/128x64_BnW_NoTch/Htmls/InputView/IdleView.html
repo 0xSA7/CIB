@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <table style="width: 100%; height: 100%;"
+            border="0"
+            cellpadding="0"
+            cellspacing="0">
+            <tr>
+                <td align="center" 
+                    valign="middle"
+                    class="header_title"><?var body_header ?></td>
+            </tr>
+            <tr>
+                <td valign="top" align="center">
+                    <h1 class="h1_b" style="padding: 2px 0px;"><?var body_message ?></h1>
+                    <input class="input_b_idle" 
+                        type="<?var input_type ?>"
+                        name="<?var input_name ?>"
+                        size="<?var input_size ?>" 
+                        maxlength="<?var input_maxlength ?>"
+                        allowed_chars="<?var input_allowed_chars ?>"
+                        precision="<?var input_precision ?>"
+                        mask="<?var input_mask ?>" 
+                        nocaret
+                        placeholder="<?var input_placeholder ?>"
+                        action="return <?var input_retcode ?>"
+                        prefix="<?var input_prefix ?>" 
+                        value="<?var input_value ?>" />
+                </td>
+            </tr>
+        </table>
+        
+        <!--Hidden Buttons-->
+        <!-- Cancel -->
+        <button style="visibility: hidden;" accesskey="&#27;" action="return <?var bttn_cancel_retcode ?>"></button>
+
+        <!-- Negative -->
+        <button style="visibility: hidden;" accesskey="&#27;" action="return <?var bttn_negative_retcode ?>"></button>
+
+        <!-- Positive -->
+        <button style="visibility: hidden;" accesskey="&#13;" action="return <?var bttn_positive_retcode ?>"></button>
+
+        <!-- Clear -->
+        <button style="visibility: hidden;" accesskey="&#8;" action="return <?var bttn_clear_retcode ?>"></button>
+
+        <!-- Settings -->
+        <button style="visibility: hidden;" accesskey="&#138;" action="return <?var bttn_dots_retcode ?>"></button>
+        
+    </body>
+</html>

@@ -1,0 +1,7 @@
+[value]
+img_path=../../
+header_title=Header Title
+body_header=Body Header
+body_message=Body Message
+icon_title=question
+progress_items=(<({"key": "full"}, {"key": "full"}, {"key": "full"}, {"key": "full"}, {"key": "full"}, {"key": "full"}, {"key": "full"}, {"key": "empty"}, {"key": "empty"}, {"key": "empty"})>)

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+    <body> 
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <div class="content"><!--START [content]-->
+            <div class="body_header"><?var body_header ?></div>
+            <div style="height: 21px"></div>
+            <div class="key_value_list key_value_list_w_hdr">
+                <table cellpadding="0" cellspacing="0" 
+                       border="0"
+                       style="width: 100%;">
+                    <?foreach key_value_items ||                                    
+                        (tr)
+                            (td class="key_value_list_l" valign="middle" align="left" width="140px")
+                                (div)[left_text] (/div)
+                            (/td)
+                            (td class="key_value_list_r" valign="middle" align="left")
+                                (div)[right_text](/div)
+                            (/td)
+                        (/tr)
+                    | ?>
+                </table>
+            </div>
+        </div><!--END [content]-->
+        
+        <button class="action_bttn <?var negative_or_positive?>_bttn"
+            style="width: 320px;"
+            accesskey="&#<?var access_bttn_key ?>;" 
+            action="return <?var bttn_negative_or_positive_retcode ?>">
+            <div class="<?var negative_or_positive?>_icon">
+        </button>
+                
+    </body>
+</html>

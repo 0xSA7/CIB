@@ -1,0 +1,69 @@
+{
+    "320x480_Clr_Touch": {
+        "generalConfig": {
+            "AboutView": {
+                "arraySize": {
+                    "about_array": 4
+                }
+            },
+            "AlertImageView": {
+                "arraySize": {
+                    "image_value_items": 3
+                }
+            },
+            "ButtonListView": {
+                "arraySize": {
+                    "select_items": 5
+                }
+            },
+            "GridView": {
+                "arraySize": {
+                    "key_value_items": 4
+                }
+            },
+            "GridYesNoView": {
+                "arraySize": {
+                    "key_value_items": 4
+                }
+            },
+            "ScrollGridClickableListView": {
+                "arraySize": {
+                    "select_items": 5
+                }
+            },
+            "ScrollGridView": {
+                "arraySize": {
+                    "key_value_items": 5
+                }
+            },
+            "ScrollGridViewEx": {
+                "arraySize": {
+                    "bttn_desc_items": 3
+                }
+            },
+            "ScrollGridYesNoView": {
+                "arraySize": {
+                    "key_value_items": 5
+                }
+            },
+            "ScrollListView": {
+                "arraySize": {
+                    "select_items": 5
+                }
+            },
+            "SearchResultView": {
+                "arraySize": {
+                    "ui_buttons_list": 5
+                }
+            },
+            "TextInputGridView": {
+                "arraySize": {
+                    "key_value_items": 3
+                }
+            }
+        },
+        "colorPallete": {
+            
+        }
+    }
+}

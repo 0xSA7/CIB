@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+    <body>  
+        
+        <!--HEADER-->
+        <div class="header_title"><?var header_title?></div>
+        
+        <div class="content"><!--START [content]-->
+            <div class="about_header"><?var body_header ?></div>
+            
+            <div class="key_value_list">
+                <table cellpadding="0" cellspacing="0" 
+                       border="0"
+                       style="width: 100%;">
+                    <?foreach about_array ||                                    
+                        (tr)
+                            (td class="key_value_list_l" valign="middle" align="left" width="225px")
+                                (div)[name] (/div)
+                            (/td)
+                            (td class="key_value_list_r" valign="middle" align="left")
+                                (div)[value](/div)
+                            (/td)
+                        (/tr)
+                    | ?>
+                </table>
+            </div>
+            
+        </div><!--END [content]-->
+        
+        <div style="height: 45px;">
+            <button class="action_bttn navigation_bttn" 
+                <?var bttn_prev_page_enability ?>
+                accesskey="7"
+                action="return <?var bttn_up_retcode ?>">
+                <div class="up_icon"></div>
+            </button><!--
+            --><button class="action_bttn right_action_bttn navigation_bttn"
+                accesskey="9" 
+                <?var bttn_next_page_enability ?>
+                action="return <?var bttn_down_retcode ?>">
+                <div class="down_icon"></div>
+            </button>
+        </div>    
+        
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>
