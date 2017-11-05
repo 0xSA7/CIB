@@ -448,7 +448,7 @@
                     "name": "libsqlite.so"
                 },
                 {
-                    "name": "C:\\eVoAps\\SDK\\1.2.0\\CTLSSDK\\lib\\ctls.o"
+                    "name": "ctls.o"
                 },
                 {
                     "name": "ssl2.o"
