@@ -39,6 +39,7 @@
 #define TAG_CARD_9B_1ST_GEN_TSI         "\x2E\x23"
 #define TAG_CARD_9B_2ND_GEN_TSI         "\x2E\x24"
 #define TAG_CARD_MULTI_BRAND_EPAL       "\x2E\x25"
+#define TAG_CARD_ONLINE_PIN_BLOCK       "\x2E\x26"//--HSHM--071117--
 
 // Standard tags
 #define TAG_CARD_TRACK1_DATA 			"\x9F\x1f"

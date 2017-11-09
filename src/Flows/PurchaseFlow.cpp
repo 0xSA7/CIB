@@ -107,7 +107,7 @@ FlowReturn PurchaseFlow::execute() {
 
 	DBGF_TRACE("Initiating purchase");
 
-	vfiafc::Purchase purchase(params);
+	vfiafc::Purchase purchase(params,&m_FlowContainer);//--HSHM--071117--
 	int extendedError = 0;
 	bool result = purchase.execute(extendedError);
 
