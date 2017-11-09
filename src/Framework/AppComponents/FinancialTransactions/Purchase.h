@@ -19,6 +19,7 @@ namespace vfiafc {
 class Purchase : public Transaction {
 public:
 	Purchase(const TransactionParams& params);
+	Purchase(const TransactionParams& params,transaction::GenericDataContainer * dataContainer);//--HSHM--071117--
 	virtual ~Purchase();
 	virtual bool execute(int& extendedError);
 

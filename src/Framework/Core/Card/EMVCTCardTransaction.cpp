@@ -388,7 +388,8 @@ EMVCTCardTransaction::EMVCTCardTransaction()
     memset(&m_xTerminalConfig, 0x00, sizeof(m_xTerminalConfig));
     memset(&m_xAppliData, 0x00, sizeof(m_xAppliData));
 
-    m_CardContainer = new transaction::GenericDataContainer();
+//    m_CardContainer = new transaction::GenericDataContainer();//--HSHM--071117--
+    m_CardContainer =NULL;//--HSHM--071117--
     m_PinParams = 0;
     aidCandidateList = std::vector<std::string>();
 }
@@ -396,11 +397,12 @@ EMVCTCardTransaction::EMVCTCardTransaction()
 EMVCTCardTransaction::~EMVCTCardTransaction()
 {
     CloseSession();
-    if (m_CardContainer != NULL)
-    {
-        delete m_CardContainer;
-        m_CardContainer = NULL;
-    }
+    //--HSHM--071117-- not owned by the card
+//    if (m_CardContainer != NULL)
+//    {
+//        delete m_CardContainer;
+//        m_CardContainer = NULL;
+//    }
 }
 
 void EMVCTCardTransaction::waitForCardPresent()
@@ -478,6 +480,12 @@ int EMVCTCardTransaction::StartCardTransaction()
     {
         DBGF_TRACE("EMV Framework is not initialized");
         ERROR_RETURN(CARD_CT_FRAMEWORK_INIT_FAILED);
+    }
+    //--HSHM--071117-- make sure that the container is already set
+    if(m_CardContainer==NULL)
+    {
+    	DBGF_TRACE("EMV m_CardContainer is not initialized");
+    	ERROR_RETURN(CARD_CT_FRAMEWORK_INIT_FAILED);
     }
 
     // Ensure card is available in the card slot
@@ -744,6 +752,7 @@ int EMVCTCardTransaction::StartCardTransaction()
 
 int EMVCTCardTransaction::ContinueCardTransaction()
 {
+	demoPinParams();//--HSHM--
     EMV_ADK_INFO info = EMV_ADK_OK;
     long txnInfo = 0;
     DBGF_TRACE("continueCardTransaction called");
@@ -754,6 +763,12 @@ int EMVCTCardTransaction::ContinueCardTransaction()
         ERROR_RETURN(CARD_CT_FRAMEWORK_INIT_FAILED);
     }
 
+    //--HSHM--071117-- make sure that the container is already set
+	if(m_CardContainer==NULL)
+	{
+	DBGF_TRACE("EMV m_CardContainer is not initialized");
+	ERROR_RETURN(CARD_CT_FRAMEWORK_INIT_FAILED);
+	}
     if ((info = EMV_CT_SmartDetect(m_ReaderId)) != EMV_ADK_SMART_STATUS_OK)
     {
         DBGF_TRACE("Card is not inserted");
@@ -761,7 +776,7 @@ int EMVCTCardTransaction::ContinueCardTransaction()
     }
 
     // lets comment as for now. Sample seems not having it
-    //SetupContinueCTData();
+    SetupContinueCTData();
 
     info = EMV_ADK_OK;
 
@@ -827,7 +842,7 @@ int EMVCTCardTransaction::ContinueCardTransaction()
             if ((cardResult = GetOfflinePin()) != CARD_SUCCESS)
             {
                 DBGF_TRACE("Enciphered Offline PIN Entry failed");
-              //  ERROR_RETURN(cardResult);//--HSHM--110917-- comment as it should proceed with the next methos in CVM
+              //  ERROR_RETURN(cardResult);//--HSHM--110917-- comment as it should proceed with the next methods in CVM
             }
             cardResult = CARD_UNKNOWN; // To loop back, card result is reset with CARD_UNKNOWN
             break;
@@ -837,7 +852,7 @@ int EMVCTCardTransaction::ContinueCardTransaction()
             if ((cardResult = GetOfflinePin()) != CARD_SUCCESS)
             {
                 DBGF_TRACE("Plain Offline PIN Entry failed");
-                //ERROR_RETURN(cardResult);//--HSHM--110917-- comment as it should proceed with the next methos in CVM
+                //ERROR_RETURN(cardResult);//--HSHM--110917-- comment as it should proceed with the next methods in CVM
             }
             cardResult = CARD_UNKNOWN; // To loop back, card result is reset with CARD_UNKNOWN
             break;
@@ -990,13 +1005,22 @@ int EMVCTCardTransaction::CompleteCardTransaction()
     {
         DBGF_TRACE("EMV Framework is not initialized");
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::UNKNOWN);
+        vdEndTransaction("END transaction", 0, true);
         ERROR_RETURN(CARD_CT_FRAMEWORK_INIT_FAILED);
     }
 
+    //--HSHM--071117-- make sure that the container is already set
+	if(m_CardContainer==NULL)
+	{
+		DBGF_TRACE("EMV m_CardContainer is not initialized");
+		vdEndTransaction("END transaction", 0, true);
+		ERROR_RETURN(CARD_CT_FRAMEWORK_INIT_FAILED);
+	}
     m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
     if (txnInfo & TXN_INFO_EARLY_EMV)
     {
         DBGF_TRACE("Card decision is taken already; For Early EMV it is declined [%u]", txnInfo);
+        vdEndTransaction("END transaction", 0, true);
         return CARD_SUCCESS;
     }
 
@@ -1004,14 +1028,14 @@ int EMVCTCardTransaction::CompleteCardTransaction()
     {
         DBGF_TRACE("Card is not inserted");
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::UNKNOWN);
+        vdEndTransaction("END transaction", 0, true);
         ERROR_RETURN(CARD_REMOVED_ERROR);
     }
 
     if (m_EmvStatus != EMV_ADK_ARQC)
     {
         DBGF_TRACE("Does not deserve 2nd GEN AC");
-        vdEndTransaction("END transaction", 0, FALSE);
-
+        vdEndTransaction("END transaction", 0, true);
         ERROR_RETURN(CARD_SUCCESS);
     }
 
@@ -1075,6 +1099,7 @@ int EMVCTCardTransaction::CompleteCardTransaction()
         txnInfo |= (TXN_INFO_CARD_INTERNAL_ERROR);
         m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+        vdEndTransaction("Transaction done", 0, true);
         ERROR_RETURN(CARD_INTERNAL_ERROR);
     }
 
@@ -1441,7 +1466,8 @@ void EMVCTCardTransaction::UpdateEmvData(EMV_CT_TRANSRES_TYPE & transResult, Gen
 
                 case 0x03: // Offline plain PIN + Signature
                 case 0x05: // Offline enciphered PIN + signature
-                    txnInfo |= TXN_INFO_CVM_ONLINE_PIN | TXN_INFO_CVM_SIGNATURE;
+                	//--HSHM-- pin verified by ICC -> offline pin change from TXN_INFO_CVM_ONLINE_PIN | TXN_INFO_CVM_SIGNATURE to TXN_INFO_CVM_OFFLINE_PIN | TXN_INFO_CVM_SIGNATURE
+                    txnInfo |= TXN_INFO_CVM_OFFLINE_PIN | TXN_INFO_CVM_SIGNATURE;//--
                     break;
 
                 default:
@@ -1945,6 +1971,31 @@ bool EMVCTCardTransaction::SetupContinueCTData()
     // #define  INPUT_OFL_FORCE_ACCEPT        0x40  ///< B2b7: @c force acceptance
     // #define  INPUT_OFL_ONLINE_SWITCH       0x80  ///< B2b8: @c force it online (domestic need)
 
+    ///HSHM update amounts before continue transaction
+    // Set the transaction parameters (they can be changed again or updated with the subsequent call of ContinueOffline, too)
+    // set amount
+    stringstream strm;
+    std::string bcdAmt;
+    common::Amount autheriseAmt;
+
+    m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, autheriseAmt);
+    strm << setfill('0') << setw(12) << autheriseAmt.GetValue();
+    utility::bcd::string_to_bcd(strm.str(), bcdAmt, 6);
+    memcpy((unsigned char*)m_xEMVTransType.TXN_Data.Amount, bcdAmt.c_str(), 6);  // amount
+    m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT;  //raise the flag
+
+    // Calculating Other Amount 9F03
+    common::Amount otherAmt;
+    bcdAmt.clear();
+    strm.str(string());
+
+    m_CardContainer->GetDataAmount(TAG_TXN_CASHBACK_AMT, otherAmt);
+    strm << setfill('0') << setw(12) << otherAmt.GetValue();
+    utility::bcd::string_to_bcd(strm.str(), bcdAmt, 6);
+    memcpy((unsigned char*)m_xEMVTransType.TXN_Data.Cashback_Amount, bcdAmt.c_str(), 6);  // Cash Back Amount
+    m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_CB_AMOUNT;  //raise the flag
+////////////////////////////////
+
     transCount = transCount % 10000;
     transCount = (transCount == 0) ? (transCount + 1) : transCount;
     bool conv_res = utility::bcd::int_to_bcd(transCount, m_xEMVTransType.TXN_Data.TransCount,
@@ -1953,7 +2004,7 @@ bool EMVCTCardTransaction::SetupContinueCTData()
     m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_COUNTER;
 
     // account type
-    // m_CardContainer->GetDataChar(TAG_CARD_CARDACCOUNT_TYPE,m_xEMVTransType.TXN_Data.uc_AccountType);
+    // m_CardContainer->GetDataChar(TAG_CARD_CARDACCOUNT_TYPE,m_xEMVTransType.TXN_Data.uc_AccountType); //TODO //--HSHM--071117-- should it??
 
     // well, if not supported, you can simply skip this
     // preselected language (typical example: At ATMs (or other attended machines) you will have this preselected language already at the beginning,
@@ -1963,13 +2014,13 @@ bool EMVCTCardTransaction::SetupContinueCTData()
     m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_LANGUAGE;
 
     UpdateAdditionalTags();
-
-    // Remark: Any change of date, time, amount, force online ... is possible here as well
-    // Also the transaction options can be updated here, e.g. additionally activate DCC and amount confirmation here
+//--HSHM--071117-- comment below
+//    // Remark: Any change of date, time, amount, force online ... is possible here as well
+//    // Also the transaction options can be updated here, e.g. additionally activate DCC and amount confirmation here
     memcpy(m_xEMVTransType.TxnOptions, m_xEMVStartData.TxnOptions, sizeof(m_xEMVTransType.TxnOptions));
-    // add DCC callback (will be called once configured for the selected AID)
-    m_xEMVTransType.TxnOptions[1] |= EMV_CT_TRXOP_DCC_CALLBACK_ALWAYS | EMV_CT_TRXOP_DCC_CALLBACK;
-    m_xEMVTransType.TxnOptions[2] |= EMV_CT_TRXOP_LOCAL_CHCK_CALLBACK;
+//    // add DCC callback (will be called once configured for the selected AID)
+//    m_xEMVTransType.TxnOptions[1] |= EMV_CT_TRXOP_DCC_CALLBACK_ALWAYS | EMV_CT_TRXOP_DCC_CALLBACK;
+//    m_xEMVTransType.TxnOptions[2] |= EMV_CT_TRXOP_LOCAL_CHCK_CALLBACK;
     m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_OPTIONS;    //raise the flag
 
     long appSuggestion = 0;
@@ -1980,52 +2031,53 @@ bool EMVCTCardTransaction::SetupContinueCTData()
         m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
     }
 
-    // You even can update the AID parameter if you really need it. Well, it is not recommended because at the end of the final select the correct AID
-    // parameters from the configuration are loaded anyhow. However, once there are circumstances in the application after final select
-    // and before ContinueOffline, you can do so:
-    // !!! Valid only for this transaction, does NOT change the XML file, AID not needed because it works automatically on the currently selected AID !!!
-    // 1. modify the application parameter to be changed
-    // 2. set the flag for the changed param
-    // 3. Beam it to the framework
-    memset(m_xAppliData.Info_Included_Data, 0x00, sizeof(m_xAppliData.Info_Included_Data));
-    m_xAppliData.App_FlowCap[0] |= FORCE_RISK_MANAGEMENT;    // additionally activate "Force Risk management" for this AID in this transaction (legacy parameter, it is mandatory in EMV specs in the meantime anyhow)
-    //xAppliData.App_FlowCap[2] |= AMOUNT_CONFIRM_ON_SIGNATURE; // amount confirm on signature
-    m_xAppliData.Info_Included_Data[2] |= EMV_CT_INPUT_APL_FLOW_CAPS;    // set flag that this parameter is changed (if more flags are raised, all the other params will be rest as well, not necessary, even it will not do any harm here because we just read the current config a couple of lines above ...)
-    memcpy(m_xAppliData.App_CountryCodeTerm, m_xTerminalConfig.TermCountryCode,
-           sizeof(m_xAppliData.App_CountryCodeTerm));
-    m_xAppliData.Info_Included_Data[2] |= EMV_CT_INPUT_APL_COUNTRY_CODE;
-
-    //  MID
-    std::string data;
-    stringstream strm;
-
-    strm.str(std::string());
-    m_CardContainer->GetDataString(TAG_ACQ_M_MID, data);
-    strm << std::setw(15) << std::setfill('0') << std::right << data;
-    std::memcpy(m_xAppliData.MerchIdent, strm.str().c_str(), 15);
-    m_xAppliData.Info_Included_Data[1] |= EMV_CT_INPUT_APL_MERCHANT_IDENT;
-
-    // TID
-    strm.str(std::string());
-    data.clear();
-
-    m_CardContainer->GetDataString(TAG_ACQ_M_TID, data);
-    strm << std::setw(8) << std::setfill('0') << std::right << data;
-    std::memcpy(m_xAppliData.TermIdent, strm.str().c_str(), 8);
-    m_xAppliData.Info_Included_Data[0] |= EMV_CT_INPUT_APL_TID;
-
-    // Floor Limit
-    data.clear();
-    if(m_CardContainer->GetDataBinary(TAG_CARD_CONTACT_FLOOR_LIMIT, data) == transaction::TAG_FOUND)
-    {
-        std::memcpy(m_xAppliData.FloorLimit, data.c_str(), sizeof(m_xAppliData.FloorLimit));
-        m_xAppliData.Info_Included_Data[0] |= EMV_CT_INPUT_APL_FLOOR_LIMIT;
-    }
-
-    // Additional_Tags_TRM - Transaction category code
-    // TODO[kasi]: Value should be according to the Scheme table
-
-    EMV_CT_SetAppliData(EMV_ADK_TEMP_UPDATE, NULL, (EMV_CT_APPLIDATA_TYPE*) &m_xAppliData);
+//--HSHM comment below
+//    // You even can update the AID parameter if you really need it. Well, it is not recommended because at the end of the final select the correct AID
+//    // parameters from the configuration are loaded anyhow. However, once there are circumstances in the application after final select
+//    // and before ContinueOffline, you can do so:
+//    // !!! Valid only for this transaction, does NOT change the XML file, AID not needed because it works automatically on the currently selected AID !!!
+//    // 1. modify the application parameter to be changed
+//    // 2. set the flag for the changed param
+//    // 3. Beam it to the framework
+//    memset(m_xAppliData.Info_Included_Data, 0x00, sizeof(m_xAppliData.Info_Included_Data));
+//    m_xAppliData.App_FlowCap[0] |= FORCE_RISK_MANAGEMENT;    // additionally activate "Force Risk management" for this AID in this transaction (legacy parameter, it is mandatory in EMV specs in the meantime anyhow)
+//    //xAppliData.App_FlowCap[2] |= AMOUNT_CONFIRM_ON_SIGNATURE; // amount confirm on signature
+//    m_xAppliData.Info_Included_Data[2] |= EMV_CT_INPUT_APL_FLOW_CAPS;    // set flag that this parameter is changed (if more flags are raised, all the other params will be rest as well, not necessary, even it will not do any harm here because we just read the current config a couple of lines above ...)
+//    memcpy(m_xAppliData.App_CountryCodeTerm, m_xTerminalConfig.TermCountryCode,
+//           sizeof(m_xAppliData.App_CountryCodeTerm));
+//    m_xAppliData.Info_Included_Data[2] |= EMV_CT_INPUT_APL_COUNTRY_CODE;
+//
+//    //  MID
+//    std::string data;
+//    stringstream strm;
+//
+//    strm.str(std::string());
+//    m_CardContainer->GetDataString(TAG_ACQ_M_MID, data);
+//    strm << std::setw(15) << std::setfill('0') << std::right << data;
+//    std::memcpy(m_xAppliData.MerchIdent, strm.str().c_str(), 15);
+//    m_xAppliData.Info_Included_Data[1] |= EMV_CT_INPUT_APL_MERCHANT_IDENT;
+//
+//    // TID
+//    strm.str(std::string());
+//    data.clear();
+//
+//    m_CardContainer->GetDataString(TAG_ACQ_M_TID, data);
+//    strm << std::setw(8) << std::setfill('0') << std::right << data;
+//    std::memcpy(m_xAppliData.TermIdent, strm.str().c_str(), 8);
+//    m_xAppliData.Info_Included_Data[0] |= EMV_CT_INPUT_APL_TID;
+//
+//    // Floor Limit
+//    data.clear();
+//    if(m_CardContainer->GetDataBinary(TAG_CARD_CONTACT_FLOOR_LIMIT, data) == transaction::TAG_FOUND)
+//    {
+//        std::memcpy(m_xAppliData.FloorLimit, data.c_str(), sizeof(m_xAppliData.FloorLimit));
+//        m_xAppliData.Info_Included_Data[0] |= EMV_CT_INPUT_APL_FLOOR_LIMIT;
+//    }
+//
+//    // Additional_Tags_TRM - Transaction category code
+//    // TODO[kasi]: Value should be according to the Scheme table
+//
+//    EMV_CT_SetAppliData(EMV_ADK_TEMP_UPDATE, NULL, (EMV_CT_APPLIDATA_TYPE*) &m_xAppliData);
 
     return true;
 }
@@ -2383,7 +2435,11 @@ int EMVCTCardTransaction::GetOnlinePin()
 
 int EMVCTCardTransaction::SelectAccount()
 {
-    if (std::memcmp(RID_EPAL, m_xSelectRes.T_DF04_Aidselected.AID, 5) == 0)
+	//--HSHM-- set account type to default
+	m_CardContainer->SetDataChar(TAG_TXN_ACCOUNT_TYPE, (unsigned char)common::UNDEFINED);
+	m_xEMVTransType.TXN_Data.uc_AccountType = 0x00;
+	m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_ACCOUNT_TYPE;  //raise the flag
+  /*  if (std::memcmp(RID_EPAL, m_xSelectRes.T_DF04_Aidselected.AID, 5) == 0)
     {
         // First byte of PIX is set as account type
         uint64_t acctType = 0;
@@ -2395,6 +2451,8 @@ int EMVCTCardTransaction::SelectAccount()
     }
     else if(IsAccountTypeInPDOL())
     {
+
+
         if (IsEpalAidInCandidateList())
         {
             m_CardContainer->SetDataChar(TAG_TXN_ACCOUNT_TYPE, (unsigned char)common::CREDIT);
@@ -2413,7 +2471,7 @@ int EMVCTCardTransaction::SelectAccount()
     else if (IsEpalAidInCandidateList())
     {
         m_CardContainer->SetDataBool(TAG_CARD_MULTI_BRAND_EPAL, true);
-    }
+    }*/
 
     return CARD_SUCCESS;
 }

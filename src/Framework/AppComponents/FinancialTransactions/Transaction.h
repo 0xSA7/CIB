@@ -108,6 +108,7 @@ public:
 class Transaction : public IFinancialTransaction {
 public:
 	Transaction(const TransactionParams& params);
+	Transaction(const TransactionParams& params,transaction::GenericDataContainer * dataContainer);//--HSHM--071117--
 	virtual ~Transaction();
 
 	void PrintMerchantCopy();
@@ -130,8 +131,10 @@ protected:
 	TransactionParams mParams;
 private:
 	virtual void InitDataContainer();
+	void InitDataContainer(transaction::GenericDataContainer * dataContainer);//--HSHM--071117-- added
 	void GenerateTransactionID(std::string &txnId);
 
+	bool ownsDataContainer;//--HSHM--071117--
 
 };
 

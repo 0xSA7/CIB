@@ -135,7 +135,7 @@ public:
         return m_CardContainer;
     }
 
-    void SetCardContainer(transaction::GenericDataContainer *m_CardContainer)
+	void SetCardContainer(transaction::GenericDataContainer *m_CardContainer)
     {
     	if(m_CardContainer!=NULL)
     	{

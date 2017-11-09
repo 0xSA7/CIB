@@ -21,7 +21,9 @@ namespace vfiafc {
 Purchase::Purchase(const TransactionParams& params) : Transaction(params) {
 	m_bOnlineStarted = false;
 }
-
+Purchase::Purchase(const TransactionParams& params,transaction::GenericDataContainer * dataContainer): Transaction(params,dataContainer) {
+	m_bOnlineStarted = false;
+}
 Purchase::~Purchase() {
 	// TODO Auto-generated destructor stub
 }

@@ -39,6 +39,7 @@
 
 #include "StatusVC.h"
 
+#include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 using namespace presentCardVC;
 
 //PresentCardViewController::PresentCardViewController(transaction::GenericDataContainer * dataContainer) :
@@ -64,6 +65,31 @@ using namespace presentCardVC;
 //    init();
 //}
 
+PresentCardViewController::PresentCardViewController(vfiafc::TransactionParams &params,transaction::GenericDataContainer * dataContainer):
+        BViewController(view_controller::vcIDPresentCard), card::PresentCardMonitor()
+{
+    this->params = params;
+	mConfigProvider = AppComponents::getInstance()->getConfig();
+    eventMask = EVENT_KBD | EVENT_USER | EVENT_CTLS;
+    m_Card = NULL;
+	m_cancelled = false;
+
+    m_FallbackOptions = 0;
+    m_EnabledTechnologies = 0;
+    m_TimeOut = 0;
+    m_ValidationOptions = 0;
+    m_CardResult = CARD_INTERNAL_ERROR;
+    m_MonitorTechnologies = 0;
+
+    m_ChipMaxRetry = 3;
+    m_ChipRetryCount = 0;
+    m_RetryChip = false;
+    m_Fallback = false;
+    m_DataContainer = dataContainer;//--HSHM--071117--
+    init();
+
+    cardValidator = new card::CardValidator();
+}
 PresentCardViewController::PresentCardViewController(vfiafc::TransactionParams &params):
         BViewController(view_controller::vcIDPresentCard), card::PresentCardMonitor()
 {
@@ -84,6 +110,7 @@ PresentCardViewController::PresentCardViewController(vfiafc::TransactionParams &
     m_ChipRetryCount = 0;
     m_RetryChip = false;
     m_Fallback = false;
+    m_DataContainer = new transaction::GenericDataContainer();;//--HSHM--071117--
     init();
 
     cardValidator = new card::CardValidator();
@@ -114,6 +141,7 @@ void PresentCardViewController::init()
     // retrieve card options and configure
     int option = 0;
 
+
 //    m_DataContainer->GetDataInt(TAG_CARD_ENABLED_TECHNOLOGIES, option);
 //    m_EnabledTechnologies = option;
 //    m_MonitorTechnologies = m_EnabledTechnologies;
@@ -124,6 +152,7 @@ void PresentCardViewController::init()
     // make default timeout as 100
     option = 100;
 //    m_DataContainer->GetDataInt(TAG_CARD_TIME_OUT, option);
+
     m_TimeOut = option;
 
 //    m_DataContainer->GetDataInt(TAG_CARD_ALLOWED_FB_MODE, option);
@@ -136,30 +165,31 @@ void PresentCardViewController::init()
     // Set Currency Code
     str.clear();
     std::string hexValue;
-//    if (mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE, str) && str != "NA")
-//    {
-//        strm.str(std::string());
-//        hexValue.clear();
-//
-//        strm << std::setw(4) << std::setfill('0') << std::right << str;
-//        utility::bcd::ascii_to_hex_buffer(strm.str(), hexValue);
-//        m_DataContainer->SetDataBinary(TAG_CARD_5F2A_TRANS_CURRENCY, hexValue.length(), hexValue.c_str());
-//        LOGF_TRACE("5F2A [%d] [%d]", hexValue[0], hexValue[1]);
-//    }
+    if (mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE, str) && str != "NA")
+    {
+    	std::stringstream strm;
+        strm.str(std::string());
+        hexValue.clear();
+
+        strm << std::setw(4) << std::setfill('0') << std::right << str;
+        utility::bcd::ascii_to_hex_buffer(strm.str(), hexValue);
+        m_DataContainer->SetDataBinary(TAG_CARD_5F2A_TRANS_CURRENCY, hexValue.length(), hexValue.c_str());
+        LOGF_TRACE("5F2A [%d] [%d]", hexValue[0], hexValue[1]);
+    }
 
     int fallbackTryCount = 0;
-//    if (mConfigProvider->get(config::CONFIG_TERMINAL_FALLBACK_TRY_COUNT, fallbackTryCount))
-//    {
-//        m_ChipMaxRetry = fallbackTryCount;
-//        DBGF_TRACE("Fallback try count[%d]", m_ChipMaxRetry);
-//    }
+    if (mConfigProvider->get(config::CONFIG_TERMINAL_FALLBACK_TRY_COUNT, fallbackTryCount))
+    {
+        m_ChipMaxRetry = fallbackTryCount;
+        DBGF_TRACE("Fallback try count[%d]", m_ChipMaxRetry);
+    }
 
     int currencyExponent = 0;
-//    if (mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent) && currencyExponent != 0)
-//    {
-//        m_DataContainer->SetDataInt(TAG_CARD_5F36_TXN_CURRENCY_EXPO, currencyExponent);
-//        LOGF_TRACE("5F36 [%d]", currencyExponent);
-//    }
+    if (mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent) && currencyExponent != 0)
+    {
+        m_DataContainer->SetDataInt(TAG_CARD_5F36_TXN_CURRENCY_EXPO, currencyExponent);
+        LOGF_TRACE("5F36 [%d]", currencyExponent);
+    }
 
     LOGF_TRACE("[%d] [%d] [%d] [%u]", m_EnabledTechnologies, m_TimeOut, m_FallbackOptions, m_ValidationOptions);
 
@@ -349,7 +379,7 @@ int PresentCardViewController::handleUIEvent(int retCode)
 
         case VC_EVT_RET_TIMEOUT:
             PresentCardMonitor::Stop();
-//            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_TIME_OUT);
+            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_TIME_OUT);//--HSHM--071117--
             ret = TerminateExecution;
             break;
 
@@ -358,7 +388,7 @@ int PresentCardViewController::handleUIEvent(int retCode)
         case VC_EVT_RET_CLEAR:
 			m_cancelled = true;
             PresentCardMonitor::Stop();
-//            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_USER_ABORT);
+            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_USER_ABORT);//--HSHM--071117--
             ret = TerminateExecution;
             break;
 
@@ -382,16 +412,16 @@ int PresentCardViewController::handleUIEvent(int retCode)
 
             PresentCardMonitor::Stop();
             if(retCode != VC_EVT_RET_VALUE)
-//                m_DataContainer->SetDataString(TAG_CARD_INITIAL_PAN_DIGIT, utility::inttostr(retCode - 10));
+                m_DataContainer->SetDataString(TAG_CARD_INITIAL_PAN_DIGIT, utility::inttostr(retCode - 10));//--HSHM--071117-- ?? get the first digit of the pan
 
             clearCard();
-//            ret = processManual();
+//            ret = processManual();///should process with manual
 
             break;
 
         default:
             PresentCardMonitor::Stop();
-//            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_USER_ABORT);
+            m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_USER_ABORT);//--HSHM--071117--
             ret = TerminateExecution;
             break;
     }
@@ -509,26 +539,19 @@ int PresentCardViewController::processMSR()
 
     return TerminateExecution;
 }
-int PresentCardViewController::continueMSRProcessing()
-{
 
-}
-int PresentCardViewController::completeMSRProcessing()
-{
-
-}
 int PresentCardViewController::processEMVContact()
 {
     m_Card = card::CardFactory::GetCard(card::ICard::CONTACT);
     if (m_Card == NULL)
     {
-//        m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);
+        m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);//--HSHM--071117--
         ERROR_RETURN(TerminateExecution);
     }
     m_Card->setTransacitonType(params.type, params.name);
     m_Card->setTransactionAmount(params.totalAmount, params.cashoutAmount);
 
-//    m_Card->SetCardContainer(m_DataContainer);
+    m_Card->SetCardContainer(m_DataContainer);//--HSHM--071117-- use the same flow container
     DBGF_TRACE("init session");
     m_Card->InitSession();
     DBGF_TRACE("init session done");
@@ -538,6 +561,9 @@ int PresentCardViewController::processEMVContact()
     DBGF_TRACE("StartCardTransaction returned %d", cardResult);
     if (cardResult != CARD_SUCCESS)
     {
+    	 DBGF_ERROR("Card Start transaction failed. Clear card");//--HSHM--071117--
+    	 m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);//--HSHM--071117-- added
+    	clearCard();//--HSHM--071117--
         ERROR_RETURN(TerminateExecution);
     }
 
@@ -546,6 +572,7 @@ int PresentCardViewController::processEMVContact()
     {
         DBGF_ERROR("Card Validation failed. Clear card");
         cardResult = CARD_UNKNOWN;
+        m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);//--HSHM--071117-- added
         clearCard();
         ERROR_RETURN(TerminateExecution);
     }
@@ -578,41 +605,7 @@ int PresentCardViewController::processEMVContact()
 //
     return TerminateExecution;
 }
-int PresentCardViewController::continueEMVContactProcessing()
-{
-	m_Card->demoPinParams();
 
-	    DBGF_TRACE("init ContinueCardTransaction");
-	    int cardResult = m_Card->ContinueCardTransaction();
-	    DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
-
-	    if (cardResult != CARD_SUCCESS)
-	    {
-	    	m_cancelled = true;//--HSHM--130917--
-	        ERROR_RETURN(TerminateExecution);
-	    }
-
-	    generic::StatusVC statusMsg;
-
-	    statusMsg.setStyle(generic::WAIT_STYLE);
-	    statusMsg.setTitle(params.name);
-	    statusMsg.setHeader("Please Wait");
-	    statusMsg.setMessage("Processing Now");
-	    statusMsg.executeAsMessage();
-	    return cardResult;
-}
-int PresentCardViewController::completeEMVContactProcessing()
-{
-	int cardResult = m_Card->CompleteCardTransaction();
-	DBGF_TRACE("completeEMVContactProcessing returned %d", cardResult);
-
-	if (cardResult != CARD_SUCCESS)
-	{
-		m_cancelled = true;//--HSHM--130917--
-		ERROR_RETURN(cardResult);
-	}
-    return cardResult;
-}
 int PresentCardViewController::processEMVContactless()
 {
     m_ChipRetryCount = 0;
@@ -651,14 +644,7 @@ int PresentCardViewController::processEMVContactless()
 
     return ret;
 }
-int PresentCardViewController::continueEMVContactlessProcessing()
-{
 
-}
-int PresentCardViewController::completeEMVContactlessProcessing()
-{
-
-}
 int PresentCardViewController::analyseEMVContactless(int cardResult)
 {
     int ret = 0;
@@ -833,15 +819,15 @@ int PresentCardViewController::processTechFallback()
         setPrompt(tr(UI_STR_REMOVE_AND_SWIPE));
         PresentCardMonitor::RemoveCard();
         setTechnologies(m_MonitorTechnologies);
-//        m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
-//        m_Card->GetCardContainer()->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
+        m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);//--HSHM--071117--
+        m_Card->GetCardContainer()->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);//--HSHM--071117--
 
         m_Fallback = true;
         long txnInfo = 0L;
-//        m_DataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+        m_DataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);//--HSHM--071117--
         m_Card->GetCardContainer()->GetDataLong(TAG_TXN_INFO, txnInfo);
         txnInfo |= TXN_INFO_CARD_FALLBACK_CT;
-//        m_DataContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+        m_DataContainer->SetDataLong(TAG_TXN_INFO, txnInfo);//--HSHM--071117--
         m_Card->GetCardContainer()->SetDataLong(TAG_TXN_INFO, txnInfo);
 
         result = ContinueExecution;
@@ -919,7 +905,7 @@ int PresentCardViewController::restartCardMonitor()
     }
     setTechnologies(m_MonitorTechnologies);
     scheduleShowView();
-//    m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);
+    m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_UNKNOWN);//--HSHM--071117--
     return CARD_SUCCESS;
 }
 
@@ -964,12 +950,35 @@ int PresentCardViewController::continueCardProcessing()
 
 	 case card::ICard::MANUAL:
 		 break;
+//	 case card::ICard::MSR:
+//		 return continueMSRProcessing();
+//	 case card::ICard::CONTACT:
+//		 return continueEMVContactProcessing();
+//	 case card::ICard::CTLS:
+//		 return continueEMVContactlessProcessing();
 	 case card::ICard::MSR:
-		 return continueMSRProcessing();
 	 case card::ICard::CONTACT:
-		 return continueEMVContactProcessing();
 	 case card::ICard::CTLS:
-		 return continueEMVContactlessProcessing();
+	 {
+		 DBGF_TRACE("init ContinueCardTransaction");
+		int cardResult = m_Card->ContinueCardTransaction();
+		DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
+
+		if (cardResult != CARD_SUCCESS)
+		{
+			m_cancelled = true;//--HSHM--130917--
+			ERROR_RETURN(cardResult);
+		}
+
+		generic::StatusVC statusMsg;
+
+		statusMsg.setStyle(generic::WAIT_STYLE);
+		statusMsg.setTitle(params.name);
+		statusMsg.setHeader("Please Wait");
+		statusMsg.setMessage("Processing Now");
+		statusMsg.executeAsMessage();
+		return cardResult;
+	 }
 	 case card::ICard::POS_MSR:
 	 case card::ICard::POS_MANUAL:
 	 case card::ICard::CARD_TECH_UNDEFINED:
@@ -993,15 +1002,30 @@ int PresentCardViewController::completeCardProcessing()
 		 case card::ICard::MANUAL:
 			 break;
 		 case card::ICard::MSR:
-			 return completeMSRProcessing();
 		 case card::ICard::CONTACT:
-			 return completeEMVContactProcessing();
 		 case card::ICard::CTLS:
-			 return completeEMVContactlessProcessing();
+		 {
+			 //--need to update amounts before continue
+			 m_Card->setTransactionAmount(params.totalAmount, params.cashoutAmount);
+
+			 int cardResult = m_Card->CompleteCardTransaction();
+				DBGF_TRACE("CompleteCardTransaction returned %d", cardResult);
+
+				if (cardResult != CARD_SUCCESS)
+				{
+					m_cancelled = true;//--HSHM--130917--
+					ERROR_RETURN(cardResult);
+				}
+				 return cardResult;
+		 }
 		 case card::ICard::POS_MSR:
 		 case card::ICard::POS_MANUAL:
 		 case card::ICard::CARD_TECH_UNDEFINED:
 			 break;
 		 }
      ERROR_RETURN(CARD_UNKNOWN);
+}
+int PresentCardViewController::updateParams(vfiafc::TransactionParams &params)
+{
+	this->params = params;
 }

@@ -2,6 +2,8 @@
 #ifndef _BASEFLOW_H_
 #define _BASEFLOW_H_
 
+#include "Framework\AppComponents\Config\IConfigProvider.h"//--HSHM--071117--
+#include "Framework\AppComponents\AppComponents.h"//HSHM--071117--
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework\AppComponents\FinancialTransactions\Transaction.h"
 
@@ -40,7 +42,7 @@ namespace RefPayApp
 	class BaseFlow
 	{
 	public:
-		BaseFlow() {}
+		BaseFlow() {mConfigProvider = AppComponents::getInstance()->getConfig();/*//--HSHM--071117--*/}
 		virtual ~BaseFlow() {}
 
 		virtual FlowReturn execute() { return FLOW_RET_OK; }
@@ -56,6 +58,8 @@ namespace RefPayApp
 		bool processSignature(vfiafc::Transaction *txn);
 
 		vfiafc::TransactionParams params;
+	    transaction::GenericDataContainer m_FlowContainer;//--HSHM--07117-- need to use container to share data with card object and the transaction object
+	    config::IConfigProvider* mConfigProvider;//--HSHM--07117-- needed to validate the flow availability
 	private:
 
 	};

@@ -17,12 +17,20 @@
 #include "Framework\AppComponents\FinancialTransactions\Purchase.h"
 #include "Framework\Presentation\Controllers\PresentCardViewController.h"
 
+#include "Framework\Core\Utilities\bcd_utils.h"//--HSHM--071117--
+
+#include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
+
 namespace RefPayApp {
 
 PurchaseFlow::PurchaseFlow() : BaseFlow(), allowedCashback(true), allowedTips(false) {
 	// TODO Auto-generated constructor stub
     params.type = common::PURCHASE;
+    m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE);//--HSHM--071117--use container
+
     params.name = "Purchase";
+
+    m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_PURCHASE));//--HSHM--071117--use container
 }
 
 PurchaseFlow::~PurchaseFlow() {
@@ -31,12 +39,21 @@ PurchaseFlow::~PurchaseFlow() {
 
 FlowReturn PurchaseFlow::execute() {
 
-	
+
+	//--HSHM--071117-- add check if the flow is allowed and get terminal configuration
+	if(false==PrepareFlowExecution())
+	{
+		DBGF_ERROR("Failed to start Purchase");
+		showError("Failed to start Purchase");
+		return FLOW_RET_FAIL;
+	}
+
+	//---
 	showProgress();
 	DBGF_TRACE("Process card reading");
 
 	//TODO: Update params from Card reader
-	PresentCardViewController presentCardVC(params);
+	PresentCardViewController presentCardVC(params,&m_FlowContainer);
 	presentCardVC.execute();
 
 	if(presentCardVC.isCancelled()) {
@@ -74,14 +91,15 @@ FlowReturn PurchaseFlow::execute() {
 	//	std::string totalAmt = params.totalAmount.GetValue();
 		DBGF_TRACE("Total Amount %s", params.totalAmount.GetValue().c_str());
 
-     //TODO HSHM-- continue transaction
-
+     // continue transaction
+	presentCardVC.updateParams(params);
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
 				showError("Card not accepted");
 				return FLOW_RET_FAIL;
 	}
+
 	presentCardVC.populate(params);
 	showProgress();
 
@@ -92,6 +110,10 @@ FlowReturn PurchaseFlow::execute() {
 	vfiafc::Purchase purchase(params);
 	int extendedError = 0;
 	bool result = purchase.execute(extendedError);
+
+	//
+	presentCardVC.completeCardProcessing();
+	//
 	if (!result) {
 
 		DBGF_TRACE("Purchase failed, error = %d", extendedError);
@@ -117,8 +139,6 @@ FlowReturn PurchaseFlow::execute() {
 		flowResult = FLOW_RET_OK;
 	}
 
-	//TODO some arguments need to be added
-	presentCardVC.completeCardProcessing();
 
 	if(flowResult == FLOW_RET_OK) {
 
@@ -246,6 +266,32 @@ void PurchaseFlow::setTipsAllowedStatus(bool status) {
 void PurchaseFlow::setCashbackAllowedStatus(bool status) {
 	allowedCashback =  status;
 }
+bool PurchaseFlow::PrepareFlowExecution()//--HSHM--071117--
+{
+	//-- the goal is to check the flow allowance and get mandatory terminal configuration data to init the flow container
+	LOGF_TRACE("Begin : PurchaseFlow::PrepareFlowExecution");
+//-is flow allowed
+	std::string str;
+	unsigned char ch_hex=0;
+    str.clear();
+    std::string hexValue;
+    if ((mConfigProvider->get(config::CONFIG_TERMINAL_PURCHASE_ENABLED, str)==false) || (str == "NA"))
+    {
+    	LOGF_TRACE("Failed to get if purchase enabled");
+    	return false;
 
+    }
+    if((utility::bcd::ascii_to_hex(str.at(0),ch_hex)==false) || (ch_hex==0))
+    {
+    	LOGF_TRACE("Failed to get if purchase disabled");
+    	return false;
+    }
+//- check if password entry needed
+//- get terminal supported interfaces
+//- get flow supported interfaces
+//- set supported interfaces in the container
+//-
+return true;
+}
 
 } /* namespace RefPayApp */

@@ -30,7 +30,7 @@ private:
 	bool processCashbackAmount();
 	bool processTipAmount();
 	bool processOffline(vfiafc::Purchase &txn);
-
+    bool PrepareFlowExecution();//--HSHM--071117--
 	bool allowedCashback;
 	bool allowedTips;
 

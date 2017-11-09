@@ -21,23 +21,43 @@
 #include "Framework\AppComponents\Journal\VFIJournal.h"
 
 namespace vfiafc {
-
 Transaction::Transaction(const TransactionParams& params) {
 	mParams = params;
 	m_pTxnDC = new transaction::GenericDataContainer;
-
+	ownsDataContainer=true;//--HSHM--071117--
 	InitDataContainer();
+}
+Transaction::Transaction(const TransactionParams& params,transaction::GenericDataContainer * dataContainer){ //--HSHM--071117-- added
+	mParams = params;
+	ownsDataContainer=false;//--HSHM--071117--
+	InitDataContainer(dataContainer);
+	m_pTxnDC = dataContainer;
 }
 
 Transaction::~Transaction() {
 	// TODO Auto-generated destructor stub
-	if(m_pTxnDC)
+	//--HSHM--071117-- avoid delete if not owned by this class
+	if(m_pTxnDC&&ownsDataContainer)
 	{
 		delete m_pTxnDC;
 		m_pTxnDC = NULL;
 	}
 }
+void Transaction::InitDataContainer(transaction::GenericDataContainer * dataContainer) {//--HSHM--071117-- added
+	std::string txnId;
+		GenerateTransactionID(txnId);
+		// This transaction ID should be unique for every transaction, as journal is depend on this.
+		dataContainer->SetDataString(TAG_TXN_ID, txnId);
 
+		std::string strTID = AppComponents::getInstance()->getNetworkProfile()->GetTerminalID();
+		dataContainer->SetDataString(TAG_ACQ_M_TID, strTID);
+
+		//set transaction start time
+		time_t t = time(0);
+		struct tm *dateTime = ::localtime(&t);
+		dataContainer->SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
+
+}
 void Transaction::InitDataContainer() {
 
 	std::string txnId;

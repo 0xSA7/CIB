@@ -36,6 +36,7 @@ class PresentCardViewController : public BViewController, public card::PresentCa
 public:
 
 	PresentCardViewController(vfiafc::TransactionParams &params);
+	PresentCardViewController(vfiafc::TransactionParams &params,transaction::GenericDataContainer * dataContainer);//--HSHM--071117--s
 	virtual ~PresentCardViewController();
 
 //	card::ICard * getCard();
@@ -51,22 +52,19 @@ public:
 	bool isCancelled() const { return m_cancelled; }
     int continueCardProcessing();
     int completeCardProcessing();
+
+    //--
+    int updateParams(vfiafc::TransactionParams &params);
 private:
     void init();
 //    int processManual();
     //--MSR
     int processMSR();
-    int continueMSRProcessing();
-    int completeMSRProcessing();
     //--EMV
     int processEMVContact();
-    int continueEMVContactProcessing();
-    int completeEMVContactProcessing();
     int analyseEmvContact(int cardResult);
     //--EMV CTLS
     int processEMVContactless();
-    int continueEMVContactlessProcessing();
-    int completeEMVContactlessProcessing();
     int analyseEMVContactless(int cardResult);
     //--
 
@@ -88,7 +86,7 @@ private:
     int m_ChipMaxRetry;
     bool m_RetryChip;
     bool m_Fallback;
-//    transaction::GenericDataContainer * m_DataContainer;
+    transaction::GenericDataContainer * m_DataContainer;//--HSHM--071117--
     card::ICard *m_Card;
     card::ICardValidator *cardValidator;
     vfiafc::TransactionParams params;
