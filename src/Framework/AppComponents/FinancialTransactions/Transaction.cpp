@@ -49,6 +49,35 @@ void Transaction::InitDataContainer(transaction::GenericDataContainer * dataCont
 		// This transaction ID should be unique for every transaction, as journal is depend on this.
 		dataContainer->SetDataString(TAG_TXN_ID, txnId);
 
+		// Merchant stuff
+		dataContainer->SetDataInt(TAG_MER_NUMBER, mParams.merchantId);
+		dataContainer->SetDataString(TAG_MER_NAME, mParams.merchantName);
+		dataContainer->SetDataString(TAG_MER_ADDRESS, mParams.merchantAddress);
+		dataContainer->SetDataString(TAG_ACQ_HOST_BUSINESS_DAY, mParams.businessDay);
+		dataContainer->SetDataInt(TAG_ACQ_M_BATCH_NUMBER, mParams.batchNumber);
+		dataContainer->SetDataString(TAG_TXN_RECEIPT_HEADER, mParams.txnReceiptHeader);
+		dataContainer->SetDataString(TAG_TXN_RECEIPT_FOOTER, mParams.txnReceiptFooter);
+		dataContainer->SetDataString(TAG_TXN_CURRENCY_NAME, mParams.currencyName);
+
+		dataContainer->SetDataAmount(TAG_TXN_BASE_AMT, mParams.baseAmount);
+		dataContainer->SetDataAmount(TAG_TXN_TIP_AMOUNT, mParams.tipAmount);
+		dataContainer->SetDataAmount(TAG_TXN_CASHBACK_AMT, mParams.cashoutAmount);
+		mParams.totalAmount = mParams.baseAmount + mParams.tipAmount + mParams.cashoutAmount;
+		dataContainer->SetDataAmount(TAG_TXN_TOTAL_AMT, mParams.totalAmount);
+
+		// User
+		dataContainer->SetDataInt(TAG_TXN_USER_ID, mParams.userId);
+
+		// Card details
+		dataContainer->SetDataChar(TAG_TXN_ACCOUNT_TYPE, mParams.accountType);
+		dataContainer->SetDataInt(TAG_CARD_CARD_TYPE, mParams.cardType);
+		dataContainer->SetDataInt(TAG_CARD_ENTRY_MODE, mParams.cardEntryMode);
+		dataContainer->SetDataString(TAG_CARD_PAN, mParams.cardPAN);
+		dataContainer->SetDataString(TAG_CARD_EXPIRY_DATE, mParams.cardExpiryDate);
+		dataContainer->SetDataString(TAG_CARD_CVV, mParams.cardCVV);
+		dataContainer->SetDataInt(TAG_CARD_CVV_BYPASS_REASON, mParams.cvvBypassReason);
+		dataContainer->SetDataInt(TAG_CARD_MANUAL_ENTRY_TYPE, mParams.manualEntryType);
+
 		std::string strTID = AppComponents::getInstance()->getNetworkProfile()->GetTerminalID();
 		dataContainer->SetDataString(TAG_ACQ_M_TID, strTID);
 
