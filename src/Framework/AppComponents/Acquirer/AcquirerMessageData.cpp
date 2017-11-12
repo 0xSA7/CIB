@@ -1173,53 +1173,68 @@ void AcquirerMessageData::GetField52Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std
         DBGF_TRACE("GetField52Value:No online PIN [%08X]", txnInfo);
         return;
     }
+//--HSHM--071117-- we no longer use ADK-SEC
+//	com_verifone_seccmd::PINBlockParams pinBlockPara;
+//	com_verifone_seccmd::PropData       propData;
+//	com_verifone_seccmd::EncPINBlock    pinBlock;
+//    unsigned char PropData[FILENAME_SIZE] = {0};
+//    unsigned char Stan[STAN_SIZE+1] = {0};
+//    uint8_t PinBlock[8] = {0};
+//	stringstream strm;
+//	string pan;
+//	common::Amount txnAmt;
+//    uint8_t errCode = 0;
+//    long stan = 0L;
+//	int result, len;
+//
+//    memset(&pinBlockPara, 0x00, sizeof(pinBlockPara));
+//    memset(&propData, 0x00, sizeof(propData));
+//    memset(&pinBlock, 0x00, sizeof(pinBlock));
+//
+//    m_dataContainer->GetDataString(TAG_CARD_PAN, pan);
+//	m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
+//    m_dataContainer->GetDataLong(TAG_ACQ_M_STAN, stan);
+//    pinBlockPara.PinBlockFormat = 0;
+//    pinBlockPara.pPAN  = (u_char *)pan.c_str();
+//
+//	strm << setfill('0') << setw(12) << std::right << txnAmt.GetValue();
+//    utility::bcd::ascii_to_hex_buffer((unsigned char *)strm.str().c_str(), pinBlockPara.TransAmount, &len);
+//
+//    strm.clear();
+//    strm.str(std::string());
+//    strm << setfill('0') << setw(6) << std::right << stan;
+//
+//    // Using extra char buffer as stringstream is be behaving odd.
+//    pinBlockPara.pSTAN = (u_char *)Stan;
+//    strcpy((char *)Stan,strm.str().c_str());
+//
+//    pinBlock.ucPINBlockLen = 8;
+//    pinBlock.pPINBlock = PinBlock;
+//
+//    result = Sec_RetrieveEncryptedPIN( SPSHostID, &pinBlockPara, 1, propData, &pinBlock, &errCode, SC_APITimeOut );
+//	if(result != 0 || errCode != 0)
+//	{
+//        DBGF_TRACE("Sec_RetrieveEncryptedPIN Failed result:%d ErrCode:%d, ucPINBlockLen: %d", result, errCode, pinBlock.ucPINBlockLen);
+//        pinBlock.ucPINBlockLen = 0;
+//	}
+//
+//	fieldValue.append((char *)pinBlock.pPINBlock, pinBlock.ucPINBlockLen);
+//	fieldLength = pinBlock.ucPINBlockLen;
 
-	com_verifone_seccmd::PINBlockParams pinBlockPara;
-	com_verifone_seccmd::PropData       propData;
-	com_verifone_seccmd::EncPINBlock    pinBlock;
-    unsigned char PropData[FILENAME_SIZE] = {0};
-    unsigned char Stan[STAN_SIZE+1] = {0};
-    uint8_t PinBlock[8] = {0};
-	stringstream strm;
-	string pan;
-	common::Amount txnAmt;
-    uint8_t errCode = 0;
-    long stan = 0L;
-	int result, len;
-
-    memset(&pinBlockPara, 0x00, sizeof(pinBlockPara));
-    memset(&propData, 0x00, sizeof(propData));
-    memset(&pinBlock, 0x00, sizeof(pinBlock));
-
-    m_dataContainer->GetDataString(TAG_CARD_PAN, pan);
-	m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
-    m_dataContainer->GetDataLong(TAG_ACQ_M_STAN, stan);
-    pinBlockPara.PinBlockFormat = 0;
-    pinBlockPara.pPAN  = (u_char *)pan.c_str();
-
-	strm << setfill('0') << setw(12) << std::right << txnAmt.GetValue();
-    utility::bcd::ascii_to_hex_buffer((unsigned char *)strm.str().c_str(), pinBlockPara.TransAmount, &len);
-
-    strm.clear();
-    strm.str(std::string());
-    strm << setfill('0') << setw(6) << std::right << stan;
-
-    // Using extra char buffer as stringstream is be behaving odd.
-    pinBlockPara.pSTAN = (u_char *)Stan;
-    strcpy((char *)Stan,strm.str().c_str());
-
-    pinBlock.ucPINBlockLen = 8;
-    pinBlock.pPINBlock = PinBlock;
-
-    result = Sec_RetrieveEncryptedPIN( SPSHostID, &pinBlockPara, 1, propData, &pinBlock, &errCode, SC_APITimeOut );
-	if(result != 0 || errCode != 0)
-	{
-        DBGF_TRACE("Sec_RetrieveEncryptedPIN Failed result:%d ErrCode:%d, ucPINBlockLen: %d", result, errCode, pinBlock.ucPINBlockLen);
-        pinBlock.ucPINBlockLen = 0;
-	}
-
-	fieldValue.append((char *)pinBlock.pPINBlock, pinBlock.ucPINBlockLen);
-	fieldLength = pinBlock.ucPINBlockLen;
+    string strPinBlock;
+    char pinBlock[9];
+    int len=0;
+    memset(pinBlock,0,sizeof(pinBlock));
+    if(transaction::TAG_NOTFOUND== m_dataContainer->GetDataString(TAG_CARD_ONLINE_PIN_BLOCK, strPinBlock))
+    {
+    	   DBGF_TRACE("TAG_CARD_ONLINE_PIN_BLOCK:Not found online PIN");
+    	        return;
+    }
+    utility::bcd::ascii_to_hex_buffer((unsigned char *)strPinBlock.c_str(), (unsigned char *)pinBlock, &len);
+    DBGF_TRACE("strPinBlock:%s  (len):%d",strPinBlock.c_str(),len);
+    DBGF_TRACE("pinBlock:%X%X%X%X%X%X%X%X",pinBlock[0],pinBlock[1],pinBlock[2],pinBlock[3],pinBlock[4],pinBlock[5],pinBlock[6],pinBlock[7]);
+    fieldValue.append((char *)pinBlock, len);
+    fieldLength = len;
 	RequestData[FIELD_52_TAG] = fieldValue;
 }
 

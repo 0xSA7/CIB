@@ -2218,14 +2218,24 @@ int EMVCTCardTransaction::GetOfflinePin()
 //    }
     else if (/*info*/ ucResult== EMV_CT_PIN_INPUT_TIMEOUT)
     {
+		m_xEMVTransType.TxnSteps[2] |= MS_ABORT_TXN;
+		m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
+		m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_TIMEDOUT);
+
         ERROR_RETURN(CARD_PIN_ENTRY_TIME_OUT);
     }
     else if ( /*info*/ucResult == EMV_CT_PIN_INPUT_OTHER_ERR)
     {
+		m_xEMVTransType.TxnSteps[2] |= MS_ABORT_TXN;
+		m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
+		m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_CANCELLED);
     	ERROR_RETURN(CARD_INVALID_PIN_LENGTH);
     }
     else if (/*info*/ucResult != EMV_CT_PIN_INPUT_OKAY)
     {
+		m_xEMVTransType.TxnSteps[2] |= MS_ABORT_TXN;
+		m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
+		m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_CANCELLED);
         ERROR_RETURN(CARD_PIN_ENTRY_CANCEL);
     }
 
@@ -2394,12 +2404,14 @@ int EMVCTCardTransaction::GetOnlinePin()
 
     memset(m_PinResult, 0x00, sizeof(m_PinResult));
     string strPinBlock;
-    string strPAN="5413330089010442";
+    string strPAN;//="5413330089010442";
+    m_CardContainer->GetDataString(TAG_CARD_PAN, strPAN);
     int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock);
 
     if(/*info*/ucResult == EMV_CT_PIN_INPUT_BYPASS)
        {
     	//TODO --HSHM-- may be we need to display Alert message
+    	DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_BYPASS");
            m_xEMVTransType.TxnSteps[2] |= MS_PIN_BYPASS;
            m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
            m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_BYPASSED);
@@ -2412,24 +2424,35 @@ int EMVCTCardTransaction::GetOnlinePin()
        else if (/*info*/ ucResult== EMV_CT_PIN_INPUT_TIMEOUT)
        {
     	   //TODO --HSHM-- may be we need to display error message
+    	   DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_TIMEOUT");
+    	   m_xEMVTransType.TxnSteps[2] |= MS_ABORT_TXN;
+    	   m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
+    	   m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_TIMEDOUT);
            ERROR_RETURN(CARD_PIN_ENTRY_TIME_OUT);
        }
        else if ( /*info*/ucResult == EMV_CT_PIN_INPUT_OTHER_ERR)
        {
     	   //TODO --HSHM-- may be we need to display error message
+    	   DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_OTHER_ERR");
+    	   m_xEMVTransType.TxnSteps[2] |= MS_ABORT_TXN;
+		   m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
+		   m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_CANCELLED);
        	ERROR_RETURN(CARD_INVALID_PIN_LENGTH);
        }
        else if (/*info*/ucResult != EMV_CT_PIN_INPUT_OKAY)
        {
     	   //TODO --HSHM-- may be we need to display error message
+    	   DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_OTHER_ERR");
            ERROR_RETURN(CARD_PIN_ENTRY_CANCEL);
        }
     //--HSHM--280917-- need to clear any previous pin bypass in TxnSteps
     m_xEMVTransType.TxnSteps[2] &= (~MS_PIN_BYPASS);
     //--HSHM--280917-- added to reflect the success of the CVM
-    m_xEMVTransType.TxnSteps[2] |= MS_CUST_CVM_OK ;
-     m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
-     m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
+	m_xEMVTransType.TxnSteps[2] |= MS_CUST_CVM_OK ;
+	m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
+	m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
+	m_CardContainer->SetDataString(TAG_CARD_ONLINE_PIN_BLOCK, strPinBlock);//--HSHM--071117--
+	DBGF_TRACE("online PIN success");
     return CARD_SUCCESS;
 }
 

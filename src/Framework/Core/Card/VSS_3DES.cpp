@@ -90,6 +90,9 @@ unsigned char WKEY[16] =
 // A1D8F0D882941633  719C219A3F38AAA4
 
 unsigned char PAN[9];
+
+unsigned char szPAN[20];
+
 // ====================================================================================================================
 unsigned char PINinputCallback(void)
 {
@@ -490,34 +493,32 @@ int vss_reinstall_3DES_script()
 int vss_load_3DES_keys(unsigned char *mKey, unsigned char *wKey)
 {
 
-    char szPAN[20];
-	  int  ret = iPS_DeleteKeys(DEL_ALL);
-	  LOGF_TRACE("iPS_DeleteKeys = %d\n", ret);
-	   ret = iPS_LoadSysClearKey (0x00, (unsigned char *)CLEAR_KLK);
-	   LOGF_TRACE("iPS_LoadSysClearKey = %d\n", ret);
-	   ret = iPS_LoadSysEncKey (0x00, (unsigned char *)KLK_ENC);
-	    LOGF_TRACE("iPS_LoadSysEncKey = %d\n", ret);
 
-	   if (ret=load_master_key(0, MKEY))
-		 {
-		   //  vSystemError(__FILE_ID__, __LINE__);
-		   LOGF_TRACE("load_master_key (failed) =%d", ret);
+	int  ret = iPS_DeleteKeys(DEL_ALL);
+	LOGF_TRACE("iPS_DeleteKeys = %d\n", ret);
+	ret = iPS_LoadSysClearKey (0x00, (unsigned char *)CLEAR_KLK);
+	LOGF_TRACE("iPS_LoadSysClearKey = %d\n", ret);
+	ret = iPS_LoadSysEncKey (0x00, (unsigned char *)KLK_ENC);
+	LOGF_TRACE("iPS_LoadSysEncKey = %d\n", ret);
 
-		 }
+	if (ret=load_master_key(0, MKEY))
+	 {
+	   //  vSystemError(__FILE_ID__, __LINE__);
+	   LOGF_TRACE("load_master_key (failed) =%d", ret);
 
-	   LOGF_TRACE("load_master_key (success) =%d", ret);
-		 memset(PAN, 0x00, sizeof(PAN));
-		 memset(szPAN, 0x00, sizeof(szPAN));
-		 strcpy(szPAN, "5413330089010442");
-		 FormatAccno((unsigned char *)szPAN, PAN);
+	 }
 
+	LOGF_TRACE("load_master_key (success) =%d", ret);
+	 FormatAccno((unsigned char *)szPAN, PAN);
 
-		 if (ret=load_working_key(0, WKEY)) {
-			 //vSystemError(__FILE_ID__, __LINE__);
-			 LOGF_TRACE("load_working_key (failed) =%d", ret);
-		 }
+	 LOGF_TRACE("szPAN=%s", szPAN);
+	 LOGF_TRACE("FormatAccno%X%X%X%X%X%X%X%X", PAN[0],PAN[1],PAN[2],PAN[3],PAN[4],PAN[5],PAN[6],PAN[7]);
+	 if (ret=load_working_key(0, WKEY)) {
+		 //vSystemError(__FILE_ID__, __LINE__);
+		 LOGF_TRACE("load_working_key (failed) =%d", ret);
+	 }
 
-		 LOGF_TRACE("load_working_key (success) =%d", ret);
+	 LOGF_TRACE("load_working_key (success) =%d", ret);
 
 	return ret;
 }
@@ -526,10 +527,15 @@ int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock)
 
 	int ret;
 
+	 memset(PAN, 0x00, sizeof(PAN));
+	 memset(szPAN, 0x00, sizeof(szPAN));
+	 strcpy((char*)szPAN,(char*) pan);
+
      vss_reinstall_3DES_script();
      vss_load_3DES_keys(MKEY,WKEY);
      ret= get_enc_PIN(PAN,pinblock);
       LOGF_TRACE("PinBlock=%X%X%X%X%X%X%X%X", pinblock[0],pinblock[1],pinblock[2],pinblock[3],pinblock[4],pinblock[5],pinblock[6],pinblock[7]);
+      LOGF_TRACE("PAN=%s", pan);
 
 	return ret;
 }

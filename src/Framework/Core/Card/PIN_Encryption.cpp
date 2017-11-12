@@ -79,7 +79,9 @@ int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK)
 	iRetVal=vss_init();
 #endif
 
-	utility::util::hex2bin((char*)PAN.c_str(), (char*)pan);
+	memset(pinblock,0,sizeof(pinblock));
+	memset(pan,0,sizeof(pan));
+	//utility::util::hex2bin((char*)PAN.c_str(), (char*)pan);
 	switch(encryption_method){
 		case vss_encrypt_dukpt:
 			iRetVal =-1;
@@ -87,16 +89,16 @@ int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK)
 
 		case vss_encrypt_master_session:
 
-			iRetVal = vss_encrypt_pin_3DES(pan, pinblock);
+			iRetVal = vss_encrypt_pin_3DES(/*pan*/(unsigned char*)PAN.c_str(), pinblock);
 			break;
 	}
 
 #ifdef _VRXEVO
 	vss_close_crypto();
 #endif
-	PINBLOCK = "PINBLOCK = ["+utility::util::buffer_to_string(pinblock, 8)+"]\n";
+	PINBLOCK = utility::util::buffer_to_string(pinblock, 8);
 
-	LOGF_TRACE("%s\n", PINBLOCK.c_str());
+	LOGF_TRACE("PINBLOCK = [%s]\n", PINBLOCK.c_str());
 
 	return iRetVal;
 }
