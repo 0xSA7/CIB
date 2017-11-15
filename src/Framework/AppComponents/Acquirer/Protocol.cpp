@@ -19,6 +19,7 @@
 #include "Framework\Core\Utilities\util.h"
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Core\Utilities\SystemUtils.h"
+#include <fstream>
 using namespace std;
 
 
@@ -244,7 +245,12 @@ int Protocol::PostMessage(char */*[in]*/InMessage, int InMessageLen, char */*[ou
 
 	memcpy(SendBuffer+2, InMessage, InMessageLen);
 	SendSize += InMessageLen;
-	
+
+	ofstream myfile;
+	  myfile.open ("req.txt",ios::out | ios::binary);
+	  myfile.write ((char*)SendBuffer, SendSize);
+	  myfile.close();
+
 	if(Handle != NULL)
 	{
 		uint64_t HostSendTime_t = utility::SystemUtils::GetUTCInMillisecs();

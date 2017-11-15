@@ -1,0 +1,442 @@
+//  AcquirerMessageData.h
+//  VrX
+//
+//  Created by Iyappan Arunachalam on 4/16/14.
+//
+//
+
+#ifndef AcquirerMessageData_
+#define AcquirerMessageData_
+
+#include <iostream>
+#include <map>
+// include time.h. For VRX its time2.h for VOS its time.h (std from linux)
+#ifdef _VRXEVO
+#include <time2.h>
+#endif
+
+#ifdef _VOS
+#include <time.h>
+#endif
+#include "Framework\Core\Shared\GenericDataContainer.h"
+#include "iso8583/dl_iso8583.h"
+#include <sys/types.h>
+#include "AcquirerTags.h"
+#include "Framework\Core\Shared\AppException.h"
+#include "Framework\AppComponents\MessagePacker\ISO8583MessagePacker.h"
+#include "AcquirerMessageDataError.h"
+#include "Framework\AppComponents\Journal\IJournal.h"
+
+//Tags Used to communicate with ADK-Security
+#define TAG_PKSP_MOD 			"\xDF\x01"
+#define TAG_PKSP_EXP 			"\xDF\x02"
+#define TAG_PKTCU_EXP 			"\xDF\x02"
+#define TAG_SSKMAN_PKTCU_MOD 	"\xDF\x03"
+#define TAG_SSKMAN_PKTCU_EXP 	"\xDF\x04"
+#define TAG_RANDOM_NUM			"\xDF\x05"
+#define TAG_DATE_TIME_STAMP		"\xDF\x06"
+#define TAG_SSKTCU_DATA			"\xDF\x07"
+#define TAG_KI_VARIANT_FLAG		"\xDF\x08"
+#define TAG_KI_KCA				"\xDF\x09"
+#define TAG_KI_KMACH			"\xDF\x0A"
+#define TAG_AIIC				"\xDF\x0B"
+#define TAG_eKIAn_PPASN			"\xDF\x0C"
+#define TAG_MAC_DATA			"\xDF\x0D"
+#define TAG_eKIA_KEK1			"\xDF\x0F"
+#define TAG_eKIA_KEK2			"\xDF\x10"
+#define TAG_KEK_VARIANT_FLAG	"\xDF\x11"
+#define TAG_eKEKn_KMACr			"\xDF\x12"
+#define TAG_eKEKnV48_KMACs		"\xDF\x13"
+#define TAG_eKEKnV22_KDr		"\xDF\x14"
+#define TAG_eKEKnV44_KDs		"\xDF\x15"
+#define TAG_eKEKnVxx_KPP		"\xDF\x16"
+#define TAG_PPID	 			"\xDF\x17"
+#define TAG_KVC_KIA				"\xDF\x19"
+#define TAG_KVC_KEK1			"\xDF\x1A"
+
+
+#define MSG_ID_TAG		0xD00
+#define FIELD_1_TAG		0xD01
+#define FIELD_2_TAG		0xD02
+#define FIELD_3_TAG		0xD03
+#define FIELD_4_TAG		0xD04
+#define FIELD_7_TAG		0xD07
+#define FIELD_11_TAG	0xD0B
+#define FIELD_12_TAG	0xD0C
+#define FIELD_13_TAG	0xD0D
+#define FIELD_14_TAG	0xD0E
+#define FIELD_18_TAG	0xD12
+#define FIELD_19_TAG	0xD13
+#define FIELD_22_TAG    0xD16
+#define FIELD_23_TAG    0xD17
+#define FIELD_24_TAG    0xD18
+#define FIELD_25_TAG    0xD19
+#define FIELD_30_TAG    0xD1E
+#define FIELD_32_TAG	0xD20
+#define FIELD_35_TAG	0xD23
+#define FIELD_37_TAG	0xD25
+#define FIELD_38_TAG	0xD26
+#define FIELD_39_TAG	0xD27
+#define FIELD_41_TAG	0xD29
+#define FIELD_42_TAG	0xD2A
+#define FIELD_46_TAG	0xD2E
+#define FIELD_48_TAG	0xD30
+#define FIELD_49_TAG  	0xD31
+#define FIELD_50_TAG	0xD32
+#define FIELD_52_TAG	0xD34
+#define FIELD_54_TAG	0xD36
+#define FIELD_55_TAG	0xD37
+#define FIELD_56_TAG  	0xD38
+#define FIELD_60_TAG	0xD3C
+#define FIELD_62_TAG	0xD3E
+#define FIELD_64_TAG	0xD40
+#define FIELD_68_TAG	0xD44
+#define FIELD_70_TAG	0xD46
+#define FIELD_71_TAG    0xD47
+#define FIELD_72_TAG    0xD48
+#define FIELD_74_TAG    0xD4A
+#define FIELD_75_TAG    0xD4B
+#define FIELD_76_TAG    0xD4C
+#define FIELD_77_TAG    0xD4D
+#define FIELD_86_TAG    0xD56
+#define FIELD_87_TAG    0xD57
+#define FIELD_88_TAG    0xD58
+#define FIELD_89_TAG    0xD59
+#define FIELD_97_TAG    0xD61
+#define FIELD_101_TAG   0xD65
+#define FIELD_109_TAG   0xD6D
+#define FIELD_110_TAG   0xD6E
+#define FIELD_128_TAG	0xD80
+
+
+#ifndef SUCCESS
+#define    SUCCESS    0x00000000
+#endif
+
+
+#define HEX_sSK_PKtcu_MOD_LEN           256
+#define HEX_sSK_PKtcu_EXP_LEN           256
+#define HEX_PKtcu_EXP_LEN               256
+#define HEX_sSKtcu_Data_LEN             256
+#define CC_PPID_LEN                     8
+#define CC_KEK_LEN                      16
+#define CC_PPASAN_LEN                   8
+#define HEX_SINGLE_LENGTH_SIZE          8
+#define HEX_DOUBLE_LENGTH_SIZE          16
+#define HEX_AIIC_LEN                    6
+#define ePPASN_LEN                      4
+#define MAX_BUFF                        1024
+#define CC_KEK_LEN                      16
+#define CC_PPASAN_LEN                   8
+#define KVC_KEK1_LEN                    3
+#define KVC_KIA_LEN                     3
+
+struct MessageParams
+{
+    std::string SecondaryBitmap;
+    std::string ProcCode;
+    std::string NMIC;
+};
+
+struct ProcessingCode{
+    common::TransactionType TxnType;
+    std::string ProcCode;
+};
+
+static ProcessingCode PROC_CODE[] = {
+    {common::PURCHASE,                 "00xx00"},
+    {common::PRE_AUTH,                 "00xx00"},
+    {common::COMPLETION,               "00xx00"},
+    {common::CANCELLATION,             "00xx00"},
+    {common::CASH_OUT,                 "01xx00"},
+    {common::TIP_ADJUST,               "02xx00"},
+    {common::VOUCHER_ENTRY_PURCHASE,   "00xx00"},
+    {common::VOUCHER_ENTRY_REFUND,     "2000xx"},
+    {common::REFUND,                   "2000xx"},
+    {common::MERCHANT_DEPOSIT,         "2000xx"},
+    {common::VOID,         			   "02xx00"},
+    {common::TRANSACTION_END,          "000000"}
+};
+
+class AcquirerMessageDataConfigParams
+{
+public:
+	AcquirerMessageDataConfigParams()
+	{
+		businessDayTerminal = "0000";
+		nii = "524";
+		emvEnabled = true;
+		ctlsEnabled = true;
+		aiic = "00000579944";
+		currencyCode = "36";
+		umtOffsetAction = 0;
+		umtOffsetInMinutes = 0;
+	}
+
+	AcquirerMessageDataConfigParams& operator=(const AcquirerMessageDataConfigParams& other) // copy assignment
+	{
+		if (this != &other)
+		{
+			businessDayTerminal = other.businessDayTerminal;
+			nii = other.nii;
+			emvEnabled = other.emvEnabled;
+			ctlsEnabled = other.ctlsEnabled;
+			aiic = other.aiic;
+			currencyCode = other.currencyCode;
+			umtOffsetAction = other.umtOffsetAction;
+			umtOffsetInMinutes = other.umtOffsetInMinutes;
+	    }
+	    return *this;
+	}
+
+public:
+	std::string businessDayTerminal;	// CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL = "0000"
+	std::string nii;					// CONFIG_ACQUIRER_NII = "524" - "Network International Identifier"
+	bool emvEnabled;					// CONFIG_EMV_TERM_CONFIG_EMV_ENABLED = "1"
+	bool ctlsEnabled;					// CONFIG_EMV_TERM_CONFIG_CONTACTLESS_ENABLED = "1"
+	std::string aiic;					// CONFIG_ACQUIRER_AIIC = "00000579944"
+	std::string currencyCode;			// CONFIG_TERMINAL_CURRENCY_CODE = "36" // Looks like Australia currency.
+	int umtOffsetAction;				// CONFIG_TERMINAL_UMT_OFFSET_ACTION = "0"
+	int umtOffsetInMinutes;				// CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES = "0"
+	std::string password;				// CONFIG_USER_CONFIG_PASSWORD = "0000"
+}; //class AcquirerMessageDataConfigParams
+
+class CIBAcquirerMessageData : public _MessagePacker::ISO8583MessagePacker::IAcquirerMessageData
+{
+
+public:
+    static const short SC_CmdTimeOut = 0x30;                         // timeout of the command in Security Module
+    static const int SC_APITimeOut = 20000;                           //timeout for receiving of answer in milliseconds
+    static const short HostID = 2;                             //Host Id to set
+    static const short KeyTypeTCURSAPublic = 4;                   //Key Type for getting TCU RSA Public Key
+    static const short KeyTypeEncryptedKI = 13;                   //Key Type for getting Encrypted KI (Format 0)
+    static const short KeyTypeKVCOfKIA = 17;                       //Key Type for getting KVC of KIA
+    static const short KeyTypeEncryptedPPASN = 16;                 //Key Type for getting Encrypted PPASN
+
+	CIBAcquirerMessageData(const AcquirerMessageDataConfigParams& configParams);
+	virtual ~CIBAcquirerMessageData();
+
+	// get the value of a Field
+	virtual void GetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16 /*[in]*/fieldNum, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength );
+	// set the value of a Field
+	virtual void SetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16 /*[in]*/fieldNum, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void setTransactionDataContainer(transaction::GenericDataContainer* /*[in]*/TxnDataContainer);
+
+	void setJournalReference(journal::IJournal *journalReference);
+
+	transaction::GenericDataContainer* getTransactionDataContainer(void);
+
+	void setMessageParams(MessageParams* /*[in]*/MsgDef);
+
+	void Initialize(void); 
+
+	void GetRequestData(std::map<int, std::string> &ReqData);
+
+	void GetResponseData(std::map<int, std::string> &RespData);
+
+	int AddTLV(char* buffer, int bufferSize, unsigned int bufferUsed, const char * tag, unsigned int tagSize, const char * value, unsigned int valueSize);
+
+	static int FindTLV(const char* buffer, int bufferSize, const char * tag, unsigned int tagSize, char* value, unsigned int maxValueSize);
+
+    int DaysInAMonth(int month, int year);
+
+	int GetHostTotals();
+
+private:
+	//
+	common::TransactionType m_Type;
+	transaction::GenericDataContainer *m_dataContainer;
+	MessageParams *m_messageParams;
+	AcquirerMessageDataConfigParams m_configParams;
+	journal::IJournal *m_journalReference;
+	std::map<int, std::string> RequestData;
+	std::map<int, std::string> ResponseData;
+
+	//Host Total Params
+	int CreditsNumber;
+	int CreditsRevNumber;
+	int DebitsNumber;
+	int DebitsRevNumber;
+	common::Amount CreditsAmount;
+	common::Amount CreditsRevAmount;
+	common::Amount DebitsAmount;
+	common::Amount DebitsRevAmount;
+	common::Amount NetSettlementAmount;
+	common::Amount CreditsFeeAmount;
+	common::Amount DebitsFeeAmount;
+	int GetProcessingCode(std::string &SProcCode);
+
+	void GetField1Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField2Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	int GetField3Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField4Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField7Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField11Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField12Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField14Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField18Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField19Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField22Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField23Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+	
+	void GetField24Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField25Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField30Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField32Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField35Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField37Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField38Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField39Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField41Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField42Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField46Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField48Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField49Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField50Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField52Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField54Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField55Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField56Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	int GetField60Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+	
+	int Get191Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	int Get192Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+	
+	int Get193Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	int Get001or101Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+
+
+	void GetField62Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+	void GetField64Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField70Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField71Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField72Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField74Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField75Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField76Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField77Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField86Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField87Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField88Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField89Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField97Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+    void GetField101Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+    void GetField109Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+    void GetField110Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+    void GetField128Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+    void SetField3Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+    void SetField4Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+    void SetField7Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField11Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField12Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField13Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField14Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField18Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField19Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField24Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField32Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField37Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField38Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField39Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField41Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField42Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField46Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField50Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField97Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField55Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField60Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+	
+	void SetField64Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField68Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField70Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+	void SetField71Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+    void SetField72Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+    void SetField101Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+    void SetField128Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
+    std::string intToString(DL_SINT32 /*[in]*/value, size_t /*[in]*/width = 0);
+
+    int CalculateHHMMValue(int inputValue, int inputOffsetValue, int inputModulus, int& outputValue);
+
+    int CalculateMMDDValue(int inputValue, int inputOffsetValue, int inputModulus, int& outputValue);
+
+    void ConvertToUMTDate(struct tm dateAndTime, struct tm& UMTDateAndTime);
+    std::vector<std::string> InitializeMandateTagList(transaction::GenericDataContainer & txnData);
+    std::vector<std::string> InitializeTagListCtls(transaction::GenericDataContainer & txnData);
+    bool AppendTLV(std::string tag, std::string & tlv, transaction::GenericDataContainer & txnData);
+    int DeserializeSchemeAdditionalTags(transaction::GenericDataContainer & txnData);
+};
+#endif /* defined(AcquirerMessageData_) */

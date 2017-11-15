@@ -114,7 +114,8 @@ FlowReturn PurchaseFlow::execute() {
 	//
 	presentCardVC.completeCardProcessing();
 	//
-	if (!result) {
+	if (!result)
+	{
 
 		DBGF_TRACE("Purchase failed, error = %d", extendedError);
 

@@ -22,17 +22,17 @@ static DL_ISO8583_FIELD_DEF _iso8583_2003_fields[] = {
 /*   0 */ {kDL_ISO8583_N  ,  4,kDL_ISO8583_FIXED  }, // Message Type Indicator
 /*   1 */ {kDL_ISO8583_BMP, 16,kDL_ISO8583_CONTVAR}, // Bitmap
 /*   2 */ {kDL_ISO8583_N  , 19,kDL_ISO8583_LLVAR  }, // Primary Account Number
-/*   3 */ {kDL_ISO8583_AN ,  6,kDL_ISO8583_FIXED  }, // Transacrion type code
-/*   4 */ {kDL_ISO8583_N  , 16,kDL_ISO8583_FIXED  }, // Amount, Txn
+/*   3 */ {kDL_ISO8583_N ,  6,kDL_ISO8583_FIXED  }, // Transacrion type code//AN
+/*   4 */ {kDL_ISO8583_N  , 12,kDL_ISO8583_FIXED  }, // Amount, Txn//16
 /*   5 */ {kDL_ISO8583_N  , 16,kDL_ISO8583_FIXED  }, // Amount, Reconciliation
 /*   6 */ {kDL_ISO8583_N  , 16,kDL_ISO8583_FIXED  }, // Amount, Cardholder Billing
 /*   7 */ {kDL_ISO8583_N  , 10,kDL_ISO8583_FIXED  }, // Date and Time, Transmission
 /*   8 */ {kDL_ISO8583_N  , 12,kDL_ISO8583_FIXED  }, // Amount, Cardholder Billing Fee
 /*   9 */ {kDL_ISO8583_N  ,  8,kDL_ISO8583_FIXED  }, // Conversion Rate, Reconciliation
 /*  10 */ {kDL_ISO8583_N  ,  8,kDL_ISO8583_FIXED  }, // Conversion Rate, Cardholder Billing
-/*  11 */ {kDL_ISO8583_N  , 12,kDL_ISO8583_FIXED  }, // Systems Trace Audit Number
-/*  12 */ {kDL_ISO8583_N  , 14,kDL_ISO8583_FIXED  }, // Date and Time, Local Txn
-/*  13 */ {kDL_ISO8583_N  ,  6,kDL_ISO8583_FIXED  }, // Date, Effective
+/*  11 */ {kDL_ISO8583_N  , 6,kDL_ISO8583_FIXED  }, // Systems Trace Audit Number//3
+/*  12 */ {kDL_ISO8583_N  , 6,kDL_ISO8583_FIXED  }, // Date and Time, Local Txn
+/*  13 */ {kDL_ISO8583_N  ,  4,kDL_ISO8583_FIXED  }, // Date, Effective
 /*  14 */ {kDL_ISO8583_N  ,  4,kDL_ISO8583_FIXED  }, // Date, Expiration
 /*  15 */ {kDL_ISO8583_N  ,  8,kDL_ISO8583_FIXED  }, // Date, Settlement
 /*  16 */ {kDL_ISO8583_N  ,  4,kDL_ISO8583_FIXED  }, // Date, Conversion
@@ -41,10 +41,10 @@ static DL_ISO8583_FIELD_DEF _iso8583_2003_fields[] = {
 /*  19 */ {kDL_ISO8583_N  ,  3,kDL_ISO8583_FIXED  }, // Country Code, Acquiring Inst
 /*  20 */ {kDL_ISO8583_N  ,  3,kDL_ISO8583_FIXED  }, // Country Code, Primary Account Number
 /*  21 */ {kDL_ISO8583_ANS, 22,kDL_ISO8583_FIXED  }, // Transaction life cycle identification data
-/*  22 */ {kDL_ISO8583_B  , 16,kDL_ISO8583_FIXED  }, // Point of Service Data Code
+/*  22 */ {kDL_ISO8583_N  , 3,kDL_ISO8583_FIXED  }, // Point of Service Data Code//B 16
 /*  23 */ {kDL_ISO8583_N  ,  3,kDL_ISO8583_FIXED  }, // Card Sequence Number
 /*  24 */ {kDL_ISO8583_N  ,  3,kDL_ISO8583_FIXED  }, // Function Code
-/*  25 */ {kDL_ISO8583_N  ,  4,kDL_ISO8583_FIXED  }, // Message Reason Code
+/*  25 */ {kDL_ISO8583_N  ,  2,kDL_ISO8583_FIXED  }, // Message Reason Code
 /*  26 */ {kDL_ISO8583_N  ,  4,kDL_ISO8583_FIXED  }, // Merchant category code
 /*  27 */ {kDL_ISO8583_AN , 27,kDL_ISO8583_FIXED  }, // POS capability
 /*  28 */ {kDL_ISO8583_N  ,  8,kDL_ISO8583_FIXED  }, // Date, Reconciliation
@@ -54,14 +54,14 @@ static DL_ISO8583_FIELD_DEF _iso8583_2003_fields[] = {
 /*  32 */ {kDL_ISO8583_N  , 11,kDL_ISO8583_LLVAR  }, // Acquirer Inst Id Code
 /*  33 */ {kDL_ISO8583_N  , 11,kDL_ISO8583_LLVAR  }, // Forwarding Inst Id Code
 /*  34 */ {kDL_ISO8583_B ,9999,kDL_ISO8583_LLLLVAR}, // Electronic commerce data
-/*  35 */ {kDL_ISO8583_Z  , 37,kDL_ISO8583_LLVAR  }, // Track 2 Data
+/*  35 */ {kDL_ISO8583_N  , 37,kDL_ISO8583_LLVAR  }, // Track 2 Data
 /*  36 */ {kDL_ISO8583_Z  ,104,kDL_ISO8583_LLLVAR }, // Track 3 Data
-/*  37 */ {kDL_ISO8583_ANP, 12,kDL_ISO8583_FIXED  }, // Retrieval Reference Number
+/*  37 */ {kDL_ISO8583_ANS, 12,kDL_ISO8583_FIXED  }, // Retrieval Reference Number
 /*  38 */ {kDL_ISO8583_ANP,  6,kDL_ISO8583_FIXED  }, // Approval Code
-/*  39 */ {kDL_ISO8583_N  ,  4,kDL_ISO8583_FIXED  }, // Action Code
+/*  39 */ {kDL_ISO8583_ANS  ,  2,kDL_ISO8583_FIXED  }, // Action Code
 /*  40 */ {kDL_ISO8583_N  ,  3,kDL_ISO8583_FIXED  }, // Service Code
-/*  41 */ {kDL_ISO8583_ANS, 16,kDL_ISO8583_FIXED  }, // Card Acceptor Terminal Id
-/*  42 */ {kDL_ISO8583_ANS, 35,kDL_ISO8583_LLVAR  }, // Card Acceptor Id Code
+/*  41 */ {kDL_ISO8583_ANS, 8,kDL_ISO8583_FIXED  }, // Card Acceptor Terminal Id //16
+/*  42 */ {kDL_ISO8583_ANS, 15,kDL_ISO8583_FIXED }, // Card Acceptor Id Code //35 LLVAR // 12
 /*  43 */ {kDL_ISO8583_ANSB,9999,kDL_ISO8583_LLLLVAR}, // Card Acceptor Name/Location
 /*  44 */ {kDL_ISO8583_ANSB,9999,kDL_ISO8583_LLLLVAR}, // Additional Response Data
 /*  45 */ {kDL_ISO8583_ANS, 76,kDL_ISO8583_LLVAR  }, // Track 1 Data

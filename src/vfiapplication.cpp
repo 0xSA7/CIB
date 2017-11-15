@@ -9,6 +9,7 @@
 #include "vfiapplication.h"
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\AppComponents\Acquirer\SPSAcquirer\SPSAcquirer.h"
+#include "Framework/AppComponents/Acquirer/CIBAcquirer/Acquirer.h"
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
 #include "Framework\AppComponents\MessagePacker\DefaultMessagePackerFactory.h"
 #include "Framework\AppComponents\Journal\BaseJournal.h"
@@ -75,6 +76,12 @@ void Application::initAppComponents() {
 		SPSAcquirerConfigParams params;
 		appComponents->registerAcquirer(SPSAcquirer::getInstance(new DefaultMessagePackerFactory(), params));
 	}
+	if (appComponents->getCIBAcquirer() == NULL)
+		{
+			// Acquirer
+			AcquirerConfigParams params;
+			appComponents->registerCIBAcquirer(Acquirer::getInstance(new DefaultMessagePackerFactory(), params));
+		}
 	
 	appComponents->getNetworkProfile()->ApplyCurrentProfile();
 

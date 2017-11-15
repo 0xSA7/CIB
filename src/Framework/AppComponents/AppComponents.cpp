@@ -16,6 +16,7 @@ AppComponents::AppComponents()
     mConfigProvider = NULL;
     mAcquirer = NULL;
     mJournal = NULL;
+    mCIBAcquirer= NULL;
 };
 
 AppComponents::~AppComponents()
@@ -76,6 +77,19 @@ void AppComponents::registerAcquirer(IAcquirer* acquirer)
 	mAcquirer = acquirer;
 }
 
+
+IAcquirer* AppComponents::getCIBAcquirer()
+{
+	return mCIBAcquirer;
+}
+
+void AppComponents::registerCIBAcquirer(IAcquirer* acquirer)
+{
+	DBGF_TRACE("Registered an acquirer %x", acquirer);
+	if (mCIBAcquirer)
+		delete mCIBAcquirer;
+	mCIBAcquirer = acquirer;
+}
 journal::IJournal* AppComponents::getJournal()
 {
 	return mJournal;

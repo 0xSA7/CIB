@@ -28,6 +28,10 @@ public:
     IAcquirer* getAcquirer();
 	void registerAcquirer(IAcquirer* acquirer);
 
+
+    IAcquirer* getCIBAcquirer();
+	void registerCIBAcquirer(IAcquirer* acquirer);
+
 	journal::IJournal* getJournal();
 	void registerJournal(journal::IJournal* journal);
 
@@ -42,6 +46,7 @@ private:
 private:
     config::IConfigProvider* mConfigProvider;
     IAcquirer* mAcquirer;
+    IAcquirer* mCIBAcquirer;
     journal::IJournal* mJournal;
 	NetworkProfile mNetworkProfile;
 };

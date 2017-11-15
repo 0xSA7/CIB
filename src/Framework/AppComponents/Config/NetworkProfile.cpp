@@ -324,7 +324,7 @@ bool NetworkProfile::ApplyCurrentProfile()
 	}
 	
 	std::string strConnectionString = GetConnectionString();
-	AppComponents::getInstance()->getAcquirer()->SetConnectionString(strConnectionString);
+	AppComponents::getInstance()->getCIBAcquirer()->SetConnectionString(strConnectionString);
 
 	return true;
 }
