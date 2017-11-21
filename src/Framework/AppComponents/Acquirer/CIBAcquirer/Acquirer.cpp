@@ -23,8 +23,6 @@
 
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
-#include "../../SEEModules/ISO8583/Controller/IsoController.h"
-#include "../../SEEModules/ISO8583/Manager/isoFields.h"
 #include <fstream>
 #ifdef _VRXEVO
 #include <sys/time.h>
@@ -519,7 +517,7 @@ static CIBBitmapDef CIB[] = {
 
 bool Acquirer::SecInitialized=false;
 
-vector<int> cIsoController::Bitmap;
+//vector<int> cIsoController::Bitmap;
 
 Acquirer* Acquirer::ptrAcquirerInstance = NULL;
 

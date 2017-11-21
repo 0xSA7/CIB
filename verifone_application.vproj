@@ -1076,10 +1076,16 @@
                             "source": "src\\Config\\APP_CONFIG.DB",
                             "destination": "1",
                             "permission": "0755"
+                        },
+                        {
+                            "comment": "for signature failure",
+                            "source": "bundle\\vrx_data_files\\App\\*.crt",
+                            "destination": "1",
+                            "permission": "0755"
                         }
                     ],
                     "terminalResources": [
-                        "VX675"
+                        "C680"
                     ]
                 }
             ]
@@ -1788,6 +1794,57 @@
                 {
                     "source": "rsc\\Catalog\\en.ctlg",
                     "destination": "1\\WWW\\320x240C24N",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Add printer resources for VX820 cause it might be used with duet",
+                    "source": "rsc\\Print\\Vrx",
+                    "destination": "1\\www\\print",
+                    "permission": "0755"
+                }
+            ]
+        },
+        {
+            "id": "C680",
+            "content": [
+                {
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\ButtonsView\\*.html",
+                    "destination": "1\\WWW\\320x480C0T",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\DialogView\\*.html",
+                    "destination": "1\\WWW\\320x480C0T",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\InputView\\*.html",
+                    "destination": "1\\WWW\\320x480C0T",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\NotificationView\\*.html",
+                    "destination": "1\\WWW\\320x480C0T",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\SpecialView\\*.html",
+                    "destination": "1\\WWW\\320x480C0T",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\320x480_Clr_Touch\\Images",
+                    "destination": "1\\WWW\\320x480C0T\\Images",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\320x480_Clr_Touch\\Style\\*",
+                    "destination": "1\\WWW\\320x480C0T",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\Catalog\\en.ctlg",
+                    "destination": "1\\WWW\\320x480C0T",
                     "permission": "0755"
                 },
                 {

@@ -267,14 +267,16 @@ std::string StaticIPConfigViewController::getDataFromView() {
 
     DBGF_TRACE("The view id = %s", view->getID().c_str());
 
-    if (typeid(*view) == typeid(generic::InputView)) {
-        generic::InputView *dataView = dynamic_cast<generic::InputView*> (view);
+    if (typeid(*view) == typeid(presentation::TextInputView*/*generic::InputView*/)) {
+        /*generic::InputView*/ presentation::TextInputView *dataView = dynamic_cast<presentation::TextInputView*> (view);//dynamic_cast<generic::InputView*> (view);
         if(dataView)
         {
             dataStr = dataView->getDataStr();
             DBGF_TRACE("The data is = %s", dataStr.c_str());
         }
     }
+    else
+    	 DBGF_TRACE("typeid(*view) != typeid2(generic::InputView)");
 
     return dataStr;
 }

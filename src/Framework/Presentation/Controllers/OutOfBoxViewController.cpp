@@ -320,8 +320,8 @@ void OutOfBoxViewController::initEthernetSettings() {
 	generic::Button b1(tr(UI_STR_DHCP), DHCP_SELECTED);
 	limitedView->addButton(b1);
 
-//   generic::Button b2(tr(UI_STR_FIXED), STATIC_SELECTED);
-//	view->addButton(b2);
+	generic::Button b2(tr(UI_STR_FIXED), STATIC_SELECTED);
+	limitedView->addButton(b2);
 	
 	//doDHCP();
 }
