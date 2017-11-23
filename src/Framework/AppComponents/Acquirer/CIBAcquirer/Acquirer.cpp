@@ -1018,7 +1018,7 @@ int Acquirer::AnalyseBaseResponse(GenericDataContainer& /*[out]*/TxnDataContaine
 	    DBGF_TRACE("Seems like request id does not match response id");
 	    ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
 	}
-
+/*
 	if((result = ValidateField(FIELD_3_TAG)) != SUCCESS)
 	{
 	    DBGF_TRACE("Cannot find FIELD_3_TAG");
@@ -1039,6 +1039,7 @@ int Acquirer::AnalyseBaseResponse(GenericDataContainer& /*[out]*/TxnDataContaine
     {
         DBGF_TRACE("Cannot find FIELD_37_TAG");
     }
+  */
     /*
     if ((respIter = RespData.find(FIELD_38_TAG)) != RespData.end())
     {
@@ -1061,6 +1062,15 @@ int Acquirer::AnalyseBaseResponse(GenericDataContainer& /*[out]*/TxnDataContaine
 		ERROR_RETURN(result);
 	}
 */
+	 if ((respIter = RespData.find(FIELD_38_TAG)) != RespData.end())
+	    {
+	        TxnDataContainer.SetDataString(TAG_ACQ_M_AUTH_CODE,respIter->second);
+	    }
+	    else
+	    {
+	        DBGF_TRACE("Cannot find FIELD_38_TAG");
+	    }
+
     //Checking Field 39 Presence and Setting Transaction Data Container
     if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
     {

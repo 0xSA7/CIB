@@ -21,11 +21,11 @@
               </key>
               <key>
                 <node_name>address</node_name>
-                <value>113.197.126.77</value>
+                <value>192.168.160.010</value>
               </key>
               <key>
                 <node_name>port</node_name>
-                <value>49603</value>
+                <value>8484</value>
               </key>
               <key>
                 <node_name>timeout</node_name>
@@ -261,19 +261,19 @@
             </key>
             <key>
               <node_name>dhcp_enabled</node_name>
-              <value>1</value>
+              <value>0</value>
             </key>
             <key>
               <node_name>ip_address</node_name>
-              <value>0.0.0.0</value>
+              <value>192.168.160.125</value>
             </key>
             <key>
               <node_name>gateway</node_name>
-              <value>0.0.0.0</value>
+              <value>192.168.160.001</value>
             </key>
             <key>
               <node_name>netmask</node_name>
-              <value>0.0.0.0</value>
+              <value>255.255.255.000</value>
             </key>
             <key>
               <node_name>dns_1</node_name>

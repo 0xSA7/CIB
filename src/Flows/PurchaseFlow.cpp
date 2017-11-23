@@ -20,6 +20,8 @@
 #include "Framework\Core\Utilities\bcd_utils.h"//--HSHM--071117--
 
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
+#include "Framework\Presentation\Controllers\signViewController.h"
+#include "Framework\Presentation\Controllers\receiptViewController.h"
 
 namespace RefPayApp {
 
@@ -142,11 +144,15 @@ FlowReturn PurchaseFlow::execute() {
 
 
 	if(flowResult == FLOW_RET_OK) {
-
+		DBGF_TRACE("before Approved");
 		showSuccessMessage("Approved");
-
-		purchase.PrintMerchantCopy();
-
+		DBGF_TRACE("before SIGN");
+		vfiapp::signViewController vc;
+		vc.execute();
+		DBGF_TRACE("before receipt");
+		//purchase.PrintMerchantCopy();
+		vfiapp::receiptViewController rv(params,&m_FlowContainer);
+		rv.execute();
 		flowResult = FLOW_RET_OK;
 	}
 	else

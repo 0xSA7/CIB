@@ -89,7 +89,7 @@ namespace view_controller
 		vcIDAboutVC,
 		vcIDStatusViewController,
 		vcIDButtonsViewController,
-
+		vcSignatureViewController,
 		vcIDDisplayTestVC,
 		vcIDKeybordTestVC
 	};

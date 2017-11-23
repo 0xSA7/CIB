@@ -1082,6 +1082,12 @@
                             "source": "bundle\\vrx_data_files\\App\\*.crt",
                             "destination": "1",
                             "permission": "0755"
+                        },
+                        {
+                            "comment": "CIB Logo",
+                            "source": "src\\Config\\Vrx\\images\\CIBLogo.png",
+                            "destination": "www\\images",
+                            "permission": "0755"
                         }
                     ],
                     "terminalResources": [
