@@ -295,9 +295,11 @@
     <column default="NA" name="TRICKLE_FEED_LIMIT" type="TEXT"/>
     <column default="NA" name="CONNECT_PROFILE_PATH" type="TEXT"/>
     <column default="NA" name="NETWORK_PROFILE_PATH" type="TEXT"/>
-    <column default="NA" name="ACTIVE_MEDIA" type="TEXT"/>
+    <column default="GPRS" name="ACTIVE_MEDIA" type="TEXT"/>
     <column default="NA" name="SSL_ENABLED" type="TEXT"/>
     <column default="NA" name="KEY_EXCHANGE_STATE" type="TEXT"/>
+	<column default="F336AC78CDF6E6DA9FB67125F82E6E44" name="WORKING_KEY" type="TEXT"/>
+	<column default="00000000000000" name="BATCH_OPEN_TIME" type="TEXT"/>
   </table>
   <table create="true" name="ACQUIRER_DEFINITION">
     <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

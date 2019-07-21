@@ -2,9 +2,11 @@
 #include "PrintView.h"
 #include "ReportValues.h"
 #include <html/gui.h>
+#include <html/prt.h>
 #include <log/liblog.h>
 #include <sstream>
 #include "Framework\Core\Utilities\SystemUtils.h"
+#include "Framework/Core/Communication/FTP_Com_Util.h"
 
 #define VAR(id) ReportHTMLVars::GetInstance()->GetVarName(ReportHTMLVars::##id)
 
@@ -35,6 +37,35 @@ void PrinterView::show()
 	DumpTransactionItems();
 	OnBeforePrint();
 	_DoPrint(_vls, htmlSourceFileName);	
+	OnAfterPrint();
+}
+
+void PrinterView::PrintToPNG()
+{
+	DumpTransactionItems();
+	OnBeforePrint();
+
+	DBGF_TRACE("printing file %s", htmlSourceFileName.c_str());
+
+	std::string PNGfile = "/mnt/flash/logs/share/Rcpt_";
+	PNGfile.append(_vls[RFC_MERCH_ID_VAL]);
+	PNGfile.append("_");
+	PNGfile.append(_vls[RFC_TERM_ID_VAL]);
+	PNGfile.append(".png");
+
+
+	m_res = vfiprt::prtURL2PNG(PNGfile,320,_vls,htmlSourceFileName,false);
+
+	DBGF_TRACE("vfiprt::prtURL return %d", m_res);
+
+
+	stConfiguration config;
+
+	FTPcomUtil ftpUtil(&config);
+	int ret = ftpUtil.FTP_PutFile(PNGfile);
+	DBGF_TRACE("ftpUtil.FTP_PutFile return %d", ret);
+
+
 	OnAfterPrint();
 }
 

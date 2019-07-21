@@ -6,7 +6,9 @@
 #include "receiptView.h"
 #include <log/liblog.h>
 #include <fstream>
-
+#include <cstdlib>
+#include <string.h>
+#include <assert.h>
 
 using namespace vfiapp;
 

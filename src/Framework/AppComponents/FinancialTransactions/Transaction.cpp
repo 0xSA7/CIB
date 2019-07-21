@@ -144,7 +144,8 @@ bool Transaction::PrintMerchantCopy(transaction::GenericDataContainer *transacti
 	FinancialTransactionReceipt receiptMerchantCopy;
 	receiptMerchantCopy.SetTransactionDataContainer(transactionData);
 	receiptMerchantCopy.SetCustomerCopy(false);
-	receiptMerchantCopy.execute();
+	//receiptMerchantCopy.execute();
+	receiptMerchantCopy.PrintReceiptToPNG();
 
 	return true;
 }
@@ -224,11 +225,11 @@ bool Transaction::registerOffline(const std::string &strAuthCode) {
 	DBGF_TRACE("Transaction::ContinueOffline TDC updated, Saving...");
 	DBGF_TRACE(" ");
 //TODO uncomment the journal update after fixing its problem --HSHM--240817--
-//	if(journal->Update(*m_pTxnDC) != SUCCESS)
-//	{
-//		DBGF_TRACE("journal->Update failed");
-//		return false;
-//	}
+	if(journal->Update(*m_pTxnDC) != SUCCESS)
+	{
+		DBGF_TRACE("journal->Update failed");
+		return false;
+	}
 
 	return true;
 }
@@ -298,6 +299,8 @@ bool Transaction::UpdateTxnInfo()
 	int hostDecision = 0;
 	m_pTxnDC->GetDataInt(TAG_TXN_HOST_DECISION, hostDecision);
 	DBGF_TRACE("Update txn info. HostDecision %d", hostDecision);
+
+	//Getting Card Response also
 
 	long txnInfo = 0L;
 	m_pTxnDC->GetDataLong(TAG_TXN_INFO, txnInfo);

@@ -123,6 +123,7 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
       return(EMV_INIT_ERR_INIT_KERNEL);
   }
 
+#ifndef NO_CONTACTLESS
   // trace off
   DBGF_TRACE("EMV_CTLS_Init_Framework...");
   if(!EnableTRACE)
@@ -138,7 +139,7 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
       return(EMV_INIT_ERR_INIT_KERNEL);
   }
 
-
+#endif
   /****************************************************************/
   /* Check if XML files already configured                        */
   /* If yes: Reuse them, except if reset by menu                  */
@@ -217,6 +218,7 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
      return(EMV_INIT_ERR_INIT_KERNEL);
    }
 
+#ifndef NO_CONTACTLESS
    DBGF_TRACE("EMV_CTLS_Init_Framework...");
     // trace off
     if(!EnableTRACE)
@@ -231,7 +233,7 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
        DBGF_TRACE("Init EMV framework returned %d", erg);
      return(EMV_INIT_ERR_CTLS_ONLY);
     }
-
+#endif
     /* 4. Set virtual LED if needed */
     setupVirtualLEDs();
 

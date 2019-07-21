@@ -1,3 +1,4 @@
+#if 0
 //  SPSAcquirerErrorCodes.h
 //  VrX
 //
@@ -48,3 +49,4 @@
 
 #endif
 
+#endif

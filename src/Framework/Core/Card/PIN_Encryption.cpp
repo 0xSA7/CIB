@@ -16,8 +16,15 @@
 #include <sstream>
 #include <iomanip>
 #include <svc.h>
-#include <svc_sec.h>
-#include <svctxo.h>
+
+#ifdef _VRXEVO
+    #include <svctxo.h>
+#endif
+
+
+#ifndef _VOS2
+	#include <svc_sec.h>
+#endif
 #include <log/liblog.h> // ADK Logging
 #include "../utilities/util.h"
 #include "PIN_Encryption.h"
@@ -33,7 +40,7 @@ int hCrypto = -1;
 int iRetVal=-1;
 
 
-extern int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock);
+extern int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amount);
 #ifdef _VRXEVO
 
 
@@ -71,7 +78,7 @@ void revoke_crypto()
 #endif
 
 
-int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK)
+int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK,char* amount)
 {
 	unsigned char pinblock[100], pan[20];
 	int iRetVal = 0;
@@ -89,7 +96,7 @@ int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK)
 
 		case vss_encrypt_master_session:
 
-			iRetVal = vss_encrypt_pin_3DES(/*pan*/(unsigned char*)PAN.c_str(), pinblock);
+			iRetVal = vss_encrypt_pin_3DES(/*pan*/(unsigned char*)PAN.c_str(), pinblock,amount);
 			break;
 	}
 

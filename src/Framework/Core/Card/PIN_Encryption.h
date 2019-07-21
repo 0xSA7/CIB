@@ -25,5 +25,5 @@ void grant_crypto(int id);
 void revoke_crypto();
 #endif
 
-int encrypt_pin(int encryption_method, string &PAN, string &PINBLOCK);
+int encrypt_pin(int encryption_method, string &PAN, string &PINBLOCK,char* amount);
 #endif

@@ -47,6 +47,8 @@ namespace _MessagePacker
 		//unPack the message
 		DL_ERR UnPack(/*[in]*/const DL_MSG_PARAM& msgParam, /*[in]*/const DL_UINT8 *packBuf, /*[in]*/const DL_UINT16 packedSize);
 
+		DL_ERR DL_ISO8583_MSG_Unpack (/*[in]*/const DL_MSG_PARAM& msgParam, /*[in]*/const DL_UINT8 *packBuf, /*[in]*/const DL_UINT16 packedSize);
+
 	private:
 		//ISO8583_MSG m_isoMsg;
 		IAcquirerMessageData* m_ptrAcqMsgData;

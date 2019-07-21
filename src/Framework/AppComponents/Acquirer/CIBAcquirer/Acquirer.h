@@ -44,20 +44,25 @@ using namespace transaction;
 enum CIBMessageID
 {
     CIBMSGID_UNDEFINED = 0,
-	CIBMSGID_9820_191,
-	CIBMSGID_9820_192,
-	CIBMSGID_9820_193,
-	CIBMSGID_1800_001,
-	CIBMSGID_1820_101,
-	CIBMSGID_1200,
-	CIBMSGID_1100,
-	CIBMSGID_1220,
-	CIBMSGID_1221,
-	CIBMSGID_1420,
-	CIBMSGID_1421,
-	CIBMSGID_1304,
-	CIBMSGID_1520,
-	CIBMSGID_1521,
+//	CIBMSGID_9820_191,
+//	CIBMSGID_9820_192,
+//	CIBMSGID_9820_193,
+//	CIBMSGID_1800_001,
+//	CIBMSGID_1820_101,
+//	CIBMSGID_1200,
+//	CIBMSGID_1100,
+//	CIBMSGID_1220,
+//	CIBMSGID_1221,
+//	CIBMSGID_1420,
+//	CIBMSGID_1421,
+//	CIBMSGID_1304,
+//	CIBMSGID_1520,
+//	CIBMSGID_1521,
+	CIBMSGID_0200,
+	CIBMSGID_0500,
+	CIBMSGID_0800,
+	CIBMSGID_0400,
+	CIBMSGID_0320,
 	CIBMSGID_END
 };
 enum CIBResponseCodeStatus
@@ -100,7 +105,7 @@ public:
 		keyExchangeState = 7;
 		logonState = 5;
 		stan = 1;
-		currencyCode = "36";
+		currencyCode = "818";
 		lastSettlementInfo = 0;
 		lastAutoSettleDate = "";
 		failedSettlementRetryCount = 0;
@@ -157,6 +162,10 @@ public:
 	    return *this;
 	}
 
+	//--HSHM--190418--
+	int FetchAcquirerConfigParams();
+	//--HSHM--190418--
+	int CommitAcquirerConfigParams();
 public:
 
     std::string connectionProfilePath;//CONFIG_ACQUIRER_CONNECT_PROFILE_PATH = "com/con/SPS/"
@@ -176,7 +185,7 @@ public:
 	int trickelFeedLimit; //CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT = 1
 	int keyExchangeState; //CONFIG_ACQUIRER_KEY_EXCHANGE_STATE = 7
 	int logonState; //CONFIG_MERCHANT_LOGON_STATE = 5
-	long stan;
+	long stan;//CONFIG_ACQUIRER_STAN
 	std::string currencyCode;			// CONFIG_TERMINAL_CURRENCY_CODE = "36" // Looks like Australia currency.
 	long lastSettlementInfo; //CONFIG_MERCHANT_LAST_SETTLEMENT_INFO = 0
 	std::string lastAutoSettleDate; //CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE = ""
@@ -211,6 +220,11 @@ class Acquirer: public IAcquirer
     int ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ProcessSettlement(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable);
+    int ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData);
+    void UpdateCurrentTransaction(transaction::GenericDataContainer& /*[in,out]*/TxnData, transaction::GenericDataContainer& /*[in,out]*/childTxnData);
+    int AnalyseReversalResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+
     int ProcessAdvices(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     static int InitializeSecModule();
     int IncrementStan(void);
@@ -222,7 +236,12 @@ class Acquirer: public IAcquirer
     void SetRKIRequired();
        int GetRKIState();
        int ProcessRKI(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+       int GetWorkingKeyState();
        int Select(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    //--HSHM--190418-- fetch configuration from config.db
+    void FetchAcquirerConfig();
+    //--HSHM--190418-- Commit configuration to config.db
+    void CommitAcquirerConfig();
   private:
     static Acquirer* ptrAcquirerInstance;
     _MessagePacker::ISO8583MessagePacker* ptrMsgPacker;
@@ -252,12 +271,35 @@ class Acquirer: public IAcquirer
     void ProcessProtocolException(GenericDataContainer& /*[in, out]*/TxnDataContainer, int result);
     int ParseResponse(CIBMessageID MsgID, DL_UINT8* MessageBuf, DL_UINT16 MessageSize);
     int AnalysePaymentResponse(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     void InitalizeCIBResponseCodeTable();
     int SetConnectionString(std::string &strConnectionString) { m_configParams.strConnectionString = strConnectionString; return 0; }
     int AnalyseBaseResponse(GenericDataContainer& /*[out]*/TxnDataContainer);
     int ValidateField(int FieldId);
     int SetHostResponseText(GenericDataContainer& /*[out]*/TxnDataContainer, std::string RespCode);
     CIBResponseCodeStatus GetSPSResponseCode(const std::string rc, ResponseCode &responseCode);
+
+
+
+    void IncrementBatchNumber();
+    void UpdateConfigState(void);
+    void UpdateConfigType(void);
+
+
+    int ExecuteSettlement(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int UpdateSettlementData(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+
+    //Eid 02052018
+    int ExecuteGetWorkingKey(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int AnalyseGetWorkeyResponse(transaction::GenericDataContainer& /*[out]*/TxnDataContainer);
+
+    int ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int GetApprovedTransactionCount();
+    int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable);
+    int AnalyseTxnUploadResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int ExecuteTxnUpload(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData);
+    int SendSeconed500Message(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int ReverseLastTxn();
 };
 
 #endif /* _CIBACQUIRER_H_ */

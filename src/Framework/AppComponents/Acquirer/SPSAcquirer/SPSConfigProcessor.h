@@ -1,3 +1,4 @@
+#if 0
 #ifndef SPS_CONFIGPROCESSOR_H
 #define SPS_CONFIGPROCESSOR_H
 #ifdef _VRXEVO
@@ -148,4 +149,5 @@ private:
 	std::string getIpMedia();
 };
 
+#endif
 #endif

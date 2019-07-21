@@ -10,6 +10,8 @@
 
 #include <iostream>
 #include <sstream>
+
+#include <iomanip>
 #include <stdlib.h>
 #include <log/liblog.h>
 #include "Framework\Core\Utilities\string_utils.h"
@@ -21,6 +23,7 @@
 #include "Framework\Core\Utilities\util.h"
 #include "Framework\Core\Shared\AppException.h"
 
+extern int vdUTL_AscToHex (unsigned char *outp, unsigned char *inp, int iLength);
 
 namespace _MessagePacker
 {
@@ -48,7 +51,8 @@ namespace _MessagePacker
 
 		//set the message type field first
 		std::stringstream strMsgType;
-		strMsgType << msgParam.msgId;
+		strMsgType <<std::setw(4)<<std::setfill('0')<<std::right<< msgParam.msgId;
+		DBGF_TRACE("ISO8583MessagePacker::Pack MTI SetField_Str %s", strMsgType.str().c_str());
 		err = isoMsg.SetField_Str(0, strMsgType.str().c_str()); // message type
 		if(err != kDL_ERR_NONE)
 		{
@@ -59,6 +63,8 @@ namespace _MessagePacker
 		/* Set the field values from bitmaps */
 		DL_UINT16 dl_fieldBegin = 1;
 		ISO8583_MSG* _ptrISOMsg = &isoMsg;
+
+		DBGF_TRACE("ISO8583MessagePacker::Pack before ProcessBitmap");
 		err = ProcessBitmap(msgParam, dl_fieldBegin, _ptrISOMsg);
 		if (err != kDL_ERR_NONE )
 		{
@@ -96,6 +102,24 @@ namespace _MessagePacker
 		DL_ISO8583_MSG_FIELD_DEF* _fields = msgParam.fieldArr;
 		ISO8583_MSG        isoMsg( ISO8583_DEFS_2003_GetHandler(_fields));
 		
+		//===============Testing============//
+		///
+//		unsigned char packBuf_cpy[512];
+//		memset(packBuf_cpy,0,sizeof(packBuf_cpy));
+//		memcpy(packBuf_cpy,packBuf,packedSize);
+//
+//		unsigned char packBuf_ASC[512];
+//		memset(packBuf_ASC,0,sizeof(packBuf_ASC));
+//
+//
+//
+//		strcpy((char*)packBuf_ASC,"0210303801000E80020000000000000000200000000111510903130000383037323039303030303031303035343738303032323933303030380029910AE20F669DD5F762C20012710F860D842400000836A2AED00D3C93BE");
+//
+//		int len = vdUTL_AscToHex(packBuf_cpy,packBuf_ASC,strlen((char*)packBuf_ASC));
+//
+//				///
+		//==================================//
+
 		/* unpack ISO message */
 		err = isoMsg.Unpack(packBuf, packedSize);
 		if(err != kDL_ERR_NONE)
@@ -103,6 +127,8 @@ namespace _MessagePacker
 			DBGF_TRACE("ISO8583MessagePacker::UnPack failed %d", err);
 			ERROR_RETURN(k_ISO8583_ERR_UNPACK);
 		}
+
+		//isoMsg.Dump();
 
 		DL_UINT8 msgId[5];
 		DL_MEM_memset(msgId, 0, sizeof(msgId));
@@ -140,7 +166,7 @@ namespace _MessagePacker
 				
 				if( ptrFieldValue != NULL && fieldValueLen != 0 )
 				{			
-					std::string strFieldValue( (const char*)(ptrFieldValue));
+					std::string strFieldValue(reinterpret_cast<const char*>(ptrFieldValue), fieldValueLen);
 					/* set ISO message fields */
 					m_ptrAcqMsgData->SetFieldValue(dl_MsgId, fieldNum, strFieldValue, strFieldValue.length()) ; 
 				}
@@ -151,6 +177,22 @@ namespace _MessagePacker
 		return k_ISO8583_SUCCESS;
 	}
 
+	DL_ERR ISO8583MessagePacker::DL_ISO8583_MSG_Unpack(/*[in]*/const DL_MSG_PARAM& msgParam, /*[in]*/const DL_UINT8 *packBuf, /*[in]*/const DL_UINT16 packedSize)
+	{
+		DL_ERR     err       = kDL_ERR_NONE;
+
+		if( !(packBuf) || !(packedSize) )
+		{
+			DBGF_TRACE("ISO8583MessagePacker::UnPack NULL pointer argument / zero packedSize");
+			ERROR_RETURN(k_ISO8583_ERR_NULLPOINTER_ARG);
+		}
+
+		/* initialise ISO message */
+		DL_ISO8583_MSG_FIELD_DEF* _fields = msgParam.fieldArr;
+		ISO8583_MSG        isoMsg( ISO8583_DEFS_2003_GetHandler(_fields));
+
+
+	}
 	void ISO8583MessagePacker::SetAcquirerMessageData(IAcquirerMessageData* _ptrAcqMsgData)
 	{
 		m_ptrAcqMsgData = _ptrAcqMsgData;
@@ -169,8 +211,10 @@ namespace _MessagePacker
 		std::string strSecondaryBitmap("");
 		
 		/* get the binary bitmap */ 
+		 DBGF_TRACE("ISO8583MessagePacker::ProcessBitmap before  get the binary bitmap");
 		std::string strBitmapBin = utility::hex_to_binary( msgParam.bitmap ); // bitmap - "8230000100C00010";//"0xA";
-				
+
+		 DBGF_TRACE("ISO8583MessagePacker::ProcessBitmap strBitmapBin [%s]", strBitmapBin.c_str());
 		//get the field value from bitmap (1 to 64)
 		std::size_t nField = 0; //std::string::npos;
 		while ( (nField = strBitmapBin.find_first_of("1",nField)) != std::string::npos )

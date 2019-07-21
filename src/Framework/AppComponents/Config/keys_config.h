@@ -496,4 +496,6 @@ extern const char* const CONFIG_ACQUIRER_KEY_EXCHANGE_STATE;
 extern const char* const CONFIG_MERCHANT_CONFIG_IMPL_INDICATOR;
 extern const char* const CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME;
 extern const char* const CONFIG_MERCHANT_LAST_SETTLEMENT_INFO;
+extern const char* const CONFIG_ACQUIRER_WORKING_KEYE;
+extern const char* const CONFIG_ACQUIRER_BATCH_OPEN_TIME;//--HSHM--190418--
 }

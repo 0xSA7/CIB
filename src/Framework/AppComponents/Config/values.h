@@ -47,7 +47,7 @@ static const bool KEY_DEFAULT_SIGNATURE = false;
 static const bool KEY_DEFAULT_TRACK2_DATA = true;
 
 // currency code
-static const int KEY_DEFAULT_CURRENCY_CODE = 978;
+static const int KEY_DEFAULT_CURRENCY_CODE = 818;
 
 // screensaver timeout
 static const int KEY_DEFAULT_SCREENSAVER_TIMEOUT = 2 * 60 * 1000;

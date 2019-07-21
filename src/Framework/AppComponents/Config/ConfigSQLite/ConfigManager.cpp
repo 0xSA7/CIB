@@ -1670,6 +1670,7 @@ void ConfigManager::traceCommDB()
 
 bool ConfigManager::InitializeCommsDatabase()
 {
+
     std::string commsDbSchemaFile = BASE_DIR + "comms_db_schema.xml";
     std::string commsFileFormat = BASE_DIR + "comms_file_format.xml";
     std::string commsDataFile = BASE_DIR + "comms_file_data.xml";

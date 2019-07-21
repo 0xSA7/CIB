@@ -11,7 +11,10 @@ h1.h1_b {font-size: 15px;
     line-height: 13px;
     color: #000000;
     font-weight: normal;}
-
+div.header {font-size: 15px;
+    line-height: 13px;
+    color: #000000;
+    font-weight: normal;}
 /*==============================================================================
     INPUT
 ==============================================================================*/

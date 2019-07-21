@@ -265,7 +265,7 @@ static void verixInit()
 int main(int argc, char** argv) {
 
 	 LogAPI_Levels level;
-		LOGAPI_INIT("RefApp");
+		LOGAPI_INIT("CIB");
 		evt_init(SIDE_BOTH, 1, 0);
 	#ifdef _DEBUG
 	    level = LOGAPI_TRACE;
@@ -276,7 +276,7 @@ int main(int argc, char** argv) {
 
 	#ifdef _VATS
 	#ifdef _VRXEVO
-	  	(void)AtsInit("RefApp", get_task_id(), (int)ATSREG_NONE);
+	  	(void)AtsInit("CIB", get_task_id(), (int)ATSREG_NONE);
 	#endif
 	#endif
 
@@ -300,7 +300,7 @@ int main(int argc, char** argv) {
 #else
 
 		// drop all the logs in a console for vos and vos2 platforms
-		LogAPI_setoutput(LOGAPI_CONSOLE);
+		LogAPI_setoutput(LOGAPI_ALL);
 
 #endif
 

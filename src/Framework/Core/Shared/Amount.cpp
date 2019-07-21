@@ -18,7 +18,7 @@
 namespace common
 {
 
-std::string Amount::s_currSymbol = "$";
+std::string Amount::s_currSymbol = "LE";
 int Amount::s_currExponent = 2;
 
 Amount::Amount()

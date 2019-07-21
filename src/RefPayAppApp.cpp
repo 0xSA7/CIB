@@ -11,45 +11,53 @@
 #include "Flows\BootFlow.h"
 
 #include "Framework\Presentation\UI\direct.h"
+#include "UX300-Sielaff.h"
+#include "Presentation/Controllers/UX300IdleViewController.h"
+
+#include <vficom.h>
 
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
-	if(!ptr) {
+	if (!ptr) {
 		ptr = new RefPayAppApp();
 	}
 	return ptr;
 }
 
-RefPayAppApp::RefPayAppApp() : vfiafc::Application() {
+RefPayAppApp::RefPayAppApp() :
+		vfiafc::Application() {
 }
 
 RefPayAppApp::~RefPayAppApp() {
 }
 
-
 vfiafc::AppResult RefPayAppApp::onCreate() {
 
 	//ui::direct::set_resource_dir("I:4/WWW/VX675");
-	generic::StatusVC::displaySplashScreen("Initializing application...", 20);
+	//generic::StatusVC::displaySplashScreen("Initializing application...", 20);
 	return vfiafc::APP_SUCCESS;
 }
 
-
 vfiafc::AppResult RefPayAppApp::onStart(bool firstLaunch) {
 
-	RefPayApp::BootFlow* bootFlow = (RefPayApp::BootFlow*) new RefPayApp::BootFlow();
+	RefPayApp::BootFlow* bootFlow =
+			(RefPayApp::BootFlow*) new RefPayApp::BootFlow();
 	bootFlow->setDisplayOOB(firstLaunch);
 
 	bootFlow->execute();
 	return vfiafc::APP_SUCCESS;
 }
 
-
 vfiafc::AppResult RefPayAppApp::onIdle() {
+
 	DBGF_TRACE("RefPayAppApp::onIdle - Running an IdleVC\n");
-	RefPayApp::RefPayAppIdleViewController vc;
-	vc.init();
-	vc.execute();
+//	RefPayApp::RefPayAppIdleViewController vc;
+//	vc.init();
+//	vc.execute();
+
+
+	int rc = ProcessVendingMahchine();
+
 	return vfiafc::APP_SUCCESS;
 }
 

@@ -71,7 +71,7 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 		}
 		IdleViewController::BViewController::scheduleRefreshView();
 	}
-	else if(viewRetunValue == IdleViewController::SETTINGS) {
+	/*else if(viewRetunValue == IdleViewController::SETTINGS) {
 		BViewController::scheduleRefreshView();
 	}
 	else if(viewRetunValue == IdleViewController::TRANSACTION) {
@@ -182,7 +182,7 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 			} //SWITCH
 		}
 		scheduleRefreshView();
-	}
+	}*/
 	else {
 		BViewController::scheduleRefreshView();
 	}

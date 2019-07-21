@@ -60,6 +60,7 @@ class IAcquirer
         * @param[in,out] TxnDataContainer   Transaction data container with transaction details
         */
         virtual int ProcessRKI(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
+        virtual int GetWorkingKeyState() = 0;
         virtual int ProcessLogon(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual void SetLogonFlowCallBack(void (*CallBack)(transaction::GenericDataContainer* TxnDataContainer)) = 0;
 
@@ -96,6 +97,12 @@ class IAcquirer
 
         virtual int SetConnectionString(std::string &strConnectionString) = 0;
 
+        virtual int ReverseLastTxn() = 0;
+
+        //--HSHM--190418-- fetch configuration from config.db
+        virtual void FetchAcquirerConfig(){}
+        //--HSHM--190418-- Commit configuration to config.db
+        virtual void CommitAcquirerConfig(){}
     protected:
         IMessagePackerFactory *getMessagePackerFactory() { return messagePackerFactory ; }
         IConfigProcessor *configProcessor;

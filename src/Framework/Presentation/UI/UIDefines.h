@@ -809,6 +809,7 @@
 #define UI_STR_CARD_DECLINED_Z1                    "card_declined_z1"
 #define UI_STR_CARD_DECLINED_Z3                    "card_declined_z3"
 #define UI_STR_JOURNAL_ERROR						"journal_retrieval_error"
+#define UI_STR_INVALID_PIN_BLOCK 					"invalid pinblock"
 
 // User defined errors
 #define UI_STR_USER_TIMEDOUT						"user_timeout"

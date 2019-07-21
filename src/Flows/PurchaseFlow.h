@@ -25,6 +25,9 @@ public:
     void setCashbackAllowedStatus(bool status);
 
 	virtual FlowReturn execute();
+
+	void setVendingResult(bool aVendingResult=false){mVendingResult=aVendingResult;};//--HSHM--200518--
+	void doCommit();//--HSHM--200518--
  
 private:
 	bool processCashbackAmount();
@@ -33,6 +36,10 @@ private:
     bool PrepareFlowExecution();//--HSHM--071117--
 	bool allowedCashback;
 	bool allowedTips;
+	vfiafc::Purchase* m_ptr_purchase;//--HSHM--200518--
+	bool mTransaction_result;//--HSHM--200518--
+	bool mCardResult;//--HSHM--200518--
+	bool mVendingResult;//--HSHM--200518--
 
 };
 

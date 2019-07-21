@@ -863,7 +863,7 @@ int VFIJournal::DeriveJournalName(transaction::GenericDataContainer *transaction
 
     configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL, bussinessDay);
 
-	bussinessDay = "1231";
+	//bussinessDay = "1231"; //--HSHM--190418--
 
     if(bussinessDay.empty())
         ERROR_RETURN(VFI_JOURNAL_BUSINESSDAY_EMPTY);
@@ -2911,7 +2911,7 @@ std::string VFIJournal::FormQuery(std::string journalName, FieldValue searchCont
                 sqlQuery += " AND ";
 
             if(method == Bitwise)
-                sqlQuery += "(\"" + it->first + "\"" + " & " + it->second + ")" + " >  0";
+                sqlQuery += "(\"" + it->first + "\"" + " & " + it->second + ")" + " >  0";//--HSHM--190418-- ">0" won't work for multiconditions for example for approved transactions we need to get transactions that are approved and not reversed
             else
                 sqlQuery += "\"" + it->first + "\"" + " = \'" + it->second + "\'";
 

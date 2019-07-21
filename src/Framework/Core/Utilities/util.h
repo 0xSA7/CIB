@@ -30,6 +30,10 @@ int char2int(char input);
 void hex2bin(const char* src, char* target);
 unsigned char * string_to_buffer(std::string &s);
 std::string & buffer_to_string(unsigned char *uc, int len);
+
+long long GetTimeinSeconds(std::string time);
+long long GettimerDiffinSec(std::string sttime,std::string endtime);
+
 }
 }
 #endif /* UTIL_H_ */

@@ -16,6 +16,7 @@
 #include "Framework\AppComponents\MessagePacker\ISO8583MessagePacker.h"
 #include "Framework\Core\Shared\AppException.h"
 #include "Framework\Core\Shared\TransactionTags.h"
+#include "Framework\Core\Card\CardTags.h"
 #include "Framework\AppComponents\Journal\JournalError.h"
 #include "Framework\Core\Shared\GenericDataContainer.h"
 #include "Framework\Core\Shared\TransactionInfo.h"
@@ -23,6 +24,10 @@
 
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
+#include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
+
+
 #include <fstream>
 #ifdef _VRXEVO
 #include <sys/time.h>
@@ -30,6 +35,8 @@
 
 //#include "Journal/VFI/VFIJournal.h"
 using namespace std;
+using namespace config;
+using namespace journal;
 
 #define MSG_HEADER_LENGTH			5
 
@@ -40,7 +47,7 @@ using namespace config;
 using namespace utility;
 using namespace bcd;
 using namespace _protocol;
-
+using namespace generic;
 
 // SPS - 1800 - Network Management Logon request
 static DL_ISO8583_MSG_FIELD_DEF _fields1800[] = {
@@ -248,6 +255,7 @@ static DL_ISO8583_MSG_FIELD_DEF _fields1210[] = {
 {   51 , 0, com_verifone_TLVLite::ConstData("\xDF\x51", 2)  }, //
 {   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, //
 {   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+
 //{   60 , 0, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  }, // Network management data
 //{   64 , 0, com_verifone_TLVLite::ConstData("\xDF\x64\x25", 3)  }, // Message Authentication Code
 //{   68 , 0, com_verifone_TLVLite::ConstData("\xDF\x68\x25", 3)  }, // Configuration Action code
@@ -284,34 +292,36 @@ static DL_ISO8583_MSG_FIELD_DEF _fields1314[] = {
 {   68 , 0, com_verifone_TLVLite::ConstData("\xDF\x68", 2)  } // Configuration Action code
 };
 
-// SPS - 1420/1421 - Transaction reversal advice
-
-static DL_ISO8583_MSG_FIELD_DEF _fields1420[] = {
+//Rerversal
+static DL_ISO8583_MSG_FIELD_DEF _fields0400[] = {
 {   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
-{   1  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
-{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN)
 {   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
 {   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
-{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
-{   11  , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
-{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
-{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date
-{   19 , 0, com_verifone_TLVLite::ConstData("\xDF\x19", 2)  }, // NII
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
 {   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
-{   23 , 0, com_verifone_TLVLite::ConstData("\xDF\x23", 2)  }, // PAN Sequence Number
-{   32  , 0, com_verifone_TLVLite::ConstData("\xDF\x32", 2)  }, // Acquiring Institution Identification Code (AIIC)
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
 {   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
-{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
-{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Approval Code
-{   41  , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
-{   42  , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
-{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, // Transaction currency code
-{   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, // Additional amounts (sale + cash out)
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   52 , 0, com_verifone_TLVLite::ConstData("\xDF\x52", 2)  }, // Personal Identification Number (PIN) data
 {   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
-{   56 , 1, com_verifone_TLVLite::ConstData("\xDF\x56", 2)  }, // Original data elements
-{   64  , 0, com_verifone_TLVLite::ConstData("\xDF\x64\x25", 3)  }, // Message Authentication Code
-{   66  , 0, com_verifone_TLVLite::ConstData("\xDF\x66\x25", 3)  }, // Amounts, original fees
-{   128  , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x2\x8\x25", 4)  } // Message Authentication Code
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  } // INVOICE
+};
+
+// CIB - 0210 - Financial transaction response
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0410[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+{   24 , 0, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  } // Card Acceptor Terminal Identification (CATID)
 };
 
 
@@ -452,67 +462,232 @@ static DL_ISO8583_MSG_FIELD_DEF _fields1530[] = {
 {   110 , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x1\x0\x25", 4)  }, // Debits fee amount
 {   128 , 1, com_verifone_TLVLite::ConstData("\xDF\x1\x2\x8\x25", 4)  } // Message Authentication Code
 };
+//------------------------------------------------------- CIB Financial transactions -----------------------------------------//
+// CIB - 0200 - Financial transaction request
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0200[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   1  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
+{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN)
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+//{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+//{   12 , 0, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+//{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+//{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date
+//{   19 , 0, com_verifone_TLVLite::ConstData("\xDF\x19", 2)  }, // NII
+{   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
+//{   23 , 0, com_verifone_TLVLite::ConstData("\xDF\x23", 2)  }, // PAN Sequence Number
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
+//{   32 , 0, com_verifone_TLVLite::ConstData("\xDF\x32", 2)  }, // Acquiring Institution Identification Code (AIIC)
+{   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
+//{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+//{   46 , 0, com_verifone_TLVLite::ConstData("\xDF\x46", 2)  }, // Amounts fee
+//{   48 , 0, com_verifone_TLVLite::ConstData("\xDF\x48", 2)  }, // Additional data Private
+//{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, // Transaction currency code
+{   52 , 0, com_verifone_TLVLite::ConstData("\xDF\x52", 2)  }, // Personal Identification Number (PIN) data
+//{   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, // Additional amounts (sale + cash out)
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  } // INVOICE
+};
+
+// CIB - 0210 - Financial transaction response
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0210[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   1  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+//{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+//{   18 , 0, com_verifone_TLVLite::ConstData("\xDF\x18", 2)  }, // Reconciliation date
+{   24 , 0, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Approval Code
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+//{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, //
+{   51 , 0, com_verifone_TLVLite::ConstData("\xDF\x51", 2)  }, //
+{   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, //
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+//{   60 , 0, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  }, // Network management data
+//{   64 , 0, com_verifone_TLVLite::ConstData("\xDF\x64\x25", 3)  }, // Message Authentication Code
+//{   68 , 0, com_verifone_TLVLite::ConstData("\xDF\x68\x25", 3)  }, // Configuration Action code
+//{   70 , 0, com_verifone_TLVLite::ConstData("\xDF\x70\x25", 3)  }, // Network Management Information Code
+//{   128  , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x2\x8\x25", 4)  } // Message Authentication Code
+};
+
+// CIB - 0500 - Settlement advice request
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0500[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   1  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code
+//{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+//{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+//{   18 , 1, com_verifone_TLVLite::ConstData("\xDF\x18", 2)  }, // Reconciliation date
+//{   19 , 0, com_verifone_TLVLite::ConstData("\xDF\x19", 2)  }, // NII
+{   24 , 0, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+//{   32 , 0, com_verifone_TLVLite::ConstData("\xDF\x32", 2)  }, // Acquiring Institution Identification Code (AIIC)
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   60 , 1, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  },// Batch number
+{   63 , 1, com_verifone_TLVLite::ConstData("\xDF\x63", 2)  } // Batch Totals
+//{   74 , 0, com_verifone_TLVLite::ConstData("\xDF\x74\x25", 3)  }, // Credits, number
+//{   75 , 0, com_verifone_TLVLite::ConstData("\xDF\x75\x25", 3)  }, // Creditss, reversal number
+//{   76 , 0, com_verifone_TLVLite::ConstData("\xDF\x76\x25", 3)  }, // Debits, number
+//{   77 , 0, com_verifone_TLVLite::ConstData("\xDF\x77\x25", 3)  }, // Debits, reversal number
+//{   86 , 0, com_verifone_TLVLite::ConstData("\xDF\x86\x25", 3)  }, // Credits, amount
+//{   87 , 0, com_verifone_TLVLite::ConstData("\xDF\x87\x25", 3)  }, // Credits, reversal amount
+//{   88 , 0, com_verifone_TLVLite::ConstData("\xDF\x88\x25", 3)  }, // Debits, amount
+//{   89 , 0, com_verifone_TLVLite::ConstData("\xDF\x89\x25", 3)  }, // Debits, reversal amount
+//{   97 , 1, com_verifone_TLVLite::ConstData("\xDF\x97\x25", 3)  }, // Amount, net settlement
+//{   109 , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x0\x9\x25", 4)  }, // Credits, fee amount
+//{   110 , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x1\x0\x25", 4)  }, // Debits fee amount
+//{   128 , 1, com_verifone_TLVLite::ConstData("\xDF\x1\x2\x8\x25", 4)  } // Message Authentication Code
+};
+
+
+// CIB - 0510 - Settlement advice request
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0510[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   1  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code
+//{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+//{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+//{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+//{   18 , 1, com_verifone_TLVLite::ConstData("\xDF\x18", 2)  }, // Reconciliation date
+//{   19 , 0, com_verifone_TLVLite::ConstData("\xDF\x19", 2)  }, // NII
+{   24 , 0, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+//{   32 , 0, com_verifone_TLVLite::ConstData("\xDF\x32", 2)  }, // Acquiring Institution Identification Code (AIIC)
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   60 , 1, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  },// Batch number
+{   63 , 1, com_verifone_TLVLite::ConstData("\xDF\x63", 2)  } // Batch Totals
+//{   74 , 0, com_verifone_TLVLite::ConstData("\xDF\x74\x25", 3)  }, // Credits, number
+//{   75 , 0, com_verifone_TLVLite::ConstData("\xDF\x75\x25", 3)  }, // Creditss, reversal number
+//{   76 , 0, com_verifone_TLVLite::ConstData("\xDF\x76\x25", 3)  }, // Debits, number
+//{   77 , 0, com_verifone_TLVLite::ConstData("\xDF\x77\x25", 3)  }, // Debits, reversal number
+//{   86 , 0, com_verifone_TLVLite::ConstData("\xDF\x86\x25", 3)  }, // Credits, amount
+//{   87 , 0, com_verifone_TLVLite::ConstData("\xDF\x87\x25", 3)  }, // Credits, reversal amount
+//{   88 , 0, com_verifone_TLVLite::ConstData("\xDF\x88\x25", 3)  }, // Debits, amount
+//{   89 , 0, com_verifone_TLVLite::ConstData("\xDF\x89\x25", 3)  }, // Debits, reversal amount
+//{   97 , 1, com_verifone_TLVLite::ConstData("\xDF\x97\x25", 3)  }, // Amount, net settlement
+//{   109 , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x0\x9\x25", 4)  }, // Credits, fee amount
+//{   110 , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x1\x0\x25", 4)  }, // Debits fee amount
+//{   128 , 1, com_verifone_TLVLite::ConstData("\xDF\x1\x2\x8\x25", 4)  } // Message Authentication Code
+};
+
+//CIB - 800 Working Key Request
+static DL_ISO8583_MSG_FIELD_DEF _fields0800[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   24 , 0, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  } // Card acceptor ID (CAID)
+};
+
+// CIB - 810 Working Key response
+static DL_ISO8583_MSG_FIELD_DEF _fields0810[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, //System Trace Audit Number (STAN)
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   19 , 0, com_verifone_TLVLite::ConstData("\xDF\x19", 2)  }, // NII
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code
+//{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  }
+};
+
+// CIB - 0320 - Advice request
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0320[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN)
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   12 , 0, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date
+{   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
+{   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
+{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+{   60 , 1, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  },// Batch number
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  } // INVOICE
+};
+
+// CIB - 0330 - advice response
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0330[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   1  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+//{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+//{   18 , 0, com_verifone_TLVLite::ConstData("\xDF\x18", 2)  }, // Reconciliation date
+{   24 , 0, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Approval Code
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+//{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, //
+{   51 , 0, com_verifone_TLVLite::ConstData("\xDF\x51", 2)  }, //
+{   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, //
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+//{   60 , 0, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  }, // Network management data
+//{   64 , 0, com_verifone_TLVLite::ConstData("\xDF\x64\x25", 3)  }, // Message Authentication Code
+//{   68 , 0, com_verifone_TLVLite::ConstData("\xDF\x68\x25", 3)  }, // Configuration Action code
+//{   70 , 0, com_verifone_TLVLite::ConstData("\xDF\x70\x25", 3)  }, // Network Management Information Code
+//{   128  , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x2\x8\x25", 4)  } // Message Authentication Code
+};
 
 DL_MSG_PARAM CIBReqParams[] = {
     {0000, "0000000000000000", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {9820, "8230000100800010", _fields9820, (sizeof(_fields9820)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {9820, "8230000100800010", _fields9820, (sizeof(_fields9820)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {9820, "8230000100C00010", _fields9820, (sizeof(_fields9820)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1800, "8230000100C00010", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1820, "8230000100C00010", _fields1820, (sizeof(_fields1820)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {200,  "3020058020C01204", _fields1200, (sizeof(_fields1200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1100, "7234068120C59201", _fields1100, (sizeof(_fields1100)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1220, "723407052CC18701", _fields1220, (sizeof(_fields1220)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1221, "723407052CC18701", _fields1220, (sizeof(_fields1220)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1420, "323407012CC00701", _fields1420, (sizeof(_fields1420)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1421, "323407012CC00701", _fields1420, (sizeof(_fields1420)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1304, "8230000002800000", _fields1304, (sizeof(_fields1304)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1520, "8230400100C04000", _fields1520, (sizeof(_fields1520)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1521, "8230400100C04000", _fields1520, (sizeof(_fields1520)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {0000, "0000000000000000", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{200,  "7020058020C01204", _fields0200, (sizeof(_fields0200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{500,  "2020010000C00012", _fields0500, (sizeof(_fields0500)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{800,  "2020010000C00000", _fields0800, (sizeof(_fields0800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{400,  "3020058020C01204", _fields0400, (sizeof(_fields0400)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{320,  "703C058028C00214", _fields0320, (sizeof(_fields0320)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+    {0000, "0000000000000000", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
 
 DL_MSG_PARAM CIBRspParams[] = {
     {0000, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {9830, "0000000000000000", _fields9830, (sizeof(_fields9830)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {9830, "0000000000000000", _fields9830, (sizeof(_fields9830)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {9830, "0000000000000000", _fields9830, (sizeof(_fields9830)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1810, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1830, "0000000000000000", _fields1830, (sizeof(_fields1830)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {210,  "0000000000000000", _fields1210, (sizeof(_fields1210)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1110, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	{1230, "0000000000000000", _fields1230, (sizeof(_fields1230)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	{1430, "0000000000000000", _fields1430, (sizeof(_fields1430)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {1314, "0000000000000000", _fields1314, (sizeof(_fields1314)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	{1530, "0000000000000000", _fields1530, (sizeof(_fields1530)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-    {0000, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+    {210,  "0000000000000000", _fields0210, (sizeof(_fields0210)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{510, "0000000000000000", _fields0510, (sizeof(_fields0510)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{810, "0000000000000000", _fields0810, (sizeof(_fields0810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{410, "0000000000000000", _fields0410, (sizeof(_fields0410)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{330,  "0000000000000000", _fields0330, (sizeof(_fields0330)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+    {0000, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
 
 
 static CIBBitmapDef CIB[] = {
-    /* RKI 191, 192, 193 states*/
-    {CIBMSGID_9820_191,          CIBReqParams + CIBMSGID_9820_191,          CIBRspParams + CIBMSGID_9820_191,           "0400000000000000", "191", false, false},
-    {CIBMSGID_9820_192,          CIBReqParams + CIBMSGID_9820_192,          CIBRspParams + CIBMSGID_9820_192,           "0400000000000000", "192", false, false},
-    {CIBMSGID_9820_193,          CIBReqParams + CIBMSGID_9820_193,          CIBRspParams + CIBMSGID_9820_193,           "0400000000000000", "193", false, false},
-    /* Logon */
-    {CIBMSGID_1800_001,          CIBReqParams + CIBMSGID_1800_001,          CIBRspParams + CIBMSGID_1800_001,           "0500000000000000", "001", false, false},
-    /* Key exchange. after logon */
-    {CIBMSGID_1820_101,          CIBReqParams + CIBMSGID_1820_101,          CIBRspParams + CIBMSGID_1820_101,           "0400000000000000", "101", false, false},
-    /* PURCHASE, REFUND, CASH_OUT, MERCHANT_DEPOSIT */
-    {CIBMSGID_1200,              CIBReqParams + CIBMSGID_1200,          	  CIBRspParams + CIBMSGID_1200,          	   "0000000000000000", "000", false,  false },
-    /* PRE_AUTH */
-    {CIBMSGID_1100,              CIBReqParams + CIBMSGID_1100,              CIBRspParams + CIBMSGID_1100,          	   "0000000000000000", "000", true,  true },
-    /* COMPLETION */
-    {CIBMSGID_1220,              CIBReqParams + CIBMSGID_1220,              CIBRspParams + CIBMSGID_1220,          	   "0000000000000000", "000", true,  true },
-    {CIBMSGID_1221,              CIBReqParams + CIBMSGID_1221,              CIBRspParams + CIBMSGID_1220,               "0000000000000000", "000", true,  true },
-    /* ADVICE */
-    {CIBMSGID_1420,              CIBReqParams + CIBMSGID_1420,          	  CIBRspParams + CIBMSGID_1420,          	   "0000000000000000", "000", true,  true },
-	{CIBMSGID_1421,              CIBReqParams + CIBMSGID_1421,          	  CIBRspParams + CIBMSGID_1420,          	   "0000000000000000", "000", true,  true },
-	/* NOT USED */
-    {CIBMSGID_1304,              CIBReqParams + CIBMSGID_1304,     		  CIBRspParams + CIBMSGID_1304,      		   "0300000008000000", "000", false, false},
-    /* SETTLEMENT */
-    {CIBMSGID_1520,        	  CIBReqParams + CIBMSGID_1520,        	  CIBRspParams + CIBMSGID_1520,        	   "00780780800C0001", "000", true,  false},
-    {CIBMSGID_1521,        	  CIBReqParams + CIBMSGID_1521,        	  CIBRspParams + CIBMSGID_1520,        	   "00780780800C0001", "000", true,  false},
+	{CIBMSGID_0200,        	  CIBReqParams + CIBMSGID_0200,        	  CIBRspParams + CIBMSGID_0200,        	   "0000000000000000", "000", false,  false},
+	{CIBMSGID_0500,        	  CIBReqParams + CIBMSGID_0500,        	  CIBRspParams + CIBMSGID_0500,        	   "0000000000000000", "000", false,  false},
+	{CIBMSGID_0800,        	  CIBReqParams + CIBMSGID_0800,        	  CIBRspParams + CIBMSGID_0800,        	   "0000000000000000", "000", false,  false},
+	{CIBMSGID_0400,        	  CIBReqParams + CIBMSGID_0400,        	  CIBRspParams + CIBMSGID_0400,        	   "0000000000000000", "000", false,  false},
+	{CIBMSGID_0320,        	  CIBReqParams + CIBMSGID_0320,        	  CIBRspParams + CIBMSGID_0320,        	   "0000000000000000", "000", false,  false}
 };
 
 bool Acquirer::SecInitialized=false;
@@ -520,6 +695,429 @@ bool Acquirer::SecInitialized=false;
 //vector<int> cIsoController::Bitmap;
 
 Acquirer* Acquirer::ptrAcquirerInstance = NULL;
+
+//--HSHM--190418--
+int AcquirerConfigParams::FetchAcquirerConfigParams()
+{
+
+	IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+	if(!configProvider)
+	{
+		DBGF_TRACE("Instance of configManager is not available");
+		ERROR_RETURN(NULL);
+	}
+
+	std::string strConfigParam;
+	int iConfigParam=0;
+	long lConfigParam=0L;
+	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_ACQUIRER_CONNECT_PROFILE_PATH, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+	   this->connectionProfilePath=strConfigParam;//CONFIG_ACQUIRER_CONNECT_PROFILE_PATH = "com/con/SPS/"
+	}
+	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_ACQUIRER_NETWORK_PROFILE_PATH, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->networkProfilePath=strConfigParam; //CONFIG_ACQUIRER_NETWORK_PROFILE_PATH = "com/networks/SPS/"
+	}
+	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_TERMINAL_TRANSACTION_TIMEOUT, iConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->hostRspTimeout=iConfigParam; //CONFIG_TERMINAL_TRANSACTION_TIMEOUT = 30
+	}
+	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->firstLogonTime=strConfigParam;//CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME = ""
+	}
+	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_ACQUIRER_SSL_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->sslEnabled=strConfigParam; //CONFIG_ACQUIRER_SSL_ENABLED = "1";
+	}
+	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_ACQUIRER_ACTIVE_MEDIA, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->media=strConfigParam; //CONFIG_ACQUIRER_ACTIVE_MEDIA = "";
+	}
+	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_ACQUIRER_RKI_STATE, iConfigParam)==true))
+	{
+		this->rkiState=iConfigParam; //CONFIG_ACQUIRER_RKI_STATE = 1
+	}
+
+	if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER, lConfigParam)==true))
+	{
+		this->batchNumber=lConfigParam; //CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER = 1
+	}
+
+	if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->terminalBusinessDate=strConfigParam; //CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL = "0000"
+	}
+	strConfigParam.clear();
+
+	if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_HOST, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->hostBusinessDate=strConfigParam; ////CONFIG_BUSINESS_DAY_HOST = "0000"
+	}
+	strConfigParam.clear();
+
+	if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->cardAcceptorId=strConfigParam; //CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID = "123456789123456"
+	}
+	strConfigParam.clear();
+
+	if ((configProvider->get(config::CONFIG_ACQUIRER_TERMINAL_ID, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->acquirerId=strConfigParam; //CONFIG_ACQUIRER_TERMINAL_ID = "123"
+	}
+	strConfigParam.clear();
+
+
+	if ((configProvider->get(config::CONFIG_ACQUIRER_NII, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->nii=strConfigParam; // CONFIG_ACQUIRER_NII = "524" - "Network International Identifier"
+	}
+	strConfigParam.clear();
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_PRIVACY_LEVEL, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->privacyLevel=strConfigParam; //CONFIG_TERMINAL_PRIVACY_LEVEL = "F"
+	}
+	strConfigParam.clear();
+
+
+	if ((configProvider->get(config::CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT, iConfigParam)==true))
+	{
+		this->trickelFeedLimit=iConfigParam; //CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT = 1
+	}
+
+	if ((configProvider->get(config::CONFIG_ACQUIRER_KEY_EXCHANGE_STATE, iConfigParam)==true))
+	{
+		this->keyExchangeState=iConfigParam; //CONFIG_ACQUIRER_KEY_EXCHANGE_STATE = 7
+	}
+
+	if ((configProvider->get(config::CONFIG_MERCHANT_LOGON_STATE, iConfigParam)==true))
+	{
+		this->logonState=iConfigParam; //CONFIG_MERCHANT_LOGON_STATE = 5
+	}
+
+
+	if ((configProvider->get(config::CONFIG_ACQUIRER_STAN, lConfigParam)==true))
+	{
+		this->stan=lConfigParam;//CONFIG_ACQUIRER_STAN
+	}
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->currencyCode=strConfigParam;			// CONFIG_TERMINAL_CURRENCY_CODE = "36" // Looks like Australia currency.
+	}
+	strConfigParam.clear();
+
+
+	if ((configProvider->get(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, lConfigParam)==true))
+	{
+		this->lastSettlementInfo=lConfigParam; //CONFIG_MERCHANT_LAST_SETTLEMENT_INFO = 0
+	}
+
+
+	if ((configProvider->get(config::CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->lastAutoSettleDate=strConfigParam; //CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE = ""
+	}
+	strConfigParam.clear();
+
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_FAILED_SETTLEMENT_RETRY_COUNT, iConfigParam)==true))
+	{
+		this->failedSettlementRetryCount=iConfigParam; //FAILED_SETTLEMENT_RETRY_COUNT
+	}
+
+	if ((configProvider->get(config::CONFIG_MERCHANT_SETTLEMENT_STATE, iConfigParam)==true))
+	{
+		this->settlementState=iConfigParam; // CONFIG_MERCHANT_SETTLEMENT_STATE = 0
+	}
+
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_UMT_OFFSET_ACTION, iConfigParam)==true))
+	{
+		this->umtOffsetAction=iConfigParam;				// CONFIG_TERMINAL_UMT_OFFSET_ACTION = "0"
+	}
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES, iConfigParam)==true))
+	{
+		this->umtOffsetInMinutes=iConfigParam;				// CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES = "0"
+	}
+
+
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_CONFIG_UPDATE_TYPE, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->configUpdateType=strConfigParam; // CONFIG_TERMINAL_CONFIG_UPDATE_TYPE = "0"
+	}
+	strConfigParam.clear();
+
+
+
+	if ((configProvider->get(config::CONFIG_MERCHANT_CONFIG_IMPL_INDICATOR, iConfigParam)==true))
+	{
+		this->configImplIndicator=iConfigParam; //CONFIG_IMPL_INDICATOR = 0
+	}
+
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_CONFIG_UPDATE_STATE, iConfigParam)==true))
+	{
+		this->configUpdateState=iConfigParam; // CONFIG_UPDATE_STATE = 0
+	}
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_CONFIG_REQUIRED, iConfigParam)==true))
+	{
+		this->terminalConfigRequired=iConfigParam; //TERMINAL_CONFIG_REQUIRED = 1
+	}
+
+
+	if ((configProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->merchantName=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
+	strConfigParam.clear();
+
+
+	if ((configProvider->get(config::CONFIG_ACQUIRER_TERMINAL_ID, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->terminalID=strConfigParam;//CONFIG_ACQUIRER_TERMINAL_ID
+	}
+	strConfigParam.clear();
+
+	if ((configProvider->get(config::CONFIG_SPS_PARAMETERS_STATUS, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+		this->spsParametersStatus=strConfigParam; //CONFIG_SPS_PARAMETERS_STATUS = "I"
+	}
+	strConfigParam.clear();
+
+	return SUCCESS;
+}
+//--HSHM--190418--
+int AcquirerConfigParams::CommitAcquirerConfigParams()
+{
+
+
+	IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+	if(!configProvider)
+	{
+		DBGF_TRACE("Instance of configManager is not available");
+		ERROR_RETURN(NULL);
+	}
+
+//	if (configProvider->set(config::CONFIG_ACQUIRER_CONNECT_PROFILE_PATH, this->connectionProfilePath)==false)
+//	{
+//		//CONFIG_ACQUIRER_CONNECT_PROFILE_PATH = "com/con/SPS/"
+//		 DBGF_TRACE("Failed to set CONFIG_ACQUIRER_CONNECT_PROFILE_PATH  connectionProfilePath: %s", m_configParams.connectionProfilePath.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_ACQUIRER_NETWORK_PROFILE_PATH, this->networkProfilePath)==false)
+//	{
+//		//CONFIG_ACQUIRER_NETWORK_PROFILE_PATH = "com/networks/SPS/"
+//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_NETWORK_PROFILE_PATH  networkProfilePath: %s",this->networkProfilePath.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_TERMINAL_TRANSACTION_TIMEOUT, this->hostRspTimeout)==false)
+//	{
+//		//CONFIG_TERMINAL_TRANSACTION_TIMEOUT = 30
+//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_TRANSACTION_TIMEOUT  hostRspTimeout: %d",this->hostRspTimeout.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME, firstLogonTime)==false)
+//	{
+//		//CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME = ""
+//		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME  firstLogonTime: %s",this->firstLogonTime.c_str());
+//	}
+//
+//
+//	if (configProvider->set(config::CONFIG_ACQUIRER_SSL_ENABLED, sslEnabled)==false)
+//	{
+//		//CONFIG_ACQUIRER_SSL_ENABLED = "1";
+//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_SSL_ENABLED  sslEnabled: %s",this->sslEnabled.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_ACQUIRER_ACTIVE_MEDIA, media)==false)
+//	{
+//		//CONFIG_ACQUIRER_ACTIVE_MEDIA = "";
+//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_ACTIVE_MEDIA  media: %s",this->media.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_ACQUIRER_RKI_STATE, rkiState)==false)
+//	{
+//		//CONFIG_ACQUIRER_RKI_STATE = 1
+//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_RKI_STATE  rkiState: %d",this->rkiState);
+//	}
+
+	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER, batchNumber)==false)
+	{
+		//CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER = 1
+		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER  batchNumber: %d",this->batchNumber);
+	}
+
+//	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL, terminalBusinessDate)==false)
+//	{
+//		//CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL = "0000"
+//		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL  terminalBusinessDate: %s",this->terminalBusinessDate.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_HOST, hostBusinessDate)==false)
+//	{
+//		////CONFIG_BUSINESS_DAY_HOST = "0000"
+//		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_HOST  hostBusinessDate: %s",this->hostBusinessDate.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, cardAcceptorId)==false)
+//	{
+//		//CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID = "123456789123456"
+//		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID  cardAcceptorId: %s",this->cardAcceptorId.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_ACQUIRER_TERMINAL_ID, acquirerId)==false)
+//	{
+//		//CONFIG_ACQUIRER_TERMINAL_ID = "123"
+//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_TERMINAL_ID  acquirerId: %s",this->acquirerId.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_ACQUIRER_NII, nii)==false)
+//	{
+//		// CONFIG_ACQUIRER_NII = "524" - "Network International Identifier"
+//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_NII  nii: %s",this->nii.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_TERMINAL_PRIVACY_LEVEL, privacyLevel)==false)
+//	{
+//		//CONFIG_TERMINAL_PRIVACY_LEVEL = "F"
+//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_PRIVACY_LEVEL  privacyLevel: %s",this->privacyLevel.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT, trickelFeedLimit)==false)
+//	{
+//		//CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT = 1
+//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT  trickelFeedLimit: %d",this->trickelFeedLimit);
+//	}
+
+	if (configProvider->set(config::CONFIG_ACQUIRER_KEY_EXCHANGE_STATE, keyExchangeState)==false)
+	{
+		//CONFIG_ACQUIRER_KEY_EXCHANGE_STATE = 7
+		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_KEY_EXCHANGE_STATE  keyExchangeState: %d",this->keyExchangeState);
+	}
+
+//	if (configProvider->set(config::CONFIG_MERCHANT_LOGON_STATE, logonState)==false)
+//	{
+//		//CONFIG_MERCHANT_LOGON_STATE = 5
+//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_LOGON_STATE  logonState: %d",this->logonState);
+//	}
+
+
+	if (configProvider->set(config::CONFIG_ACQUIRER_STAN, stan)==false)
+	{
+		//CONFIG_ACQUIRER_STAN
+		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_STAN  stan: %d",this->stan);
+	}
+
+//	if (configProvider->set(config::CONFIG_TERMINAL_CURRENCY_CODE, currencyCode)==false)
+//	{
+//		// CONFIG_TERMINAL_CURRENCY_CODE = "36" // Looks like Australia currency.
+//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_CURRENCY_CODE  currencyCode: %s",this->currencyCode.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, lastSettlementInfo)==false)
+//	{
+//		//CONFIG_MERCHANT_LAST_SETTLEMENT_INFO = 0
+//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_LAST_SETTLEMENT_INFO  lastSettlementInfo: %d",this->lastSettlementInfo);
+//	}
+//
+//
+//	if (configProvider->set(config::CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE, lastAutoSettleDate)==false)
+//	{
+//		//CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE = ""
+//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE  lastAutoSettleDate: %s",this->lastAutoSettleDate.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_TERMINAL_FAILED_SETTLEMENT_RETRY_COUNT, failedSettlementRetryCount)==false)
+//	{
+//		//FAILED_SETTLEMENT_RETRY_COUNT
+//		DBGF_TRACE("Failed to set FAILED_SETTLEMENT_RETRY_COUNT  failedSettlementRetryCount: %d",this->failedSettlementRetryCount);
+//	}
+//
+//	if (configProvider->set(config::CONFIG_MERCHANT_SETTLEMENT_STATE, settlementState)==false)
+//	{
+//		// CONFIG_MERCHANT_SETTLEMENT_STATE = 0
+//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_SETTLEMENT_STATE  settlementState: %d",this->settlementState);
+//	}
+//
+//
+//	if (configProvider->set(config::CONFIG_TERMINAL_UMT_OFFSET_ACTION, umtOffsetAction)==false)
+//	{
+//		// CONFIG_TERMINAL_UMT_OFFSET_ACTION = "0"
+//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_UMT_OFFSET_ACTION  umtOffsetAction: %d",this->umtOffsetAction);
+//	}
+//
+//	if (configProvider->set(config::CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES, umtOffsetInMinutes)==false)
+//	{
+//		// CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES = "0"
+//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES  umtOffsetInMinutes: %d",this->umtOffsetInMinutes);
+//	}
+//
+//
+//
+//	if (configProvider->set(config::CONFIG_TERMINAL_CONFIG_UPDATE_TYPE, configUpdateType)==false)
+//	{
+//		// CONFIG_TERMINAL_CONFIG_UPDATE_TYPE = "0"
+//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_CONFIG_UPDATE_TYPE  configUpdateType: %s",this->configUpdateType.c_str());
+//	}
+//
+//
+//
+//	if (configProvider->set(config::CONFIG_MERCHANT_CONFIG_IMPL_INDICATOR, configImplIndicator)==false)
+//	{
+//		//CONFIG_IMPL_INDICATOR = 0
+//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_CONFIG_IMPL_INDICATOR  configImplIndicator: %d",this->configImplIndicator);
+//	}
+//
+//
+//	if (configProvider->set(config::CONFIG_TERMINAL_CONFIG_UPDATE_STATE, configUpdateState)==false)
+//	{
+//		// CONFIG_UPDATE_STATE = 0
+//		DBGF_TRACE("Failed to set CONFIG_UPDATE_STATE  configUpdateState: %d",this->configUpdateState);
+//	}
+//
+//	if (configProvider->set(config::CONFIG_TERMINAL_CONFIG_REQUIRED, terminalConfigRequired)==false)
+//	{
+//		//TERMINAL_CONFIG_REQUIRED = 1
+//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_CONFIG_REQUIRED  terminalConfigRequired: %d",this->terminalConfigRequired);
+//	}
+//
+//
+//	if (configProvider->set(config::CONFIG_MERCHANT_MERCHANT_NAME, merchantName)==false)
+//	{
+//		// CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_MERCHANT_NAME  merchantName: %s",this->merchantName.c_str());
+//
+//	}
+//
+//	if (configProvider->set(config::CONFIG_ACQUIRER_TERMINAL_ID, terminalID)==false)
+//	{
+//		//CONFIG_ACQUIRER_TERMINAL_ID
+//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_TERMINAL_ID  terminalID: %s",this->terminalID.c_str());
+//	}
+//
+//	if (configProvider->set(config::CONFIG_SPS_PARAMETERS_STATUS, spsParametersStatus)==false)
+//	{
+//		//CONFIG_SPS_PARAMETERS_STATUS = "I"
+//		DBGF_TRACE("Failed to set CONFIG_SPS_PARAMETERS_STATUS  spsParametersStatus: %s",this->spsParametersStatus.c_str());
+//	}
+
+	return SUCCESS;
+
+}
 
 Acquirer* Acquirer::getInstance(IMessagePackerFactory *factory, const AcquirerConfigParams& configParams)
 {
@@ -572,6 +1170,7 @@ Acquirer::Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& c
 
 
 	AcquirerMessageDataConfigParams defaultConfigParams; // Sets default config data in constructor
+	defaultConfigParams.FetchAcquirerMessageDataConfigParams();//--HSHM--190418--
 	ptrAcqMsgData = new CIBAcquirerMessageData(defaultConfigParams);
 
 	if(ptrMsgPacker != NULL)
@@ -587,7 +1186,7 @@ Acquirer::Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& c
 	journal = AppComponents::getInstance()->getJournal();
 	kiReady=false;
 
-	InitializeSEC();
+	//InitializeSEC();
 
 	InitalizeCIBResponseCodeTable();
 
@@ -599,40 +1198,41 @@ Acquirer::Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& c
 		HostRspTimeout = DefaultTimeout;
 
 	//LogonFlowCallBack = NULL;
-
+//TODO --HSHM-- this parameter should be read from config and acquirer should update the config after every transaction
 	ConnectionProfile = "infosvc@"+DB_FILE_NAME_COMMS+"@"+ConnectionProfilePath;
-	m_configParams.connectionProfilePath = "com/con/SPS/";
-	    m_configParams.networkProfilePath = "com/networks/SPS/";
-	    m_configParams.hostRspTimeout = 30;
-	    m_configParams.firstLogonTime = "";
-	    m_configParams.sslEnabled = "0";
-	    m_configParams.media = "";
-	    m_configParams.rkiState = 1;
-	    m_configParams.batchNumber = 1;
-	    m_configParams.terminalBusinessDate = "1231";//"0000";
-	    m_configParams.hostBusinessDate = "1231";//"0000";
-	    m_configParams.cardAcceptorId = "123456789123456";
-	    m_configParams.acquirerId = "123";
-	    m_configParams.nii = "003";
-	    m_configParams.privacyLevel = "N"; // F is default
-	    m_configParams.trickelFeedLimit = 1;
-	    m_configParams.keyExchangeState = 7;
-	    m_configParams.logonState = 5;
-	    m_configParams.stan = 1;
-	    m_configParams.currencyCode = "36";
-	    m_configParams.lastSettlementInfo = 0;
-	    m_configParams.lastAutoSettleDate = "";
-	    m_configParams.failedSettlementRetryCount = 3;
-	    m_configParams.settlementState = 0;
-	    m_configParams.umtOffsetAction = 0;
-	    m_configParams.umtOffsetInMinutes = 0;
-	    m_configParams.configUpdateType = "0";
-	    m_configParams.configImplIndicator = 0;
-	    m_configParams.configUpdateState = 0;
-	    m_configParams.terminalConfigRequired = 1;
-	    m_configParams.merchantName = "Dr Max Payne";
-	    m_configParams.terminalID = "12345678";
-	    m_configParams.spsParametersStatus = "I";
+	//--HSHM--190418--
+//	m_configParams.connectionProfilePath = "com/con/SPS/";
+//	    m_configParams.networkProfilePath = "com/networks/SPS/";
+//	    m_configParams.hostRspTimeout = 30;
+//	    m_configParams.firstLogonTime = "";
+//	    m_configParams.sslEnabled = "0";
+//	    m_configParams.media = "";
+//	    m_configParams.rkiState = 1;
+//	    m_configParams.batchNumber = 1;
+//	    m_configParams.terminalBusinessDate = "1231";//"0000";
+//	    m_configParams.hostBusinessDate = "1231";//"0000";
+//	    m_configParams.cardAcceptorId = "229300";
+//	    m_configParams.acquirerId = "123";
+//	    m_configParams.nii = "003";
+//	    m_configParams.privacyLevel = "N"; // F is default
+//	    m_configParams.trickelFeedLimit = 1;
+//	    m_configParams.keyExchangeState = STATE_KEY_EXCHANGE_COMPLETE;
+//	    m_configParams.logonState = 5;
+//	    m_configParams.stan = 1;
+//	    m_configParams.currencyCode = "818";
+//	    m_configParams.lastSettlementInfo = 0;
+//	    m_configParams.lastAutoSettleDate = "";
+//	    m_configParams.failedSettlementRetryCount = 3;
+//	    m_configParams.settlementState = 0;
+//	    m_configParams.umtOffsetAction = 0;
+//	    m_configParams.umtOffsetInMinutes = 0;
+//	    m_configParams.configUpdateType = "0";
+//	    m_configParams.configImplIndicator = 0;
+//	    m_configParams.configUpdateState = 0;
+//	    m_configParams.terminalConfigRequired = 1;
+//	    m_configParams.merchantName = "Test Merchant";
+//	    m_configParams.terminalID = "22930008";
+//	    m_configParams.spsParametersStatus = "I";
 
 	    DBGF_TRACE("params:");
 	    DBGF_TRACE("  connectionProfilePath: %s", m_configParams.connectionProfilePath.c_str());
@@ -668,7 +1268,6 @@ Acquirer::Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& c
 	    DBGF_TRACE("  terminalID: %s", m_configParams.terminalID.c_str());
 	    DBGF_TRACE("  spsParametersStatus: %s", m_configParams.spsParametersStatus.c_str());
 }
-
 int Acquirer::InitializeSEC(void)
 {
 
@@ -735,7 +1334,8 @@ int Acquirer::InitializeSecModule()
 
 Acquirer::~Acquirer()
 {
-    delete ptrAcqMsgData;
+	if(ptrAcqMsgData != NULL)
+		delete ptrAcqMsgData;
 
     //delete ptrMsgPacker;
 }
@@ -743,6 +1343,8 @@ Acquirer::~Acquirer()
 int Acquirer::ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
 	DBGF_TRACE("CIB ProcessSale entry");
+
+
 
 	string M_ID="";
 	if(false == GetMerchantID(M_ID))
@@ -763,6 +1365,9 @@ int Acquirer::ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 	long Stan = 0;
 	CIBMessageID MsgID;
 
+    //--HSHM-- set batch number in TRX data container
+	TxnDataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
+
 	// As reversal will use only parent STAN, we have to increment here.
 	if ((result = GetStan(Stan)) != SUCCESS)
 		ERROR_RETURN(result);
@@ -770,6 +1375,11 @@ int Acquirer::ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 	//Increment STAN for next transaction
 	if ((result = IncrementStan()) != SUCCESS)
 	    ERROR_RETURN(result);
+
+	//Processing Rerversal //???  // for recieve error txns
+    if((result = ProcessReversal(TxnDataContainer)) != SUCCESS)
+        ERROR_RETURN(result);
+	//
 
 	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE, common::HOST_COMM_IN_PROGRESS);
 	ptrAcqMsgData->setTransactionDataContainer(&TxnDataContainer);
@@ -887,7 +1497,7 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 
 	DBGF_TRACE("In AnalyseTransactionResponse with Msg Id:%d Resp Code:%d",MsgID,iRespCode);
 
-	if(MsgID == (CIBReqParams[CIBMSGID_1200].msgId))
+	if(MsgID == (CIBReqParams[CIBMSGID_0200].msgId))
 	{
 		DBGF_TRACE("check MsgID == MSGID_200");
 		switch(iRespCode)
@@ -903,7 +1513,12 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 						TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, PROCESS_SIGNATURE); //Proceed for Signature Capture
 						TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
 						break;
-
+			case 81 :
+						DBGF_TRACE("case 81 Invalid PinBlock");
+						TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);	//Failure
+						TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+						m_configParams.keyExchangeState = STATE_KEY_EXCHANGE_REQUIRED;
+						break;
 			default :
 						DBGF_TRACE("default");
 						TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);	//Failure
@@ -921,48 +1536,10 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 	TxnDataContainer.GetDataInt(TAG_TXN_TRN_STATUS,txnStatus);
 bool failed= false;
 	//For Successful transaction, Update host business date
-	if(txnStatus != common::DECLINED)
-	{/*
-		std::string HostBusinessDate, TerminalBusinessDate;
-
-		HostBusinessDate = m_configParams.hostBusinessDate;
-
-		// Check if Field 60 is present in the Transaction Response. If present update system date, time and Host Business Day
-		if ((respIter = RespData.find(FIELD_60_TAG)) != RespData.end())
-		{
-			if ((result = UpdateTerminalTime(respIter->second)) != SUCCESS)
-					ERROR_RETURN(result);
-			HostBusinessDate.clear();
-			GetField60BusinessDate(respIter->second,HostBusinessDate);
-			m_configParams.hostBusinessDate = HostBusinessDate;
-		}
-		// Else if Field 18 is present in the Transaction Response, Host Business Day
-		else if((respIter = RespData.find(FIELD_18_TAG)) != RespData.end())
-		{
-			HostBusinessDate.clear();
-			HostBusinessDate = respIter->second;
-			m_configParams.hostBusinessDate = HostBusinessDate;
-		}
-
-		TerminalBusinessDate = m_configParams.terminalBusinessDate;
-		DBGF_TRACE("Terminal Business Day:%s HostBusiness Day:%s",TerminalBusinessDate.c_str(), HostBusinessDate.c_str());
-		if(TerminalBusinessDate != HostBusinessDate)
-		{
-			int batchNumber = 0;
-
-			batchNumber = m_configParams.batchNumber;
-			batchNumber++;
-			TxnDataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, batchNumber);
-			TxnDataContainer.SetDataString(TAG_ACQ_HOST_BUSINESS_DAY, HostBusinessDate);
-			DBGF_TRACE("Setting CONFIG_MERCHANT_SETTLEMENT_STATE to common::FORCED_SETTLEMENT");
-			m_configParams.settlementState = common::FORCED_SETTLEMENT;
-		}*/
-	}
-	else
+	if(txnStatus == common::DECLINED)
 	{
 		failed = true;
 	}
-
 
 	 // Reset reversal flag
 	long txnInfo = 0L;
@@ -1018,19 +1595,19 @@ int Acquirer::AnalyseBaseResponse(GenericDataContainer& /*[out]*/TxnDataContaine
 	    DBGF_TRACE("Seems like request id does not match response id");
 	    ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
 	}
-/*
+
 	if((result = ValidateField(FIELD_3_TAG)) != SUCCESS)
 	{
 	    DBGF_TRACE("Cannot find FIELD_3_TAG");
 		ERROR_RETURN(result);
 	}
-
+/*
 	if((result = ValidateField(FIELD_11_TAG)) != SUCCESS)
 	{
 	    DBGF_TRACE("Cannot find FIELD_11_TAG");
 		ERROR_RETURN(result);
 	}
-
+*/
     if ((respIter = RespData.find(FIELD_37_TAG)) != RespData.end())
     {
         TxnDataContainer.SetDataString(TAG_ACQ_M_RRN, respIter->second);
@@ -1039,8 +1616,8 @@ int Acquirer::AnalyseBaseResponse(GenericDataContainer& /*[out]*/TxnDataContaine
     {
         DBGF_TRACE("Cannot find FIELD_37_TAG");
     }
-  */
-    /*
+
+
     if ((respIter = RespData.find(FIELD_38_TAG)) != RespData.end())
     {
         TxnDataContainer.SetDataString(TAG_ACQ_M_AUTH_CODE,respIter->second);
@@ -1055,22 +1632,13 @@ int Acquirer::AnalyseBaseResponse(GenericDataContainer& /*[out]*/TxnDataContaine
 	    DBGF_TRACE("Cannot find FIELD_41_TAG");
 		ERROR_RETURN(result);
 	}
-
+/*
 	if((result = ValidateField(FIELD_42_TAG)) != SUCCESS)
 	{
 	    DBGF_TRACE("Cannot find FIELD_42_TAG");
 		ERROR_RETURN(result);
 	}
 */
-	 if ((respIter = RespData.find(FIELD_38_TAG)) != RespData.end())
-	    {
-	        TxnDataContainer.SetDataString(TAG_ACQ_M_AUTH_CODE,respIter->second);
-	    }
-	    else
-	    {
-	        DBGF_TRACE("Cannot find FIELD_38_TAG");
-	    }
-
     //Checking Field 39 Presence and Setting Transaction Data Container
     if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
     {
@@ -1080,11 +1648,54 @@ int Acquirer::AnalyseBaseResponse(GenericDataContainer& /*[out]*/TxnDataContaine
 
     DBGF_TRACE("Response code %s", respIter->second.c_str());
 	TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_CODE, respIter->second.c_str());
+	TxnDataContainer.SetDataString(TAG_CARD_8A_RESP_CODE, respIter->second.c_str());
 
 	SetHostResponseText(TxnDataContainer, respIter->second);
 
 	return SUCCESS;
 }
+void Acquirer::UpdateConfigState(void)
+{
+#if 0
+	std::map<int, std::string>::iterator respIter;
+
+	//Checking if Config Download Needs to be performed
+	if((respIter = RespData.find(FIELD_68_TAG)) != RespData.end())
+	{
+		transaction::GenericDataContainer *transactionData = getTransactionManager()->getTransactionDataContrainer();
+		int CfgActionCode = atoi(respIter->second.c_str());
+		{
+			m_configParams.configUpdateState = CfgActionCode;
+			m_configParams.terminalConfigRequired = 1;
+
+		}
+
+		if (CfgActionCode == common::FORCE)
+		{
+			DBGF_TRACE("Setting CONFIG_MERCHANT_SETTLEMENT_STATE to common::FORCED_CONFIG_SETTLEMENT");
+			m_configParams.settlementState = common::FORCED_CONFIG_SETTLEMENT;
+		}
+	}
+#endif
+}
+
+void Acquirer::UpdateConfigType(void)
+{
+#if 0
+	DBGF_TRACE("UpdateConfigType");
+	std::map<int, std::string>::iterator respIter;
+
+	//Checking if Config Download Needs to be performed
+	if((respIter = RespData.find(FIELD_101_TAG)) != RespData.end())
+	{
+		transaction::GenericDataContainer *transactionData = getTransactionManager()->getTransactionDataContrainer();
+		DBGF_TRACE(" typr is is [%s]",respIter->second.c_str());
+		std::string CfgActionCode = respIter->second.c_str();
+		m_configParams.configUpdateType = CfgActionCode;
+	}
+#endif
+}
+
 int Acquirer::ValidateField(int FieldId)
 {
 
@@ -1472,7 +2083,7 @@ int Acquirer::GetTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer,
 		case common::PURCHASE:
 		case common::REFUND:
 		case common::CASH_OUT:
-		case common::MERCHANT_DEPOSIT:	ID = CIBMSGID_1200;
+		case common::MERCHANT_DEPOSIT:	ID = CIBMSGID_0200;
 										break;
 
 
@@ -1490,6 +2101,7 @@ int Acquirer::IncrementStan(void)
 	if((result = GetStan(Stan))!= SUCCESS)
 		ERROR_RETURN(result);
 
+	if(Stan>=9999) Stan=0;//--HSHM--130518--
 	if((result = SetStan(++Stan))!= SUCCESS)
 		ERROR_RETURN(result);
 
@@ -1622,8 +2234,140 @@ int Acquirer::GetRKIState()
 	return RKIState;
 }
 
+int Acquirer::ExecuteGetWorkingKey(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+	DL_UINT16 ReqMsgSize = 0;
+	int RespMsgSize = 0;
+	DL_UINT8 RequestMessage[MSG_SIZE] ={0};
+	DL_UINT8 ResponseMessage[MSG_SIZE] ={0};
+	int result = 0;
+	int TransactionState = 0;
+    int KeyExchangeState = STATE_KEY_EXCHANGE_REQUIRED;
+    long Stan = 0;
+
+
+	m_configParams.keyExchangeState = KeyExchangeState;
+	TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::RKI);
+	TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_RKI));
+
+    TxnDataContainer.SetDataLong(TAG_ACQ_M_STAN,Stan);
+	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_IN_PROGRESS);
+	ptrAcqMsgData->setTransactionDataContainer(&TxnDataContainer);
+
+
+	ptrAcqMsgData->Initialize();
+	memset(RequestMessage,0,sizeof(RequestMessage));
+	memset(ResponseMessage,0,sizeof(ResponseMessage));
+
+	if((result = GetStan(Stan)) != SUCCESS)
+    	ERROR_RETURN(result);
+
+    //Increment STAN for next transaction
+    if((result = IncrementStan()) != SUCCESS)
+        ERROR_RETURN(result);
+
+    TxnDataContainer.SetDataLong(TAG_ACQ_M_STAN,Stan);
+    //--HSHM-- set batch TID and MID in TRX data container
+	Select(TxnDataContainer);
+
+	if ((result = BuildMessage(CIBMSGID_0800, RequestMessage, ReqMsgSize, TxnDataContainer)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	if(ReqMsgSize <= 0)
+		ERROR_RETURN(MSG_PACK_ERROR);
+
+	if((result = Host->PostMessage((char *)RequestMessage,ReqMsgSize, (char*) ResponseMessage,RespMsgSize, HostRspTimeout)) != SUCCESS)
+	{
+	    ProcessProtocolException(TxnDataContainer, result);
+	    ERROR_RETURN(result);
+	}
+
+	 if ((result = ParseResponse(CIBMSGID_0800, ResponseMessage, RespMsgSize)) != SUCCESS)
+ 	{
+ 		SetRKIRequired();
+		ERROR_RETURN(result);
+ 	}
+
+	if((result = AnalyseGetWorkeyResponse(TxnDataContainer)) != SUCCESS)
+	{
+		SetRKIRequired();
+		ERROR_RETURN(result);
+	}
+
+	m_configParams.keyExchangeState = STATE_KEY_EXCHANGE_COMPLETE;
+
+	return SUCCESS;
+}
+
+int Acquirer::AnalyseGetWorkeyResponse(transaction::GenericDataContainer& /*[out]*/TxnDataContainer)
+{
+	int result = 0;
+	std::map<int, std::string>::iterator respIter;
+
+	if((result = AnalyseBaseResponse(TxnDataContainer)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+
+	if((respIter = RespData.find(FIELD_62_TAG)) == RespData.end())
+		{
+		    DBGF_TRACE("Cannot find FIELD_62_TAG in response");
+		    ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+
+	respIter = RespData.find(FIELD_39_TAG);
+
+	if(strncmp(respIter->second.c_str(),"00", 3) == 0) //Success
+	{
+		respIter = RespData.find(FIELD_62_TAG);
+
+		char tempWK[17];
+		char WKAsc[33];
+
+		memcpy(tempWK,respIter->second.c_str(),16);
+		tempWK[16]=0;
+
+		memset(WKAsc,0,sizeof(WKAsc));
+		utility::hex2asc((unsigned char *)WKAsc,(unsigned char *)tempWK,16);
+
+		std::string WorkingKey(WKAsc);
+
+		//Setting the Working Key
+		 ConfigManager* configManager = ConfigManager::getInstance();
+		 configManager->set(config::CONFIG_ACQUIRER_WORKING_KEYE, WorkingKey);
+
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
+        TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
+        TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
+	}
+	else
+	{
+		TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+	    TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
+
+	    return HOST_DECLINED;
+
+	}
+
+
+	return SUCCESS;
+}
+
+int  Acquirer::GetWorkingKeyState()
+{
+	return m_configParams.keyExchangeState;
+}
 int Acquirer::ProcessRKI(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
+	int result = 0;
+
+	//if(m_configParams.keyExchangeState == STATE_KEY_EXCHANGE_REQUIRED) //commented for message testing  purpose
+	{
+		if ((result = ExecuteGetWorkingKey(TxnDataContainer)) != SUCCESS)
+				ERROR_RETURN(result);
+	}
 
 	return SUCCESS;
 
@@ -1651,21 +2395,557 @@ int Acquirer::Select(GenericDataContainer& /*[out]*/TxnDataContainer)
 
 	return SUCCESS;
 }
+//--HSHM--190418-- fetch configuration from config.db
+void Acquirer::FetchAcquirerConfig()
+{
+	AcquirerConfigParams params;
+	params.FetchAcquirerConfigParams();//--HSHM--190418--
+	m_configParams=params;
+	this->ptrAcqMsgData->FetchAcquirerMessageDataConfigParams();
+
+}
+//--HSHM--190418-- Commit configuration to config.db
+void Acquirer::CommitAcquirerConfig()
+{
+	m_configParams.CommitAcquirerConfigParams();
+}
 int Acquirer::ProcessSettlement(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
 
+	int result = 0;
+	int SettlementType;
+	//--HSHM--190418--
+	this->FetchAcquirerConfig();
+
+//    if (!kiReady)
+//    {
+//        DBGF_WARN("Missing KI. Skip AutoLogon...");
+//    }
+//    else
+//    {
+//        DBGF_TRACE("ExecuteAutoLogon...");
+//        if ((result = ExecuteAutoLogon(TxnDataContainer)) != SUCCESS)
+//        {
+//            DBGF_TRACE("ExecuteAutoLogon failed with %d", result);
+//            ERROR_RETURN(result);
+//        }
+//        DBGF_TRACE("ExecuteAutoLogon done");
+//    }
+
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,SettlementType);
+
+//	//If The settlement Type is forced, Reversals and Advices should not be sent to the Host
+//	//because Host has already closed the current batch and started a new batch.
+//	if(SettlementType != common::FORCED_SETTLEMENT)
+//	{
+	//	if((result = ProcessAdvices(TxnDataContainer)) != SUCCESS)
+	//		ERROR_RETURN(result);
+
+		std::string TerminalBusinessDay;
+		std::string HostBusinessDay;
+
+		TerminalBusinessDay = m_configParams.terminalBusinessDate;
+
+		HostBusinessDay = m_configParams.hostBusinessDate;
+
+		if(TerminalBusinessDay != HostBusinessDay)
+			TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::FORCED_SETTLEMENT);
+//	}
+
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,SettlementType);
+
+//	if(SettlementType == common::FORCED_SETTLEMENT)
+	{
+//		journal::VFIJournal *m_journal;
+//		m_journal = (journal::VFIJournal *)getCustomer()->getJournal();
+//		result = m_journal->UpdateSecondaryBatch();
+		if((result != SUCCESS)/* && (result != BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/)
+			ERROR_RETURN(result);
+	}
+
+	if((result = ExecuteSettlement(TxnDataContainer)) != SUCCESS)
+		ERROR_RETURN(result);
+
+
+	//--HSHM--190418-- only on settlement success commit config  to preserve the stan and batch for next settlement in case of failure
+	this->CommitAcquirerConfig();
 	return SUCCESS;
+}
+int Acquirer::ExecuteSettlement(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+   DBGF_TRACE("In ExecuteSettlement");
+   DL_UINT16 ReqMsgSize = 0, HeaderSize = 0;
+   int RespMsgSize = 0;
+   DL_UINT8 RequestMessage[1024] ={0};
+   DL_UINT8 ResponseMessage[1024] ={0};
+   std::string Header;
+   int result = -1;
+   CIBBitmapDef* BmpDef = NULL;
+   long Stan = 0;
+
+	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_IN_PROGRESS);
+	ptrAcqMsgData->setTransactionDataContainer(&TxnDataContainer);
+
+	ptrAcqMsgData->Initialize();
+
+	ptrAcqMsgData->setJournalReference(journal);
+
+	if((result = ptrAcqMsgData->GetHostTotals()) != SUCCESS)
+		ERROR_RETURN(result);
+
+	memset(RequestMessage,0,sizeof(RequestMessage));
+	memset(ResponseMessage,0,sizeof(ResponseMessage));
+
+	if((result = GetStan(Stan)) != SUCCESS)
+       	ERROR_RETURN(result);
+
+    //Increment STAN for next transaction
+    if((result = IncrementStan()) != SUCCESS)
+        ERROR_RETURN(result);
+
+	TxnDataContainer.SetDataLong(TAG_ACQ_M_STAN,Stan);
+
+    long txnInfo = 0L;
+    TxnDataContainer.GetDataLong(TAG_TXN_SETTLEMENT_INFO, txnInfo);
+
+
+    //--HSHM-- set batch number in TRX data container
+	TxnDataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
+
+    //--HSHM-- set batch TID and MID in TRX data container
+	Select(TxnDataContainer);
+
+
+	if ((result = BuildMessage(CIBMSGID_0500, RequestMessage, ReqMsgSize, TxnDataContainer)) != SUCCESS)
+		ERROR_RETURN(result);
+
+    if(ReqMsgSize <= 0)
+		ERROR_RETURN(MSG_PACK_ERROR);
+
+    if((result = Host->PostMessage((char *)RequestMessage,ReqMsgSize, (char*) ResponseMessage,RespMsgSize, HostRspTimeout)) != SUCCESS)
+    {
+        ProcessProtocolException(TxnDataContainer, result);
+        ERROR_RETURN(result);
+    }
+
+	if ((result = ParseResponse(CIBMSGID_0500, ResponseMessage, RespMsgSize)) != SUCCESS)
+	   ERROR_RETURN(result);
+
+	if((result = AnalyseSettlementResponse(TxnDataContainer)) != SUCCESS)
+	{
+		//ERROR_RETURN(result);
+        //HSHM in case of mismatch we should send 0320
+		//HSHM send the second 0500 message
+
+		if((result = ProcessBatchUpload(TxnDataContainer)) != SUCCESS)
+			ERROR_RETURN(result);
+
+		if((result = SendSeconed500Message(TxnDataContainer)) != SUCCESS)
+			ERROR_RETURN(result);
+
+		if((result = AnalyseSettlementResponse(TxnDataContainer)) != SUCCESS)
+			ERROR_RETURN(result);
+
+		return SUCCESS;
+
+	}
+
+	//UpdateConfigState();
+
+	//UpdateRKILogonState();
+
+
+	return SUCCESS;
+}
+
+int Acquirer::SendSeconed500Message(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+	 DBGF_TRACE("In ExecuteSettlement");
+	   DL_UINT16 ReqMsgSize = 0, HeaderSize = 0;
+	   int RespMsgSize = 0;
+	   DL_UINT8 RequestMessage[1024] ={0};
+	   DL_UINT8 ResponseMessage[1024] ={0};
+	   std::string Header;
+	   int result = -1;
+	   CIBBitmapDef* BmpDef = NULL;
+	   long Stan = 0;
+
+	   TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::SETTELMENT_TRAILER);
+
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_IN_PROGRESS);
+		ptrAcqMsgData->setTransactionDataContainer(&TxnDataContainer);
+
+		ptrAcqMsgData->Initialize();
+
+		ptrAcqMsgData->setJournalReference(journal);
+
+		if((result = ptrAcqMsgData->GetHostTotals()) != SUCCESS)
+			ERROR_RETURN(result);
+
+		memset(RequestMessage,0,sizeof(RequestMessage));
+		memset(ResponseMessage,0,sizeof(ResponseMessage));
+
+		if((result = GetStan(Stan)) != SUCCESS)
+	       	ERROR_RETURN(result);
+
+	    //Increment STAN for next transaction
+	    if((result = IncrementStan()) != SUCCESS)
+	        ERROR_RETURN(result);
+
+		TxnDataContainer.SetDataLong(TAG_ACQ_M_STAN,Stan);
+
+	    long txnInfo = 0L;
+	    TxnDataContainer.GetDataLong(TAG_TXN_SETTLEMENT_INFO, txnInfo);
+
+
+	    //--HSHM-- set batch number in TRX data container
+		TxnDataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
+
+	    //--HSHM-- set batch TID and MID in TRX data container
+		Select(TxnDataContainer);
+
+
+		if ((result = BuildMessage(CIBMSGID_0500, RequestMessage, ReqMsgSize, TxnDataContainer)) != SUCCESS)
+			ERROR_RETURN(result);
+
+	    if(ReqMsgSize <= 0)
+			ERROR_RETURN(MSG_PACK_ERROR);
+
+	    if((result = Host->PostMessage((char *)RequestMessage,ReqMsgSize, (char*) ResponseMessage,RespMsgSize, HostRspTimeout)) != SUCCESS)
+	    {
+	        ProcessProtocolException(TxnDataContainer, result);
+	        ERROR_RETURN(result);
+	    }
+
+		if ((result = ParseResponse(CIBMSGID_0500, ResponseMessage, RespMsgSize)) != SUCCESS)
+		   ERROR_RETURN(result);
+
+	return SUCCESS;
+
+}
+void Acquirer::IncrementBatchNumber()
+{
+    int batchNumber = 0;
+	batchNumber = m_configParams.batchNumber;
+	if(batchNumber>=999) batchNumber=0;//--HSHM--130518--
+	m_configParams.batchNumber = ++batchNumber;
+}
+int Acquirer::AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+	long txnInfo = 0L;
+
+	int result = 0;
+	std::map<int, std::string>::iterator respIter;
+
+	if((result = AnalyseBaseResponse(TxnDataContainer)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
+        ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	//SetHostSettleResponseText(TxnDataContainer, respIter->second);
+
+//	if((respIter = RespData.find(FIELD_50_TAG)) != RespData.end())
+//	{
+//		DBGF_TRACE("CurrencyCode:%s",respIter->second.c_str());
+//		m_configParams.currencyCode = respIter->second;
+//	}
+
+	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+
+	int iRespCode = atoi(respIter->second.c_str());
+
+	txnInfo |= TXN_SETTLEMENT_PRINT_TOTALS;
+
+	switch(iRespCode)
+	{
+
+	case 00:
+					m_configParams.configImplIndicator = 0;
+					txnInfo |= TXN_SETTLEMENT_SWITCH_TOTALS_BALANCED;
+
+					// Increment batch number by 1
+					IncrementBatchNumber();
+
+					TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
+					TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
+
+				//	if((result = UpdateSettlementData(TxnDataContainer)) != SUCCESS)
+				//			ERROR_RETURN(result);
+
+						m_configParams.lastSettlementInfo = txnInfo;
+						TxnDataContainer.SetDataLong(TAG_TXN_SETTLEMENT_INFO, txnInfo);
+						TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
+
+					return SUCCESS;
+
+		default :
+					txnInfo |=  TXN_SETTLEMENT_INFO_REPEAT_SETTLEMENT;
+					TxnDataContainer.SetDataLong(TAG_TXN_SETTLEMENT_INFO, txnInfo);
+
+					TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
+					TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+
+					ERROR_RETURN(SETTELMENT_ERROR);
+				    break;
+	}
+
+	return SUCCESS;
+}
+int Acquirer::UpdateSettlementData(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+	int SettlementType = common::UNDEFINED;
+
+	if(RespData.find(FIELD_18_TAG) == RespData.end())
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,SettlementType);
+	if(SettlementType == common::AUTO_SETTLEMENT)
+	{
+		std::string CurrentDate;
+		utility::getCurrentDateTime(utility::YYYYMMDD, CurrentDate);
+		m_configParams.lastAutoSettleDate = CurrentDate;
+	}
+
+	m_configParams.failedSettlementRetryCount = 0;
+	return SUCCESS;
+
+
 }
 int Acquirer::ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
 
-	return SUCCESS;
-}
-int Acquirer::ProcessAdvices(GenericDataContainer& /*[in,out]*/TxnDataContainer)
-{
+	int result = -1;
+	transaction::GenericDataContainer parentTxnData(common::REVERSAL);
+	transaction::GenericDataContainer reversalTxnData(common::REVERSAL);
+
+	DBGF_TRACE("In ProcessReversal");
+
+	bool reversalAvailable = false;
+	if((result = FetchReversal(reversalTxnData, reversalAvailable)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	if(!reversalAvailable)
+		return SUCCESS;
+
+	// Update parent transaction with reversal content
+	parentTxnData = reversalTxnData;
+
+	long txnInfo = 0L;
+	if((result = ExecuteReversal(reversalTxnData)) != SUCCESS)
+	{
+		// Update current transaction with failure results
+		UpdateCurrentTransaction(TxnDataContainer, reversalTxnData);
+
+		reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+		parentTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+		// Update journal for parent transaction.
+		journal->Update(parentTxnData, journal::JOURNAL_DEFAULT);
+		ERROR_RETURN(result);
+	}
+//--HSHM--190418--
+	reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+	parentTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+	map<std::string,std::string> searchContext;
+	searchContext[TAG_TXN_INFO]=lltostr(txnInfo);
+	long Templ=0L;
+	reversalTxnData.GetDataLong(TAG_ACQ_M_STAN, Templ);
+
+	searchContext[TAG_ACQ_M_STAN]=lltostr(Templ);
+	Templ=0L;
+	reversalTxnData.GetDataLong(TAG_ACQ_M_BATCH_NUMBER, Templ);
+
+	searchContext[TAG_ACQ_M_BATCH_NUMBER]=lltostr(Templ);
+
+	//if((result = journal->Update(parentTxnData, journal::JOURNAL_DEFAULT)) != SUCCESS)//--HSHM--190418-- it should be deleted
+
+	if(SUCCESS!=(result= journal->DeleteTxn(searchContext,reversalTxnData)))
+		ERROR_RETURN(result);
 
 	return SUCCESS;
 }
+void Acquirer::UpdateCurrentTransaction(transaction::GenericDataContainer& /*[in,out]*/TxnData, transaction::GenericDataContainer& /*[in,out]*/childTxnData)
+{
+    int value = 0;
+    if(childTxnData.GetDataInt(TAG_TXN_TRN_STATUS, value) == transaction::TAG_FOUND)
+        TxnData.SetDataInt(TAG_TXN_TRN_STATUS, value);
+
+    value = 0;
+    if(childTxnData.GetDataInt(TAG_TXN_HOST_DECISION, value) == transaction::TAG_FOUND)
+        TxnData.SetDataInt(TAG_TXN_HOST_DECISION, value);
+
+    value = 0;
+    if(childTxnData.GetDataInt(TAG_TXN_TRN_STATE, value) == transaction::TAG_FOUND)
+        TxnData.SetDataInt(TAG_TXN_TRN_STATE, value);
+
+    std::string data;
+
+    data.clear();
+    if(childTxnData.GetDataString(TAG_TXN_HOST_RESPONSE_CODE, data) == transaction::TAG_FOUND)
+        TxnData.SetDataString(TAG_TXN_HOST_RESPONSE_CODE, data);
+
+    data.clear();
+    if(childTxnData.GetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, data) == transaction::TAG_FOUND)
+        TxnData.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, data);
+
+    data.clear();
+    if(childTxnData.GetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, data) == transaction::TAG_FOUND)
+        TxnData.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, data);
+}
+
+int Acquirer::FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable)
+{
+    int result = -1, totalCount = 0;
+
+    reversalAvailable = false;
+
+    result = journal->Query(TXN_INFO_REVERSAL | TXN_INFO_REPEAT_REVERSAL, ReversalTxnData, totalCount);
+    if(result != SUCCESS)
+    {
+        // Check for close tab also before returning from here...!
+        ReversalTxnData.SetDataInt(TAG_TXN_JOURNAL_TYPE, journal::Open_Tab);
+        result = journal->Query(TXN_INFO_REVERSAL | TXN_INFO_REPEAT_REVERSAL, ReversalTxnData, totalCount);
+        if(result != SUCCESS)
+        {
+            if((result == JOURNAL_NO_MATCHING_RECORD_FOUND) || (result == VFI_JOURNAL_BATCH_EMPTY_ERROR))
+            {
+                ClearException();
+                return SUCCESS;
+            }
+
+            ERROR_RETURN(result);
+        }
+    }
+
+    reversalAvailable = true;
+    return SUCCESS;
+}
+
+int Acquirer::ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData)
+{
+    DL_UINT16 ReqMsgSize = 0, HeaderSize = 0;
+    int RespMsgSize = 0;
+    DL_UINT8 RequestMessage[1024] ={0};
+    DL_UINT8 ResponseMessage[1024] ={0};
+    std::string Header;
+    int result = -1;
+    CIBBitmapDef* BmpDef = NULL;
+    long Stan = 0;
+
+    DBGF_TRACE("Reversal available");
+
+    ptrAcqMsgData->setTransactionDataContainer(&ReversalTxnData);
+
+    ptrAcqMsgData->setJournalReference(journal);
+
+    ReversalTxnData.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_IN_PROGRESS);
+
+    ptrAcqMsgData->Initialize();
+    memset(RequestMessage,0,sizeof(RequestMessage));
+    memset(ResponseMessage,0,sizeof(ResponseMessage));
+
+    long txnInfo = 0L;
+    ReversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+    // Update parent transaction details
+    struct tm dateAndTime = {0};
+    ReversalTxnData.GetDateTime(TAG_ACQ_TX_DATE_TIME, dateAndTime);
+    ReversalTxnData.SetDateTime(TAG_ACQ_PARENT_TX_DATE_TIME, dateAndTime);
+
+    int msgId = 0;
+    ReversalTxnData.GetDataInt(TAG_ACQ_M_MSG_ID, msgId);
+    ReversalTxnData.SetDataInt(TAG_ACQ_M_PARENT_MSG_ID, msgId);
+
+    long stan = 0L;
+    ReversalTxnData.GetDataLong(TAG_ACQ_M_STAN, stan);
+    ReversalTxnData.SetDataLong(TAG_ACQ_M_PARENT_STAN, stan);
+
+    std::string aiic = "";
+    ReversalTxnData.GetDataString(TAG_ACQ_M_AIIC, aiic);
+    ReversalTxnData.SetDataString(TAG_ACQ_M_PARENT_AIIC, aiic);
+
+    int txnType = common::UNDEFINED;
+    ReversalTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+    ReversalTxnData.SetDataInt(TAG_TXN_PARENT_TXN_TYPE, txnType);
+
+
+    if ((result = BuildMessage(CIBMSGID_0400, RequestMessage, ReqMsgSize, ReversalTxnData)) != SUCCESS)
+        ERROR_RETURN(result);
+
+    if(ReqMsgSize <= 0)
+        ERROR_RETURN(MSG_PACK_ERROR);
+
+    // Make sure for repeat reversal
+    txnInfo &= ~TXN_INFO_REVERSAL;
+    txnInfo |= TXN_INFO_REPEAT_REVERSAL;
+    ReversalTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+    journal->Update(ReversalTxnData,journal::JOURNAL_DEFAULT);
+
+    generic::AlertMessageViewController::displayNotification("Reversal", "Reversing Last Transaction");
+
+    if((result = Host->PostMessage((char *)RequestMessage,ReqMsgSize, (char*) ResponseMessage,RespMsgSize, HostRspTimeout)) != SUCCESS)
+    {
+        ProcessProtocolException(ReversalTxnData, result);
+        ERROR_RETURN(result);
+    }
+
+    if ((result = ParseResponse(CIBMSGID_0400, ResponseMessage, RespMsgSize)) != SUCCESS)
+        ERROR_RETURN(result);
+
+    if((result = AnalyseReversalResponse(ReversalTxnData)) != SUCCESS)
+        ERROR_RETURN(result);
+
+	//UpdateRKILogonState();
+
+    DBGF_TRACE("In ExecuteReversal: Success!!!");
+    return SUCCESS;
+}
+int Acquirer::AnalyseReversalResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+    int result = SUCCESS;
+    long txnInfo = 0;
+    std::map<int, std::string>::iterator respIter;
+
+    if((result = AnalyseBaseResponse(TxnDataContainer)) != SUCCESS)
+        ERROR_RETURN(result);
+
+    if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
+        ERROR_RETURN(INVALID_RESPONSE_ERROR);
+
+    int iRespCode = atoi(respIter->second.c_str());
+
+    TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+    switch(iRespCode)
+    {
+        case 0:
+//       // case 302: //--HSHM--190418-- i think 302 was not meant for reversal approval
+//                    txnInfo &= ~(TXN_INFO_REVERSAL | TXN_INFO_REPEAT_REVERSAL); //--HSHM--130418-- how would we destinguish between the reversed and non-reversed
+//                    TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+                    TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
+                    journal->Update(TxnDataContainer,journal::JOURNAL_DEFAULT);//--HSHM--190418-- it should be deleted
+                    break;
+
+
+        default :
+                    txnInfo &= ~TXN_INFO_REVERSAL;
+                    txnInfo |= TXN_INFO_REPEAT_REVERSAL;
+                    TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+                    TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
+                    TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+                    result = REVERSAL_DECLINED;
+                    break;
+
+    }
+
+    TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
+
+    return result;
+}
+
+
 void Acquirer::InitalizeCIBResponseCodeTable()
 {
     ResponseCode CIBResponseCodeTable;
@@ -1706,5 +2986,250 @@ void Acquirer::InitalizeCIBResponseCodeTable()
     CIBResponseCodeTable.SetResponseCode("14", "14", tr(UI_STR_INVALID_CARD_NUMBER), tr(UI_STR_INVALID_CARD_NUMBER));
     CIBRespCodeTable["14"] = CIBResponseCodeTable;
 
+    CIBResponseCodeTable.SetResponseCode("81", "81", tr(UI_STR_INVALID_PIN_BLOCK), tr(UI_STR_INVALID_PIN_BLOCK));
+    CIBRespCodeTable["81"] = CIBResponseCodeTable;
+
+}
+
+int Acquirer::ProcessAdvices(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+	return SUCCESS;
+}
+int Acquirer::ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+    int result = -1;
+	std::string TerminalBusinessDay;
+	std::string HostBusinessDay;
+	bool isTrickleFeed = false;
+	int TotalApprvoedTxns = 0;
+
+    DBGF_TRACE("In ProcessAdvices");
+
+
+	TotalApprvoedTxns = GetApprovedTransactionCount();
+
+	DBGF_TRACE("In ProcessAdvices totalAdvice:%d",TotalApprvoedTxns);
+    long txnInfo = 0;
+    transaction::GenericDataContainer approvedTxnData;//moved outside the loop
+ 	while(TotalApprvoedTxns--)
+    {
+         approvedTxnData.Reset();
+         txnInfo = 0;
+         bool adviceAvailable = false;
+         if((result = FetchApprovedTxn(approvedTxnData, adviceAvailable)) != SUCCESS)
+             ERROR_RETURN(result);
+
+         if(!adviceAvailable)
+             return SUCCESS;
+
+         //--HSHM--190418-- need to check if the trx is reversed if yes skip
+         approvedTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+   	     if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL))
+			   continue;
+
+         if((result = ExecuteTxnUpload(approvedTxnData)) != SUCCESS)
+         {
+             // Update current transaction with failure results
+             UpdateCurrentTransaction(TxnDataContainer, approvedTxnData);
+             ERROR_RETURN(result);
+         }
+
+    }
+
+    return SUCCESS;
+}
+
+
+int Acquirer::GetApprovedTransactionCount()
+{
+    int totalTxnCount = 0;
+    transaction::GenericDataContainer TxnDataContainer;
+
+    if (journal == NULL)
+    {
+        DBGF_TRACE("jounral is not defined");
+        return 0;
+    }
+
+    if(journal->GetTxnCount(TXN_INFO_HOST_APPROVED, totalTxnCount, TxnDataContainer) != SUCCESS) //--HSHM--190418-- should take reversal of approved transactions as well
+        return 0;
+
+    return totalTxnCount;
+}
+
+
+int Acquirer::FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable)
+{
+    int result = -1, totalCount = 0;
+
+    adviceAvailable = false;
+
+    static journal::Position pos = First_Record;//--HSHM--220418 why???
+
+    if(pos == First_Record)
+    {
+    	result = journal->Query(TXN_INFO_HOST_APPROVED, AdviceTxnData, totalCount,pos);
+    	pos = Next_Record;
+    }
+    else
+    {
+    	result = journal->Query(TXN_INFO_HOST_APPROVED, AdviceTxnData, totalCount,pos);
+    }
+    if(result != SUCCESS)
+    {
+        if((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/)
+        {
+            ClearException();
+            return SUCCESS;
+        }
+
+        ERROR_RETURN(result);
+    }
+
+
+    adviceAvailable = true;
+    return SUCCESS;
+}
+
+int Acquirer::ExecuteTxnUpload(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData)
+{
+    int result = -1;
+    DL_UINT16 ReqMsgSize = 0, HeaderSize = 0;
+    int RespMsgSize = 0;
+    DL_UINT8 RequestMessage[1024] ={0};
+    DL_UINT8 ResponseMessage[1024] ={0};
+    std::string Header;
+    CIBBitmapDef* BmpDef = NULL;
+    long Stan = 0;
+
+    DBGF_TRACE("Advice available");
+
+    //--HSHM--130518 should get the stan and increment it
+	if((result = GetStan(Stan)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	//Increment STAN for next transaction
+	if((result = IncrementStan()) != SUCCESS)
+		ERROR_RETURN(result);
+
+	AdviceTxnData.SetDataLong(TAG_ACQ_M_STAN, Stan);
+    //---------------------------------------------------
+    ptrAcqMsgData->setTransactionDataContainer(&AdviceTxnData);
+
+    ptrAcqMsgData->setJournalReference(journal);
+
+    AdviceTxnData.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_IN_PROGRESS);
+
+
+    ptrAcqMsgData->Initialize();
+    memset(RequestMessage,0,sizeof(RequestMessage));
+    memset(ResponseMessage,0,sizeof(ResponseMessage));
+
+    long txnInfo = 0L;
+    AdviceTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+    CIBMessageID msgID = CIBMSGID_0320;
+    if ((result = BuildMessage(msgID, RequestMessage, ReqMsgSize, AdviceTxnData)) != SUCCESS)
+        ERROR_RETURN(result);
+
+    if(ReqMsgSize <= 0)
+        ERROR_RETURN(MSG_PACK_ERROR);
+
+    if((result = Host->PostMessage((char *)RequestMessage,ReqMsgSize, (char*) ResponseMessage, RespMsgSize, HostRspTimeout)) != SUCCESS)
+    {
+        ProcessProtocolException(AdviceTxnData, result);
+        ERROR_RETURN(result);
+    }
+
+    if ((result = ParseResponse(msgID, ResponseMessage, RespMsgSize)) != SUCCESS)
+        ERROR_RETURN(result);
+
+    if((result = AnalyseTxnUploadResponse(AdviceTxnData)) != SUCCESS)
+        ERROR_RETURN(result);
+
+
+    DBGF_TRACE("In ExecuteAdvice: Success!!!");
+    return SUCCESS;
+}
+
+int Acquirer::AnalyseTxnUploadResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+    int result = SUCCESS;
+    long txnInfo = 0;
+    std::map<int, std::string>::iterator respIter;
+
+    if((result = AnalyseBaseResponse(TxnDataContainer)) != SUCCESS)
+        ERROR_RETURN(result);
+
+    if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
+        ERROR_RETURN(INVALID_RESPONSE_ERROR);
+
+    int iRespCode = atoi(respIter->second.c_str());
+
+    TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+
+    switch(iRespCode)
+    {
+        case 00:
+        	break;
+
+        default :
+        	return INVALID_RESPONSE_ERROR;
+    }
+
+    return SUCCESS;
+}
+
+int Acquirer::ReverseLastTxn()
+{
+	transaction::GenericDataContainer LastTxnData;
+
+	if (journal == NULL)
+	{
+		DBGF_TRACE("jounral is not defined");
+		return 1;
+	}
+
+	if(journal->GetLastTxn(LastTxnData) != SUCCESS)
+		return 1;
+
+    long txnInfo = 0L;
+    LastTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+    txnInfo |= TXN_INFO_REVERSAL;
+    LastTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+    int result;
+	if((result = ExecuteReversal(LastTxnData)) != SUCCESS)
+	{
+		int update_result;
+		if((update_result = journal->Update(LastTxnData, journal::JOURNAL_DEFAULT)) != SUCCESS)
+			ERROR_RETURN(update_result);
+
+		ERROR_RETURN(result);
+	}
+
+	if((result = journal->Update(LastTxnData, journal::JOURNAL_DEFAULT)) != SUCCESS)//--HSHM--190418-- it should be deleted
+		ERROR_RETURN(result);
+	//--HSHM--190418-- HSHM--130518--
+	LastTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+	LastTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+	map<std::string,std::string> searchContext;
+	searchContext[TAG_TXN_INFO]=lltostr(txnInfo);
+	long Templ=0L;
+	LastTxnData.GetDataLong(TAG_ACQ_M_STAN, Templ);
+
+	searchContext[TAG_ACQ_M_STAN]=lltostr(Templ);
+	Templ=0L;
+	LastTxnData.GetDataLong(TAG_ACQ_M_BATCH_NUMBER, Templ);
+
+	searchContext[TAG_ACQ_M_BATCH_NUMBER]=lltostr(Templ);
+
+	if(SUCCESS!=(result= journal->DeleteTxn(searchContext,LastTxnData)))
+		ERROR_RETURN(result);
+
+
+    return SUCCESS;
 
 }

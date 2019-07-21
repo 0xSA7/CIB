@@ -9,19 +9,27 @@
 #include <svc_net.h>
 #endif
 
-#include "AboutViewController.h"
+#include <string.h>
+#include <string>
+#include <sec/libseccmd.h>
+#include <sysinfo/sysinfo.h>
+
 
 #include <log/liblog.h>
 #include <html/gui.h>
-#include "Framework\Core\PlatformSpecific\EventNames.h"
 
+#include "AboutViewController.h"
+#include "Framework\Core\PlatformSpecific\EventNames.h"
 #include "Framework\Presentation\UI\Translation.h"
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
 #include "Framework\AppComponents\Config\keys.h"
 #include "Framework\Core\Utilities\component_info.h"
-#include "Framework\AppComponents\Acquirer\SPSAcquirer\SPSAcquirer.h"
-#include <sysinfo/sysinfo.h>
+
+//#include "Framework\AppComponents\Acquirer\SPSAcquirer\SPSAcquirer.h"
+
+
+#include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Core\Utilities\ApplicationUtils.h"
 
 #ifdef _VOS
@@ -30,6 +38,7 @@
 
 const std::string AboutViewController::viewID = "AboutViewId";
 
+using namespace std;
 using namespace AboutViewControllerNS;
 
 AboutViewController::AboutViewController() :

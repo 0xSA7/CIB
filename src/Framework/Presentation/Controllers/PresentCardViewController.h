@@ -60,6 +60,7 @@ private:
 //    int processManual();
     //--MSR
     int processMSR();
+    int processMSR_FallBack();
     //--EMV
     int processEMVContact();
     int analyseEmvContact(int cardResult);

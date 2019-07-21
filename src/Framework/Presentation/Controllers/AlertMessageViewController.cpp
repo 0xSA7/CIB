@@ -178,7 +178,7 @@ int AlertMessageViewController::handleUIEvent(int retcode)
         break;
     }
     case VC_EVT_RET_BACK_BUTTON:
-    case VC_EVT_RET_CANCEL:
+	case VC_EVT_RET_CANCEL:
     {
         DBGF_TRACE("handleUIEvent: Back or Cancel button has been pressed");
         setReturnType(VC_EVT_RET_BACK_BUTTON);
@@ -237,7 +237,10 @@ int AlertMessageViewController::handleTimerEvent(long timerId)
 {
     DBGF_TRACE("received a timer event. handle %ld", timerId);
 
-    return ContinueExecution;
+    BaseEvents::getInstance()->stopTimer(mainTimeoutTimerId);
+    return TerminateExecution;
+
+    //return ContinueExecution;
 }
 
 void AlertMessageViewController::startTimers()

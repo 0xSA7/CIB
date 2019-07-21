@@ -1,6 +1,6 @@
 {
     "appName": "CIB",
-    "version": "1.4",
+    "version": "1.5",
     "configVersion": "1.4.0",
     "description": "VDE Payment Application",
     "signMethod": "SECURE",
@@ -16,8 +16,8 @@
             "binariesDir": "out/bin/vos-d",
             "distribDir": "out/dist/vos-d",
             "objectsDir": "out/obj/vos-d",
-            "adk": "$VDEROOT/ADKs/default",
-            "sdk": "$VDEROOT/SDKs/vos/default",
+            "adk": "$VDEROOT/ADKs/default_4.3.6",
+            "sdk": "$VDEROOT/SDKs/vos/default_30411200",
             "eos": "",
             "toolchain": "arm-verifone-linux-gnueabi",
             "signMethod": "SECURE",
@@ -33,6 +33,9 @@
                     },
                     {
                         "command": "$VDEROOT\\scripts\\bin\\paxctl.exe -m $BINARIES_PATH\\$EXECUTABLE"
+                    },
+                    {
+                        "command": "vde --app-package --config-name=vos-debug --sign"
                     }
                 ]
             },
@@ -52,12 +55,141 @@
                 },
                 {
                     "name": "VFI_PLATFORM_VOS"
+                },
+                {
+                    "name": "LOGSYS_FLAG"
+                },
+                {
+                    "name": "LOGSYS_NEW_API_STYLE"
+                },
+                {
+                    "name": "_EXCEPTION_LOGGING"
+                },
+                {
+                    "name": "LIB_CONFIG"
+                },
+                {
+                    "name": "STV_DEFAULT"
+                },
+                {
+                    "name": "TLV_UTIL_IMPORT"
+                },
+                {
+                    "name": "VFI_IPC_DLL_IMPORT"
+                },
+                {
+                    "name": "VFI_COM_DLL_IMPORT"
+                },
+                {
+                    "name": "VFI_GUIPRT_IMPORT"
+                },
+                {
+                    "name": "VFI_SYSINFO_DLL_IMPORT"
                 }
             ],
-            "includePaths": [],
-            "libPaths": [],
-            "libNames": [],
-            "environment": []
+            "includePaths": [
+                {
+                    "path": "$ADK/include"
+                },
+                {
+                    "path": "$SDK/usr/include"
+                },
+                {
+                    "path": "$SDK/usr/local/include"
+                },
+                {
+                    "path": "thirdParty/tlv/include"
+                }
+            ],
+            "libPaths": [
+                {
+                    "path": "$ADK/lib"
+                },
+                {
+                    "path": "$SDK/usr/local/lib"
+                },
+                {
+                    "path": "$SDK/usr/local/lib/svcmgr"
+                }
+            ],
+            "libNames": [
+                {
+                    "name": "libTLV_Util.so"
+                },
+                {
+                    "name": "libEMV_CTLS_Framework.so"
+                },
+                {
+                    "name": "libEMV_CTLS_Client.so"
+                },
+                {
+                    "name": "libEMV_CT_Framework.so"
+                },
+                {
+                    "name": "libEMV_CT_Client.so"
+                },
+                {
+                    "name": "libtec.so"
+                },
+                {
+                    "name": "libvfictls.so"
+                },
+                {
+                    "name": "libsvc_net.so"
+                },
+                {
+                    "name": "libsvc_logmgr.so"
+                },
+                {
+                    "name": "libsvc_msr.so"
+                },
+                {
+                    "name": "libsvc_security.so"
+                },
+                {
+                    "name": "libmsr.so"
+                },
+                {
+                    "name": "libsvc_bluetooth.so"
+                },
+                {
+                    "name": "libsvc_sysinfo.so"
+                },
+                {
+                    "name": "libsvc_utility.so"
+                },
+                {
+                    "name": "libsvc_event.so"
+                },
+                {
+                    "name": "libsvc_usbg.so"
+                },
+                {
+                    "name": "libsvc_netloader.so"
+                },
+                {
+                    "name": "libsvc_powermngt.so"
+                },
+                {
+                    "name": "libevt.so"
+                },
+                {
+                    "name": "libsec.so"
+                },
+                {
+                    "name": "libsvc_mdb.so"
+                }
+            ],
+            "environment": [
+                {
+                    "name": "VDEROOT",
+                    "value": "C:\\VDE"
+                }
+            ],
+            "gdb": "",
+            "gdbInit": "",
+            "sourcePaths": [],
+            "LDFLAGS": []
         },
         {
             "id": "vos-release",
@@ -68,16 +200,20 @@
             "binariesDir": "out/bin/vos-r",
             "distribDir": "out/dist/vos-r",
             "objectsDir": "out/obj/vos-r",
-            "adk": "$VDEROOT/ADKs/default",
-            "sdk": "$VDEROOT/SDKs/vos/default",
+            "adk": "$VDEROOT/ADKs/default_4.3.6",
+            "sdk": "$VDEROOT/SDKs/vos/default_30411200",
             "eos": "",
-            "toolchain": "",
+            "toolchain": "arm-verifone-linux-gnueabi",
             "signMethod": "SECURE",
             "CCFLAGS": [
                 "-O3"
             ],
             "buildCommands": {
-                "postBuild": [],
+                "postBuild": [
+                    {
+                        "command": "vde --app-package --config-name=vos-release --sign"
+                    }
+                ],
                 "preBuild": []
             },
             "defines": [
@@ -92,10 +228,104 @@
                     "name": "VFI_PLATFORM_VOS"
                 }
             ],
-            "includePaths": [],
-            "libPaths": [],
-            "libNames": [],
-            "environment": []
+            "includePaths": [
+                {
+                    "path": "$ADK/include"
+                },
+                {
+                    "path": "$SDK/usr/include"
+                },
+                {
+                    "path": "$SDK/usr/local/include"
+                },
+                {
+                    "path": "thirdParty/tlv/include"
+                }
+            ],
+            "libPaths": [
+                {
+                    "path": "$ADK/lib"
+                },
+                {
+                    "path": "$SDK/usr/local/lib"
+                },
+                {
+                    "path": "$SDK/usr/local/lib/svcmgr"
+                }
+            ],
+            "libNames": [
+                {
+                    "name": "libTLV_Util.so"
+                },
+                {
+                    "name": "libEMV_CTLS_Framework.so"
+                },
+                {
+                    "name": "libEMV_CTLS_Client.so"
+                },
+                {
+                    "name": "libEMV_CT_Framework.so"
+                },
+                {
+                    "name": "libEMV_CT_Client.so"
+                },
+                {
+                    "name": "libtec.so"
+                },
+                {
+                    "name": "libvfictls.so"
+                },
+                {
+                    "name": "libsvc_net.so"
+                },
+                {
+                    "name": "libsvc_logmgr.so"
+                },
+                {
+                    "name": "libsvc_msr.so"
+                },
+                {
+                    "name": "libsvc_security.so"
+                },
+                {
+                    "name": "libmsr.so"
+                },
+                {
+                    "name": "libsvc_bluetooth.so"
+                },
+                {
+                    "name": "libsvc_sysinfo.so"
+                },
+                {
+                    "name": "libsvc_utility.so"
+                },
+                {
+                    "name": "libsvc_event.so"
+                },
+                {
+                    "name": "libsvc_usbg.so"
+                },
+                {
+                    "name": "libsvc_netloader.so"
+                },
+                {
+                    "name": "libsvc_powermngt.so"
+                },
+                {
+                    "name": "libevt.so"
+                },
+                {
+                    "name": "libsec.so"
+                },
+                {
+                    "name": "libsvc_mdb.so"
+                }
+            ],
+            "environment": [],
+            "gdb": "",
+            "gdbInit": "",
+            "sourcePaths": [],
+            "LDFLAGS": []
         },
         {
             "id": "vos2-debug",
@@ -148,6 +378,52 @@
                 },
                 {
                     "name": "VFI_PLATFORM_VOS"
+                },
+                {
+                    "name": "LOG_LEVEL",
+                    "value": "5"
+                },
+                {
+                    "name": "_DEBUG"
+                },
+                {
+                    "name": "LOGAPI_ENABLE_DEBUG"
+                },
+                {
+                    "name": "_VOS"
+                },
+                {
+                    "name": "VFI_PLATFORM_VOS"
+                },
+                {
+                    "name": "LOGSYS_FLAG"
+                },
+                {
+                    "name": "LOGSYS_NEW_API_STYLE"
+                },
+                {
+                    "name": "_EXCEPTION_LOGGING"
+                },
+                {
+                    "name": "LIB_CONFIG"
+                },
+                {
+                    "name": "STV_DEFAULT"
+                },
+                {
+                    "name": "TLV_UTIL_IMPORT"
+                },
+                {
+                    "name": "VFI_IPC_DLL_IMPORT"
+                },
+                {
+                    "name": "VFI_COM_DLL_IMPORT"
+                },
+                {
+                    "name": "VFI_GUIPRT_IMPORT"
+                },
+                {
+                    "name": "VFI_SYSINFO_DLL_IMPORT"
                 }
             ],
             "includePaths": [
@@ -177,7 +453,7 @@
             ],
             "libNames": [
                 {
-                    "name": "libTLV_Util.a"
+                    "name": "libTLV_Util.so"
                 },
                 {
                     "name": "libEMV_CTLS_Framework.so"
@@ -196,9 +472,55 @@
                 },
                 {
                     "name": "libvfictls.so"
+                },
+                {
+                    "name": "libsvc_net.so"
+                },
+                {
+                    "name": "libsvc_logmgr.so"
+                },
+                {
+                    "name": "libsvc_msr.so"
+                },
+                {
+                    "name": "libsvc_security.so"
+                },
+                {
+                    "name": "libmsr.so"
+                },
+                {
+                    "name": "libsvc_bluetooth.so"
+                },
+                {
+                    "name": "libsvc_sysinfo.so"
+                },
+                {
+                    "name": "libsvc_utility.so"
+                },
+                {
+                    "name": "libsvc_event.so"
+                },
+                {
+                    "name": "libsvc_usbg.so"
+                },
+                {
+                    "name": "libsvc_netloader.so"
+                },
+                {
+                    "name": "libsvc_powermngt.so"
+                },
+                {
+                    "name": "libevt.so"
+                },
+                {
+                    "name": "libsec.so"
                 }
             ],
-            "environment": []
+            "environment": [],
+            "gdb": "",
+            "gdbInit": "",
+            "sourcePaths": [],
+            "LDFLAGS": []
         },
         {
             "id": "vos2-release",
@@ -284,7 +606,11 @@
                     "name": "libvfictls.so"
                 }
             ],
-            "environment": []
+            "environment": [],
+            "gdb": "",
+            "gdbInit": "",
+            "sourcePaths": [],
+            "LDFLAGS": []
         },
         {
             "id": "vrx-debug",
@@ -295,9 +621,9 @@
             "binariesDir": "out/bin/vrx-d",
             "distribDir": "out/dist/vrx-d",
             "objectsDir": "out/obj/vrx-d",
-            "adk": "$VDEROOT/ADKs/default",
-            "sdk": "$VDEROOT/SDKs/vrx/default",
-            "eos": "$VDEROOT/EOSs/vrx/default",
+            "adk": "C:\\VDE\\ADKs\\default",
+            "sdk": "C:\\VDE\\SDKs\\vrx\\default",
+            "eos": "C:\\VDE\\EOSs\\vrx\\default",
             "toolchain": "ARM",
             "signMethod": "SECURE",
             "CCFLAGS": [
@@ -457,7 +783,11 @@
                     "name": "libvfisysinfo.so"
                 }
             ],
-            "environment": []
+            "environment": [],
+            "gdb": "",
+            "gdbInit": "",
+            "sourcePaths": [],
+            "LDFLAGS": []
         },
         {
             "id": "vrx-release",
@@ -550,14 +880,14 @@
                     "outFile": "dl.CIB-vos-dbg.tar",
                     "outFileSigned": "dl.CIB-vos-dbg-signed.tar",
                     "control": {
-                        "control": "Package: CIB\nVersion: 4.0.0\nUser: usr1\n",
+                        "control": "Package: CIB\nVersion: 5.0.0\nUser: usr1\n",
                         "remove": "removebundle CIB\nremovepkg CIB_fonts"
                     },
                     "packages": [
                         {
                             "name": "CIB",
                             "control": {
-                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "control": "Package: CIB\nUser: usr1\nVersion: 5.0.0\nGroup: share\n",
                                 "start": "CIB.exe"
                             },
                             "content": [
@@ -573,6 +903,11 @@
                                 },
                                 {
                                     "source": "bundle\\Debug\\syslog.conf",
+                                    "destination": "",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "bundle\\Debug\\CIB_log.conf",
                                     "destination": "",
                                     "permission": "755"
                                 },
@@ -595,23 +930,50 @@
                                     "source": "src\\Config\\Vos\\manifest.mft",
                                     "destination": "www",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "$VDEROOT\\gdbserver\\vos\\gdbserver",
+                                    "destination": "",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\conn_profile_gprs.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\GPRS_PPP.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\comms_Config.db",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "rsc\\Print\\Vrx",
+                                    "destination": "www\\print",
+                                    "permission": "755"
                                 }
                             ]
                         },
                         {
                             "name": "dl.resources",
                             "control": {
-                                "control": "Package: resources\nUser: usr1\nVersion: 4.0.0\nGroup: system\n"
+                                "control": "Package: resources\nUser: usr1\nVersion: 5.0.0\nGroup: system\n",
+                                "start": ""
                             },
-                            "terminals": [
-                                "MX925"
-                            ],
-                            "content": []
+                            "content": [],
+                            "terminalResources": [
+                                "UX100"
+                            ]
                         },
                         {
                             "name": "appuser.bundles",
                             "control": {
-                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n"
+                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 5.0.0\nGroup: users\n",
+                                "start": ""
                             },
                             "content": [
                                 {
@@ -624,7 +986,8 @@
                         {
                             "name": "dl.fonts",
                             "control": {
-                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
+                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 5.0.0\nType: userfont\n",
+                                "start": ""
                             },
                             "content": [
                                 {
@@ -650,7 +1013,7 @@
                     "outFile": "dl.CIB-vos-rel.tar",
                     "outFileSigned": "dl.CIB-vos-rel-signed.tar",
                     "control": {
-                        "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\n",
+                        "control": "Package: CIB\nVersion: 4.0.0\nUser: usr1\n",
                         "remove": "removebundle CIB\nremovepkg CIB_fonts"
                     },
                     "packages": [
@@ -677,6 +1040,11 @@
                                     "permission": "755"
                                 },
                                 {
+                                    "source": "bundle\\Debug\\CIB_log.conf",
+                                    "destination": "",
+                                    "permission": "755"
+                                },
+                                {
                                     "source": "src\\Config\\*.xml",
                                     "destination": "",
                                     "permission": "755"
@@ -695,23 +1063,45 @@
                                     "source": "src\\Config\\Vos\\manifest.mft",
                                     "destination": "www",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\conn_profile_gprs.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\GPRS_PPP.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\comms_Config.db",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "rsc\\Print\\Vrx",
+                                    "destination": "www\\print",
+                                    "permission": "755"
                                 }
                             ]
                         },
                         {
                             "name": "dl.resources",
                             "control": {
-                                "control": "Package: resources\nUser: usr1\nVersion: 4.0.0\nGroup: system\n"
+                                "control": "Package: resources\nUser: usr1\nVersion: 4.0.0\nGroup: system\n",
+                                "start": ""
                             },
-                            "terminals": [
-                                "MX925"
-                            ],
-                            "content": []
+                            "content": [],
+                            "terminalResources": [
+                                "UX100"
+                            ]
                         },
                         {
                             "name": "appuser.bundles",
                             "control": {
-                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n"
+                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "start": ""
                             },
                             "content": [
                                 {
@@ -724,7 +1114,8 @@
                         {
                             "name": "dl.fonts",
                             "control": {
-                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
+                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n",
+                                "start": ""
                             },
                             "content": [
                                 {
@@ -767,7 +1158,7 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "$VDEROOT\\gdb\\vos\\gdbserver",
+                                    "source": "$VDEROOT\\gdb\\vos2\\gdbserver",
                                     "destination": "",
                                     "permission": "755"
                                 },
@@ -795,7 +1186,31 @@
                                     "source": "src\\Config\\Vos\\manifest.mft",
                                     "destination": "www",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\App_Config.db",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\comms_Config.db",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "Libs",
+                                    "destination": "Libs",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "$ADK_PATH\\lib\\*.so*",
+                                    "destination": "lib",
+                                    "permission": "755"
                                 }
+                            ],
+                            "terminalResources": [
+                                "V200",
+                                "V240m"
                             ]
                         },
                         {
@@ -806,7 +1221,8 @@
                             },
                             "content": [],
                             "terminalResources": [
-                                "V200"
+                                "V200",
+                                "V240m"
                             ]
                         },
                         {
@@ -901,10 +1317,10 @@
                                 "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
                                 "start": "CIB.exe"
                             },
-                            "terminals": [
+                            "content": [],
+                            "terminalResources": [
                                 "V200"
-                            ],
-                            "content": []
+                            ]
                         },
                         {
                             "name": "appuser.bundles",
@@ -1860,6 +2276,140 @@
                     "permission": "0755"
                 }
             ]
+        },
+        {
+            "id": "UX100",
+            "content": [
+                {
+                    "source": "rsc\\128x64_BnW_NoTch\\Htmls\\ButtonsView\\*.html",
+                    "destination": "www\\128x64M16N",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\128x64_BnW_NoTch\\Htmls\\DialogView\\*.html",
+                    "destination": "www\\128x64M16N",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\128x64_BnW_NoTch\\Htmls\\InputView\\*.html",
+                    "destination": "www\\128x64M16N",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\128x64_BnW_NoTch\\Htmls\\NotificationView\\*.*",
+                    "destination": "www\\128x64M16N",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\128x64_BnW_NoTch\\Htmls\\SpecialView\\*.html",
+                    "destination": "www\\128x64M16N",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\128x64_BnW_NoTch\\Images",
+                    "destination": "www\\128x64M16N\\Images",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\128x64_BnW_NoTch\\Style\\*",
+                    "destination": "www\\128x64M16N",
+                    "permission": "0755"
+                },
+                {
+                    "source": "rsc\\Catalog\\en.ctlg",
+                    "destination": "www\\128x64M16N",
+                    "permission": "0755"
+                }
+            ]
+        },
+        {
+            "id": "V240m",
+            "content": [
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\ButtonsView\\*.html",
+                    "destination": "www\\V240m",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\ButtonsView\\*.png",
+                    "destination": "www\\V240m\\Images",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\DialogView\\*.html",
+                    "destination": "www\\V240m",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\DialogView\\*.png",
+                    "destination": "www\\V240m\\Images",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\InputView\\*.html",
+                    "destination": "www\\V240m",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "C:\\Users\\Administrator\\workspace_oxygit_original\\CIB3\\rsc\\320x480_Clr_Touch\\Htmls\\InputView\\*.png",
+                    "destination": "www\\V240m\\Images",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\NotificationView\\*.html",
+                    "destination": "www\\V240m",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\NotificationView\\*.png",
+                    "destination": "www\\V240m\\Images",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\SpecialView\\*.html",
+                    "destination": "www\\V240m",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Htmls\\SpecialView\\*.png",
+                    "destination": "www\\V240m\\Images",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Images",
+                    "destination": "www\\V240m\\Images",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x480_Clr_Touch\\Style\\*",
+                    "destination": "www\\V240m",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\Catalog\\en.ctlg",
+                    "destination": "www\\V240m",
+                    "permission": "0755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\Print\\Vrx",
+                    "destination": "www\\print",
+                    "permission": "0755"
+                }
+            ]
         }
     ],
     "adkPackageConfigurations": [
@@ -1922,6 +2472,28 @@
             "outFile": "dl.adk-full-pack-vrx-debug.tgz",
             "outFileSigned": "dl.adk-full-pack-vrx-debug-signed.tgz",
             "outPath": "./out/dist/vrx-d"
+        }
+    ],
+    "appAdkPackageConfigurations": [
+        {
+            "id": "vos-debug",
+            "outFile": "",
+            "outFileSigned": ""
+        },
+        {
+            "id": "vos2-debug",
+            "outFile": "",
+            "outFileSigned": ""
+        },
+        {
+            "id": "vos2-release",
+            "outFile": "",
+            "outFileSigned": ""
+        },
+        {
+            "id": "vos-release",
+            "outFile": "",
+            "outFileSigned": ""
         }
     ]
 }

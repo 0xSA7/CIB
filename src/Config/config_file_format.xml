@@ -849,6 +849,12 @@
     <field name="KEY_EXCHANGE_STATE" type="TEXT">
       <xattr name="path" value="KEY_EXCHANGE_STATE"/>
     </field>
+	<field name="WORKING_KEY" type="TEXT">
+      <xattr name="path" value="WORKING_KEY"/>
+    </field>
+    <field name="BATCH_OPEN_TIME" type="TEXT">
+      <xattr name="path" value="BATCH_OPEN_TIME"/>
+    </field>
   </record_type>
   <record_type name="ACQUIRER_DEFINITION">
     <xattr name="path" value="/data/ACQUIRER_DEFINITION/REC"/>

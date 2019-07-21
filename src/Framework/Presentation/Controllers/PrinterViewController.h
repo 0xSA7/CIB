@@ -43,7 +43,7 @@ public:
 	static bool isPrinterAvailable();
 
     virtual void execute();
-
+    void PrintReceiptToPNG();
 	void SetTransactionDataContainer(transaction::GenericDataContainer *pTDC);
 	void SetDelayForFirstAttempt(int delay);
 	void SetDisplayError(bool bSet) { m_bPopupErrorScreen = bSet; }

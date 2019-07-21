@@ -164,6 +164,10 @@ extern const std::string STRUTILS_COLON_CHAR;
 extern const std::string STRUTILS_PERIOD_CHAR;
 extern const std::string STRUTILS_SPACE_CHAR;
 
+
+void hex2asc(unsigned char *outp, unsigned char *inp, int length);
+void ascii2bin(unsigned char *dest, unsigned char *src, int length);
+
 } /* namespace utility */
 
 #endif /* STRING_UTILS_H_ */

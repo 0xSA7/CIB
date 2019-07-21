@@ -1,3 +1,4 @@
+#if 0
 /*
  * LogonFlow.cpp
  *
@@ -66,3 +67,5 @@ FlowReturn LogonFlow::execute()
 
 } /* namespace RefPayApp */
 
+
+#endif

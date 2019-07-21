@@ -23,6 +23,8 @@ namespace journal
 // VOS needs to be checked. it supposed to behave like VOS2
 #if _VOS2
     #define JOURNAL_DB_FILENAME "flash/journal.db"
+#elif _VOS
+	#define JOURNAL_DB_FILENAME "flash/journal.db" //--HSHM-- have to asve it in flash otherwise it is gone after poweroff
 #else
     #define JOURNAL_DB_FILENAME "journal.db"
 #endif

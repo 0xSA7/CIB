@@ -7,27 +7,42 @@
 
 
 
+
 #include <stdio.h>
 #include <unistd.h>
 #include <stdlib.h>
-
 #include <string.h>
 #include <sstream>
 #include <iomanip>
-#include <svc.h>
-#include <svc_sec.h>
+
+#ifndef _VOS2
+	#include <svc_sec.h>
+#else
+	#include <svcsec.h>
+#endif
+
+#ifdef _VRXEVO
 #include <svctxo.h>
+#include <svc.h>
+#endif
 #include <log/liblog.h> // ADK Logging
 #include <html/gui.h>
 #include <log/liblog.h> // ADK Logging
 
 #include "../utilities/util.h"
 
+
 #include <emv/EMV_CT_Interface.h>
+#include "../../Core\PlatformSpecific/PlatformDependencyOwner.h"
+#include "../../AppComponents/Config/ConfigSQLite/ConfigManager.h"
+#include "../../Core/Utilities/bcd_utils.h"
+#include "../../Core/Utilities/string_utils.h"
+#include "../../AppComponents/Config/keys.h"
 
 using namespace std;
 using namespace vfigui;
-
+using namespace config;
+using namespace utility;
 
 typedef std::map<std::string, std::string> UIParams;
 typedef unsigned char (*guiCallbackT)(void);
@@ -75,13 +90,21 @@ bool guiCallback(void *data) {
 #define VSS_LDWK    0x11
 #define VSS_ENCPIN  0x12
 
+
+unsigned char MKEY_P1Hex[16]  = {0x15,0x97,0xF2,0x46,0xDC,0x4A,0x20,0x32,0x1C,0x25,0xBF,0x29,0x3D,0x86,0xD0,0x64};
+unsigned char MKEY_P2Hex[16]  = {0xE0,0x9D,0x62,0x01,0xF2,0x07,0xC4,0x0E,0x97,0x6D,0x67,0xC2,0x25,0xAB,0x91,0x4C};
+unsigned char MKEY_P3Hex[16]  = {0x51,0xE3,0x5B,0x02,0x4A,0x15,0x58,0x31,0x0D,0x4C,0x1C,0x5D,0x29,0xEC,0xF4,0x0D};
+
+
 //01234567890123456789ABCDEFABCDEF
 unsigned char MKEY[16] =
- {0x01,0x23,0x45,0x67,0x89,0x01,0x23,0x45,0x67,0x89,0xAB,0xCD,0xEF,0xAB,0xCD,0xEF};
+{0xF3,0x36,0xAC,0x78,0xCD,0xF6,0xE6,0xDA,0x9F,0xB6,0x71,0x25,0xF8,0x2E,0x6E,0x44};
+// {0x01,0x23,0x45,0x67,0x89,0x01,0x23,0x45,0x67,0x89,0xAB,0xCD,0xEF,0xAB,0xCD,0xEF};
 
 //670f 9de0 4244 4bda afb5 f456 02a3 2a25
 unsigned char WKEY[16] =
- {0x67,0x0F,0x9D,0xE0,0x42,0x44,0x4B,0xDA,0xAF,0xB5,0xF4,0x56,0x02,0xA3,0x2A,0x25};
+{0xF3,0x36,0xAC,0x78,0xCD,0xF6,0xE6,0xDA,0x9F,0xB6,0x71,0x25,0xF8,0x2E,0x6E,0x44};
+// {0x67,0x0F,0x9D,0xE0,0x42,0x44,0x4B,0xDA,0xAF,0xB5,0xF4,0x56,0x02,0xA3,0x2A,0x25};
 
 
 #define CLEAR_KLK    "\xD9\x2B\xE1\x01\x56\xDE\x72\x33\xF6\xB5\x0C\x44\x37\x20\x93\xF5"
@@ -141,7 +164,7 @@ int inGUIInputAction(int inOption, const char *szTitle, char *szAux, char *szRes
 
 		values.clear();
 		values["msgPIN"] = szTitle;
-		values["amount"] = "";
+		values["amount"] = szAux;
 		while ((inResult = uiInvokeURL(values, "EnterPin.html", &guiCallback, NULL)) == UI_ERR_PERMISSION){
 		    usleep(10000);
 		}
@@ -155,7 +178,7 @@ int inGUIInputAction(int inOption, const char *szTitle, char *szAux, char *szRes
 				        if (i == values.end()) {
 				        	return EMV_CT_PIN_INPUT_OTHER_ERR;
 				        }
-				        if (std::sscanf(i->second.c_str(), "%d", &digits) == 1) {
+				        if (sscanf(i->second.c_str(), "%d", &digits) == 1) {
 				        	return EMV_CT_PIN_INPUT_OKAY;
 				        }
 				        if (!strcmp(i->second.c_str(), "bypass")) {
@@ -201,6 +224,10 @@ unsigned char UIEnterPin(guiPinParam *pinParam)
   map<string,string>::iterator i;
   char pchPINResult[9];
 
+  char amount[20];
+   memset(amount,0,sizeof(amount));
+   strcpy(amount,pinParam->amount);
+
   guiCb = pinParam->callback;
   // set properties
   uiSetPropertyInt(UI_PROP_PIN_ALGORITHM, (int) pinParam->ucPinAlgo);
@@ -212,7 +239,7 @@ unsigned char UIEnterPin(guiPinParam *pinParam)
 
 
   memset(pchPINResult, 0, sizeof(pchPINResult));
-  inResult=inGUIInputAction(0, ENTER_PIN_MESSAGE, pinParam->amount, NULL, 0);
+  inResult=inGUIInputAction(0, ENTER_PIN_MESSAGE, amount, NULL, 0);
   LOGF_TRACE("----------inGUIInputAction: %d",inResult);
   return inResult;
 }
@@ -220,7 +247,7 @@ unsigned char UIEnterPin(guiPinParam *pinParam)
 
 // ====================================================================================================================
 
-unsigned char ucInputPIN( unsigned char bypass)
+unsigned char ucInputPIN( unsigned char bypass,char* amount)
 {
   unsigned char ucResult;
   unsigned long BypassKey = 0;
@@ -243,7 +270,8 @@ unsigned char ucInputPIN( unsigned char bypass)
   pinParam.ulBypassKey = BypassKey;
   pinParam.lTimeoutMs = 15 * 1000;
   pinParam.callback = PINinputCallback;
-  pinParam.currency = "$";
+  pinParam.currency = "LE";
+  pinParam.amount = amount;
 
 	ucResult = UIEnterPin(&pinParam);
 	LOGF_TRACE("----------UIEnterPin returned: %d ===", ucResult);
@@ -283,7 +311,7 @@ int load_master_key(int key_index, unsigned char *key)
  int ret;
 
     buffer[0] = (unsigned char)key_index;
-    std::memcpy(buffer+1, key, 16);
+    memcpy(buffer+1, key, 16);
     ret = iPS_ExecuteScript(VSS_SUBDEV, VSS_LDMK, 17, buffer, 0, &us, buffer);
     return ret;
 }
@@ -312,7 +340,7 @@ int load_working_key(int key_index, unsigned char *key)
  int ret;
 
     buffer[0] = (unsigned char)key_index;
-    std::memcpy(buffer+1, key, 16);
+    memcpy(buffer+1, key, 16);
     ret = iPS_ExecuteScript(VSS_SUBDEV, VSS_LDWK, 17, buffer, 0, &us, buffer);
     return ret;
 }
@@ -336,14 +364,14 @@ int load_working_key(int key_index, unsigned char *key)
 ;| COMMENTS   |
 ;|=========================================================================+
 */
-int get_enc_PIN (unsigned char *pan, unsigned char *encpin)
+int get_enc_PIN (unsigned char *pan, unsigned char *encpin,char* amount)
 {
  unsigned char buffer[21];
  unsigned short us;
  int ret;
  memset(buffer,0,sizeof(buffer));
- std::memcpy(buffer, pan, 8);
- ret=ucInputPIN(1);
+ memcpy(buffer, pan, 8);
+ ret=ucInputPIN(1,amount);
 
  LOGF_TRACE("get_enc_PIN ucInputPIN ->ret:%d",ret);
  if(ret==EMV_CT_PIN_INPUT_OKAY)
@@ -367,7 +395,7 @@ int get_enc_PIN (unsigned char *pan, unsigned char *encpin)
 
  Return:
  **************************************************************************/
-void vdUTL_AscToHex (unsigned char *outp, unsigned char *inp, int iLength)
+int vdUTL_AscToHex (unsigned char *outp, unsigned char *inp, int iLength)
 {
    int i;
    int iAux1, iAux2;
@@ -401,7 +429,7 @@ void vdUTL_AscToHex (unsigned char *outp, unsigned char *inp, int iLength)
       outp[i / 2] = (unsigned char)iAux1;
    }
 
-   return;
+   return (i/2);
 }
 
 /**************************************************************************
@@ -443,10 +471,10 @@ int FormatAccno(unsigned char *input, unsigned char *output)
       for (loop = 12; loop > 0; loop--)
          scratch[loop - 1] = input[count--];
 
-      std::memcpy((temp + 4), scratch, 12);
+      memcpy((temp + 4), scratch, 12);
    }
    else
-	   std::memcpy((temp + 4 + 12 - adj_accno_len), (char *)input, adj_accno_len);
+	   memcpy((temp + 4 + 12 - adj_accno_len), (char *)input, adj_accno_len);
 
       temp[16]=0;
 
@@ -454,11 +482,52 @@ int FormatAccno(unsigned char *input, unsigned char *output)
 
       vdUTL_AscToHex ((unsigned char *)scratch, (unsigned char *)temp, 16);
 
-      std::memcpy((char *)output, scratch, 8);
+      memcpy((char *)output, scratch, 8);
 
    return 0;
 }
 
+void GetEncryptedMasterKey(unsigned char * a_buff1,unsigned char *a_buff2 ,unsigned char *ao_buff, long a_bufSiz)
+ {
+
+	int i;
+	unsigned char a= 0;
+	unsigned char b=0;
+	unsigned char c=0;
+
+	for( i=0; i< a_bufSiz ; i++)
+	{
+		a = (unsigned char) a_buff1[i];
+		b = (unsigned char) a_buff2[i];
+
+		c = a^b;
+		ao_buff [i] =c;
+
+		//(unsigned char)a[i] =(unsigned char)a_buff1[i]^(unsigned char)a_buff2 [i];
+
+	}
+
+
+	return ;
+}
+
+int GetEncMasterKey(unsigned char* MasterKey)
+{
+
+	//TODO: Getting Key Parts from DB
+	//ConfigManager* configManager = ConfigManager::getInstance();
+	//configManager->get(config::CONFIG_ACQUIRER_WORKING_KEYE, WorkingKeyAsc);
+
+	unsigned char abinResultKey[16];
+	abinResultKey[0] = '\0';
+
+	GetEncryptedMasterKey(MKEY_P1Hex,MKEY_P2Hex,abinResultKey,16);
+	GetEncryptedMasterKey(abinResultKey,MKEY_P3Hex,abinResultKey,16);
+
+	memcpy(MasterKey,abinResultKey,16);
+
+	return 0;
+}
 
 int vss_install_3DES_script()
 {
@@ -479,7 +548,8 @@ int vss_install_3DES_script()
     }else{
 		LOGF_TRACE("Script already installed");
 	}
-     SVC_WAIT(1000);
+     //SVC_WAIT(1000);
+    platform::PlatformDependencyOwner::getStub().sleep(1000);
 	}while(iRetVal || memcmp(buffer, VSS_NAME, 8));
 	return iRetVal;
 }
@@ -501,7 +571,9 @@ int vss_load_3DES_keys(unsigned char *mKey, unsigned char *wKey)
 	ret = iPS_LoadSysEncKey (0x00, (unsigned char *)KLK_ENC);
 	LOGF_TRACE("iPS_LoadSysEncKey = %d\n", ret);
 
-	if (ret=load_master_key(0, MKEY))
+	unsigned char MasterKeyEnc[16];
+	ret = GetEncMasterKey(MasterKeyEnc);
+	if (ret=load_master_key(0, MasterKeyEnc))
 	 {
 	   //  vSystemError(__FILE_ID__, __LINE__);
 	   LOGF_TRACE("load_master_key (failed) =%d", ret);
@@ -513,7 +585,7 @@ int vss_load_3DES_keys(unsigned char *mKey, unsigned char *wKey)
 
 	 LOGF_TRACE("szPAN=%s", szPAN);
 	 LOGF_TRACE("FormatAccno%X%X%X%X%X%X%X%X", PAN[0],PAN[1],PAN[2],PAN[3],PAN[4],PAN[5],PAN[6],PAN[7]);
-	 if (ret=load_working_key(0, WKEY)) {
+	 if (ret=load_working_key(0, wKey)) {
 		 //vSystemError(__FILE_ID__, __LINE__);
 		 LOGF_TRACE("load_working_key (failed) =%d", ret);
 	 }
@@ -522,7 +594,7 @@ int vss_load_3DES_keys(unsigned char *mKey, unsigned char *wKey)
 
 	return ret;
 }
-int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock)
+int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amount)
 {
 
 	int ret;
@@ -531,9 +603,20 @@ int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock)
 	 memset(szPAN, 0x00, sizeof(szPAN));
 	 strcpy((char*)szPAN,(char*) pan);
 
+	 //Get Working key from Database
+	 std::string WorkingKeyAsc ;
+
+	 ConfigManager* configManager = ConfigManager::getInstance();
+	 configManager->get(config::CONFIG_ACQUIRER_WORKING_KEYE, WorkingKeyAsc);
+
+	unsigned char WorkingKeyHex[17];
+	memset(WorkingKeyHex,0,sizeof(WorkingKeyHex));
+
+	 ascii2bin(WorkingKeyHex,(unsigned char*)WorkingKeyAsc.c_str(),32);
+
      vss_reinstall_3DES_script();
-     vss_load_3DES_keys(MKEY,WKEY);
-     ret= get_enc_PIN(PAN,pinblock);
+     vss_load_3DES_keys(MKEY,WorkingKeyHex);
+     ret= get_enc_PIN(PAN,pinblock,amount);
       LOGF_TRACE("PinBlock=%X%X%X%X%X%X%X%X", pinblock[0],pinblock[1],pinblock[2],pinblock[3],pinblock[4],pinblock[5],pinblock[6],pinblock[7]);
       LOGF_TRACE("PAN=%s", pan);
 

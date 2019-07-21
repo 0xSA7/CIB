@@ -1,3 +1,4 @@
+#if 0
 //  AcquirerMessageData.h
 //  VrX
 //
@@ -141,6 +142,7 @@ struct ProcessingCode{
     std::string ProcCode;
 };
 
+
 static ProcessingCode PROC_CODE[] = {
     {common::PURCHASE,                 "00xx00"},
     {common::PRE_AUTH,                 "00xx00"},
@@ -153,8 +155,26 @@ static ProcessingCode PROC_CODE[] = {
     {common::REFUND,                   "2000xx"},
     {common::MERCHANT_DEPOSIT,         "2000xx"},
     {common::VOID,         			   "02xx00"},
+	{common::RKI,         			   "92xx00"},
+	{common::MANUAL_SETTLEMENT,        "92xx00"},
+	{common::AUTO_SETTLEMENT,          "92xx00"},
     {common::TRANSACTION_END,          "000000"}
 };
+
+//static ProcessingCode PROC_CODE[] = {
+//    {common::PURCHASE,                 "00xx00"},
+//    {common::PRE_AUTH,                 "00xx00"},
+//    {common::COMPLETION,               "00xx00"},
+//    {common::CANCELLATION,             "00xx00"},
+//    {common::CASH_OUT,                 "01xx00"},
+//    {common::TIP_ADJUST,               "02xx00"},
+//    {common::VOUCHER_ENTRY_PURCHASE,   "00xx00"},
+//    {common::VOUCHER_ENTRY_REFUND,     "2000xx"},
+//    {common::REFUND,                   "2000xx"},
+//    {common::MERCHANT_DEPOSIT,         "2000xx"},
+//    {common::VOID,         			   "02xx00"},
+//    {common::TRANSACTION_END,          "000000"}
+//};
 
 class AcquirerMessageDataConfigParams
 {
@@ -166,7 +186,7 @@ public:
 		emvEnabled = true;
 		ctlsEnabled = true;
 		aiic = "00000579944";
-		currencyCode = "36";
+		currencyCode = "818";
 		umtOffsetAction = 0;
 		umtOffsetInMinutes = 0;
 	}
@@ -407,6 +427,8 @@ private:
 
 	void SetField60Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
 	
+	//void SetField62Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
 	void SetField64Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
 
 	void SetField68Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
@@ -431,3 +453,4 @@ private:
     int DeserializeSchemeAdditionalTags(transaction::GenericDataContainer & txnData);
 };
 #endif /* defined(AcquirerMessageData_) */
+#endif

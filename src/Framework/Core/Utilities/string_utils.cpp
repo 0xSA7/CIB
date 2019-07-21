@@ -105,13 +105,17 @@ std::string formatDateTime(struct tm* dt, const std::string &format)
 unsigned long getTimeinSecs(std::string StrDateTime)
 {
 	struct tm DateTime;
-	char Y1,Y2,Y3,Y4,M1,M2,D1,D2,h1,h2,m1,m2;
+	char Y1,Y2,Y3,Y4,M1,M2,D1,D2,h1,h2,m1,m2,s1,s2;//--HSHM--190418-- add s1 and s2
 
 	Y1 = StrDateTime[0];  Y2 = StrDateTime[1]; Y3 = StrDateTime[2]; Y4 = StrDateTime[3];
 	M1 = StrDateTime[4];  M2 = StrDateTime[5];
 	D1 = StrDateTime[6];  D2 = StrDateTime[7];
 	h1 = StrDateTime[8];  h2 = StrDateTime[9];
 	m1 = StrDateTime[10]; m2 = StrDateTime[11];
+	if(StrDateTime.length()==14)
+	{
+	s1 = StrDateTime[12]; s2 = StrDateTime[13];//--HSHM--190418-- add s1 and s2
+	}
 
 	Y1-='0';Y2-='0';Y3-='0';Y4-='0';M1-='0';M2-='0';D1-='0';D2-='0';
 	h1-='0';h2-='0';m1-='0';m2-='0';
@@ -121,8 +125,12 @@ unsigned long getTimeinSecs(std::string StrDateTime)
 	DateTime.tm_mday = (D1*10+D2);
 	DateTime.tm_hour = (h1*10+h2);
 	DateTime.tm_min  = (m1*10+m2);
-	DateTime.tm_sec = 0;
-
+	if(StrDateTime.length()==14)
+	{
+		DateTime.tm_sec = (s1*10+s2); //--HSHM--190418-- add for seconds
+	}
+	else
+		DateTime.tm_sec = 0;
 	time_t newtime = mktime(&DateTime);
 	return newtime;
 }
@@ -432,6 +440,75 @@ std::string bytes_to_hex(const unsigned char* data, size_t len)
     return strm.str();
 }
 
+void hex2asc(unsigned char *outp, unsigned char *inp, int length)
+{
+    int i;
+
+	for(i=0;i<length;i++)
+	{
+		if((inp[i] >> 4) > 9)
+			outp[i*2] = (unsigned char) ((inp[i]>>4) + 'A' - 10);
+		else
+			outp[i*2] = (unsigned char) ((inp[i]>>4) + '0');
+
+		if((inp[i] & 0x0f) > 9)
+			outp[i*2+1] = (unsigned char) ((inp[i] & 0x0f) + 'A' - 10);
+		else
+			outp[i*2+1] = (unsigned char) ((inp[i] & 0x0f) + '0');
+	}
+	outp[i*2] = 0;
+
+	return;
+}//hex2ascii
+void ascii2bin(unsigned char *dest, unsigned char *src, int length)
+{	/* length = length of source */
+	int  i=0;
+	unsigned char digit_val;
+
+	if (length & 0x0001)
+	{	// length is odd, so do some adjustment to put a zero at the start
+		if ((src[0] - '0') > 9)
+		{
+			if ((src[0] - 'A') > 5)
+				digit_val = (src[0] - 'a' + 10);
+			else
+				digit_val = (src[0] - 'A' + 10);
+		}
+		else
+			digit_val = (src[0] - '0');
+
+		dest[0] = 0;
+		dest[0] |= (digit_val & 0x0F);
+		dest++;
+		src++;
+		length--;
+	}
+
+	while(i < length)
+	{
+		if ((src[i] - '0') > 9)
+		{
+			if ((src[0] - 'A') > 5)
+				digit_val = (src[i] - 'a' + 10);
+			else
+				digit_val = (src[i] - 'A' + 10);
+		}
+		else
+			digit_val = (src[i] - '0');
+
+		if (i & 0x0001)
+			dest[i/2] |= (digit_val & 0x0F);
+		else
+		{
+			dest[i/2] = 0;
+			dest[i/2] |= ((digit_val << 4) & 0xF0);
+		}
+
+		i++;
+	}
+
+	return;
+}//ascii2bin
 std::string hex_to_binary(std::string _strHex)
 {
 	uint64_t n64 = 0;

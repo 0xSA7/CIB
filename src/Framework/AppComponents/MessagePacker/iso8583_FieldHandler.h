@@ -74,7 +74,7 @@ static DL_ISO8583_FIELD_DEF _iso8583_2003_fields[] = {
 /*  52 */ {kDL_ISO8583_B  ,  8,kDL_ISO8583_FIXED  }, // Personal Id Number (PIN) Data
 /*  53 */ {kDL_ISO8583_B  , 48,kDL_ISO8583_LLVAR  }, // Security Related Control Information
 /*  54 */ {kDL_ISO8583_ANS,126,kDL_ISO8583_LLLVAR }, // Amounts, Additional
-/*  55 */ {kDL_ISO8583_B, 9999,kDL_ISO8583_LLLLVAR}, // IC Card System Related Data
+/*  55 */ {kDL_ISO8583_B  ,255,kDL_ISO8583_LLLVAR }, // IC Card System Related Data
 /*  56 */ {kDL_ISO8583_N  , 41,kDL_ISO8583_LLVAR  }, // Original Data Elements
 /*  57 */ {kDL_ISO8583_N  ,  3,kDL_ISO8583_FIXED  }, // Authorization Life Cycle Code
 /*  58 */ {kDL_ISO8583_N  , 11,kDL_ISO8583_LLVAR  }, // Authorizing Agent Inst Id Code

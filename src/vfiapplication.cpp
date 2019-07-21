@@ -8,7 +8,7 @@
 
 #include "vfiapplication.h"
 #include "Framework\AppComponents\AppComponents.h"
-#include "Framework\AppComponents\Acquirer\SPSAcquirer\SPSAcquirer.h"
+//#include "Framework\AppComponents\Acquirer\SPSAcquirer\SPSAcquirer.h"
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/Acquirer.h"
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
 #include "Framework\AppComponents\MessagePacker\DefaultMessagePackerFactory.h"
@@ -34,6 +34,7 @@
   #include <svc.h>
   #include <svcInfoAPI.h>
   #include "platforminfo_api.h"
+  #include <msr/msr.h>
 #endif
 
 
@@ -70,16 +71,17 @@ void Application::initAppComponents() {
 		appComponents->registerJournal(journal::VFIJournal::GetVFIJournalInstance());
 	}
 
-	if (appComponents->getAcquirer() == NULL)
-	{
-		// Acquirer
-		SPSAcquirerConfigParams params;
-		appComponents->registerAcquirer(SPSAcquirer::getInstance(new DefaultMessagePackerFactory(), params));
-	}
+//	if (appComponents->getAcquirer() == NULL)
+//	{
+//		// Acquirer
+//		SPSAcquirerConfigParams params;
+//		appComponents->registerAcquirer(SPSAcquirer::getInstance(new DefaultMessagePackerFactory(), params));
+//	}
 	if (appComponents->getCIBAcquirer() == NULL)
 		{
 			// Acquirer
 			AcquirerConfigParams params;
+			params.FetchAcquirerConfigParams();//--HSHM--190418--
 			appComponents->registerCIBAcquirer(Acquirer::getInstance(new DefaultMessagePackerFactory(), params));
 		}
 	
@@ -97,6 +99,10 @@ void Application::initADK()
 
 	DBGF_TRACE("Application: initEMVCTLS...");
 	initEMVCTLS();
+
+//	DBGF_TRACE("MSR_SetOptions: MSR_UX_ENHANCEMENTS");
+//	unsigned char msr_options[] = { MSR_UX_ENHANCEMENTS };
+//	MSR_SetOptions(msr_options, sizeof(msr_options));
 }
 
 bool Application::initComDaemon(int retries)

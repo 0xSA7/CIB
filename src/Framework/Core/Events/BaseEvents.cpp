@@ -30,14 +30,14 @@ BaseEvents* BaseEvents::getInstance()
 BaseEvents::BaseEvents():
         kRefAppId(1),
         kEventCapacity(10),
-        kEventsCount(3),
+        kEventsCount(4),
         kEventUserIndex(0), kEventUser(1000),
         kEventUSBIndex(1), kEventUSB(1001),
         kEventCardIndex(2), kEventCard(1002),
         kEventTMSIndex(3), kEventTMS(1003),
         kEventCardRemovalIndex(4), kEventCardRemoval(1004),
         kEventKeyboardIndex(5), kEventKeyboard(OS_EVT_KBD),
-        kEventTimerIndex(6), kEventTimer(OS_EVT_TIMER),
+        kEventTimerIndex(3), kEventTimer(OS_EVT_TIMER),
         kEventCtlsIndex(7), kEventCtls(1005),
         kEventNetworkUpIndex(8), kEventNetworkUp(1006)
 {
@@ -79,7 +79,7 @@ void BaseEvents::createEventTypes()
 //    initEvent(&mpEvents[kEventTMSIndex], evt_make_uid(kRefAppId, kEventTMS), 0);
 //    initEvent(&mpEvents[kEventCardRemovalIndex],evt_make_uid(kRefAppId, kEventCardRemoval), 0);
 //    initEvent(&mpEvents[kEventKeyboardIndex], evt_make_uid_os(kRefAppId, kEventKeyboard), 0);
-//    initEvent(&mpEvents[kEventTimerIndex], evt_make_uid_os(kRefAppId, kEventTimer), EVT_ANY_HANDLE);
+    initEvent(&mpEvents[kEventTimerIndex], evt_make_uid_os(kRefAppId, kEventTimer), EVT_ANY_HANDLE);
 //    initEvent(&mpEvents[kEventCtlsIndex], evt_make_uid(kRefAppId, kEventCtls), 0);
 //    initEvent(&mpEvents[kEventNetworkUpIndex], evt_make_uid(kRefAppId, kEventNetworkUp), 0);
 
@@ -203,13 +203,13 @@ int BaseEvents::waitForEvents(int timeout, events::EventData& eventData)
             mpEvents[kEventUSBIndex].raised_flag = 0;
         }
 
-//        if (mpEvents[kEventTimerIndex].raised_flag)
-//        {
-//            DBGF_TRACE("BaseEvents::waitForEvents - EVENT_TIMER signaled. handle %d", mpEvents[kEventTimerIndex].raised_handle);
-//            eventData.eventMask |= EVENT_TIMER;
-//            eventData.raisedHandle = mpEvents[kEventTimerIndex].raised_handle;
-//            mpEvents[kEventTimerIndex].raised_flag = 0;
-//        }
+        if (mpEvents[kEventTimerIndex].raised_flag)
+        {
+            DBGF_TRACE("BaseEvents::waitForEvents - EVENT_TIMER signaled. handle %d", mpEvents[kEventTimerIndex].raised_handle);
+            eventData.eventMask |= EVENT_TIMER;
+            eventData.raisedHandle = mpEvents[kEventTimerIndex].raised_handle;
+            mpEvents[kEventTimerIndex].raised_flag = 0;
+        }
 
         if (mpEvents[kEventCardIndex].raised_flag)
         {

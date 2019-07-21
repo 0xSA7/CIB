@@ -45,5 +45,5 @@
 #define    CONFIG_MERCHANT_TABLE_UPDATE_ERROR    0x00020024
 #define    RKI_REQUIRED_ERROR                    0x00020025
 #define    KI_MISSING_ERROR                      0x00020026
-
+#define    SETTELMENT_ERROR						 0x00020027
 #endif

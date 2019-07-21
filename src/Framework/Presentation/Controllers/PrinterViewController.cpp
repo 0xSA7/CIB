@@ -82,6 +82,21 @@ void PrinterViewController::Reset()
 	m_bDisplayProgress = false;
 }
 
+void PrinterViewController::PrintReceiptToPNG()
+{
+	if(_view == NULL)
+		{
+			if(!ConstructReport())
+			{
+				LOGF_ERROR("ConstructReport failed");
+				return;
+			}
+		}
+
+	_view->PrintToPNG();
+
+	Reset();
+}
 void PrinterViewController::execute()
 {
     uint64_t printBeginTime_t = utility::SystemUtils::GetUTCInMillisecs();

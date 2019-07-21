@@ -89,6 +89,7 @@
 #define FIELD_56_TAG  	0xD38
 #define FIELD_60_TAG	0xD3C
 #define FIELD_62_TAG	0xD3E
+#define FIELD_63_TAG	0xD3F
 #define FIELD_64_TAG	0xD40
 #define FIELD_68_TAG	0xD44
 #define FIELD_70_TAG	0xD46
@@ -155,6 +156,10 @@ static ProcessingCode PROC_CODE[] = {
     {common::REFUND,                   "2000xx"},
     {common::MERCHANT_DEPOSIT,         "2000xx"},
     {common::VOID,         			   "02xx00"},
+	{common::RKI,         			   "92xx00"},
+	{common::MANUAL_SETTLEMENT,        "92xx00"},
+	{common::AUTO_SETTLEMENT,          "92xx00"},
+	{common::SETTELMENT_TRAILER,       "96xx00"},
     {common::TRANSACTION_END,          "000000"}
 };
 
@@ -189,6 +194,8 @@ public:
 	    return *this;
 	}
 
+
+	int FetchAcquirerMessageDataConfigParams();
 public:
 	std::string businessDayTerminal;	// CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL = "0000"
 	std::string nii;					// CONFIG_ACQUIRER_NII = "524" - "Network International Identifier"
@@ -243,6 +250,7 @@ public:
 
 	int GetHostTotals();
 
+	void FetchAcquirerMessageDataConfigParams();//--HSHM--190418--
 private:
 	//
 	common::TransactionType m_Type;
@@ -280,6 +288,8 @@ private:
 	void GetField11Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
 
 	void GetField12Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
+	void GetField13Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
 
 	void GetField14Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
 
@@ -327,8 +337,13 @@ private:
 
 	void GetField56Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
 
-	int GetField60Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+	int  GetField60Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+	void Get500Field60Value(std::string& fieldValue, DL_UINT16& fieldLength);
 	
+	void GetField62Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+	void GetField63Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+	void Get0500Field63Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
+
 	int Get191Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
 
 	int Get192Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
@@ -337,9 +352,6 @@ private:
 
 	int Get001or101Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
 
-
-
-	void GetField62Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
 	void GetField64Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
 
 	void GetField70Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength);
@@ -416,6 +428,8 @@ private:
 
 	void SetField60Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
 	
+	void SetField62Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
+
 	void SetField64Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );
 
 	void SetField68Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength );

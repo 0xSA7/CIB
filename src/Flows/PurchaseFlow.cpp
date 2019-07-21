@@ -20,13 +20,17 @@
 #include "Framework\Core\Utilities\bcd_utils.h"//--HSHM--071117--
 
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
-#include "Framework\Presentation\Controllers\signViewController.h"
-#include "Framework\Presentation\Controllers\receiptViewController.h"
+#include "Framework/Core/Communication/FTP_Com_Util.h"
 
+#include "Framework\Core\Utilities\string_utils.h"//--HSHM--190418--
 namespace RefPayApp {
 
-PurchaseFlow::PurchaseFlow() : BaseFlow(), allowedCashback(true), allowedTips(false) {
+PurchaseFlow::PurchaseFlow() : BaseFlow(), allowedCashback(false), allowedTips(false) {
 	// TODO Auto-generated constructor stub
+	m_ptr_purchase=NULL;
+	mTransaction_result=false;//--HSHM--200518--
+	mCardResult=false;//--HSHM--200518--
+	mVendingResult=false;//--HSHM--200518--
     params.type = common::PURCHASE;
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE);//--HSHM--071117--use container
 
@@ -37,6 +41,11 @@ PurchaseFlow::PurchaseFlow() : BaseFlow(), allowedCashback(true), allowedTips(fa
 
 PurchaseFlow::~PurchaseFlow() {
 	// TODO Auto-generated destructor stub
+	if(m_ptr_purchase)
+	{
+		delete m_ptr_purchase;
+		m_ptr_purchase=NULL;
+	}
 }
 
 FlowReturn PurchaseFlow::execute() {
@@ -77,21 +86,9 @@ FlowReturn PurchaseFlow::execute() {
     //TODO based on the pan check the service availability
 
 	DBGF_TRACE("continue card Processing");
-	//Do any additional amount entry scenarios
 
-	// Get the cash-back amount if allowed
-		if (allowedCashback) {
-			if(!processCashbackAmount())
-				return FLOW_RET_CANCEL;
-		}
-
-		// Get the tips amount if allowed
-		if (allowedTips) {
-			if(!processTipAmount())
-				return FLOW_RET_CANCEL;
-		}
 	//	std::string totalAmt = params.totalAmount.GetValue();
-		DBGF_TRACE("Total Amount %s", params.totalAmount.GetValue().c_str());
+	DBGF_TRACE("Total Amount %s", params.totalAmount.GetValue().c_str());
 
      // continue transaction
 	presentCardVC.updateParams(params);
@@ -109,60 +106,80 @@ FlowReturn PurchaseFlow::execute() {
 
 	DBGF_TRACE("Initiating purchase");
 
-	vfiafc::Purchase purchase(params,&m_FlowContainer);//--HSHM--071117--
+	m_ptr_purchase=new vfiafc::Purchase(params,&m_FlowContainer);////--HSHM--200518-- vfiafc::Purchase purchase(params,&m_FlowContainer);//--HSHM--071117--
 	int extendedError = 0;
-	bool result = purchase.execute(extendedError);
+	bool result = m_ptr_purchase->execute(extendedError);//purchase.execute(extendedError);
+	mTransaction_result=result;//--HSHM--200518--
 
 	//
-	presentCardVC.completeCardProcessing();
+	int cardresult = presentCardVC.completeCardProcessing();
+	mCardResult=(cardresult==CARD_SUCCESS);//--HSHM--200518--
+//	purchase.PrintMerchantCopy();//--HSHM-- to be removed
 	//
-	if (!result)
+	if (cardresult != CARD_SUCCESS)//should be considered failed if card decision failed or the flow result is failure
 	{
-
 		DBGF_TRACE("Purchase failed, error = %d", extendedError);
 
-		if(extendedError == -1) { //a network communication error
-
-			if(!confirmContinueOffline())
-				return FLOW_RET_CANCEL;
-
-			if(processOffline(purchase))
-				flowResult = FLOW_RET_OK;
-			else
-				flowResult = FLOW_RET_FAIL;
-		}
-		else
-		{
-			flowResult = FLOW_RET_FAIL;
-		}
-	}
-
-	else
-	{
-		flowResult = FLOW_RET_OK;
-	}
-
-
-	if(flowResult == FLOW_RET_OK) {
-		DBGF_TRACE("before Approved");
-		showSuccessMessage("Approved");
-		DBGF_TRACE("before SIGN");
-		vfiapp::signViewController vc;
-		vc.execute();
-		DBGF_TRACE("before receipt");
-		//purchase.PrintMerchantCopy();
-		vfiapp::receiptViewController rv(params,&m_FlowContainer);
-		rv.execute();
-		flowResult = FLOW_RET_OK;
-	}
-	else
-	{
 		showError("Failed");
+		flowResult = FLOW_RET_FAIL;
 	}
 
+	else
+	{
+		showSuccessMessage("Approved");
+		flowResult = FLOW_RET_OK;
+	}
+
+
+//for test
+//	mVendingResult = true;
+//	platform::PlatformDependencyOwner::getStub().sleep(3000);
+//	doCommit();
+	//
 	return flowResult;
 }
 
+void PurchaseFlow::doCommit()//--HSHM--200518--
+{
+	if(NULL==m_ptr_purchase)
+		return;
+	m_ptr_purchase->Commit(mTransaction_result,mCardResult,mVendingResult);//--HSHM--190418-- update transaction record and send reversal if needed
+	if(mTransaction_result&&mCardResult&&mVendingResult)//--HSHM--190418--
+	{
+
+		LOGF_TRACE("check if update Batch open time needed");
+		   std:string batchOpenTime;
+		   std::string currTime;
+			mConfigProvider->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
+
+			long long ll_batchOpenTime=0L;
+
+			if(  batchOpenTime.empty()||
+				 (false==utility::strtoll(batchOpenTime.c_str(),ll_batchOpenTime,10)) ||
+				 (ll_batchOpenTime==0L))
+			{
+				LOGF_TRACE("need to update Batch open time: %s",batchOpenTime.c_str());
+
+				//utility::getCurrentDateTime(utility::YYYYMMDD,batchOpenTime);
+
+				utility::getCurrentDateTime(utility::YYYYMMDD,batchOpenTime);
+				utility::getCurrentDateTime(utility::HHMMSS, currTime);
+				batchOpenTime=batchOpenTime+currTime;
+				if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime))
+				{
+					LOGF_TRACE("Failed to set  Batch open time: %s",batchOpenTime.c_str());
+				}
+			}
+			else
+			{
+				LOGF_TRACE("no need to update Batch open time: %s",batchOpenTime.c_str());
+
+			}
+
+	}
+	int WrkeyResult = m_ptr_purchase->CheckWorkingKey();//--HSHM--200518-- purchase.CheckWorkingKey();
+
+}
 bool PurchaseFlow::processOffline(vfiafc::Purchase &txn) {
 	
 	std::string strAuthCode;

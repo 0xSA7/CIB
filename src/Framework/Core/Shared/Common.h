@@ -138,6 +138,7 @@ namespace common
 		CLEAR_BATCH,
 		TERMINAL_SETUP,
 		COMMS_SETTINGS,
+		SETTELMENT_TRAILER,
 		// Should be at last
 		TRANSACTION_END
 	};

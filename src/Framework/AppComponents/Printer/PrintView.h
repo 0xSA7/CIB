@@ -33,6 +33,7 @@ public:
 
 
 	void show();
+	void PrintToPNG();
 	void wait();
 	virtual int getLastError(std::string& errMsg);
 	void setAsyncMode(bool set) { m_bAsync = set; }

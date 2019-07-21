@@ -155,7 +155,7 @@ public:
         m_PinParams->PinHtmlName.append((char*)"EnterOffPin.html");
         m_PinParams->HostId = 1;
         m_PinParams->EHPFlags = 0;
-        m_PinParams->CurrencySymbol = "$";
+        m_PinParams->CurrencySymbol = "LE";
         m_PinParams->MinPINLength = 4;
         m_PinParams->MaxPINLength = 6;
         m_PinParams->PinEntryTimeout = 60;

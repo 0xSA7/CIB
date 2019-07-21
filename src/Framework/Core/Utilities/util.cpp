@@ -81,6 +81,47 @@ bool ValidateTime(std::string HHMMSS)
     return true;
 }
 
+long long GetTimeinSeconds(std::string time)
+{
+    std::string data;
+    long long timeInSeconds = 0L;
+    short hour, minute, seconds;
+
+	data = time.substr(0, 2); // HH
+	hour = atoi(data.c_str());
+
+	timeInSeconds +=  (hour * 60) * 60;
+
+	data = time.substr(2, 2); // MM
+	minute = atoi(data.c_str());
+
+	timeInSeconds +=  minute * 60;
+
+	data = time.substr(4, 2); // SS
+	seconds = atoi(data.c_str());
+
+	timeInSeconds +=  seconds;
+
+	return timeInSeconds;
+}
+
+long long GettimerDiffinSec(std::string sttime,std::string endtime)
+{
+    if(!ValidateTime(sttime) || !ValidateTime(endtime))
+    	return -1;
+
+    long long stTimeinSeconds = GetTimeinSeconds(sttime);
+    long long endTimeinSeconds = GetTimeinSeconds(endtime);
+
+    if(endTimeinSeconds > stTimeinSeconds)
+    	return (endTimeinSeconds - stTimeinSeconds);
+    else
+    {
+    	long long currDayDifinSec = GetTimeinSeconds("235959");
+
+    	return (currDayDifinSec - endTimeinSeconds + stTimeinSeconds);
+    }
+}
 
 
 bool isFileExists(const char* filename)

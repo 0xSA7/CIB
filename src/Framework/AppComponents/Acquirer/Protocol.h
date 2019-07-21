@@ -66,6 +66,7 @@ public:
 
 
 private:
+    std::string prvConnectionProfil;
     static Protocol* ptrProtocolInstance;
     struct com_ConnectHandle* Handle ;
     int SocketID;

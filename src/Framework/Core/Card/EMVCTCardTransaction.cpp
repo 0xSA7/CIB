@@ -45,6 +45,15 @@
 #include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
 #include "PIN_Encryption.h"
 #include "html/gui.h"
+#include "Framework/Presentation/Controllers/ButtonsVC.h"
+
+
+#ifndef FALSE
+#define FALSE 0
+#endif
+
+
+
 namespace card
 {
 //--HSHM--100917-- added for ADK-GUI pin entry
@@ -107,7 +116,8 @@ int inGUIPINInputAction(const char *szTitle, char *szAux, char *szResult, int in
 
 
 			  LOGF_TRACE("----------inGUIPINInputAction: %s","UI_ERR_PERMISSION");
-		    usleep(10000);
+		   // usleep(10000);
+			 platform::PlatformDependencyOwner::getStub().sleep(10000);
 		}
 
 		  LOGF_TRACE("----------inGUIPINInputAction: %s","EnterOffPin:displayed");
@@ -167,7 +177,8 @@ int inGUIONLINEPINInputAction(const char *szTitle, char *szAux, char *szResult, 
 
 
 			  LOGF_TRACE("----------inGUIONLINEPINInputAction: %s","UI_ERR_PERMISSION");
-		    usleep(10000);
+		   // usleep(10000);
+			  platform::PlatformDependencyOwner::getStub().sleep(10000);
 		}
 
 		  LOGF_TRACE("----------inGUIONLINEPINInputAction: %s","EnterOffPin:displayed");
@@ -228,7 +239,7 @@ int inGUIInputAction(int inOption, const char *szTitle, char *szAux, char *szRes
 		vfigui::uiSetPropertyString(vfigui::UI_PROP_THOUSANDS_SEPARATOR,",");
 		value[0]="0";
 		do{ //This input for Amount uses 'nocaret' just to show how to remove the cursor from the input type.
-			inResult = vfigui::uiInput("input",value, "<p align='center' style='background-color:blue;color:white'>" + string(szTitle) + "</p><p align='center' style='background-color:white;color:black'><br/><br/><center><input type='number' nocaret precision='2' prefix='$'></center></p>");
+			inResult = vfigui::uiInput("input",value, "<p align='center' style='background-color:blue;color:white'>" + string(szTitle) + "</p><p align='center' style='background-color:white;color:black'><br/><br/><center><input type='number' nocaret precision='2' prefix='LE'></center></p>");
 		}while(atol(value[0].c_str())==0);
 		if (inResult==0){
 			memset(szResult,0,inLength);
@@ -288,7 +299,8 @@ int inGUIInputAction(int inOption, const char *szTitle, char *szAux, char *szRes
 		vfigui::uiGetPropertyInt(vfigui::UI_PROP_TIMEOUT, &prev_timeout);
 		vfigui::uiSetPropertyInt(vfigui::UI_PROP_TIMEOUT, GENERALTIMEOUT * 1000);
 		while ((inResult = vfigui::uiInvokeURL(values, "helper_message_ok_cancel.html")) == vfigui::UI_ERR_PERMISSION){
-			usleep(10000);
+			//usleep(10000);
+			platform::PlatformDependencyOwner::getStub().sleep(10000);
 		}
 		vfigui::uiSetPropertyInt(vfigui::UI_PROP_TIMEOUT, prev_timeout);
 		return inResult;
@@ -325,7 +337,8 @@ void vdEndTransaction(const char *szStatusMessage, unsigned char ucReader, int i
 	}
 	else{
 		inGUIInputAction(DISPLAYMESSAGE, szStatusMessage, (char*)NULL, NULL, 0);
-		sleep(DISPLAYTIME);
+		//sleep(DISPLAYTIME);
+		platform::PlatformDependencyOwner::getStub().sleep(DISPLAYMESSAGE);
 	}
 }
 
@@ -337,6 +350,9 @@ unsigned char UIEnterPin(guiPinParam *pinParam)
   map<string,string>::iterator i;
   char pchPINResult[9];
 
+  char amount[20];
+  memset(amount,0,sizeof(amount));
+  strcpy(amount,pinParam->amount);
 
   guiCb = pinParam->callback;
   // set properties
@@ -363,7 +379,8 @@ unsigned char UIEnterPin(guiPinParam *pinParam)
  	  LOGF_TRACE("----------CAPK index: (%#.2x)",Buffer);
    }
   memset(pchPINResult, 0, sizeof(pchPINResult));
-  inResult=inGUIPINInputAction(ENTER_PIN_MESSAGE, pinParam->amount, NULL, 0);
+
+  inResult=inGUIPINInputAction(ENTER_PIN_MESSAGE, amount, NULL, 0);
   LOGF_TRACE("----------inGUIInputAction: %d",inResult);
   return inResult;
 }
@@ -436,7 +453,7 @@ void EMVCTCardTransaction::demoPinParams()
 //    cMgr->get(config::CONFIG_TERMINAL_MIN_PIN_SIZE, pinParams.MinPINLength);
 //    cMgr->get(config::CONFIG_TERMINAL_MAX_PIN_SIZE, pinParams.MaxPINLength);
 //    cMgr->get(config::CONFIG_TERMINAL_PIN_ENTRY_TIMEOUT, pinParams.PinEntryTimeout);
-    pinParams.CurrencySymbol = "$";
+    pinParams.CurrencySymbol = "LE";
     pinParams.MinPINLength = 4;
     pinParams.MaxPINLength = 6;
     pinParams.PinEntryTimeout = 60;
@@ -866,10 +883,11 @@ int EMVCTCardTransaction::ContinueCardTransaction()
         {
             DBGF_TRACE("==> REENTRANCE EMV_ADK_TC");
             m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
-            txnInfo |= (TXN_INFO_CARD_APPROVED_Y1 | TXN_INFO_COMPLETED_OFFLINE | TXN_INFO_ADVICE);
+           // txnInfo |= (TXN_INFO_CARD_APPROVED_Y1 | TXN_INFO_COMPLETED_OFFLINE | TXN_INFO_ADVICE);
             m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
-            m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
-            cardResult = CARD_SUCCESS;
+           // m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
+            m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+            cardResult = CARD_DECLINED;//CARD_SUCCESS;
             m_EmvStatus = info;
             break;
         }
@@ -931,6 +949,29 @@ int EMVCTCardTransaction::ContinueCardTransaction()
             }
             else
             {
+            		std::string strTVR;
+            		transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+            		std::string strPrintVal;
+
+            		std::string strTSI;
+
+					tagStat = m_CardContainer->GetDataString(TAG_CARD_9B_TSI, strTSI);
+					if(tagStat == transaction::TAG_FOUND)
+					{
+						DBGF_TRACE("Printing TSI ");
+						strPrintVal = utility::bytes_to_hex((const unsigned char *)strTSI.c_str(), strTSI.length());
+						utility::util::printHexLog((unsigned char*)strPrintVal.c_str(),strPrintVal.length());
+
+					}
+
+            		tagStat = m_CardContainer->GetDataString(TAG_CARD_95_TVR, strTVR);
+            		if(tagStat == transaction::TAG_FOUND)
+            		{
+            			DBGF_TRACE("Printing TVR ");
+            			strPrintVal = utility::bytes_to_hex((const unsigned char *)strTVR.c_str(), strTVR.length());
+            			utility::util::printHexLog((unsigned char*)strPrintVal.c_str(),strPrintVal.length());
+            		}
+
                 txnInfo |= (TXN_INFO_CARD_DECLINED_Z1 | TXN_INFO_COMPLETED_OFFLINE);
                 m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
 
@@ -1060,8 +1101,19 @@ int EMVCTCardTransaction::CompleteCardTransaction()
         DBGF_TRACE("Txn Approved");
         m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
         txnInfo |= TXN_INFO_CARD_APPROVED_Y3;
+
+        //Eid --> checking if host declined txn
+        if(txnInfo & TXN_INFO_HOST_DECLINED)
+        {
+            m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+        }
+        else
+        {
+        	 m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
+
+        }
+
         m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
-        m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
         cardResult = CARD_SUCCESS;
         break;
 
@@ -1079,7 +1131,7 @@ int EMVCTCardTransaction::CompleteCardTransaction()
         txnInfo |= TXN_INFO_CARD_DECLINED_Z3;
         m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
-        cardResult = CARD_SUCCESS;
+        cardResult = CARD_DECLINED;
         break;
 
     case EMV_ADK_ABORT:
@@ -1102,6 +1154,7 @@ int EMVCTCardTransaction::CompleteCardTransaction()
         vdEndTransaction("Transaction done", 0, true);
         ERROR_RETURN(CARD_INTERNAL_ERROR);
     }
+
 
     UpdateEmvData(m_xTrxRec.xEMVTransRes, Second_Gen_AC);
 	vdEndTransaction("Transaction done", 0, FALSE);
@@ -1176,22 +1229,22 @@ int EMVCTCardTransaction::SelectApplication()
 {
     int i = 0;
     EMV_ADK_INFO info;
-//    generic::ButtonsVC applSelectVC;
+    generic::ButtonsVC applSelectVC;
 
     std::string txnName = "";
     m_CardContainer->GetDataString(TAG_TXN_TRN_NAME, txnName);
 
-//    applSelectVC.setHeader(tr(UI_STR_SELECT_APPLICATION));
-//    applSelectVC.setTitle(txnName);
-//    applSelectVC.setStyle(generic::PAGINATED_LIST_STYLE);
-//    applSelectVC.setMessage(tr(UI_STR_SELECT_APP_TO_USE));
+    applSelectVC.setHeader(tr(UI_STR_SELECT_APPLICATION));
+    applSelectVC.setTitle(txnName);
+    //applSelectVC.setStyle(generic::PAGINATED_LIST_STYLE);
+    applSelectVC.setMessage(tr(UI_STR_SELECT_APP_TO_USE));
 
     aidCandidateList.clear();
     for (i = 0; m_xSelectRes.T_BF04_Candidates[i].candidate.aidlen > 0; i++)
     {
         std::string applName((const char *)m_xSelectRes.T_BF04_Candidates[i].name);
         DBGF_TRACE( (char*)m_xSelectRes.T_BF04_Candidates[i].name);
-//        applSelectVC.addButton(generic::Button(applName, (i+1)));
+        applSelectVC.addButton(generic::Button(applName, (i+1)));
         DBGF_TRACE("Available appl: %s", applName.c_str());
         aidCandidateList.push_back( std::string((const char *)m_xSelectRes.T_BF04_Candidates[i].candidate.AID, m_xSelectRes.T_BF04_Candidates[i].candidate.aidlen));
     }
@@ -1202,26 +1255,26 @@ int EMVCTCardTransaction::SelectApplication()
         ERROR_RETURN(CARD_CHIP_NO_APPLICATION);
     }
 
-//    applSelectVC.execute();
-//
-//    // Process returns
-//    if (applSelectVC.getReturnType() != VC_EVT_RET_VALUE)
-//    {
-//        DBGF_TRACE("Appl Selection failed %d", applSelectVC.getReturnType());
-//        if(applSelectVC.getReturnType() == VC_EVT_RET_BACK_BUTTON)
-//        {
-//            return CARD_BACKSPC_PRESSED;
-//        }
-//        else
-//        {
-//            ERROR_RETURN(CARD_USER_ABORT);
-//        }
-//    }
+    applSelectVC.execute();
 
-//    generic::Button item = applSelectVC.getSelectedButton();
-    DBGF_TRACE("EMVCTCardTransaction::selectCard selected application is %d", /*item.Retcode*/ 0);
+    // Process returns
+    if (applSelectVC.getReturnType() != VC_EVT_RET_VALUE)
+    {
+        DBGF_TRACE("Appl Selection failed %d", applSelectVC.getReturnType());
+        if(applSelectVC.getReturnType() == VC_EVT_RET_BACK_BUTTON)
+        {
+            return CARD_BACKSPC_PRESSED;
+        }
+        else
+        {
+            ERROR_RETURN(CARD_USER_ABORT);
+        }
+    }
 
-    m_xEMVStartData.InitTXN_Buildlist = REUSE_EXISTING_LIST_SEL_0 + 0 /*item.Retcode - 1*/;
+    generic::Button item = applSelectVC.getSelectedButton();
+    DBGF_TRACE("EMVCTCardTransaction::selectCard selected application is %d", item.Retcode );
+
+    m_xEMVStartData.InitTXN_Buildlist = REUSE_EXISTING_LIST_SEL_0 + item.Retcode - 1;
     m_xEMVStartData.Info_Included_Data[0] |= INPUT_SEL_BUILDLIST;  //raise the flag
 
     return CARD_SUCCESS;
@@ -2200,8 +2253,12 @@ int EMVCTCardTransaction::GetOfflinePin()
 	pinParam.ulBypassKey = BypassKey;
 	pinParam.lTimeoutMs = GENERALTIMEOUT * 1000;
 	pinParam.callback = PINinputCallback;
-	pinParam.currency = "$";
-	pinParam.amount = "$110.1";
+	pinParam.currency = "LE";
+
+	common::Amount totalAmt;
+	m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, totalAmt);
+	pinParam.amount = (char *)totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str();
+
     unsigned char ucResult = UIEnterPin(&pinParam);
        LOGF_TRACE("----------UIEnterPin returned: %d ===", ucResult);
     EMV_ADK_INFO info;
@@ -2402,11 +2459,15 @@ int EMVCTCardTransaction::GetOnlinePin()
 //        ERROR_RETURN(CARD_PIN_ENTRY_CANCEL);
 //    }
 
+	common::Amount totalAmt;
+	m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, totalAmt);
+
+
     memset(m_PinResult, 0x00, sizeof(m_PinResult));
     string strPinBlock;
     string strPAN;//="5413330089010442";
     m_CardContainer->GetDataString(TAG_CARD_PAN, strPAN);
-    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock);
+    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock,(char *)totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str());
 
     if(/*info*/ucResult == EMV_CT_PIN_INPUT_BYPASS)
        {
@@ -2451,6 +2512,7 @@ int EMVCTCardTransaction::GetOnlinePin()
 	m_xEMVTransType.TxnSteps[2] |= MS_CUST_CVM_OK ;
 	m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
 	m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
+
 	m_CardContainer->SetDataString(TAG_CARD_ONLINE_PIN_BLOCK, strPinBlock);//--HSHM--071117--
 	DBGF_TRACE("online PIN success");
     return CARD_SUCCESS;

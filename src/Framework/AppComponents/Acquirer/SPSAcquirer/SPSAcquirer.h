@@ -1,3 +1,4 @@
+#if 0
 //  Acquirer.h
 //  VrX
 //
@@ -273,7 +274,7 @@ class SPSAcquirer: public IAcquirer
     void SetRKIRequired();
     int GetRKIState();
     static int InitializeSecModule();
-
+    int  GetWorkingKeyState() {}
   private:
 
     void (*LogonFlowCallBack)(transaction::GenericDataContainer* TxnDataContainer);
@@ -404,7 +405,10 @@ class SPSAcquirer: public IAcquirer
     void SetAllMerchantLogonState(transaction::GenericDataContainer& /*[out]*/TxnDataContainer);
 
 	int SetConnectionString(std::string &strConnectionString) { m_configParams.strConnectionString = strConnectionString; return 0; }
+	int ReverseLastTxn() {return 0;}
+
 
 };
 
 #endif /* _ACQUIRER_H_ */
+#endif

@@ -21,7 +21,7 @@
               </key>
               <key>
                 <node_name>address</node_name>
-                <value>192.168.160.010</value>
+                <value>192.168.160.150</value>
               </key>
               <key>
                 <node_name>port</node_name>
@@ -93,11 +93,11 @@
               </key>
               <key>
                 <node_name>address</node_name>
-                <value>192.168.110.69</value>
+                <value>10.254.16.44</value>
               </key>
               <key>
                 <node_name>port</node_name>
-                <value>5457</value>
+                <value>6946</value>
               </key>
               <key>
                 <node_name>timeout</node_name>
@@ -249,7 +249,7 @@
             </key>
             <key>
               <node_name>device_name</node_name>
-              <value>eth0</value>
+              <value>usb0</value>
             </key>
             <key>
               <node_name>startup_mode</node_name>
@@ -265,15 +265,15 @@
             </key>
             <key>
               <node_name>ip_address</node_name>
-              <value>192.168.160.125</value>
+              <value>192.168.160.130</value>
             </key>
             <key>
               <node_name>gateway</node_name>
-              <value>192.168.160.001</value>
+              <value>192.168.160.254</value>
             </key>
             <key>
               <node_name>netmask</node_name>
-              <value>255.255.255.000</value>
+              <value>255.255.255.0</value>
             </key>
             <key>
               <node_name>dns_1</node_name>
@@ -320,7 +320,7 @@
             </key>
             <key>
               <node_name>apn</node_name>
-              <value>TNSICOMAU</value>
+              <value>cib-pos.vodafone.net</value>
             </key>
             <key>
               <node_name>authentication</node_name>
@@ -328,11 +328,11 @@
             </key>
             <key>
               <node_name>username</node_name>
-              <value></value>
+              <value>pos</value>
             </key>
             <key>
               <node_name>password</node_name>
-              <value></value>
+              <value>pos</value>
             </key>
           </key>
           <key>

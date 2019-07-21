@@ -13,6 +13,7 @@
 #include <log/liblog.h>
 #include <html/gui.h>
 #include <tec/tec.h>
+#include <msr/msr.h>
 
 #include <time.h>
 #include <iomanip>
@@ -40,7 +41,12 @@
 #include "StatusVC.h"
 
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
+
+
+
 using namespace presentCardVC;
+using namespace generic;
 
 //PresentCardViewController::PresentCardViewController(transaction::GenericDataContainer * dataContainer) :
 //        BViewController(view_controller::vcIDPresentCard)
@@ -74,7 +80,7 @@ PresentCardViewController::PresentCardViewController(vfiafc::TransactionParams &
     m_Card = NULL;
 	m_cancelled = false;
 
-    m_FallbackOptions = 0;
+    m_FallbackOptions = 1;
     m_EnabledTechnologies = 0;
     m_TimeOut = 0;
     m_ValidationOptions = 0;
@@ -99,7 +105,7 @@ PresentCardViewController::PresentCardViewController(vfiafc::TransactionParams &
     m_Card = NULL;
 	m_cancelled = false;
 
-    m_FallbackOptions = 0;
+    m_FallbackOptions = 1;
     m_EnabledTechnologies = 0;
     m_TimeOut = 0;
     m_ValidationOptions = 0;
@@ -146,20 +152,20 @@ void PresentCardViewController::init()
 //    m_EnabledTechnologies = option;
 //    m_MonitorTechnologies = m_EnabledTechnologies;
 
-    m_MonitorTechnologies = card::ICard::MSR | card::ICard::CONTACT ;//| card::ICard::CTLS;
+    m_MonitorTechnologies =   card::ICard::MSR |card::ICard::CONTACT ;//| card::ICard::CTLS; //
 
     setTechnologies(m_MonitorTechnologies);
     // make default timeout as 100
     option = 100;
 //    m_DataContainer->GetDataInt(TAG_CARD_TIME_OUT, option);
 
-    m_TimeOut = option;
+    m_TimeOut = 120;
 
 //    m_DataContainer->GetDataInt(TAG_CARD_ALLOWED_FB_MODE, option);
-    m_FallbackOptions = option;
+ //   m_FallbackOptions = option;  //EID
 
 //    m_DataContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION, option);
-    m_ValidationOptions = (unsigned int)option;
+ //   m_ValidationOptions = (unsigned int)option;  //EID
     //config::ApplicationConfiguration::ledState = 0;
 
     // Set Currency Code
@@ -335,6 +341,8 @@ int PresentCardViewController::handleCardEvent()
             DBGF_TRACE("MSR:Card is swiped");
             clearCard();
             ret = processMSR();
+
+            //PresentCardMonitor::Stop();
             break;
 
         case card::ICard::CONTACT:
@@ -438,6 +446,8 @@ PresentCardViewController::~PresentCardViewController()
         delete cardValidator;
         cardValidator = NULL;
     }
+
+    PresentCardMonitor::Stop();
 }
 
 //int PresentCardViewController::processManual()
@@ -477,6 +487,8 @@ int PresentCardViewController::processMSR()
         ERROR_RETURN(TerminateExecution);
     }
 
+    m_Card->SetCardContainer(m_DataContainer);//--HSHM--071117-- use the same flow container
+
     m_Card->setTransacitonType(params.type, params.name);
     m_Card->setTransactionAmount(params.totalAmount, params.cashoutAmount);
 
@@ -494,9 +506,11 @@ int PresentCardViewController::processMSR()
 
     card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
 
-
     if (validationRes == /*CARD_PROCESS_AS_CHIP*/card::CARD_VALIDATION_PROCESS_AS_CHIP)
     {
+    	if((m_Fallback == true))
+    		return TerminateExecution;
+
         int ret = 0;
         // Assuming service code check is done in validation with the knowledge of fallback
         m_MonitorTechnologies = card::ICard::CONTACT;
@@ -516,42 +530,109 @@ int PresentCardViewController::processMSR()
    		ERROR_RETURN(TerminateExecution);
       }
 
-    m_Card->demoPinParams();
+//    m_Card->demoPinParams();
+//
+//    DBGF_TRACE("init ContinueCardTransaction");
+//    cardResult = m_Card->ContinueCardTransaction();
+//    DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
+//
+//
+//
+//    generic::StatusVC statusMsg;
+//
+//    statusMsg.setStyle(generic::WAIT_STYLE);
+//    statusMsg.setTitle("Purchase");
+//    statusMsg.setHeader("Please Wait");
+//    statusMsg.setMessage("Processing Now");
+//    statusMsg.executeAsMessage();
+//
+//    if (cardResult != CARD_SUCCESS)
+//    {
+//            ERROR_RETURN(TerminateExecution);
+//    }
 
-    DBGF_TRACE("init ContinueCardTransaction");
-    cardResult = m_Card->ContinueCardTransaction();
-    DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
+    return TerminateExecution;
+}
+
+int PresentCardViewController::processMSR_FallBack()
+{
+
+    m_Card = card::CardFactory::GetCard(card::ICard::MSR);
+    if (m_Card == NULL)
+    {
+//      m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);
+        ERROR_RETURN(TerminateExecution);
+    }
+
+	m_MonitorTechnologies = card::ICard::MSR;
+	m_ValidationOptions &= ~VALIDATE_SERVICE_CODE;
+
+	int ret = restartCardMonitor();
+	 if (ret != 0)
+	 {
+		 ERROR_RETURN(TerminateExecution);
+	 }
+
+	setPrompt(tr(UI_STR_REMOVE_AND_SWIPE));
+	PresentCardMonitor::RemoveCard();
+	generic::AlertMessageViewController::displayError("Remove Card","Remove Card");
 
 
+	m_Fallback = true;
+	long txnInfo = 0L;
 
-    generic::StatusVC statusMsg;
+	m_Card->GetCardContainer()->GetDataLong(TAG_TXN_INFO, txnInfo);
+	txnInfo |= TXN_INFO_CARD_FALLBACK_CT;
+	m_Card->GetCardContainer()->SetDataLong(TAG_TXN_INFO, txnInfo);
 
-    statusMsg.setStyle(generic::WAIT_STYLE);
-    statusMsg.setTitle("Purchase");
-    statusMsg.setHeader("Please Wait");
-    statusMsg.setMessage("Processing Now");
-    statusMsg.executeAsMessage();
 
+    m_ChipRetryCount = 0;
+
+    m_Card->setTransacitonType(params.type, params.name);
+    m_Card->setTransactionAmount(params.totalAmount, params.cashoutAmount);
+
+    DBGF_TRACE("init session");
+    m_Card->InitSession();
+    DBGF_TRACE("init session done");
+
+    DBGF_TRACE("init StartCardTransaction");
+    int cardResult = m_Card->StartCardTransaction();
+    DBGF_TRACE("StartCardTransaction returned %d", cardResult);
     if (cardResult != CARD_SUCCESS)
     {
-            ERROR_RETURN(TerminateExecution);
+        ERROR_RETURN(TerminateExecution);
     }
+
+    card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
+
+    if (validationRes != card::CARD_VALIDATION_OK)
+       {
+           DBGF_ERROR("Card Validation failed. Clear card");
+           cardResult = CARD_UNKNOWN;
+           clearCard();
+   		//m_Card is invalid after clearCard. return here
+   		ERROR_RETURN(TerminateExecution);
+      }
+
 
     return TerminateExecution;
 }
 
 int PresentCardViewController::processEMVContact()
 {
+//	int res = MSR_Deactivate();
+
     m_Card = card::CardFactory::GetCard(card::ICard::CONTACT);
     if (m_Card == NULL)
     {
         m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);//--HSHM--071117--
         ERROR_RETURN(TerminateExecution);
     }
+    m_Card->SetCardContainer(m_DataContainer);//--HSHM--071117-- use the same flow container
+
     m_Card->setTransacitonType(params.type, params.name);
     m_Card->setTransactionAmount(params.totalAmount, params.cashoutAmount);
 
-    m_Card->SetCardContainer(m_DataContainer);//--HSHM--071117-- use the same flow container
     DBGF_TRACE("init session");
     m_Card->InitSession();
     DBGF_TRACE("init session done");
@@ -561,10 +642,44 @@ int PresentCardViewController::processEMVContact()
     DBGF_TRACE("StartCardTransaction returned %d", cardResult);
     if (cardResult != CARD_SUCCESS)
     {
-    	 DBGF_ERROR("Card Start transaction failed. Clear card");//--HSHM--071117--
-    	 m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);//--HSHM--071117-- added
-    	clearCard();//--HSHM--071117--
-        ERROR_RETURN(TerminateExecution);
+    	if(cardResult == CARD_CHIP_MSR_FALLBACK)
+    	{
+    		//Last
+//    		clearCard();
+//			cardResult = processMSR_FallBack();
+//			return TerminateExecution;
+    		//
+
+    		 // clearCard();
+    		if (!(m_FallbackOptions & SCHEME_FALLBACK))
+				{
+					ERROR_RETURN(TerminateExecution);
+				}
+				m_MonitorTechnologies = card::ICard::MSR;
+				  m_ValidationOptions &= ~VALIDATE_SERVICE_CODE;
+				  setPrompt(tr(UI_STR_REMOVE_AND_SWIPE));
+				  clearCard();
+				  int ret = restartCardMonitor();
+				  if (ret != 0)
+				  {
+					  ERROR_RETURN(TerminateExecution);
+				  }
+
+				  m_Fallback = true;
+				  long txnInfo = 0L;
+
+				  cardResult = ContinueExecution;
+
+				return cardResult;
+
+    	}
+    	else
+    	{
+			 DBGF_ERROR("Card Start transaction failed. Clear card");//--HSHM--071117--
+			 m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_INTERNAL_ERROR);//--HSHM--071117-- added
+			clearCard();//--HSHM--071117--
+			ERROR_RETURN(TerminateExecution);
+    	}
     }
 
     card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
@@ -745,7 +860,7 @@ int PresentCardViewController::analyseEmvContact(int cardResult)
 #ifndef NO_CONTACT                                              // temp fix to build VOS
         case CARD_CHIP_MSR_FALLBACK:
         {
-            clearCard();
+           // clearCard();
             if (!(m_FallbackOptions & SCHEME_FALLBACK))
             {
                 ERROR_RETURN(TerminateExecution);
@@ -966,8 +1081,46 @@ int PresentCardViewController::continueCardProcessing()
 
 		if (cardResult != CARD_SUCCESS)
 		{
+			//--HSHM--210518--
+			//As per CIB FallBack notAllowed
+//			if(cardResult == CARD_CHIP_MSR_FALLBACK)
+//			{
+//	    		//Last
+////	    		clearCard();
+////				cardResult = processMSR_FallBack();
+////				return TerminateExecution;
+//	    		//
+//
+//
+//				//  clearCard();
+//				if (!(m_FallbackOptions & SCHEME_FALLBACK))
+//				{
+//					ERROR_RETURN(TerminateExecution);
+//				}
+//				m_MonitorTechnologies = card::ICard::MSR;
+//				  m_ValidationOptions &= ~VALIDATE_SERVICE_CODE;
+//				  setPrompt(tr(UI_STR_REMOVE_AND_SWIPE));
+//				  clearCard();
+//				  int ret = restartCardMonitor();
+//				  if (ret != 0)
+//				  {
+//					  ERROR_RETURN(TerminateExecution);
+//				  }
+//
+//				  m_Fallback = true;
+//				  long txnInfo = 0L;
+//
+//				  cardResult = ContinueExecution;
+//
+//				return cardResult;
+//
+//			}
+//			else
+//			{
+//
 			m_cancelled = true;//--HSHM--130917--
 			ERROR_RETURN(cardResult);
+//			}
 		}
 
 		generic::StatusVC statusMsg;
@@ -1009,7 +1162,7 @@ int PresentCardViewController::completeCardProcessing()
 			 m_Card->setTransactionAmount(params.totalAmount, params.cashoutAmount);
 
 			 int cardResult = m_Card->CompleteCardTransaction();
-				DBGF_TRACE("CompleteCardTransaction returned %d", cardResult);
+			 DBGF_TRACE("CompleteCardTransaction returned %d", cardResult);
 
 				if (cardResult != CARD_SUCCESS)
 				{

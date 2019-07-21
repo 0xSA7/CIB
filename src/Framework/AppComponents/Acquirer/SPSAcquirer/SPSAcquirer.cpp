@@ -1,3 +1,4 @@
+#if 0
 #include <log/liblog.h>
 #include <stdio.h>
 #include <iomanip>
@@ -569,7 +570,7 @@ SPSAcquirer::SPSAcquirer(IMessagePackerFactory *factory, const SPSAcquirerConfig
 	journal = AppComponents::getInstance()->getJournal();
 
 	kiReady = false;
-	InitializeSEC();
+	//InitializeSEC();
 
 	InitalizeSPSResponseCodeTable();
 
@@ -691,8 +692,10 @@ int SPSAcquirer::InitializeSEC(void)
 }
 SPSAcquirer::~SPSAcquirer()
 {
+	if(ptrSPSAcqMsgData != NULL)
     delete ptrSPSAcqMsgData;
 
+    if(ptrMsgPacker != NULL)
     delete ptrMsgPacker;
 }
 
@@ -4246,3 +4249,4 @@ void SPSAcquirer::RegisterFirstLogonTime()
     utility::getCurrentDateTime(utility::YYYYMMDDHHMM, firstLogonTime);
 	m_configParams.firstLogonTime  = firstLogonTime;
 }
+#endif

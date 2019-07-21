@@ -22,6 +22,9 @@ public:
 	Purchase(const TransactionParams& params,transaction::GenericDataContainer * dataContainer);//--HSHM--071117--
 	virtual ~Purchase();
 	virtual bool execute(int& extendedError);
+	virtual int CheckWorkingKey();
+	virtual int RerverseLastPurchaseTxn();
+	int Commit(bool aTransaction_result,bool aCardResult,bool aVendingResult=true);//--HSHM--190418--//--HSHM--200518--
 
 private:
 	TransactionParams mPurchaseParams;

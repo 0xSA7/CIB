@@ -15,7 +15,7 @@
 #include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
 
 #include <msr/msr.h>
-
+#include <sysinfo/leds.h>
 using namespace std;
 namespace card
 {
@@ -114,6 +114,7 @@ int PresentCardMonitor::TranslateCTSToCardEntryMode(int tech)
             ret = card::ICard::MSR;
             break;
 
+        case CTS_CHIP|CTS_MSR:
         case CTS_CHIP:
             ret = card::ICard::CONTACT;
             break;
@@ -153,7 +154,7 @@ int PresentCardMonitor::Start(int monitorTechnologies, int timeout)
     char version[64];
     cts_Version(version, 64);
     DBGF_TRACE("cts_Version %s", version);
-//    MSR_Version(version, 64);
+    MSR_Version(version, 64);
 //    DBGF_TRACE("MSR_Version %s", version);
 
     cts_SetTraceCallback(TraceCallback, NULL);
@@ -162,12 +163,20 @@ int PresentCardMonitor::Start(int monitorTechnologies, int timeout)
 	unsigned char *options = new unsigned char[1];
 	memcpy(options, "\0", 1);
 	unsigned char options_len = 0;
-//
+
+	//unsigned char selOpt[] = {0, 0, 0, 0, 0, 0,0,0,0xFF,0xFF};
+	unsigned char ucOptions[10] = {0, 0, 0, 0, 0, 0,0,0,0x03,0xE8}; //positions 8,9 = ms timeout in hex to wait for chip before returning CTS_NO_CHIP
+
+	//MSR_Deactivate();
+//	int rc = MSR_Activate(NULL,0);//shouldn't be needed
 	int tecSel = TranslateTecSelNames(monitorTechnologies);
 	DBGF_TRACE("monitorTechnologies %x", monitorTechnologies);
-	int res = cts_StartSelection(tecSel, timeout, &PresentCardMonitor::CtsCallbackImpl, NULL, NULL, options_len);
+	int res = cts_StartSelection(tecSel, timeout, &PresentCardMonitor::CtsCallbackImpl, NULL, ucOptions, sizeof(ucOptions));
 	delete [] options;
 	DBGF_TRACE("cts_StartSelection [%d]", res);
+
+	//---
+	vfisysinfo::msrShowRunway(20);
     return res;
 
 //    DBGF_TRACE("MSR supported only!!!!");
@@ -182,19 +191,27 @@ int PresentCardMonitor::GetSelectedTechnology(int & technology)
 	unsigned char technologySelected = 0;
 	unsigned char buffer[100] = {0};
 	unsigned short buffersize = sizeof(buffer);
-	int rc = cts_WaitSelection(&technologySelected, buffer, &buffersize,/* 60000*/0);//--HSHM--240817-- as we use CB function we should use zero timeout
+	int rc = cts_WaitSelection(&technologySelected, buffer, &buffersize, /*60000*/0);//--HSHM--240817-- as we use CB function we should use zero timeout
 	DBGF_TRACE("cts_WaitSelection tec [%x] rc [%x]", technologySelected, rc);
-
+	vfisysinfo::msrShowCancel();
 	if (rc == CTS_NO_CHIP)
 	{
-	    return CARD_CHIP_NOT_INITIALIZED;
+		int res = MSR_Deactivate();//--210518--
+	    return CARD_CHIP_NOT_INITIALIZED;//--HSHM--210518--
+
+
 	}
 	else if(rc != CTS_OK)
 	{
+		int res = MSR_Deactivate();//--210518--//--HSHM--190418--
         return CARD_INTERNAL_ERROR;
 	}
 
 
+	if(rc == CTS_CHIP)//--HSHM--190418-- for Special behavior on UX devices
+	{
+		int res = MSR_Deactivate();//--210518--
+	}
 	/* NOTE: cts_WaitSelection returns a bunch of values like CTS_CARDFOUND, CTS_NOCHIP, CTS_INPROGRESS, etc.,
 	 * but, we only care if it is CTS_CARDFOUND, and for rest of the return values, the technologySelected will
 	 * be zero or something like that!
@@ -209,7 +226,21 @@ int PresentCardMonitor::GetSelectedTechnology(int & technology)
 int PresentCardMonitor::Stop()
 {
 //    return MSR_Deactivate();
-    return cts_StopSelection();
+   // return cts_StopSelection();//--HSHM--190418-- commented to use wait loop
+	vfisysinfo::msrShowCancel();
+	int res=cts_StopSelection();
+	DBGF_TRACE("cts_StopSelection before cts_WaitSelection  ...");
+	unsigned char tech;
+	unsigned char data[100];
+	unsigned short datalen=sizeof(data);
+
+	while(cts_WaitSelection(&tech,data,&datalen,100)==CTS_IN_PROGRESS)
+	{
+
+		DBGF_TRACE("cts_WaitSelection after cts_StopSelection ...");
+	}
+
+	return res;
 }
 
 int PresentCardMonitor::RemoveCard()

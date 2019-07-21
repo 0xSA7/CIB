@@ -24,6 +24,45 @@
 #include <log/liblog.h>
 #include "CardTags.h"
 #include "Framework\Core\Shared\TransactionInfo.h"
+
+#include <emv/EMV_CT_Interface.h>
+#include "PIN_Encryption.h"
+
+
+
+#include <log/liblog.h>
+#include <stdio.h>
+#include <string>
+#include <tec/tec.h>
+#include <sstream>
+#include <iomanip>
+
+#include "Framework\Presentation\Controllers\StatusVC.h"
+#include "EMVCTCardTransaction.h"
+#include "Framework/Core/Utilities/bcd_utils.h"
+#include "Framework/Core/Utilities/string_utils.h"
+//#include "PlatformSpecific/PlatformDependencyOwner.h"
+//#include "Screens_ViewControllers/Generic/ButtonsVC.h"
+//#include "Screens_ViewControllers/Views/BaseView.h"
+
+#include "Framework\Presentation\Controllers\AlertYesNoViewController.h"
+#include "Framework/Presentation/UI/direct.h"
+#include "Framework/Core/Card/CardTags.h"
+#include "Framework/AppComponents/Card/MerchantTags.h"
+#include "Framework/Core/Utilities/util.h"
+#include "Framework/Core/Shared/TransactionInfo.h"
+#include "Framework/Presentation/UI/Translation.h"
+#include "Framework/Presentation/UI/UIDefines.h"
+//#include "Framework/Core/Shared/AppException.h"
+//#include "Framework/Core/Shared/Amount.h"
+#include "Framework/AppComponents/Acquirer/AcquirerTags.h"
+#include <sec/libseccmd.h>
+#include "tlv-lite/TagLenVal.hpp"
+#include <tlv-lite/Pool.hpp>
+#include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
+#include "PIN_Encryption.h"
+#include "html/gui.h"
+#include "Framework/Presentation/Controllers/ButtonsVC.h"
 #ifdef _VRXEVO
 #include <sec/libseccmd.h>
 #endif
@@ -67,17 +106,18 @@ void PrintMsrDecodedData(MSR_DecodedData msrDecodedData)
 
 MsrCardTransaction::MsrCardTransaction()
 {
-    m_CardContainer = new transaction::GenericDataContainer();
+   // m_CardContainer = new transaction::GenericDataContainer();   //EID we should use the same flow container
     m_PinParams = 0;
 }
 
 MsrCardTransaction::~MsrCardTransaction()
 {
-    if (m_CardContainer != NULL)
-    {
-        delete m_CardContainer;
-        m_CardContainer = NULL;
-    }
+	 CloseSession();
+//    if (m_CardContainer != NULL)
+//    {
+//        delete m_CardContainer;
+//        m_CardContainer = NULL;
+//    }
 }
 
 int MsrCardTransaction::InitSession()
@@ -93,7 +133,29 @@ int MsrCardTransaction::CloseSession()
 int MsrCardTransaction::StartCardTransaction()
 {
     int res = MSR_OK;
+//--210518--
+	generic::AlertYesNoViewController vc;
+	//vc.setTitle(params.name);
+	//vc.setHeader("");
+	vc.setMessage("Please remove your card then press Enter");
+	vc.execute();
 
+
+	int inResult;
+//		inGUIInputAction(DISPLAYMESSAGE, szStatusMessage, (char *)"Don't forget your card", NULL, 0);
+	do{
+		//sysBeepNormal(BEEPVOLUME);
+		 inResult=cts_WaitCardRemoval2(1);
+		if(inResult== CTS_OK)
+			break;
+		else{
+			if(inResult== CTS_ERROR){
+				LOGF_TRACE("----------cts_WaitCardRemoval2 Error %02X", inResult);
+				break;
+			}
+		}
+	}while(inResult==CTS_TIMEOUT);
+//----------------------
     MSR_TrackData msrTrackData = {0};
     MSR_DecodedData msrDecodedData = {0};
     if(MSR_DataAvailable() == 0)
@@ -101,7 +163,8 @@ int MsrCardTransaction::StartCardTransaction()
         ERROR_RETURN(CARD_BAD_DATA);
     }
 
-    res = MSR_GetData(1, &msrTrackData, &msrDecodedData);
+    //res = MSR_GetData(1, &msrTrackData, &msrDecodedData);
+    res = MSR_GetData(30000, &msrTrackData, &msrDecodedData);
     if(res != MSR_OK)
     {
         ERROR_RETURN(CARD_BAD_DATA);
@@ -147,73 +210,128 @@ int MsrCardTransaction::StartCardTransaction()
 
 int MsrCardTransaction::GetOnlinePin()
 {
-#ifdef _VRXEVO
-	com_verifone_seccmd::PINParams pinPara;
-	std::string txnName;
-	stringstream strm;
-	long txnInfo, totalAmount, apiTimeout = 60000;
-	int result;
-	uint8_t errCode, cmdTimeout = 0x30;
+//#ifdef _VRXEVO
+//	com_verifone_seccmd::PINParams pinPara;
+//	std::string txnName;
+//	stringstream strm;
+//	long txnInfo, totalAmount, apiTimeout = 60000;
+//	int result;
+//	uint8_t errCode, cmdTimeout = 0x30;
+//
+//    m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+//    if(!(txnInfo & TXN_INFO_CVM_ONLINE_PIN))
+//    	return CARD_SUCCESS;
+//
+//	if(m_PinParams == NULL)
+//		ERROR_RETURN(CARD_INTERNAL_ERROR);
+//
+//
+//	std::memset(&pinPara, 0x00, sizeof(pinPara));
+//	m_CardContainer->GetDataLong(TAG_TXN_TOTAL_AMT, totalAmount);
+//	m_CardContainer->GetDataString(TAG_TXN_TRN_NAME, txnName);
+//
+//	strm << m_PinParams->CurrencySymbol.c_str();
+//	strm << (totalAmount/100);
+//	strm << ".";
+//	strm << setfill('0') << setw(2) << (totalAmount%100);
+//	strcpy((char*)pinPara.AmountText, strm.str().c_str());
+//
+//	strcpy((char*)pinPara.PINMessageText, (tr(UI_STR_PIN_ENTRY_HEADER)).c_str());
+//	if(m_PinParams->PinBypassEnabled)
+//	{
+//        strcpy((char*)pinPara.AddScreenText2, (tr(UI_STR_PIN_ENTER_FOR_SIGNATURE)).c_str());
+//	}
+//
+//	pinPara.pPinTextHtmlPath = (u_char*)"I:4/WWW/VX675/EnterPin.html";//--HSHM--050917-- set html to EnterPin.html(u_char*)"EnterPinMF.html";
+//	strcpy((char*)pinPara.AddScreenText, txnName.c_str());
+//
+//	pinPara.PinEntryType = m_PinParams->PinBypassEnabled ?  2 : 0 ;
+//	//TODO: Hard Coded for now, to avoid SEC issue with the variables.
+//	pinPara.MinPINLength = 4;
+//    pinPara.MaxPINLength = 8;
+//
+//    //Magic numbers - Hard coded pin cancel
+//    pinPara.PinCancel = 0;
+//
+//    //TODO: Need Bypass, Timeout & Cancel check. Same to be updated in dataContainer
+//    result = com_verifone_seccmd::Sec_EnterAndHoldPIN(m_PinParams->HostId,
+//    		&pinPara, m_PinParams->EHPFlags, &errCode, apiTimeout );
+//
+//    if ((result == 0) && (errCode == RESP_CODE_SUCCESS))
+//    {
+//        m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
+//    }
+//    else if ((result == 0) && (errCode == RESP_CODE_PIN_BYPASS))
+//    {
+//        m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_BYPASSED);
+//    }
+//    else if (errCode == RESP_CODE_TIMEOUT)
+//    {
+//        DBGF_TRACE("Sec_EnterAndHoldPIN result:%d ErrCode:%d", result, errCode);
+//        ERROR_RETURN (CARD_PIN_ENTRY_TIME_OUT);
+//    }
+//    else
+//    {
+//        DBGF_TRACE("Sec_EnterAndHoldPIN result:%d ErrCode:%d", result, errCode);
+//        ERROR_RETURN (CARD_PIN_ENTRY_CANCEL);
+//    }
+//#endif
+	common::Amount totalAmount;
+	m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, totalAmount);
+
+	long txnInfo = 0L;
 
     m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
-    if(!(txnInfo & TXN_INFO_CVM_ONLINE_PIN))
-    	return CARD_SUCCESS;
+    txnInfo |= TXN_INFO_CVM_ONLINE_PIN;
+    m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
 
-	if(m_PinParams == NULL)
-		ERROR_RETURN(CARD_INTERNAL_ERROR);
+	m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
 
+	/*//EID comment , all magnetic should be online PIN
+	if(!(txnInfo & TXN_INFO_CVM_ONLINE_PIN))//TODO should be set according to the service code
+		return CARD_SUCCESS;
+	*/
 
-	std::memset(&pinPara, 0x00, sizeof(pinPara));
-	m_CardContainer->GetDataLong(TAG_TXN_TOTAL_AMT, totalAmount);
-	m_CardContainer->GetDataString(TAG_TXN_TRN_NAME, txnName);
+	string strPinBlock;
+    string strPAN;//="5413330089010442";
+    m_CardContainer->GetDataString(TAG_CARD_PAN, strPAN);
+    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock,(char *)totalAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str());
 
-	strm << m_PinParams->CurrencySymbol.c_str();
-	strm << (totalAmount/100);
-	strm << ".";
-	strm << setfill('0') << setw(2) << (totalAmount%100);
-	strcpy((char*)pinPara.AmountText, strm.str().c_str());
-
-	strcpy((char*)pinPara.PINMessageText, (tr(UI_STR_PIN_ENTRY_HEADER)).c_str());
-	if(m_PinParams->PinBypassEnabled)
-	{
-        strcpy((char*)pinPara.AddScreenText2, (tr(UI_STR_PIN_ENTER_FOR_SIGNATURE)).c_str());
-	}
-
-	pinPara.pPinTextHtmlPath = (u_char*)"I:4/WWW/VX675/EnterPin.html";//--HSHM--050917-- set html to EnterPin.html(u_char*)"EnterPinMF.html";
-	strcpy((char*)pinPara.AddScreenText, txnName.c_str());
-
-	pinPara.PinEntryType = m_PinParams->PinBypassEnabled ?  2 : 0 ;
-	//TODO: Hard Coded for now, to avoid SEC issue with the variables.
-	pinPara.MinPINLength = 4;
-    pinPara.MaxPINLength = 8;
-
-    //Magic numbers - Hard coded pin cancel
-    pinPara.PinCancel = 0;
-
-    //TODO: Need Bypass, Timeout & Cancel check. Same to be updated in dataContainer
-    result = com_verifone_seccmd::Sec_EnterAndHoldPIN(m_PinParams->HostId,
-    		&pinPara, m_PinParams->EHPFlags, &errCode, apiTimeout );
-
-    if ((result == 0) && (errCode == RESP_CODE_SUCCESS))
-    {
-        m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
-    }
-    else if ((result == 0) && (errCode == RESP_CODE_PIN_BYPASS))
-    {
+    if(/*info*/ucResult == EMV_CT_PIN_INPUT_BYPASS)
+       {
+    	//TODO --HSHM-- may be we need to display Alert message
+    	DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_BYPASS");
         m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_BYPASSED);
-    }
-    else if (errCode == RESP_CODE_TIMEOUT)
-    {
-        DBGF_TRACE("Sec_EnterAndHoldPIN result:%d ErrCode:%d", result, errCode);
-        ERROR_RETURN (CARD_PIN_ENTRY_TIME_OUT);
-    }
-    else
-    {
-        DBGF_TRACE("Sec_EnterAndHoldPIN result:%d ErrCode:%d", result, errCode);
-        ERROR_RETURN (CARD_PIN_ENTRY_CANCEL);
-    }
-#endif
-
+           return CARD_SUCCESS;
+       }
+   //    else if(info == EMV_CT_PIN_INPUT_USER_BKSPC_KEY) // Only for Verix kernel; Not for velocity
+   //    {
+   //        return CARD_BACKSPC_PRESSED;
+   //    }
+       else if (/*info*/ ucResult== EMV_CT_PIN_INPUT_TIMEOUT)
+       {
+    	   //TODO --HSHM-- may be we need to display error message
+    	   DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_TIMEOUT");
+    	   m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_TIMEDOUT);
+           ERROR_RETURN(CARD_PIN_ENTRY_TIME_OUT);
+       }
+       else if ( /*info*/ucResult == EMV_CT_PIN_INPUT_OTHER_ERR)
+       {
+    	   //TODO --HSHM-- may be we need to display error message
+    	   DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_OTHER_ERR");
+		   m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_CANCELLED);
+       	ERROR_RETURN(CARD_INVALID_PIN_LENGTH);
+       }
+       else if (/*info*/ucResult != EMV_CT_PIN_INPUT_OKAY)
+       {
+    	   //TODO --HSHM-- may be we need to display error message
+    	   DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_OTHER_ERR");
+           ERROR_RETURN(CARD_PIN_ENTRY_CANCEL);
+       }
+	m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
+	m_CardContainer->SetDataString(TAG_CARD_ONLINE_PIN_BLOCK, strPinBlock);//--HSHM--071117--
+	DBGF_TRACE("online PIN success");
+    return CARD_SUCCESS;
 	return CARD_SUCCESS;
 }
 
@@ -231,7 +349,21 @@ int MsrCardTransaction::ContinueCardTransaction()
 
 int MsrCardTransaction::CompleteCardTransaction()
 {
-    return CARD_SUCCESS;
+	//-- check if the host approved the transaction or completed offline
+//--HSHM--190418 mag card should reflect the same host decision
+
+	long txnInfo=0;
+	 m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+
+	if((txnInfo & TXN_INFO_HOST_APPROVED)||
+			(txnInfo & TXN_INFO_COMPLETED_OFFLINE))
+	{
+        return CARD_SUCCESS;
+	}
+	else
+	{
+		return CARD_DECLINED;
+	}
 }
 
 int MsrCardTransaction::ExcuteCardTransaction(int transactionId, unsigned char *inData, unsigned short inDataSize, unsigned char *outData, unsigned short & outDataSize)

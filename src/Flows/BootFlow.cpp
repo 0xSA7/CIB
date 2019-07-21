@@ -20,7 +20,7 @@
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 #include "Framework\AppComponents\Config\ConfigINI\ConfigINI.h"
 #include "Framework\AppComponents\Config\NetworkProfile.h"
-#include "Framework\AppComponents\Acquirer\SPSAcquirer\SPSAcquirerError.h"
+//#include "Framework\AppComponents\Acquirer\SPSAcquirer\SPSAcquirerError.h"
 #include "Framework\AppComponents\Acquirer\ProtocolError.h"
 
 namespace RefPayApp {
@@ -40,7 +40,7 @@ FlowReturn BootFlow::execute() {
 	DBGF_TRACE("Showing Splash Screen");
 
 	vfiafc::Application *app = getApplication();
-	generic::StatusVC::displaySplashScreen("Starting application...", 40);
+	//generic::StatusVC::displaySplashScreen("Starting application...", 40);
 	app->initADK();
 
 	if (getDisplayOOB()) {
@@ -57,26 +57,26 @@ FlowReturn BootFlow::execute() {
 
 bool BootFlow::LogonCurrentMerchant()
 {
-    vfiafc::TransactionParams params;
-    vfiafc::Logon logon(params);
-    int extendedError = 0;
-    bool result = logon.execute(extendedError);
-    if (!result)
-    {
-        DBGF_ERROR("Logon failed, error = %d", extendedError);
-        if (extendedError == SPS_KI_MISSING_ERROR)
-        {
-            generic::AlertMessageViewController::displayError("Logon", "Key Injection is missing");
-        }
-        else if (extendedError == HOST_COMM_CONNECT_ERROR)
-        {
-            generic::AlertMessageViewController::displayError("Logon", "Cannot establish connection");
-        }
-        else
-        {
-            generic::AlertMessageViewController::displayError("Logon", "Failed");
-        }
-    }
+//    vfiafc::TransactionParams params;
+//    vfiafc::Logon logon(params);
+//    int extendedError = 0;
+//    bool result = logon.execute(extendedError);
+//    if (!result)
+//    {
+//        DBGF_ERROR("Logon failed, error = %d", extendedError);
+//        if (extendedError == SPS_KI_MISSING_ERROR)
+//        {
+//            generic::AlertMessageViewController::displayError("Logon", "Key Injection is missing");
+//        }
+//        else if (extendedError == HOST_COMM_CONNECT_ERROR)
+//        {
+//            generic::AlertMessageViewController::displayError("Logon", "Cannot establish connection");
+//        }
+//        else
+//        {
+//            generic::AlertMessageViewController::displayError("Logon", "Failed");
+//        }
+//    }
 
 	return true;
 }
@@ -97,7 +97,7 @@ void BootFlow::readCommSettings() {
 	mOOBEnabled = true;
 	iniFile.get("OutOfBoxRequired", mOOBEnabled);
 
-	std::string strDefConnection = "GPRS";
+	std::string strDefConnection = MEDIA_ETHERNET;
 
 	std::map<std::string, std::string> mapDevConnTypes;
 
@@ -176,6 +176,49 @@ void BootFlow::readCommSettings() {
 		}
 
 	}
+	else if(strDefConnection == "ETH") {
+
+				if(iniFile.SelectSection("ETH")) {
+
+					networkProfile->SetCurrentMedia("ETH");
+
+					std::string strIP;
+					iniFile.get("HostURL", strIP);
+					networkProfile->SetHostURL(strIP.c_str());
+
+					int nPort;
+					iniFile.get("Port", nPort);
+					networkProfile->SetHostPort(nPort);
+
+
+					//Terminal
+					std::string IPAddress;
+					iniFile.get("IPAddress", IPAddress);
+					networkProfile->SetTerminalIP(IPAddress.c_str(),MEDIA_ETHERNET);
+
+					std::string GATEWAY;
+					iniFile.get("GATEWAY", GATEWAY);
+					networkProfile->SetGatewayIP(GATEWAY.c_str(),MEDIA_ETHERNET);
+
+					std::string NETMASK;
+					iniFile.get("NETMASK", NETMASK);
+					networkProfile->SetSubmnetMask(NETMASK.c_str(),MEDIA_ETHERNET);
+
+					std::string DNS_1;
+					iniFile.get("DNS_1", DNS_1);
+					networkProfile->SetPrimaryDNS(DNS_1.c_str(),MEDIA_ETHERNET);
+
+					std::string DNS_2;
+					iniFile.get("DNS_2", DNS_2);
+					networkProfile->SetSecondaryDNS(DNS_1.c_str(),MEDIA_ETHERNET);
+					//
+					int nNII;
+					iniFile.get("NII", nNII);
+					networkProfile->SetNII(nNII);
+				  }
+
+				}
+
 
 	networkProfile->ApplyCurrentProfile();
 }

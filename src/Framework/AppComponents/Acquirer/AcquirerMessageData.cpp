@@ -1,3 +1,4 @@
+#if 0
 //  AcquirerMessageData.cpp
 //  VrX
 //
@@ -52,6 +53,8 @@
 //#include "Journal/Bendigo/BendigoJournal.h"
 //#include "Journal/Bendigo/BendigoJournalError.h"
 #include "Framework\Core\Shared\Amount.h"
+
+
 
 
 using namespace std;
@@ -229,7 +232,9 @@ void AcquirerMessageData::GetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16 /*
 	case 60:
 		GetField60Value(msgId, fieldValue, fieldLength);
 		break;
-
+//	case 62:
+//		GetField62Value(msgId, fieldValue, fieldLength);
+//		break;
 	case 64:
 		GetField64Value(msgId, fieldValue, fieldLength);
 		break;
@@ -377,7 +382,9 @@ void AcquirerMessageData::SetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16 /*
 	case 60:
 		SetField60Value(msgId, fieldValue, fieldLength);
 		break;
-
+//	case 62:
+//		SetField62Value(msgId, fieldValue, fieldLength);
+//		break;
 	case 64:
 		SetField64Value(msgId, fieldValue, fieldLength);
 		break;
@@ -999,7 +1006,7 @@ void AcquirerMessageData::GetField38Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std
 	
     	RequestData[FIELD_38_TAG] = fieldValue;
     }
-//    DBGF_TRACE("GetField38Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+    DBGF_TRACE("GetField38Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
 void AcquirerMessageData::GetField39Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
@@ -2271,6 +2278,17 @@ void AcquirerMessageData::SetField60Value(DL_UINT16 msgId, std::string fieldValu
 	DBGF_TRACE("GetField60Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
+//void AcquirerMessageData::SetField62Value(DL_UINT16 msgId, std::string fieldValue, DL_UINT16 fieldLength )
+//{
+//	DBGF_TRACE("SetField62Value - fieldLength %d  fieldValue : %s MsgId:%d", fieldLength, fieldValue.c_str(),msgId);
+//
+//	ResponseData[FIELD_62_TAG].append(fieldValue.c_str(),fieldLength);
+//
+//	printHexLog((unsigned char*)ResponseData[FIELD_62_TAG].c_str(),fieldLength);
+//
+//	DBGF_TRACE("GetField62Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+//}
+
 void AcquirerMessageData::SetField64Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
 {
 	ResponseData[FIELD_64_TAG] = fieldValue;
@@ -2571,3 +2589,4 @@ int AcquirerMessageData::GetHostTotals()
 #endif
 	return SUCCESS;
 }
+#endif

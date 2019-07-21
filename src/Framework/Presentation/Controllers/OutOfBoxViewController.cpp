@@ -86,7 +86,7 @@ void OutOfBoxViewController::init() {
 	initEthernetSettings();
     DBGF_TRACE("OutOfBoxViewController::init complete");
 
-	setActiveViewByName(TerminalSetupViewId);
+	setActiveViewByName(TerminalIdViewId);
 
     this->eventMask = EVENT_USER;
 

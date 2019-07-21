@@ -92,8 +92,11 @@ int Protocol::HostConnectAsync(std::string /*[in]*/ConnectionProfile)
 
     uint64_t HostConnectStartTime_t = utility::SystemUtils::GetUTCInMillisecs();
 
+    //for test
+    const char *stPath = "./flash/conn_profile_gprs.xml";
+
     DBGF_TRACE("com_ConnectAsync...");
-    Handle = com_ConnectAsync(ConnectionProfile.c_str(), test25concb, NULL, &errorCode);
+    Handle = com_ConnectAsync(/*stPath*/ConnectionProfile.c_str(), test25concb, NULL, &errorCode);
     DBGF_TRACE("com_ConnectAsync ret handle %x err %d", Handle, errorCode);
     if (Handle == NULL)
     {
@@ -106,6 +109,21 @@ int Protocol::HostConnectAsync(std::string /*[in]*/ConnectionProfile)
     m_sHostConnectTime = utility::ulltostr(seconds);
 
     DBGF_TRACE("HostConnectAsync done");
+
+    prvConnectionProfil = ConnectionProfile;
+    struct com_IPConfig com_config;
+	enum com_ErrorCodes com_errno;
+	memset(&com_config, 0x00, sizeof(com_config));
+	if (com_GetNetworkInfo(stPath, &com_config, &com_errno) == 0)
+	{
+		 DBGF_TRACE("local_ip = %s ",com_config.ip_addr);
+		 DBGF_TRACE("netmask = %s ",com_config.netmask);
+		 DBGF_TRACE("gateway = %s ",com_config.gateway);
+		 DBGF_TRACE("dns1 = %s ",com_config.dns1);
+		 DBGF_TRACE("dns2 = %s ",com_config.dns2);
+		 DBGF_TRACE("mac = %s ",com_config.mac);
+	}
+
     return SUCCESS;
 
 }
@@ -160,6 +178,7 @@ int Protocol::HostConnect(std::string /*[in]*/ConnectionProfile)
 {
 
     com_ErrorCodes errorCode = COM_ERR_NONE;
+
     bool SSL = false;
     GetSSLStatus(SSL);
 
@@ -184,9 +203,10 @@ int Protocol::HostConnect(std::string /*[in]*/ConnectionProfile)
     if (Handle == NULL)
     {
         DBGF_ERROR("com_Connect Error: [%d] handle %x", errorCode, Handle);
-
         ERROR_RETURN(MapLibComError(errorCode));
     }
+
+
 
     if (SSL)
     {
