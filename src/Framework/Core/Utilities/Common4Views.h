@@ -16,8 +16,9 @@ namespace generic
 
 // maybe we can move that to some common place? It may be reused in some other classes
 typedef std::pair<std::string, std::string> StringPair;
+typedef std::pair<std::string, StringPair> StringStringPair;
 typedef std::vector<StringPair> StringPairList;
-
+typedef std::vector<StringStringPair> StringStringPairList;
 enum IconType
 {
     UNDEFINED_ICON_TYPE,

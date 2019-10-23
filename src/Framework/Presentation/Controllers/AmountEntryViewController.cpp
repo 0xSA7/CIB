@@ -54,7 +54,12 @@ void AmountEntryViewController::init() {
     pView->setInputSize(INPUT_FIELD_SIZE);
     pView->setInputPrefix(common::Amount::GetCurrencySymbol());
 
+    pView->setTitle("Transaction:");
+    pView->setMessage("Enter to continue");
+
     pView->setHeader(tr(UI_STR_ENTER_AMOUNT));
+
+
 
     //this->eventMask = EVENT_KBD | EVENT_USER;
 }

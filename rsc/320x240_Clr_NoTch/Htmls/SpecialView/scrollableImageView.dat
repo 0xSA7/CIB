@@ -1,0 +1,8 @@
+[value]
+image_name=client_logo.png
+header_title="testpc"
+img_path=../../
+image_name=paris.png
+body_header=body_header
+body_message=body_message
+bttn_cancel_retcode=27

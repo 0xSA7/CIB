@@ -22,8 +22,15 @@
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Core\Utilities\SystemUtils.h"
+#include "Framework/AppComponents/Config/ConfigSQLite/ConfigManager.h"
+#include "Framework/AppComponents/Config/keys_config.h"
+#include "Framework\AppComponents\AppComponents.h"
+#include "Framework\Presentation\Views\TextInputView.h"
+#include <sysinfo/sysinfo.h>
+#include "Framework\AppComponents\Journal\VFIJournal.h"
 
-
+#include "Framework\Presentation\Controllers\AlertYesNoViewController.h"
+const std::string PhoneNumberViewId = "PhoneNumberViewId";
 
 //////////////////////////////////////////////////////////////////////////
 //PrintTestView class
@@ -31,7 +38,7 @@
 class PrintTestView : public PrinterView
 {
 public:
-	PrintTestView()
+	PrintTestView():PrinterView("TestRcpt.html")
 	{
 		htmlSourceFileName = "TestRcpt.html";
 	}
@@ -58,6 +65,11 @@ PrinterViewController::PrinterViewController() :
 PrinterViewController::~PrinterViewController()
 {
     Reset();
+    if(_view)//--HSHM-- must be deleted
+    {
+    	delete _view;
+    	_view= NULL;
+    }
 }
 
 void PrinterViewController::Reset()
@@ -95,14 +107,60 @@ void PrinterViewController::PrintReceiptToPNG()
 
 	_view->PrintToPNG();
 
-	Reset();
+//	Reset();
+}
+/**
+ * is called whenever EVENT_USER is received. the return code is taken from getCurrentViewRetcode.
+ * @param[in] takes a retcode which is taken from current view by calling getCurrentViewRetcode
+ */
+int PrinterViewController::handleUIEvent(int retcode)
+{
+	 return TerminateExecution;
+}
+
+/**
+ * is called whenever EVENT_KBD is received. the return code is taken from getCurrentViewRetcode.
+ */
+int PrinterViewController::handleKeyboardEvent(int keycode)
+{
+	return TerminateExecution;
+}
+
+void PrinterViewController::PrintPNGReceipt(std::string RcptName,std::string html)
+{
+	if(RcptName.empty())
+	{
+		LOGF_ERROR("Receipt Not Found");
+		return;
+	}
+
+/*	std::string PNGfilePath = "www/print/"+RcptName+".png";
+	if( access( PNGfilePath.c_str(), F_OK ) == -1 )
+	{
+		generic::AlertMessageViewController::displayError("Error", "No Batch History Found");
+		return;
+	}
+*/
+	transaction::GenericDataContainer transactionData;
+	SetTransactionDataContainer(&transactionData);
+
+	if(_view == NULL)
+		{
+			if(!ConstructReport())
+			{
+				LOGF_ERROR("ConstructReport failed");
+				return;
+			}
+		}
+
+	_view->PrintPNGReceipt(RcptName,html);
 }
 void PrinterViewController::execute()
 {
     uint64_t printBeginTime_t = utility::SystemUtils::GetUTCInMillisecs();
 
-	if(!isPrinterAvailable())
-		return;
+//	if(!isPrinterAvailable())
+//		return;
 
 	if(_view == NULL)
 	{
@@ -116,7 +174,20 @@ void PrinterViewController::execute()
 	int nErr = 0;
 	std::string strError;
 
-	do
+
+	//------------------------------
+    DBGF_TRACE("DisplayProcessing...");
+//    generic::StatusVC statusMsg;
+//    statusMsg.setStyle(generic::WAIT_STYLE);
+//    statusMsg.setTitle(tr(UI_STR_TRANSACTION_LOGON));
+//    statusMsg.setHeader(tr(UI_STR_PLEASE_WAIT));
+//    statusMsg.setMessage(tr(UI_STR_PROCESSING_MESSAGE));
+//    statusMsg.executeAsMessage();
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_TRANSACTION_LOGON),
+			tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PROCESSING_MESSAGE));
+    //-------------------------------
+    do
 	{
 		if(!_view->isAsyncMode())
 		{
@@ -149,7 +220,11 @@ void PrinterViewController::execute()
 
 		DBGF_WARN("Done. Err: %d. popup error ? %d", nErr, (int)m_bPopupErrorScreen);
 
-		if(!m_bPopupErrorScreen)
+		int isPrinterAvailable = 0;
+
+		vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_PRINTER_AVAILABLE ,&isPrinterAvailable);
+
+		if((!m_bPopupErrorScreen)||(!isPrinterAvailable))
 			nErr = vfiprt::PRT_OK;
 
 		if (nErr == vfiprt::PRT_OK)
@@ -191,35 +266,40 @@ void PrinterViewController::execute()
 
 	} while (nErr != 0);
 
-	Reset();
+//	Reset();
 }
 
 bool PrinterViewController::DisplayErrorAndAskPrintAgain(const std::string &strError)
 {
-#if 0
-	generic::AlertVC txnSelectVC;
-	txnSelectVC.setStyle(generic::TWO_BUTTONS);
-	txnSelectVC.setFacing(generic::MERCHANT_FACING);
+#if 1
+//	generic::AlertVC txnSelectVC;
+	generic::AlertYesNoViewController txnSelectVC;
+//	txnSelectVC.setStyle(generic::TWO_BUTTONS);
+	//txnSelectVC.setFacing(generic::MERCHANT_FACING);
 	txnSelectVC.setTitle(tr(UI_STR_PRINTER_ERROR_TITLE));
 	txnSelectVC.setIconType(generic::CROSS_ICON);
-	txnSelectVC.setTimeout(0);
+	//txnSelectVC.setTimeout(0);
 
 	std::string strMsg = strError;
 	strMsg += ". ";
 	strMsg += tr(UI_STR_PRINTER_ERROR_TITLE2);
 	txnSelectVC.setHeader(strMsg);
 
-	txnSelectVC.setPositiveButtonCaption(tr(UI_STR_BUTTON_YES));
-	txnSelectVC.setNegativeButtonCaption(tr(UI_STR_BUTTON_NO));
+//	txnSelectVC.setPositiveButtonCaption(tr(UI_STR_BUTTON_YES));
+//	txnSelectVC.setNegativeButtonCaption(tr(UI_STR_BUTTON_NO));
 
 	txnSelectVC.execute();
 
-	if(txnSelectVC.getReturnType() == VC_EVT_RET_VALUE)
+//	if(txnSelectVC.getReturnType() == VC_EVT_RET_VALUE)
+//	{
+//		if(txnSelectVC.getPressedButton() == generic::NEGATIVE_ALERT_BUTTON)
+//		{
+//			return true;
+//		}
+//	}
+	if(txnSelectVC.getReturnType() != VC_EVT_RET_YES)
 	{
-		if(txnSelectVC.getPressedButton() == generic::NEGATIVE_ALERT_BUTTON)
-		{
-			return true;
-		}
+		return true;
 	}
 #endif
 
@@ -231,19 +311,24 @@ bool PrinterViewController::DisplayProgress()
 	if(!m_pTxnDataCtr)
 		return false;
 
-	generic::StatusVC printingVC;
-	printingVC.setStyle(generic::WAIT_STYLE);
+	std::string lHeader,lTitle;
+//	generic::StatusVC printingVC;
+//	printingVC.setStyle(generic::WAIT_STYLE);
 
 	std::string data;
-	m_pTxnDataCtr->GetDataString(TAG_TXN_TRN_NAME, data);
-	printingVC.setTitle(data);
+	m_pTxnDataCtr->GetDataString(TAG_TXN_TRN_NAME, lTitle);
+//	printingVC.setTitle(data);
 
 	data = "";
-	m_pTxnDataCtr->GetDataString(TAG_TXN_DISPLAY_STATUS_TEXT, data);
-	printingVC.setHeader(data);
+	m_pTxnDataCtr->GetDataString(TAG_TXN_DISPLAY_STATUS_TEXT, lHeader);
+//	printingVC.setHeader(data);
 
-	printingVC.setMessage(tr(UI_STR_PRINTING_MESSAGE));
-	printingVC.executeAsMessage();
+//	printingVC.setMessage(tr(UI_STR_PRINTING_MESSAGE));
+//	printingVC.executeAsMessage();
+
+	generic::StatusVC::displayWaitingStatus(lTitle,
+			lHeader,
+			tr(UI_STR_PRINTING_MESSAGE));
 
     return true;
 }
@@ -299,6 +384,20 @@ void PrinterViewController::UpdateFields()
 			_merchantPrintInfo._strBatchNum = utility::intToPrintStr((int)lBatchNum);
 		}
 
+		//Merchant name and address
+		std::string MerchName;
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_MER_NAME, MerchName);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+
+			std::string MerchAddress;
+			if( m_pTxnDataCtr->GetDataString(TAG_MER_ADDRESS, MerchAddress) == transaction::TAG_FOUND)
+			{
+				MerchName+="\n"+MerchAddress;
+			}
+			_merchantPrintInfo._strName = MerchName;
+		}
+
 		//Transaction time
 		tm dateTime = {0};
 		m_pTxnDataCtr->GetDateTime(TAG_TXN_DATE_TIME, dateTime);
@@ -333,11 +432,14 @@ bool PrinterViewController::ConstructReport()
 	//always set the date & time field
 	_view->SetDateTime(m_strDate, m_strTime);
 
+
 	BuildTransactionType(m_strCurrentTransactionName);
 	//All receipt/report names are in uppercase
 	utility::toUpper(m_strCurrentTransactionName);
 	
 	_view->SetTransactionType(m_strCurrentTransactionName);
+
+	BuildFinacialDetails();
 
 	BuildTransactionDetails();
 
@@ -384,6 +486,40 @@ void PrinterViewController::BuildMerchantDetails()
 void PrinterViewController::BuildTransactionType(std::string &strTransactionName)
 {
     GetTransactionNameStr(*m_pTxnDataCtr, strTransactionName);
+}
+
+void PrinterViewController::GetTransactionType(int &strTransactionType)
+{
+	m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_TYPE, strTransactionType);
+
+	;
+}
+
+void PrinterViewController::BuildBatchTime(std::string &strBatchOpenTime,std::string &strBatchLastTime)
+{
+	transaction::GenericDataContainer dataContainer;
+	transaction::GenericDataContainer dataContainer2;
+
+	journal::VFIJournal* ljournal = (journal::VFIJournal*)AppComponents::getInstance()->getJournal();
+
+	ljournal->GetFirstTxn(dataContainer);
+
+
+	tm dateTime = {0};
+	dataContainer.GetDateTime(TAG_TXN_DATE_TIME, dateTime);
+	std::string mdate="",mtime="";
+	FormatDateTime(&dateTime,mdate,mtime);
+
+	strBatchOpenTime= mdate +" " +mtime;
+
+	ljournal->GetLastTxn(dataContainer2);
+
+	dateTime = {0};
+	dataContainer2.GetDateTime(TAG_TXN_DATE_TIME, dateTime);
+	mdate="",mtime="";
+	FormatDateTime(&dateTime,mdate,mtime);
+
+	strBatchLastTime= mdate +" " +mtime;
 }
 
 void PrinterViewController::BuildTransactionDetails()
@@ -439,10 +575,28 @@ void PrinterViewController::FormatDateTime(tm *dateTime)
 	strftime(szTimeBuff, 64, "%H:%M:%S", dateTime);
 	m_strTime = szTimeBuff;
 
-	strftime(szTimeBuff, 64, "%d-%b-%Y", dateTime);
+	strftime(szTimeBuff, 64, "%d/%m/%Y", dateTime);
 	m_strDate = szTimeBuff;
 
 	utility::toUpper(m_strDate);
+}
+
+void PrinterViewController::FormatDateTime(tm *dateTime, std::string &mdate, std::string &mtime)
+{
+    if (dateTime == 0)
+    {
+        DBGF_ERROR("Cannot build the date %d", dateTime);
+        return;
+    }
+
+	char szTimeBuff[64];
+	strftime(szTimeBuff, 64, "%H:%M:%S", dateTime);
+	mtime = szTimeBuff;
+
+	strftime(szTimeBuff, 64, "%d/%m/%Y", dateTime);
+	mdate = szTimeBuff;
+
+	utility::toUpper(mdate);
 }
 
 bool PrinterViewController::isPrinterAvailable()
@@ -466,99 +620,108 @@ vfiprt::PrtError PrinterViewController::getCurrentStatus()
 
 void PrinterViewController::GetTransactionNameStr(transaction::GenericDataContainer &dc, std::string &str)
 {
-    int trType = 0;
-    transaction::TagStatus tagStat = dc.GetDataInt(TAG_TXN_TRN_TYPE, trType);
-	if(tagStat == transaction::TAG_NOTFOUND)
-	{
-		LOGF_ERROR("PVC::GetTransactionNameStr TAG_TXN_TRN_TYPE not Found");
-	}
-
-	switch(trType)
-	{
-        case common::PURCHASE:
-        case common::VOUCHER_ENTRY_PURCHASE:
-            str = tr2(UI_STR_TXN_NAME_PURCHASE);
-            break;
-        case common::CASH_OUT:
-        {
-            unsigned char accountType = common::DEFAULT;
-            unsigned char pinStatus = common::PIN_NOT_PROMPTED;
-
-            dc.GetDataChar(TAG_TXN_ACCOUNT_TYPE, accountType);
-            dc.GetDataChar(TAG_TXN_PIN_STATUS, pinStatus);
-            if((accountType == common::CREDIT) && (pinStatus == common::PIN_PROMPTED_AND_BYPASSED))
-                str = tr2(UI_STR_TXN_NAME_CASH_ADVANCE);
-            else
-                str = tr2(UI_STR_TXN_NAME_CASH_OUT);
-        }
-            break;
-        case common::REFUND:
-        case common::VOUCHER_ENTRY_REFUND:
-            str = tr2(UI_STR_TXN_NAME_REFUND);
-            break;
-        case common::MERCHANT_DEPOSIT:
-            str = tr2(UI_STR_TXN_NAME_MERCHANT_DEP);
-            break;
-        case common::PRE_AUTH:
-            str = tr2(UI_STR_TXN_NAME_PRE_AUTH);
-            break;
-        case common::COMPLETION:
-            str = tr2(UI_STR_TXN_NAME_COMPLETION);
-            break;
-        case common::CANCELLATION:
-            str = tr2(UI_STR_TXN_NAME_CANCELLATION);
-            break;
-        case common::TIP_ADJUST:
-            str = tr2(UI_STR_TXN_NAME_TIP_ADJUST);
-            break;
-        case common::LOGON:
-            str = tr2(UI_STR_TXN_NAME_LOGON);
-            break;
-        case common::RKI:
-            str = tr2(UI_STR_TXN_NAME_RKI);
-            break;
-        case common::VOID:
-        {
-			//ADKRA-1969 Print "VOID" for all void transactions
-			str = tr2(UI_STR_TXN_NAME_VOID);
-			/*
-            int txnType = 0;
-            dc.GetDataInt(TAG_TXN_PARENT_TXN_TYPE, txnType);
-            if(txnType == common::PURCHASE)
-                str = tr2(UI_STR_TXN_NAME_VOID_PURCHASE);
-            else if(txnType == common::TIP_ADJUST)
-                str = tr2(UI_STR_TXN_NAME_VOID_TIP_ADJUST);
-            else if(txnType == common::REFUND)
-                str = tr2(UI_STR_TXN_NAME_VOID_REFUND);
-            else
-                str = tr2(UI_STR_TXN_NAME_VOID);
-			*/
-        }
-            break;
-        case common::MANUAL_SETTLEMENT:
-        case common::AUTO_SETTLEMENT:
-        case common::FORCED_SETTLEMENT:
-        case common::MEMORY_FULL_SETTLEMENT:
-            str = tr2(UI_STR_TXN_NAME_SETTLEMENT);
-            break;
-        case common::MANUAL_CONFIG_UPDATE:
-            str = tr2(UI_STR_TXN_NAME_CONFIG_UPDATE);
-            break;
-        default:
-            dc.GetDataString(TAG_TXN_TRN_NAME, str);
-            break;
-	}
-
-	long receiptInfo = 0;
-	dc.GetDataLong(TAG_TXN_RECEIPT_INFO, receiptInfo);
-	if (receiptInfo & TXN_INFO_REVERSAL_RECEIPT)
-	{
-		str += " " + tr2(UI_STR_TXN_NAME_REVERSAL);
-	}
-	else if (receiptInfo & TXN_INFO_CLEAR_OFFLINE_RECEIPT)
-	{
-		str += " " + tr2(UI_STR_TXN_NAME_CLEARED);
-	}
+	dc.GetDataString(TAG_TXN_TRN_NAME,  str);
+//
+//    int trType = 0;
+//    transaction::TagStatus tagStat = dc.GetDataInt(TAG_TXN_TRN_TYPE, trType);
+//	if(tagStat == transaction::TAG_NOTFOUND)
+//	{
+//		LOGF_ERROR("PVC::GetTransactionNameStr TAG_TXN_TRN_TYPE not Found");
+//	}
+//
+//	switch(trType)
+//	{
+//        case common::PURCHASE:
+//        case common::VOUCHER_ENTRY_PURCHASE:
+//            str = tr2(UI_STR_TXN_NAME_PURCHASE);
+//            dc.GetDataString(TAG_TXN_TRN_NAME, str);
+//            break;
+//        case common::CASH_OUT:
+//        {
+//            unsigned char accountType = common::DEFAULT;
+//            unsigned char pinStatus = common::PIN_NOT_PROMPTED;
+//
+//            dc.GetDataChar(TAG_TXN_ACCOUNT_TYPE, accountType);
+//            dc.GetDataChar(TAG_TXN_PIN_STATUS, pinStatus);
+//            if((accountType == common::CREDIT) && (pinStatus == common::PIN_PROMPTED_AND_BYPASSED))
+//                str = tr2(UI_STR_TXN_NAME_CASH_ADVANCE);
+//            else
+//                str = tr2(UI_STR_TXN_NAME_CASH_OUT);
+//        }
+//            break;
+//        case common::REFUND:
+//        case common::VOUCHER_ENTRY_REFUND:
+//            str = tr2(UI_STR_TXN_NAME_REFUND);
+//            break;
+//        case common::MERCHANT_DEPOSIT:
+//            str = tr2(UI_STR_TXN_NAME_MERCHANT_DEP);
+//            break;
+//        case common::PRE_AUTH:
+//            str = tr2(UI_STR_TXN_NAME_PRE_AUTH);
+//            break;
+//        case common::COMPLETION:
+//            str = tr2(UI_STR_TXN_NAME_COMPLETION);
+//            break;
+//        case common::CANCELLATION:
+//            str = tr2(UI_STR_TXN_NAME_CANCELLATION);
+//            break;
+//        case common::TIP_ADJUST:
+//            str = tr2(UI_STR_TXN_NAME_TIP_ADJUST);
+//            break;
+//        case common::LOGON:
+//            str = tr2(UI_STR_TXN_NAME_LOGON);
+//            break;
+//        case common::RKI:
+//            str = tr2(UI_STR_TXN_NAME_RKI);
+//            break;
+//        case common::SUMMRY_REPORT:
+//		   str = tr2(UI_STR_TXN_NAME_SUMMRY_REPORT);
+//		   break;
+//        case common::AUDIT_REPORT:
+//       		   str = tr2(UI_STR_TXN_NAME_AUDIT_REPORT);
+//       		   break;
+//        case common::VOID:
+//        {
+//			//ADKRA-1969 Print "VOID" for all void transactions
+//			//str = tr2(UI_STR_TXN_NAME_VOID);
+//
+//            int txnType = 0;
+//            dc.GetDataInt(TAG_TXN_PARENT_TXN_TYPE, txnType);
+//            if(txnType == common::PURCHASE)
+//                str = tr2(UI_STR_TXN_NAME_VOID_PURCHASE);
+//            else if(txnType == common::TIP_ADJUST)
+//                str = tr2(UI_STR_TXN_NAME_VOID_TIP_ADJUST);
+//            else if(txnType == common::REFUND)
+//                str = tr2(UI_STR_TXN_NAME_VOID_REFUND);
+//            else
+//                str = tr2(UI_STR_TXN_NAME_VOID);
+//
+//        }
+//            break;
+//        case common::MANUAL_SETTLEMENT:
+//        case common::AUTO_SETTLEMENT:
+//        case common::FORCED_SETTLEMENT:
+//        case common::MEMORY_FULL_SETTLEMENT:
+//            str = tr2(UI_STR_TXN_NAME_SETTLEMENT);
+//            break;
+//        case common::MANUAL_CONFIG_UPDATE:
+//            str = tr2(UI_STR_TXN_NAME_CONFIG_UPDATE);
+//            break;
+//        default:
+//            dc.GetDataString(TAG_TXN_TRN_NAME, str);
+//            break;
+//	}
+//
+//	long receiptInfo = 0;
+//	dc.GetDataLong(TAG_TXN_RECEIPT_INFO, receiptInfo);
+//	if (receiptInfo & TXN_INFO_REVERSAL_RECEIPT)
+//	{
+//		str += " " + tr2(UI_STR_TXN_NAME_REVERSAL);
+//	}
+//	else if (receiptInfo & TXN_INFO_CLEAR_OFFLINE_RECEIPT)
+//	{
+//		str += " " + tr2(UI_STR_TXN_NAME_CLEARED);
+//	}
 }
 
 std::string PrinterViewController::GetPrintErrorStr(int errorCode)
@@ -658,4 +821,8 @@ void PrinterViewController::ResetPrintingTime()
 int64_t PrinterViewController::GetPrintingTime()
 {
     return m_printingTime;
+}
+void PrinterViewController::SetReceiptNamePNG(std::string RcptName)
+{
+	m_strRcptName = RcptName;
 }

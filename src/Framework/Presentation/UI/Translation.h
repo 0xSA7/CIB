@@ -14,6 +14,7 @@
 #define tr( str ) Translation::gettext( str )
 #define tr2(l)  Translation::gettext_prn(#l)
 
+#define trResponse(str) Translation::getResponseMessage(str)
 
 const int LOCALE_NOT_SET = -1;
 
@@ -61,7 +62,7 @@ public:
      */
     static std::string gettext(const char *stringKey);
 	static std::string gettext_prn(const char *stringKey);
-
+	static std::string getResponseMessage(const char *respCode);
 protected:
 
     static int m_localeId;

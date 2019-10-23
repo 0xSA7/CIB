@@ -18,7 +18,7 @@
 class FinancialTransactionReceipt : public PrinterViewController
 {
 public:
-    FinancialTransactionReceipt();
+    FinancialTransactionReceipt(std::string aHTMLFile);
     virtual ~FinancialTransactionReceipt();
 
 	void SetDisplayTxnResultOption(bool bOption);
@@ -33,9 +33,11 @@ public:
 protected:
 	bool CreateNewReport();
 	void BuildMerchantDetails();
+	void BuildFinacialDetails();
 	void BuildTransactionDetails();
 	void BuildTransactionTotals();
 	void BuildTransactionResult();
+	void SetTransactionReceiptStatusTxt();
 	void BuildFooter();
     bool DisplayProgress();
 	bool OnBeforeBuild();
@@ -49,6 +51,7 @@ protected:
 	bool GetMaskedExpiryDate(transaction::GenericDataContainer *pTxnDataCtr, std::string &strOut);
 	bool GetCardLabel(transaction::GenericDataContainer *pTxnDataCtr, std::string &strCardLabel);
 
+	std::string _HTMLFile;
 	std::string _CashTotal;
 	std::string _CurrencyTotal;
 

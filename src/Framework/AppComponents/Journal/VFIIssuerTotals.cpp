@@ -28,13 +28,47 @@ void VFIIssuerTotals::Reset()
 {
     issuerLabel = "";
 
+//Sale
     saleCount = 0;
-    tipCount = 0;
-    refundCount = 0;
-    cashBackCount = 0;
-    surchargeCount = 0;
     voidSaleCount = 0;
+///////////
+
+//Sale DCC
+    saleDCCCount = 0;
+    voidSaleDCCCount = 0;
+///////////
+
+//Refund
+    refundCount = 0;
     voidRefundCount = 0;
+///////////
+
+//Refund DCC
+	refundDCCCount = 0;
+	voidRefundDCCCount = 0;
+///////////
+
+//Offline
+    offlineCount = 0;
+	voidOfflineCount = 0;
+///////////
+
+//Offline DCC
+	offlineDCCCount = 0;
+	voidOfflineDCCCount = 0;
+///////////
+
+//Installment
+	installmentCount = 0;
+	voidInstallmentCount = 0;
+///////////
+
+//Tip
+    tipCount = 0;
+	cashBackCount = 0;
+	surchargeCount = 0;
+///////////
+
 }
 
 bool VFIIssuerTotals::operator==(const VFIIssuerTotals &obj)
@@ -49,148 +83,304 @@ void VFIIssuerTotals::SetIssuerLabel(std::string issuerLabel)
 {
     this->issuerLabel = issuerLabel;
 }
-
-void VFIIssuerTotals::SetSaleCount(int saleCount)
-{
-    this->saleCount = saleCount;
-}
-
-void VFIIssuerTotals::SetTipCount(int tipCount)
-{
-    this->tipCount = tipCount;
-}
-
-void VFIIssuerTotals::SetRefundCount(int refundCount)
-{
-    this->refundCount = refundCount;
-}
-
-void VFIIssuerTotals::SetCashBackCount(int cashBackCount)
-{
-    this->cashBackCount = cashBackCount;
-}
-
-void VFIIssuerTotals::SetSurchargeCount(int surchargeCount)
-{
-    this->surchargeCount = surchargeCount;
-}
-
-void VFIIssuerTotals::SetVoidSaleCount(int voidSaleCount)
-{
-    this->voidSaleCount = voidSaleCount;
-}
-
-void VFIIssuerTotals::SetVoidRefundCount(int voidRefundCount)
-{
-    this->voidRefundCount = voidRefundCount;
-}
-
-void VFIIssuerTotals::SetSaleAmount(common::Amount saleAmount)
-{
-    this->saleAmount = saleAmount;
-}
-
-void VFIIssuerTotals::SetTipAmount(common::Amount tipAmount)
-{
-    this->tipAmount = tipAmount;
-}
-
-void VFIIssuerTotals::SetRefundAmount(common::Amount refundAmount)
-{
-    this->refundAmount = refundAmount;
-}
-
-void VFIIssuerTotals::SetCashBackAmount(common::Amount cashBackAmount)
-{
-    this->cashBackAmount = cashBackAmount;
-}
-
-void VFIIssuerTotals::SetSurchargeAmount(common::Amount surchargeAmount)
-{
-    this->surchargeAmount = surchargeAmount;
-}
-
-void VFIIssuerTotals::SetVoidSaleAmount(common::Amount voidSaleAmount)
-{
-    this->voidSaleAmount = voidSaleAmount;
-}
-
-void VFIIssuerTotals::SetVoidRefundAmount(common::Amount voidRefundAmount)
-{
-    this->voidRefundAmount = voidRefundAmount;
-}
-
 std::string VFIIssuerTotals::GetIssuerLabel()
 {
     return issuerLabel;
 }
 
-int VFIIssuerTotals::GetSaleCount()
-{
-    return saleCount;
-}
 
-int VFIIssuerTotals::GetTipCount()
+//Sale
+void VFIIssuerTotals::SetSaleCount(int saleCount)
 {
-    return  tipCount;
+    this->saleCount = saleCount;
 }
-
-int VFIIssuerTotals::GetRefundCount()
+void VFIIssuerTotals::SetSaleAmount(common::Amount saleAmount)
 {
-    return refundCount;
+    this->saleAmount = saleAmount;
 }
-
-int VFIIssuerTotals::GetCashBackCount()
+void VFIIssuerTotals::SetVoidSaleCount(int voidSaleCount)
 {
-    return cashBackCount;
+    this->voidSaleCount = voidSaleCount;
 }
-
-int VFIIssuerTotals::GetSurchargeCount()
+void VFIIssuerTotals::SetVoidSaleAmount(common::Amount voidSaleAmount)
 {
-    return surchargeCount;
+    this->voidSaleAmount = voidSaleAmount;
 }
-
-int VFIIssuerTotals::GetVoidSaleCount()
-{
-    return voidSaleCount;
-}
-
-int VFIIssuerTotals::GetVoidRefundCount()
-{
-    return voidRefundCount;
-}
-
-common::Amount VFIIssuerTotals::GetSaleAmount()
-{
-    return saleAmount;
-}
-
-common::Amount VFIIssuerTotals::GetTipAmount()
-{
-    return tipAmount;
-}
-
-common::Amount VFIIssuerTotals::GetRefundAmount()
-{
-    return refundAmount;
-}
-
-common::Amount VFIIssuerTotals::GetCashBackAmount()
-{
-    return cashBackAmount;
-}
-
-common::Amount VFIIssuerTotals::GetSurchargeAmount()
-{
-    return surchargeAmount;
-}
-
 common::Amount VFIIssuerTotals::GetVoidSaleAmount()
 {
     return voidSaleAmount;
 }
+int VFIIssuerTotals::GetSaleCount()
+{
+    return saleCount;
+}
+int VFIIssuerTotals::GetVoidSaleCount()
+{
+    return voidSaleCount;
+}
+common::Amount VFIIssuerTotals::GetSaleAmount()
+{
+    return saleAmount;
+}
+///////////
 
+//Sale DCC
+void VFIIssuerTotals::SetSaleDCCCount(int saleDCCCount)
+{
+    this->saleDCCCount = saleDCCCount;
+}
+void VFIIssuerTotals::SetSaleDCCAmount(common::Amount saleDCCAmount)
+{
+    this->saleDCCAmount = saleDCCAmount;
+}
+void VFIIssuerTotals::SetVoidSaleDCCCount(int voidSaleDCCCount)
+{
+    this->voidSaleDCCCount = voidSaleDCCCount;
+}
+void VFIIssuerTotals::SetVoidSaleDCCAmount(common::Amount voidSaleDCCAmount)
+{
+    this->voidSaleDCCAmount = voidSaleDCCAmount;
+}
+common::Amount VFIIssuerTotals::GetVoidSaleDCCAmount()
+{
+    return voidSaleDCCAmount;
+}
+int VFIIssuerTotals::GetSaleDCCCount()
+{
+    return saleDCCCount;
+}
+int VFIIssuerTotals::GetVoidSaleDCCCount()
+{
+    return voidSaleDCCCount;
+}
+common::Amount VFIIssuerTotals::GetSaleDCCAmount()
+{
+    return saleDCCAmount;
+}
+///////////
+
+//Refund
+void VFIIssuerTotals::SetRefundCount(int refundCount)
+{
+    this->refundCount = refundCount;
+}
+void VFIIssuerTotals::SetRefundAmount(common::Amount refundAmount)
+{
+    this->refundAmount = refundAmount;
+}
+void VFIIssuerTotals::SetVoidRefundCount(int voidRefundCount)
+{
+    this->voidRefundCount = voidRefundCount;
+}
+void VFIIssuerTotals::SetVoidRefundAmount(common::Amount voidRefundAmount)
+{
+    this->voidRefundAmount = voidRefundAmount;
+}
 common::Amount VFIIssuerTotals::GetVoidRefundAmount()
 {
     return voidRefundAmount;
 }
+common::Amount VFIIssuerTotals::GetRefundAmount()
+{
+    return refundAmount;
+}
+int VFIIssuerTotals::GetRefundCount()
+{
+    return refundCount;
+}
+int VFIIssuerTotals::GetVoidRefundCount()
+{
+    return voidRefundCount;
+}
+///////////
+
+//Refund DCC
+void VFIIssuerTotals::SetRefundDCCCount(int refundDCCCount)
+{
+    this->refundDCCCount = refundDCCCount;
+}
+void VFIIssuerTotals::SetRefundDCCAmount(common::Amount refundDCCAmount)
+{
+    this->refundDCCAmount = refundDCCAmount;
+}
+void VFIIssuerTotals::SetVoidRefundDCCCount(int voidRefundDCCCount)
+{
+    this->voidRefundDCCCount = voidRefundDCCCount;
+}
+void VFIIssuerTotals::SetVoidRefundDCCAmount(common::Amount voidRefundDCCAmount)
+{
+    this->voidRefundDCCAmount = voidRefundDCCAmount;
+}
+common::Amount VFIIssuerTotals::GetVoidRefundDCCAmount()
+{
+    return voidRefundDCCAmount;
+}
+common::Amount VFIIssuerTotals::GetRefundDCCAmount()
+{
+    return refundDCCAmount;
+}
+int VFIIssuerTotals::GetRefundDCCCount()
+{
+    return refundDCCCount;
+}
+int VFIIssuerTotals::GetVoidRefundDCCCount()
+{
+    return voidRefundDCCCount;
+}
+///////////
+
+//Offline
+void VFIIssuerTotals::SetOfflineCount(int offlineCount)
+{
+    this->offlineCount = offlineCount;
+}
+void VFIIssuerTotals::SetOfflineAmount(common::Amount offlineAmount)
+{
+    this->offlineAmount = offlineAmount;
+}
+void VFIIssuerTotals::SetVoidOfflineCount(int voidOfflineCount)
+{
+    this->voidOfflineCount = voidOfflineCount;
+}
+void VFIIssuerTotals::SetVoidOfflineAmount(common::Amount voidOfflineAmount)
+{
+    this->voidOfflineAmount = voidOfflineAmount;
+}
+common::Amount VFIIssuerTotals::GetOfflineAmount()
+{
+    return offlineAmount;
+}
+common::Amount VFIIssuerTotals::GetVoidOfflineAmount()
+{
+    return voidOfflineAmount;
+}
+int VFIIssuerTotals::GetOfflineCount()
+{
+    return offlineCount;
+}
+int VFIIssuerTotals::GetVoidOfflineCount()
+{
+    return voidOfflineCount;
+}
+///////////
+
+//Offline DCC
+void VFIIssuerTotals::SetOfflineDCCCount(int offlineDCCCount)
+{
+    this->offlineDCCCount = offlineDCCCount;
+}
+void VFIIssuerTotals::SetOfflineDCCAmount(common::Amount offlineDCCAmount)
+{
+    this->offlineDCCAmount = offlineDCCAmount;
+}
+void VFIIssuerTotals::SetVoidOfflineDCCCount(int voidOfflineDCCCount)
+{
+    this->voidOfflineDCCCount = voidOfflineDCCCount;
+}
+void VFIIssuerTotals::SetVoidOfflineDCCAmount(common::Amount voidOfflineDCCAmount)
+{
+    this->voidOfflineDCCAmount = voidOfflineDCCAmount;
+}
+common::Amount VFIIssuerTotals::GetOfflineDCCAmount()
+{
+    return offlineDCCAmount;
+}
+common::Amount VFIIssuerTotals::GetVoidOfflineDCCAmount()
+{
+    return voidOfflineDCCAmount;
+}
+int VFIIssuerTotals::GetOfflineDCCCount()
+{
+    return offlineDCCCount;
+}
+int VFIIssuerTotals::GetVoidOfflineDCCCount()
+{
+    return voidOfflineDCCCount;
+}
+///////////
+
+//Installment
+void VFIIssuerTotals::SetInstallmentCount(int installmentCount)
+{
+    this->installmentCount = installmentCount;
+}
+void VFIIssuerTotals::SetInstallmentAmount(common::Amount installmentAmount)
+{
+    this->installmentAmount = installmentAmount;
+}
+common::Amount VFIIssuerTotals::GetInstallmentAmount()
+{
+    return installmentAmount;
+}
+void VFIIssuerTotals::SetVoidInstallmentCount(int voidInstallmentCount)
+{
+    this->voidInstallmentCount = voidInstallmentCount;
+}
+common::Amount VFIIssuerTotals::GetVoidInstallmentAmount()
+{
+    return voidInstallmentAmount;
+}
+void VFIIssuerTotals::SetVoidInstallmentAmount(common::Amount voidInstallmentAmount)
+{
+    this->voidInstallmentAmount = voidInstallmentAmount;
+}
+int VFIIssuerTotals::GetInstallmentCount()
+{
+    return installmentCount;
+}
+int VFIIssuerTotals::GetVoidInstallmentCount()
+{
+    return voidInstallmentCount;
+}
+///////////
+
+//Tip
+void VFIIssuerTotals::SetTipCount(int tipCount)
+{
+    this->tipCount = tipCount;
+}
+void VFIIssuerTotals::SetTipAmount(common::Amount tipAmount)
+{
+    this->tipAmount = tipAmount;
+}
+void VFIIssuerTotals::SetCashBackCount(int cashBackCount)
+{
+    this->cashBackCount = cashBackCount;
+}
+void VFIIssuerTotals::SetCashBackAmount(common::Amount cashBackAmount)
+{
+    this->cashBackAmount = cashBackAmount;
+}
+void VFIIssuerTotals::SetSurchargeCount(int surchargeCount)
+{
+    this->surchargeCount = surchargeCount;
+}
+void VFIIssuerTotals::SetSurchargeAmount(common::Amount surchargeAmount)
+{
+    this->surchargeAmount = surchargeAmount;
+}
+common::Amount VFIIssuerTotals::GetTipAmount()
+{
+    return tipAmount;
+}
+common::Amount VFIIssuerTotals::GetCashBackAmount()
+{
+    return cashBackAmount;
+}
+common::Amount VFIIssuerTotals::GetSurchargeAmount()
+{
+    return surchargeAmount;
+}
+int VFIIssuerTotals::GetTipCount()
+{
+    return  tipCount;
+}
+int VFIIssuerTotals::GetCashBackCount()
+{
+    return cashBackCount;
+}
+int VFIIssuerTotals::GetSurchargeCount()
+{
+    return surchargeCount;
+}
+///////////

@@ -78,7 +78,7 @@ private:
 
     // parameters for terminal data and for data of the selected application
     EMV_CTLS_TERMDATA_TYPE m_xTerminalConfig;
-    EMV_CTLS_APPLIDATA_TYPE m_xAppliData;
+ //   EMV_CTLS_APPLIDATA_TYPE m_xAppliData;
 
     // for demo pin params
     card::PinParams pinParams;

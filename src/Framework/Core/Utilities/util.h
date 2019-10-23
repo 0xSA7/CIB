@@ -7,14 +7,16 @@
 
 #ifndef UTIL_H_
 #define UTIL_H_
-
+#include "stdint.h"
 //#include "Screens_ViewControllers/Bendigo/AdminReportPrintController.h"
-
+#include "Framework/Core/Shared/Common.h"
 namespace utility
 {
 namespace util
 {
-
+bool isTrxEnabled(common::TransactionType type);
+bool checkPassword(common::TransactionType trxType);
+std::string getPassword();
 void printHexLog(unsigned char *data, const short dataLen);
 
 bool ValidateTime(std::string HHMMSS);
@@ -31,9 +33,30 @@ void hex2bin(const char* src, char* target);
 unsigned char * string_to_buffer(std::string &s);
 std::string & buffer_to_string(unsigned char *uc, int len);
 
+int base64_encode_new(unsigned char in[], unsigned char out[], int len, int newline_flag);
+
+int base64_encode_new(std::string &in, std::string &out, int len, int newline_flag);
+
+int PNG2base64(const std::string &in,std::string &out);
+
+int base64_encode_new(const std::string &in,std::string &out, int len, int newline_flag);
+/*
+ADD: Option to strip out newlines
+*/
+int base64_decode_new(unsigned char in[], unsigned char out[], int len);
+
+int base64_decode_new(std::string in, std::string out, int len);
+
 long long GetTimeinSeconds(std::string time);
 long long GettimerDiffinSec(std::string sttime,std::string endtime);
+std::string intToString(int32_t /*[in]*/value, size_t /*[in]*/width);
+std::string getCurrentDate();
 
+bool isTrxEnabled(common::TransactionType type);
+void GetEncryptedMasterKey(char * a_buff1,char *a_buff2 ,char *ao_buff, long a_bufSiz);
+std::string generateMasterKey(std::string mk1, std::string mk2, std::string mk3);
+
+bool checkDCC(std::string pan);
 }
 }
 #endif /* UTIL_H_ */

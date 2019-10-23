@@ -97,10 +97,17 @@ namespace _MessagePacker
 			DBGF_TRACE("ISO8583MessagePacker::UnPack NULL pointer argument / zero packedSize");
 			ERROR_RETURN(k_ISO8583_ERR_NULLPOINTER_ARG);
 		}
-			
+
+		bool isDCC = false;
+		if(packBuf[0] == 0x09 && packBuf[1] == 0x14)
+			isDCC = true;
 		/* initialise ISO message */
 		DL_ISO8583_MSG_FIELD_DEF* _fields = msgParam.fieldArr;
-		ISO8583_MSG        isoMsg( ISO8583_DEFS_2003_GetHandler(_fields));
+		ISO8583_MSG        isoMsg( ISO8583_DEFS_2003_GetHandler(_fields,isDCC));
+
+
+
+
 		
 		//===============Testing============//
 		///

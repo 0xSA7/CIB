@@ -41,7 +41,7 @@ public:
 	//ADKPrinter returns PrtError::PRT_OK even if there is no built-in printer.
 	//so we need additional function for determining the printer availability, that uses OS API
 	static bool isPrinterAvailable();
-
+	void PrintPNGReceipt(std::string RcptName,std::string html);//aelshal
     virtual void execute();
     void PrintReceiptToPNG();
 	void SetTransactionDataContainer(transaction::GenericDataContainer *pTDC);
@@ -59,6 +59,7 @@ public:
 	static std::string GetPrintErrorStr(int errorCode);
 	static void ResetPrintingTime();
 	static int64_t GetPrintingTime();
+	void SetReceiptNamePNG(std::string RcptName);
 protected:
 
 	virtual bool OnBeforeBuild() { return true; }
@@ -67,25 +68,41 @@ protected:
 	virtual void BuildHeader();
 	virtual void BuildMerchantDetails();
 	virtual void BuildTransactionType(__out std::string &strTransactionName);
+	virtual void GetTransactionType(__out int &strTransactionType);
+	virtual void BuildBatchTime(__out std::string &strBatchOpenTime,__out std::string &strBatchLastTime);
 	virtual void BuildTransactionDetails();
+
+	virtual void BuildFinacialDetails() {}
 	virtual void BuildTransactionTotals() {}
 	virtual void BuildTransactionResult() {}
 	virtual void BuildFooter();
 	virtual bool DisplayProgress();
 
 	virtual bool CreateNewReport();
-	bool ConstructReport();
+	virtual bool ConstructReport();
 	bool DestroyCurrentReport();
 
 	void Reset();
 
 	//////////////////////////////////////////////////////////////////////////
 	void FormatDateTime(tm *dateTime);
+	void FormatDateTime(tm *dateTime, std::string &mdate, std::string &mtime);
 	void GetTransactionNameStr(transaction::GenericDataContainer &dc, std::string &str);
 
 	//////////////////////////////////////////////////////////////////////////
 	
 	bool DisplayErrorAndAskPrintAgain(const std::string &strError);
+	//////////////////////////////////////////////////////////////////////////
+    /**
+     * is called whenever EVENT_USER is received. the return code is taken from getCurrentViewRetcode.
+     * @param[in] takes a retcode which is taken from current view by calling getCurrentViewRetcode
+     */
+    int handleUIEvent(int retcode);
+
+    /**
+	 * is called whenever EVENT_KBD is received. the return code is taken from getCurrentViewRetcode.
+	 */
+	int handleKeyboardEvent(int keycode);
 
 
 	//////////////////////////////////////////////////////////////////////////
@@ -106,14 +123,16 @@ protected:
 	std::string m_strDate;
 	std::string m_strTime;
 
+	std::string m_batchOpenTime;
+	std::string m_batchLastTime;
 	int _firstPrintDelay;
 	bool m_bPopupErrorScreen;
 	bool m_bDisplayProgress;
 protected:
 	bool m_printStatus;
 	static int64_t m_printingTime;
-private:
 	std::string m_strCurrentTransactionName;
+	std::string m_strRcptName;
 };
 
 #endif /* PRINTERVIEWCONTROLLER_H_ */

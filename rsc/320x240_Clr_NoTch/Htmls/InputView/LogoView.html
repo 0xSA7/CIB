@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+    <body style="height:190px;">        
+                <div class="content" style="height: 100%;">
+            <img   src="<?var img_path?>Images/idle.png" style="width: 100%; height: 140px;"/>
+        </div>
+		<div style="height: 20px;" align="right">
+
+           <button  style="margin-right: 2px; border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 15px; align:right;"
+                
+                action="return <?var bttn_menu_retcode ?>">Menu
+            </button>
+        </div>
+        <button accesskey="&#137;" style="visibility: hidden;" action="return <?var bttn_menu_retcode ?>"></button>
+        <!--CANCEL ACTION-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+		<button accesskey="&#13;" style="visibility: hidden;" action="return <?var bttn_positive_retcode ?>"></button>
+        
+    </body>
+</html>

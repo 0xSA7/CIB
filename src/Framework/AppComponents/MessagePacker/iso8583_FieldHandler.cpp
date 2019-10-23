@@ -24,8 +24,9 @@ void DL_ISO8583_DEFS_2003_GetHandler ( DL_ISO8583_HANDLER *oHandler )
 
 /********************************************************************************************************************/
 
-DL_ISO8583_MSG_HANDLER *ISO8583_DEFS_2003_GetHandler ( DL_ISO8583_MSG_FIELD_DEF* _ptrFields )
+DL_ISO8583_MSG_HANDLER *ISO8583_DEFS_2003_GetHandler ( DL_ISO8583_MSG_FIELD_DEF* _ptrFields, bool isDCC )
 {
+	setDCC(isDCC);
     // sets the specified iso handler
 	DL_ISO8583_DEFS_2003_GetHandler ( &_handler.isoHandler );
 
@@ -36,3 +37,27 @@ DL_ISO8583_MSG_HANDLER *ISO8583_DEFS_2003_GetHandler ( DL_ISO8583_MSG_FIELD_DEF*
 }
 
 /********************************************************************************************************************/
+
+void setDCC(bool isDCC){
+	if(isDCC){
+		_iso8583_2003_fields[5]  = {kDL_ISO8583_N  , 12,kDL_ISO8583_FIXED  };
+		_iso8583_2003_fields[44] = {kDL_ISO8583_ANS, 25,kDL_ISO8583_LLVAR};
+		_iso8583_2003_fields[50] = {kDL_ISO8583_ANS , 3 ,kDL_ISO8583_FIXED};
+		_iso8583_2003_fields[55] = {kDL_ISO8583_ANS  ,999,kDL_ISO8583_LLLLVAR };
+		_iso8583_2003_fields[56] = {kDL_ISO8583_ANS  , 999,kDL_ISO8583_LLLLVAR  };
+		_iso8583_2003_fields[57] = {kDL_ISO8583_ANS  ,  999,kDL_ISO8583_LLLLVAR  };
+		_iso8583_2003_fields[58] = {kDL_ISO8583_ANS  , 999,kDL_ISO8583_LLLLVAR  };
+		_iso8583_2003_fields[59] = {kDL_ISO8583_ANS,999,kDL_ISO8583_LLLLVAR };
+		_iso8583_2003_fields[60] = {kDL_ISO8583_ANS,999,kDL_ISO8583_LLLLVAR };
+	}else{
+		//_iso8583_2003_fields[5]  = {kDL_ISO8583_N  , 16,kDL_ISO8583_FIXED  };
+		_iso8583_2003_fields[44] = {kDL_ISO8583_ANSB,9999,kDL_ISO8583_LLLLVAR};
+		_iso8583_2003_fields[50] = {kDL_ISO8583_N,3,kDL_ISO8583_FIXED};
+		_iso8583_2003_fields[55] = {kDL_ISO8583_B  ,255,kDL_ISO8583_LLLVAR };
+		_iso8583_2003_fields[56] = {kDL_ISO8583_N  , 41,kDL_ISO8583_LLVAR  };
+		_iso8583_2003_fields[57] = {kDL_ISO8583_N  ,  3,kDL_ISO8583_FIXED  };
+		_iso8583_2003_fields[58] = {kDL_ISO8583_N  , 11,kDL_ISO8583_LLVAR  };
+		_iso8583_2003_fields[59] = {kDL_ISO8583_ANS,999,kDL_ISO8583_LLLVAR };
+		_iso8583_2003_fields[60] = {kDL_ISO8583_ANS,999,kDL_ISO8583_LLLVAR };
+	}
+}

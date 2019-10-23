@@ -110,6 +110,7 @@ int PresentCardMonitor::TranslateCTSToCardEntryMode(int tech)
 
     switch (tech)
     {
+		case CTS_CTLS|CTS_MSR:
         case CTS_MSR:
             ret = card::ICard::MSR;
             break;
@@ -174,9 +175,10 @@ int PresentCardMonitor::Start(int monitorTechnologies, int timeout)
 	int res = cts_StartSelection(tecSel, timeout, &PresentCardMonitor::CtsCallbackImpl, NULL, ucOptions, sizeof(ucOptions));
 	delete [] options;
 	DBGF_TRACE("cts_StartSelection [%d]", res);
-
+#ifdef SEE_UX
 	//---
 	vfisysinfo::msrShowRunway(20);
+#endif
     return res;
 
 //    DBGF_TRACE("MSR supported only!!!!");
@@ -193,7 +195,9 @@ int PresentCardMonitor::GetSelectedTechnology(int & technology)
 	unsigned short buffersize = sizeof(buffer);
 	int rc = cts_WaitSelection(&technologySelected, buffer, &buffersize, /*60000*/0);//--HSHM--240817-- as we use CB function we should use zero timeout
 	DBGF_TRACE("cts_WaitSelection tec [%x] rc [%x]", technologySelected, rc);
+#ifdef SEE_UX
 	vfisysinfo::msrShowCancel();
+#endif
 	if (rc == CTS_NO_CHIP)
 	{
 		int res = MSR_Deactivate();//--210518--
@@ -227,7 +231,9 @@ int PresentCardMonitor::Stop()
 {
 //    return MSR_Deactivate();
    // return cts_StopSelection();//--HSHM--190418-- commented to use wait loop
+#ifdef SEE_UX
 	vfisysinfo::msrShowCancel();
+#endif
 	int res=cts_StopSelection();
 	DBGF_TRACE("cts_StopSelection before cts_WaitSelection  ...");
 	unsigned char tech;

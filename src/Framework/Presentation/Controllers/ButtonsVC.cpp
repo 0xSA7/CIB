@@ -10,14 +10,15 @@
 #include <html/gui_error.h>
 #include "Framework\Core\Utilities\string_utils.h"
 
+#include "Framework\Presentation\Views\ScrollListView.h"
 #include <html/gui.h>
 
 namespace generic {
 
-ButtonsVC::ButtonsVC() :
+ButtonsVC::ButtonsVC(ButtonsViewStyle style) :
     BViewController(view_controller::vcIDButtonsVC) {
     selectedItem = 0;
-    init();
+    init(style);
 }
 
 ButtonsVC::~ButtonsVC() {
@@ -28,9 +29,9 @@ ButtonsVC::~ButtonsVC() {
     }
 }
 
-void ButtonsVC::init() {
+void ButtonsVC::init(ButtonsViewStyle style) {
 	ButtonsView *view = new ButtonsView();
-
+    view->setStyle(style);
     view->setBackRetcode(VC_EVT_RET_BACK_BUTTON);
     view->setCancelRetcode(VC_EVT_RET_CANCEL);
     view->setNextPageRetcode(VC_EVT_RET_NEXT_PAGE_BUTTON);
@@ -43,7 +44,6 @@ void ButtonsVC::init() {
     // set it as active
     setActiveViewByName("main");
 }
-
 void ButtonsVC::addButton(const Button &button) {
     Button *pButton = new Button(button);
     buttonsList.push_back(pButton);

@@ -133,7 +133,8 @@ int MsrCardTransaction::CloseSession()
 int MsrCardTransaction::StartCardTransaction()
 {
     int res = MSR_OK;
-//--210518--
+#ifdef SEE_UX
+//--210518-- incase of ux only wait for card removal for MSR
 	generic::AlertYesNoViewController vc;
 	//vc.setTitle(params.name);
 	//vc.setHeader("");
@@ -156,6 +157,7 @@ int MsrCardTransaction::StartCardTransaction()
 		}
 	}while(inResult==CTS_TIMEOUT);
 //----------------------
+#endif
     MSR_TrackData msrTrackData = {0};
     MSR_DecodedData msrDecodedData = {0};
     if(MSR_DataAvailable() == 0)
@@ -281,16 +283,16 @@ int MsrCardTransaction::GetOnlinePin()
 
 	long txnInfo = 0L;
 
-    m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
-    txnInfo |= TXN_INFO_CVM_ONLINE_PIN;
-    m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+//    m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+//    txnInfo |= TXN_INFO_CVM_ONLINE_PIN;
+//    m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
 
 	m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
 
-	/*//EID comment , all magnetic should be online PIN
+	//EID comment , all magnetic should be online PIN
 	if(!(txnInfo & TXN_INFO_CVM_ONLINE_PIN))//TODO should be set according to the service code
 		return CARD_SUCCESS;
-	*/
+
 
 	string strPinBlock;
     string strPAN;//="5413330089010442";

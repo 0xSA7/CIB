@@ -28,7 +28,7 @@ public:
 	 * class constructor
 	 * Constructor calls the init()
 	 */
-    ButtonsVC();
+    ButtonsVC(ButtonsViewStyle style=FLAT_MENU_STYLE);
 
 	/**
 	 * class destructor
@@ -68,7 +68,7 @@ protected:
      * Create View object, and add the view to the ViewController
      * init() is called from the constructor
      */
-    virtual void init();
+    virtual void init(ButtonsViewStyle style=FLAT_MENU_STYLE);
 
 	 /**
 	 * This function is a virtual function, to be implemented by the ViewControllers.

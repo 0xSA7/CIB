@@ -15,12 +15,19 @@ public:
 	NetworkProfile(void);
 	~NetworkProfile(void);
 
-	std::string GetConnectionString();
+	std::string GetConnectionString(int dcc =0);
 
+	std::string GetCurrentSIM();
+	std::string GetSIMSignal();
+
+	bool Ping();
 	bool ApplyCurrentProfile();
-
+	bool ApplyDCCProfile();
+	std::string ApplyTMSProfile();
 	void SetCurrentMedia(const char *Media);
 	std::string GetCurrentMedia();
+
+	std::string GetCurrentMediaDCC();
 
 	void SetTerminalID(const char *TID);
 	std::string GetTerminalID();

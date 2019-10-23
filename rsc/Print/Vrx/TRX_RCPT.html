@@ -1,0 +1,759 @@
+<html>
+<body>
+    <center>
+    <table
+           cellpadding="0" 
+           cellspacing="0" 
+           border="0" 
+           style="width: 100%;"><!--START [print_default]-->
+        
+        <!-- Receipt Header Logo  – Optional and Configurable -->
+        <tr>
+            <td>
+                <div style="<?var logo_overflow?>;">
+                    <div class="space_b_rows"></div>
+                    <table border="0"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="width: 100%;">
+                        <tr>
+                            <td align="center">
+                                <img src="Verifone_Logo.png" width="70%" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td> 
+        </tr>        
+        <!-- End [LOGO]-->
+        
+        <!-- START Merchan details -->
+        <tr>
+            <td>
+            <div class="h3_black" style="<?var mrch_name_overflow?>;">
+            <table  border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;">
+            <tr>
+                <td><div class="space_b_rows"></div></td>
+            </tr>    
+            <tr>
+                <td align="center">
+                    <span class="h3_black" style="padding: 0;">
+                    <?var mrch_name?>
+                    </span>
+                </td>
+            </tr>
+            </table>
+            </div>
+            </td>
+        </tr>
+        <!-- END Merchant DETAILS -->
+         <!--START [merchant details]-->
+        <tr>   
+        <td>   
+        <div class="h5_black" style="<?var merch_details_overflow?>;">
+        <table
+               cellpadding="0" 
+               cellspacing="0" 
+               border="0" 
+               style="width: 100%;">
+            <tr>
+                <td><div class="space_b_rows"></div></td>
+            </tr>  
+            <tr>
+                <td align="left">
+                    <p>MID: <?var merch_id_val?></p>
+                <!--/td>
+                <td align="left">
+                    <p><?var merch_id_val?></p>
+                </td-->
+            <!--/tr>
+            
+            <tr-->
+                <td align="left">
+                    <p>TID: <?var term_id_val?></p>
+                <!--/td>
+                <td align="left">
+                    <p><?var term_id_val?></p>
+                </td-->
+            </tr>
+            
+            <tr>
+              <td colspan="2">
+              <div style="<?var userid_overflow?>;">
+              <table  border="0"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="width: 100%;">
+                <tr>
+                    <td align="left">
+                        <p>USER ID</p>
+                    </td>
+                    <td align="right">
+                        <p><?var user_id_val?></p>
+                    </td>
+                </tr>  
+              </table>
+              </div>
+              </td> 
+            </tr>
+            
+            <tr>
+                <td align="left">
+                    <p>BAT.NO: <?var batch_num_val?></p>
+                <!--/td>
+                <td align="left">
+                    <p><?var batch_num_val?></p>
+                </td-->
+            <!--/tr>
+            
+            <tr-->
+                <td align="left">
+                    <p>REC.NO: <?var stan_inv_val?></p>
+                <!--/td>
+                <td align="left">
+                    <p><?var stan_inv_val?></p>
+                </td-->
+            </tr>
+            
+            <tr>
+              <td colspan="2">
+              <div style="<?var serverid_overflow?>;">
+              <table  border="0"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="width: 100%;">
+                <tr>
+                    <td align="left">
+                        <p>SERVER ID</p>
+                    </td>
+                    <td align="right">
+                        <p><?var server_id_val?></p>
+                    </td>
+                </tr>  
+              </table>
+              </div>
+              </td> 
+            </tr>            
+            
+        </table>          
+        </div>        
+        </td>
+        </tr>
+        <!--END [merchant details]-->         
+
+        
+        <tr>
+            <td colspan="2"><div class="space_b_rows"></div></td>
+        </tr>  
+        <!--START [trans type]-->   
+        <tr>   
+        <td> 
+        <div class="h2_black">
+        <table border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;">
+            <tr>
+                <td><div class="space_b_rows"></div></td>
+            </tr>  
+            <tr>
+                <td align="center" >
+                    <div class="h2_black"><?var trans_type?></div>
+                </td>        
+            </tr>     
+        </table>          
+        </div>
+        </td>
+        </tr>
+        <!--END [trans type]-->     
+        <!--START [transaction result1]--> 
+        <tr>
+            <td>
+            <div class="h7_black" style="<?var trans_res1_overflow?>;">
+            <table  border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;">
+                <tr>
+                    <td><div class="space_b_rows"></div></td>
+                </tr>  
+                <tr>
+                    <td align="center">
+                        <p><?var trans_res1?></p>
+                    </td>
+                </tr>
+            </table>
+            </div>
+            </td> 
+        </tr>
+        <!--END [transaction result1]-->
+		<!--START [card number] --> 		
+		<tr>
+			<td align="left">
+				<div class="h7_black" style="<?var card_num_overflow?>;">
+							<p><?var card_num?></p>
+				</div>
+            </td> 
+		</tr>
+		<!--END [card number] --> 	
+		<!--START [card name and expiry] --> 		
+		<tr>
+			<td>
+				<div class="="h5_black" style="<?var card_name_exp_overflow?>;">
+						<table border="0"
+							cellpadding="0"
+							cellspacing="0"
+							style="width: 100%;"> 
+							<tr>
+								<td align="left">
+								  <p><?var card_name?></p>
+								</td>
+								<td align="right">
+								  <p>EXP:<?var card_exp?></p>
+								</td>
+							</tr>  
+						</table>
+				</div>
+            </td> 
+		</tr>
+		<!--END [card name and expiry] -->
+		
+        <!--START [tranaction total1]-->
+        <tr>
+            <td colspan="2">
+            <div style="<?var trans_total1_overflow?>;">
+                <div class="space_b_rows"></div>
+                <table border="0"
+                    cellpadding="0"
+                    cellspacing="0"
+                    style="width: 100%;">
+                <tr>
+                    <td align="left">
+                        <div class="h2_black"><?var trans_total1?></div>
+                    </td>
+                    <td align="right">
+                        <div class="h2_black"><?var trans_total1_val?></div>
+                    </td>
+                </tr>
+            </table>
+            </div>
+            </td> 
+        </tr>
+        <!--END [tranaction total1]-->         
+        
+        <!--START [tranaction total2]-->
+        <tr>
+            <td>
+            <div style="<?var trans_total2_overflow?>;">
+            <table border="0"
+                    cellpadding="0"
+                    cellspacing="0"
+                    style="width: 100%;">
+                <tr>
+                    <td align="left">
+                        <div class="h2_black"><?var trans_total2?></div>
+                    </td>
+                    <td align="right">
+                        <div class="h2_black"><?var trans_total2_val?></div>
+                    </td>
+                </tr>
+            </table>
+            </div>
+            </td> 
+        </tr>
+        <!--END [tranaction total2]-->         
+        
+        <!--START [tranaction total3]-->
+        <tr>
+            <td>
+            <div style="<?var trans_total3_overflow?>;">
+            <table border="0"
+                    cellpadding="0"
+                    cellspacing="0"
+                    style="width: 100%;">
+                <tr>
+                    <td align="left">
+                        <div class="h2_black"><?var trans_total3?></div>
+                    </td>
+                    <td align="right">
+                        <div class="h2_black"><?var trans_total3_val?></div>
+                    </td>
+                </tr>
+            </table>
+            </div>
+            </td> 
+        </tr>
+        <!--END [tranaction total3]-->    
+    
+        <!--START [TIP line]--> 
+        <tr>
+        <td>
+        <div style="<?var tip_overflow?>;">
+            <div class="space_b_rows"></div>
+            <table border="0"
+                       cellpadding="0"
+                       cellspacing="0"
+                       style="">
+                    <tr>
+                        <td style="height: 60px;">
+                            <div class="h1_black" style="padding-right: 10px;">TIP</div>
+                        </td>
+                        <td valign="bottom" 
+                            align="right" 
+                            style="width: 95%;">
+                            <div style="" 
+                                 class="horisontal_line">
+                                <div style="" class="vertical_line"></div>   
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+                <table  border="0"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="width: 100%;">
+                    <tr>
+                        <td style=""
+                            class="bottom_box"
+                            valign="bottom">
+                            <div class="bottom_box"></div>
+                        </td>
+                    </tr>
+                </table>
+        </div>
+        </td>
+        </tr>
+        <!--END [TIP line]-->    
+        
+        <!--START [totalwithtip line]--> 
+        <tr>
+        <td>
+            <div style="<?var totalwithtip_overflow?>;">
+                <div class="space_b_rows"></div>
+                <table border="0"
+                       cellpadding="0"
+                       cellspacing="0"
+                       style="">
+                    <tr>
+                        <td style="height: 60px;">
+                            <div class="h1_black" style="padding-right: 10px;">TOTAL</div>
+                        </td>
+                        <td valign="bottom" 
+                            align="right" 
+                            style="width: 95%;">
+                            <div style="" 
+                                 class="horisontal_line">
+                                <div style="" class="vertical_line"></div>   
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+                <table  border="0"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="width: 100%;">
+                    <tr>
+                        <td style=""
+                            class="bottom_box"
+                            valign="bottom">
+                            <div class="bottom_box"></div>
+                        </td>
+                    </tr>
+                </table>
+            </div>        
+        </td> 
+        </tr>
+        <!--END [totalwithtip line]-->
+
+		<!--START [Auth code] --> 		
+		<tr>
+			<td>
+				<div class="="h5_black" style="<?var auth_code_overflow?>;">
+						<table border="0"
+							cellpadding="0"
+							cellspacing="0"
+							style="width: 100%;"> 
+							<tr>
+								<td align="left">
+								  <p><?var auth_code_lbl?></p>
+								</td>
+								<td align="right">
+								  <p><?var auth_code_val?></p>
+								</td>
+							</tr>  
+						</table>
+				</div>
+            </td> 
+		</tr>
+		<!--END [Auth code] -->
+		<!--START [entrymode] --> 		
+		<tr>
+			<td>
+				<div class="="h5_black" style="<?var entry_mode_overflow?>;">
+						<table border="0"
+							cellpadding="0"
+							cellspacing="0"
+							style="width: 100%;"> 
+							<tr>
+								<td align="left">
+								  <p><?var entry_mode_val?></p>
+								</td>
+							</tr>  
+						</table>
+				</div>
+            </td> 
+		</tr>
+		<!--END [entrymode] -->
+		<!--START [DATE TIME]-->     
+        <tr>
+          <td>
+            <table border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;"> 
+                <td align="left">
+                    <div class="h3_black;strong;"><?var date_val?></div>
+                </td>
+                <td align="right">
+                    <div class="h3_black;strong;"><?var time_val?></div>
+                </td>
+            </table>  
+          </td> 
+        </tr>
+        <!--END [DATE TIME]-->     
+    
+        <!--START [transaction details] --> 
+        <tr>
+            <td>
+            <div class="h5_black" style="<?var trans_details_overflow?>;">
+            <table border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;"> 
+                <tr>
+                    <td><div class="space_b_rows"></div></td>
+                </tr>  
+                <?foreach trans_details_obj||(tr)(td align="left")[ti_name](/td)(td align="right" style="text-align: right;")[ti_val](/td)(/tr)|| ?>   
+            </table>  
+            </div>
+            </td> 
+        </tr> 
+        <!--END [transaction details]-->   
+
+    <!--START [EMV data] --> 
+    <tr>
+        <td>
+        <div class="h5_black" style="<?var emv_data_overflow?>;">
+        <table border="0"
+            cellpadding="0"
+            cellspacing="0"
+            style="width: 100%;"> 
+            <!--tr>
+                <td><div class="space_b_rows"></div></td>
+            </tr-->  
+            <?foreach emv_data_obj||(tr)(td align="left")[di_name](/td)(td align="right" style="text-align: right;")[di_val](/td)(/tr)|| ?>   
+        </table>  
+        </div>
+        </td> 
+    </tr> 
+    <!--END [EMV data]-->     
+            
+		<!--START [cardholder name] --> 		
+		<tr>
+			<td>
+				<div class="="h5_black" style="<?var cardholder_overflow?>;">
+						<table border="0"
+							cellpadding="0"
+							cellspacing="0"
+							style="width: 100%;"> 
+							<tr>
+								<td align="left">
+								  <p><?var cardholder_val?></p>
+								</td>
+							</tr>  
+						</table>
+				</div>
+            </td> 
+		</tr>
+		<!--END [cardholder name] -->
+		
+		<!--START [installment] --> 		
+		<tr>
+			<td>
+				<div class="="h5_black" style="<?var installment_overflow?>;">
+						<table border="0"
+							cellpadding="0"
+							cellspacing="0"
+							style="width: 100%;"> 
+							<tr>
+								<td align="left">
+								  <p><?var camp_val?></p>
+								</td>
+							</tr> 
+<tr>
+								<td align="left">
+								  <p><?var inst_val?></p>
+								</td>
+							</tr> 							
+						</table>
+				</div>
+            </td> 
+		</tr>
+		<!--END [installment name] -->
+        <!--START [signature line]--> 
+        <tr>
+        <td>
+            <div style="<?var sign_line_overflow?>;">
+                <div class="space_b_rows"></div>
+                <table border="0"
+                       cellpadding="0"
+                       cellspacing="0"
+                       style="">
+                    <tr>
+                        <td style="height: 60px;">
+                            <div class="h1_black" style="padding-right: 10px;">SIGN</div>
+                        </td>
+                        <td valign="bottom" 
+                            align="right" 
+                            style="width: 95%;">
+                            <div style="" 
+                                 class="horisontal_line">
+                                <div style="" class="vertical_line"></div>   
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+                <table  border="0"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="width: 100%;">
+                    <tr>
+                        <td style=""
+                            class="bottom_box"
+                            valign="bottom">
+                            <div class="bottom_box"></div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </td> 
+        </tr>
+        <!--END [signature line]-->    
+        <!--START [signatureCap line]--> 
+        <tr>
+        <td>
+            <div style="<?var signcap_line_overflow?>;">
+                <div class="space_b_rows"></div>
+                <table border="0"
+                       cellpadding="0"
+                       cellspacing="0"
+                       style="">
+                    <tr>
+                        <td style="height: 60px;">
+                            <div class="h1_black" style="padding-right: 10px;">SIGN</div>
+                        </td>
+                        <td valign="bottom" 
+                            align="right" 
+                            style="width: 95%;">
+                            <div style="" 
+                                 class="horisontal_line">
+                                <div style="" class="vertical_line"></div>   
+                            </div>
+                        </td>
+                    </tr>
+					<tr>
+						<td >
+							<center>
+								<img src="/tmp/share/sigcap.png" align="right"  style="width: 100%;height:100%"/>
+							</center>
+						</td>
+					</tr>
+                </table>
+                <table  border="0"
+                        cellpadding="0"
+                        cellspacing="0"
+                        style="width: 100%;">
+                    <tr>
+                        <td style=""
+                            class="bottom_box"
+                            valign="bottom">
+                            <div class="bottom_box"></div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </td> 
+        </tr>
+        <!--END [signatureCap line]-->    
+
+		<!--START [customer disclaimer1]--> 
+        <tr>
+            <td>
+            <div class="h5_black" style="<?var cust_disclaimer_overflow1?>;">
+                <table  border="0"
+                    cellpadding="0"
+                    cellspacing="0"
+                    style="width: 100%;">
+                    <tr>
+                        <td align="center">
+                            <p><?var cust_disclaimer1?></p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            </td> 
+        </tr>
+        <!--END [customer disclaimer1]-->  
+        
+		<!--START [customer disclaimer2]--> 
+        <tr>
+            <td>
+            <div class="h5_black" style="<?var cust_disclaimer_overflow2?>;">
+                <table  border="0"
+                    cellpadding="0"
+                    cellspacing="0"
+                    style="width: 100%;">
+                    <tr>
+                        <td align="center">
+                            <p><?var cust_disclaimer2?></p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            </td> 
+        </tr>
+        <!--END [customer disclaimer2]-->
+		
+        <!--START [transaction result2]--> 
+        <tr>
+            <td>
+            <div class="h7_black" style="<?var trans_res2_overflow?>;">
+                <table  border="3"
+                    cellpadding="0"
+                    cellspacing="0"
+                    style="width: 100%;">
+                    <tr>
+                        <td align="left">
+						<p><?var trans_res2?></p>
+                        </td>
+						
+                    </tr>
+                </table>
+            </div>
+            </td> 
+        </tr>
+        <!--END [transaction result2]-->     
+
+        <!--START [transaction result3]--> 
+        <tr>
+            <td>
+            <div class="<?var trans_res3_class?>" style="<?var trans_res3_overflow?>;">
+                <table  border="0"
+                    cellpadding="0"
+                    cellspacing="0"
+                    style="width: 100%;">
+                    <tr>
+                        <td align="center">
+                            <p><?var trans_res3?></p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            </td> 
+        </tr>
+        <!--END [transaction result3]-->   
+          
+        <!-- START Footer -->
+        <tr>
+            <td>
+            <div class="h5_black" style="<?var footer_overflow?>;">
+            <table  border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;">
+                <tr>
+                    <td><div class="space_b_rows"></div></td>
+                </tr>  
+            
+                <tr>
+                    <td align="center">
+                       <div style="<?var footerline1_overflow?>;">
+                        <table  border="0"
+                            cellpadding="0"
+                            cellspacing="0"
+                            style="width: 100%;">
+                            <tr>
+                                <td align="center">
+                                    <p><?var footerline1?></p>
+                                </td>
+                            </tr>
+                        </table>
+                        </div>
+                    </td>
+                </tr>
+            
+            </table>
+            </div>
+            </td>
+        </tr>
+        <!-- END Footer -->      
+
+        <!-- Footer Logo -->
+        <tr>
+            <td>
+            <div style="<?var footer_logo_overflow?>;">
+                <div class="space_b_rows"></div>
+                <table border="0"
+                    cellpadding="0"
+                    cellspacing="0"
+                    style="width: 100%;">
+                    <tr>
+                        <td align="center">
+                        <img src="Verifone_Logo.png" width="70%" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            </td> 
+        </tr>        
+        <!-- End [Footer Logo]-->
+
+		 <!-- Merchant/Customer Copy Indicator -->
+        <tr>
+            <td>
+            <div class="h1_black" style="<?var mrch_cust_copy_overflow?>;">
+            <table border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;">
+            <tr>
+                <td><div class="space_b_rows"></div></td>
+            </tr>  
+            <tr>
+                <td align="center">
+                    <div class="h2_black" style="text-align: center;"><?var mrch_cust_copy?></div>
+                </td>
+            </tr>
+     
+            </table>
+            </div>
+            </td> 
+        </tr> 
+        <!-- END Merchant/Customer Copy Indicator  -->
+    
+    </table><!--END [print_default]-->     
+    </center>
+
+    <br/>
+    <div class="double_space_b_rows"></div>
+    <div class="double_space_b_rows"></div>
+    <div class="double_space_b_rows"></div>
+    <div class="double_space_b_rows"></div>
+
+    <br style="page-break-after: always" />
+
+</body>
+</html>

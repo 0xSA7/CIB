@@ -10,7 +10,7 @@
 #include <string>
 #include "AmountError.h"
 
-#define MAX_AMOUNT 99999999L
+#define MAX_AMOUNT 999999999999L
 #define MIN_AMOUNT 0L
 namespace common
 {
@@ -65,7 +65,10 @@ public:
     bool operator < (const Amount & rhs);
     bool operator < (const long long & rhs);
 
-    std::string GetFormattedValue(AmountFormat amtFormat = PREFIX_NONE);
+
+    bool operator == (const Amount & rhs);
+	bool operator == (const long long & rhs);
+    std::string GetFormattedValue(AmountFormat amtFormat = PREFIX_NONE) const;
     int GetValue(long long & value);
     int GetValue(unsigned long long & value);
 

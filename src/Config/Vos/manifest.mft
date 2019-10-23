@@ -1,12 +1,13 @@
 [application]
-name=RefPayApp
-id=RefPayApp-App
+name=CIB
+id=CIB-App
 version=1.0.0
 headless=n
 statusbar=y
 autolaunch=n
 
 [desktop]
-label=RefPayApp
-cmdline=../RefPayApp.exe
+label=CIB
+icon=Images/ICON.png
+cmdline=../gdbserver
 envs=HOME=/home/usr1

@@ -24,7 +24,7 @@ enum ButtonsViewStyle {
     PAGINATED_LIST_STYLE,           // 12   13-14 (filtered)
     PAGINATED_KEY_VALUE_BTTN_LIST,   //      19
     FLAT_MENU_STYLE,                 //
-
+    SCROLL_LIST_STYLE,
     MAX_BUTTONS_STYLE
 };
 
@@ -40,6 +40,7 @@ namespace ButtonsViewNS {
     const std::string ScrPaginatedKeyValBttnStyle = "PgnKeyValBttnsList.html"; // 19
 
     const std::string ScrFlatMenuStyle = "FlatMenuBottom.html";
+    const std::string ScrScrollListStyle = "ScrollListView.html";
 
     // only for style 38
 	const std::string buttonIdPref = "bttn_";

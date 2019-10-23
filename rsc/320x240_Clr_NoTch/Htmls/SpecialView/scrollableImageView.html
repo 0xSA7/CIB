@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+    <body> 
+    <?js
+	var w = ARGV.regionwidth;
+	var h = ARGV.regionheight;
+	var headerHieght=39;
+	var buttonsHieght=20;
+	var containerTableHieght= h-headerHieght-20;
+
+	var imgDivHieght=containerTableHieght-buttonsHieght;	
+	ARGV.w=w;
+	ARGV.h=h;
+	ARGV.imgDivHieght=imgDivHieght;
+	ARGV.headerHieght=headerHieght;
+	ARGV.buttonsHieght=buttonsHieght;
+	ARGV.containerTableHieght=containerTableHieght;
+	?>
+	<!--div style="width:<?var w?>px; height:<?var h?>px;"-->
+        <!-- HEADER H:40px -->
+        <div class="header">
+            <div style="margin-top: 10px;">
+                <?var header_title?>
+            </div>
+        </div>
+          <table cellpadding="0" cellspacing="0" border="0" style="width:<?var w?>px; height: <?var containerTableHieght?>px; overflow:auto;">
+                <tr>
+                    <td valign="top">
+						<!--START [content]-->
+						<div name="imagediv" style="width: <?var w?>px; height:<?var imgDivHieght?>px; overflow:auto;">
+							<img  src="<?var img_path?>" />
+						</div>
+						<!--END [content]-->
+					</td>
+                </tr>
+                <tr>
+					<td valign="top">
+
+						<!--HELPERS-->
+						<!--To hide all helpers, please add "display_none" class to "helpers" class-->
+						<!--Also please comment <td width="1px;"><div class="helper_line"></div></td> line if needed -->
+						<div class="helpers">
+							<table cellpadding="0"
+								cellspacing="0"
+								border="0"
+								style="height: 100%;">
+								<tr>
+									<!--Negative icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+									<td valign="top" width="1px">
+										<div class="helper_block">
+											<table cellpadding="0"
+												cellspacing="0"
+												border="0"
+												style="height: 100%; width: 100%;">
+												<tr>
+													<td valign="top" align="right">&nbsp;&nbsp;<?var bttn_negative ?></td>
+													<td valign="top" align="left"><img src="Images/helpers/x.png"></td>
+												</tr>
+											</table>
+										</div>
+									</td>
+									
+									<td width="1px;"><div class="helper_line"></div></td>
+									
+									<!--Up icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+									<td valign="top" width="1px">
+										<div class="helper_block">
+											<table cellpadding="0"
+												cellspacing="0"
+												border="0"
+												style="height: 100%; width: 100%;">
+												<tr>
+													<td valign="top" align="right">&nbsp;&nbsp;Up</td>
+													<td valign="top" align="left"><img src="Images/helpers/star.png"></td>
+												</tr>
+											</table>
+										</div>
+									</td>
+									
+									<!-- Comment this line, if you have only No(cancel) and Yes(Enter) options available -->
+									
+									<td width="1px;"><div class="helper_line"></div></td>
+									
+									<!--Down icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+									<td valign="top" width="1px">
+										<div class="helper_block display_none">
+											<table cellpadding="0"
+												cellspacing="0"
+												border="0"
+												style="height: 100%; width: 100%;">
+												<tr>
+													<td valign="top" align="right">&nbsp;&nbsp;Down</td>
+													<td valign="top" align="left"><img src="Images/helpers/hash.png"></td>
+												</tr>
+											</table>
+										</div>
+									</td>
+									
+									<td width="1px;"><div class="helper_line"></div></td>
+									
+									<!--Positive icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+									<td valign="top" width="1px">
+										<div class="helper_block">
+											<table cellpadding="0"
+												cellspacing="0"
+												border="0"
+												style="height: 100%; width: 100%;">
+												<tr>
+													<td valign="top" align="right">&nbsp;&nbsp;<?var bttn_positive ?></td>
+													<td valign="top" align="left"><img src="Images/helpers/o.png"></td>
+												</tr>
+											</table>
+										</div>
+									</td>
+									
+								</tr>
+							</table>
+						</div>
+						
+					</td>
+				</tr>
+            </table>
+        
+        
+        
+                
+     <!--/div--> 
+	       <!--HIDDEN BUTTONS-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_negative_retcode ?>"></button>
+        <button style="visibility: hidden;"  accesskey="&#138;" action="call imagediv.up()"></button>
+        <button style="visibility: hidden;"  accesskey="&#139;" action="call imagediv.down()"></button>
+        <button accesskey="&#13;" style="visibility: hidden;" action="return <?var bttn_positive_retcode ?>"></button>
+        
+    </body>
+</html>

@@ -142,6 +142,12 @@ void ScrollGridYesNoView::prepareKeyValueSet()
         delete item;
     }
 }
+void ScrollGridYesNoView::setPositiveButtonCaption(const std::string &caption) {
+	setHtmlVariables("bttn_positive", caption);
+}
 
+void ScrollGridYesNoView::setNegativeButtonCaption(const std::string &caption) {
+	setHtmlVariables("bttn_negative", caption);
+}
 
 }

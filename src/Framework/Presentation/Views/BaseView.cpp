@@ -1,6 +1,7 @@
 #ifdef _VRXEVO
 #include <svc_net.h>
 #endif
+#include <sstream>
 
 #include "Framework\Core\Events\BaseEvents.h"
 #include <html/gui.h>
@@ -309,6 +310,15 @@ void BaseView::showPage()
     //DBGF_TRACE("Prepare page before showing");
     preparePage();
 
+    int regionWidth=0;
+    int regionheight=0;
+    vfigui::uiGetRegionSize 	( 	regionId,
+    		regionWidth,
+			regionheight
+    	) ;
+
+     values["regionwidth"]=utility::inttostr(regionWidth);
+     values["regionheight"]=utility::inttostr(regionheight);
     traceValues();
 //    DBGF_TRACE("showPage uiInvokeURLAsync %d %s (html = %s)", regionId, getID().c_str(), fileName.c_str());
     uiRequestId = vfigui::uiInvokeURLAsync(regionId, values, fileName, BaseView::uiAsyncCallbackImpl2, this);

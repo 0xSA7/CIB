@@ -98,6 +98,19 @@ public:
     /**
      * This function allows the user to clears the key/value pairs
      */
+
+    /**
+	 * This function set the html variable displaying the positive button text
+	 * @param[in] caption - string
+	 */
+	void setPositiveButtonCaption(const std::string &caption);
+
+	/**
+	 * This function set the html variable displaying the negative button text
+	 * @param[in] caption - string
+	 */
+	void setNegativeButtonCaption(const std::string &caption);
+
     void clearKeyValues();
 protected:
 

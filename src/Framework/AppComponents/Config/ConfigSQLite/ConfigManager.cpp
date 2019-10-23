@@ -96,7 +96,7 @@ ConfigManager::ConfigManager()
     sqliteCommands.push_back("LIMIT");
     sqliteCommands.push_back("GROUP BY");
     sqliteCommands.push_back("OFFSET");
-
+    sqliteCommands.push_back("ORDER BY");
     sqliteFieldCommands.push_back("HAVING");
     sqliteFieldCommands.push_back("LIKE");
     DBGF_TRACE("ConfigManager constructor");
@@ -588,6 +588,50 @@ bool ConfigManager::dropDatabase()
 
     return true;
 }
+bool ConfigManager::getByIndex(const std::string &key, std::string & value,int index)
+{
+    pthread_mutex_lock(&configMutex);
+
+	if(key.find("/")!=std::string::npos)
+	{
+		InfoDBHandle *handle = info_opendb(DB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
+		if(handle != NULL)
+		{
+			char *val=NULL;
+			int rc = info_readString(handle, INFO_ROOT, key.c_str(), &val);
+			info_closedb(handle);
+			if(rc != INFO_OK)
+			{
+			    pthread_mutex_unlock(&configMutex);
+				return false;
+			}
+			if(val!=NULL)
+			{
+				value = val;
+				free(val);
+			}
+		}
+		pthread_mutex_unlock(&configMutex);
+		return true;
+	}
+
+    sqlite3_stmt *stmt = NULL;
+
+    if(!getContextByIndex(key, &stmt,index))//elshal
+    {
+        DBGF_TRACE("get failed [%s]", key.c_str());
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+    const unsigned char * text = sqlite3_column_text(stmt, 0);
+    value = (const char *)text;
+    DBGF_TRACE("ConfigManager::get value[%s]", value.c_str());
+    sqlite3_finalize(stmt);
+
+    pthread_mutex_unlock(&configMutex);
+    return true;
+}
 
 bool ConfigManager::get(const std::string &key, std::string & value)
 {
@@ -703,6 +747,83 @@ bool ConfigManager::get(const std::string &key, std::map<std::string, std::strin
     return true;
 }
 
+bool ConfigManager::setByIndex(const std::string &key, const std::string& value,int index)
+{
+    pthread_mutex_lock(&configMutex);
+	if(key.find("/")!= std::string::npos)
+	{
+		int rc = INFO_FAIL;
+		InfoDBHandle *handle = info_opendb(DB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
+		if(handle !=NULL)
+			rc = info_writeString(handle, INFO_ROOT, key.c_str(), value.c_str());
+		info_closedb(handle);
+
+		pthread_mutex_unlock(&configMutex);
+
+		if(rc != INFO_OK)
+			return false;
+		return true;
+	}
+
+    std::string tableName,tableNameValue;
+    std::string fieldName;
+    std::map<std::string, std::string> updateFieldList;
+
+    // Divide the key into table name and field name
+    if(!getFieldAndTableNameFromKey(key, fieldName, tableName))
+    {
+        DBGF_TRACE("Invalid Key [%s] ", key.c_str());
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+    if(!getTableNameValue(tableName,tableNameValue))
+    {
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+    // Converting to upper case
+    std::transform(fieldName.begin(), fieldName.end(), fieldName.begin(), upper);
+
+    // check field is available in the context
+    if(!updateContextAndValidate(tableName, fieldName))
+    {
+        DBGF_TRACE("Get Failed %s ; Record is not selected", key.c_str());
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+    updateFieldList[fieldName] = value;
+    ConfigTable * configTable = configSearchContexts.find(tableNameValue)->second;
+
+    configTable->setRowId(index);
+    std::string updateQuery = formUpdateSqlQuery(tableNameValue, configTable, updateFieldList);
+    if(updateQuery.empty())
+    {
+        DBGF_TRACE("Update Query is empty [%s]", tableNameValue.c_str());
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+    DBGF_TRACE("Table[%s]; Update query [%s]", tableNameValue.c_str(), updateQuery.c_str());
+
+    char *errMsg = 0;
+    int ret = 0;
+    ret = sqlite3_exec(sqliteDb, updateQuery.c_str(), NULL, NULL, &errMsg);
+    if( ret != SQLITE_OK ){
+        DBGF_TRACE("SQL error: [%d][%s]", ret, errMsg);
+        sqlite3_free(errMsg);
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+    configTable->setLockedByChange(true);
+    //sqlite3_reset(configTable->getSqlStatement());
+
+    pthread_mutex_unlock(&configMutex);
+
+    return true;
+}
 bool ConfigManager::set(const std::string &key, const std::string& value)
 {
     pthread_mutex_lock(&configMutex);
@@ -953,6 +1074,80 @@ bool ConfigManager::getContext(std::string key, sqlite3_stmt ** stmt)
     return true;
 }
 
+bool ConfigManager::getContextByIndex(std::string key, sqlite3_stmt ** stmt,int index)
+{
+    std::string tableName, tableNameValue;
+    std::string fieldName;
+
+    DBGF_TRACE("Retrieving Field ConfigManager::get[%s]", key.c_str());
+
+    // Divide the key into table name and field name
+    if(!getFieldAndTableNameFromKey(key, fieldName, tableName))
+    {
+        DBGF_TRACE("Invalid Key [%s] ", key.c_str());
+        return false;
+    }
+
+    if(!getTableNameValue(tableName,tableNameValue))
+    {
+            DBGF_TRACE("Invalid Key [%s] ", tableName.c_str());
+            return false;
+    }
+    // Converting to upper case
+    std::transform(fieldName.begin(), fieldName.end(), fieldName.begin(), upper);
+
+  /*  // check field is available in the context
+    if(!updateContextAndValidate(tableName, fieldName))
+    {
+        DBGF_TRACE("Get Failed %s", key.c_str());
+        return false;
+    }
+
+    // Check the context is the latest one. if it is updated Need to reload the table with rowid
+    if(configSearchContexts.find(tableNameValue)->second->isLockedByChange())
+    {
+        DBGF_INFO("Table:record is changed And Re-Initializing with rowid");
+        sqlite3_int64 rowId = configSearchContexts.find(tableNameValue)->second->getRowId();
+        std::string rowIdStr = convertINT64ToString(rowId);
+
+        std::map<std::string, std::string> searchContext ;
+        searchContext["rowid"] = rowIdStr;
+        // Reload the record with rowid=XXX
+        if(!loadConfig(tableName, searchContext))
+        {
+            DBGF_TRACE("Can not reload table after update; Table name [%s] KeyName [%s] Rowid[%s][%ld]", tableName.c_str(), key.c_str(), rowIdStr.c_str(), (long int)rowId);
+            return false;
+        }
+    }
+*/
+    int rowId = index ;//configSearchContexts.find(tableNameValue)->second->getRowId();
+
+    std::string query = "SELECT " + fieldName + " FROM " + tableNameValue + " WHERE rowid= '" + utility::inttostr(rowId) + "';";
+
+    //DBGF_TRACE("query: %s", query.c_str());
+    if(sqlite3_prepare_v2(sqliteDb, query.c_str(), -1, stmt, NULL) != SQLITE_OK)
+    {
+        DBGF_TRACE("Prepare failed");
+        return false;
+    }
+
+    int result = -1;
+    if((result = sqlite3_step(*stmt)) != SQLITE_ROW)
+    {
+        DBGF_TRACE("Step failed: %d", result);
+        sqlite3_finalize(*stmt);
+        return false;
+    }
+
+    if(sqlite3_column_type(*stmt, 0) == SQLITE_NULL)
+    {
+        DBGF_TRACE("Value is NULL key[%s] Error Msg[%s]", key.c_str(), sqlite3_errmsg(sqliteDb));
+        sqlite3_finalize(*stmt);
+        return false;
+    }
+
+    return true;
+}
 bool ConfigManager::get(const std::string &key, std::string & value, int & len)
 {
     pthread_mutex_lock(&configMutex);
@@ -1549,14 +1744,15 @@ bool ConfigManager::InitializeConfigDatabase()
 
 	DBGF_TRACE("ConfigManager::initialize called");
 
-	if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_CONFIG.c_str()))
+
+	/*if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_CONFIG.c_str()))
 	{
 		DBGF_TRACE("Config DB is already initialized; No need to initialize again", DB_FILE_NAME_CONFIG.c_str());
 	    remove(configDbSchemafile.c_str());
 	    remove(configFileFormat.c_str());
 	    remove(configDataFile.c_str());
 		return true;
-	}
+	}*/
 
 	// Validate config db schema file
 	if(configDbSchemafile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDbSchemafile.c_str()))

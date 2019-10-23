@@ -10,12 +10,17 @@ namespace vfiafc {
 class Settlement : public Transaction {
 public:
 
-	Settlement(const TransactionParams& params);
+	Settlement(const TransactionParams& params, std::string bNumber);
 	virtual ~Settlement();
 
 	virtual bool execute(int& extendedError);
 
 	void GetTotals();
+	bool PrintSettlement();
+	int CheckWorkingKey();
+private:
+	bool PrintSettlement(transaction::GenericDataContainer *transactionDataParam);//--HSHM--
+	std::string batchNumber;
 };
 
 } /* namespace vfiafc */

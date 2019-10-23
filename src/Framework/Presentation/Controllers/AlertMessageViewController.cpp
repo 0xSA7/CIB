@@ -13,10 +13,11 @@
 #include "Framework\Presentation\UI\Translation.h"
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework\Core\Events\BaseEvents.h"
-
+#include <memory>
 namespace generic
 {
 
+static std::unique_ptr<AlertMessageViewController> mAlertMessageViewController;
 //REGISTER_VC2(AlertMessageViewController, view_controller::vcIDAlert)
 
 AlertMessageViewController::AlertMessageViewController() :
@@ -99,16 +100,29 @@ void AlertMessageViewController::displayWarning(const std::string &title,
 void AlertMessageViewController::displayDetailedWarning(const std::string &title, const std::string &header,
                                   const std::string &message,int warningTimeout)
 {
-    AlertMessageViewController warnMsg;
-    warnMsg.setTitle(title);
-    DBGF_TRACE("Warning time out %d",warningTimeout);
-    warnMsg.setTimeout(warningTimeout);
-    warnMsg.setHeader(header);
-    warnMsg.setIconType(EXCLAMATION_ICON);
-    warnMsg.setMessage(message);
-	warnMsg.setExtraButtonCaption(tr(UI_STR_BUTTON_CANCEL));
-	warnMsg.setExtraButtonStyle(NEGATIVE_BUTTON_STYLE);
-    warnMsg.execute();
+//    AlertMessageViewController warnMsg;
+//    warnMsg.setTitle(title);
+//    DBGF_TRACE("Warning time out %d",warningTimeout);
+//    warnMsg.setTimeout(warningTimeout);
+//    warnMsg.setHeader(header);
+//    warnMsg.setIconType(EXCLAMATION_ICON);
+//    warnMsg.setMessage(message);
+//	warnMsg.setExtraButtonCaption(tr(UI_STR_BUTTON_CANCEL));
+//	warnMsg.setExtraButtonStyle(NEGATIVE_BUTTON_STYLE);
+//    warnMsg.execute();
+//
+    mAlertMessageViewController= std::unique_ptr<AlertMessageViewController>(new AlertMessageViewController());
+
+    mAlertMessageViewController->setTitle(title);
+	DBGF_TRACE("Warning time out %d",warningTimeout);
+	mAlertMessageViewController->setTimeout(warningTimeout);
+	mAlertMessageViewController->setHeader(header);
+	mAlertMessageViewController->setIconType(EXCLAMATION_ICON);
+	mAlertMessageViewController->setMessage(message);
+	mAlertMessageViewController->setExtraButtonCaption(tr(UI_STR_BUTTON_CANCEL));
+	mAlertMessageViewController->setExtraButtonStyle(NEGATIVE_BUTTON_STYLE);
+	mAlertMessageViewController->execute();
+
 }
 
 int AlertMessageViewController::displayError(const std::string &title,
@@ -120,42 +134,70 @@ int AlertMessageViewController::displayError(const std::string &title,
 int AlertMessageViewController::displayDetailedError(const std::string &title, const std::string &header,
                                   const std::string &message,int timeout)
 {
-    AlertMessageViewController errorMsg;
-    errorMsg.setTimeout(timeout);
-    errorMsg.setTitle(title);
-    errorMsg.setHeader(header);
-    errorMsg.setIconType(CROSS_ICON);
-    errorMsg.setMessage(message);
-    errorMsg.setExtraButtonCaption(tr(UI_STR_BUTTON_CANCEL));
-    errorMsg.setExtraButtonStyle(NEGATIVE_BUTTON_STYLE);
-    errorMsg.execute();
+//    AlertMessageViewController errorMsg;
+//    errorMsg.setTimeout(timeout);
+//    errorMsg.setTitle(title);
+//    errorMsg.setHeader(header);
+//    errorMsg.setIconType(CROSS_ICON);
+//    errorMsg.setMessage(message);
+//    errorMsg.setExtraButtonCaption(tr(UI_STR_BUTTON_CANCEL));
+//    errorMsg.setExtraButtonStyle(NEGATIVE_BUTTON_STYLE);
+//    errorMsg.execute();
 
+    mAlertMessageViewController= std::unique_ptr<AlertMessageViewController>(new AlertMessageViewController());
+
+	mAlertMessageViewController->setTimeout(timeout);
+	mAlertMessageViewController->setTitle(title);
+	mAlertMessageViewController->setHeader(header);
+	mAlertMessageViewController->setIconType(CROSS_ICON);
+	mAlertMessageViewController->setMessage(message);
+	mAlertMessageViewController->setExtraButtonCaption(tr(UI_STR_BUTTON_CANCEL));
+	mAlertMessageViewController->setExtraButtonStyle(NEGATIVE_BUTTON_STYLE);
+	mAlertMessageViewController->execute();
     return 0;
 }
 
 void AlertMessageViewController::displayStatus(const std::string &header, const std::string &message)
 {
-    AlertMessageViewController statusMsg;
-    statusMsg.setTimeout(2);
-    statusMsg.setHeader(header);
-    statusMsg.setMessage(message);
-    statusMsg.setExtraButtonCaption(tr(UI_STR_BUTTON_OK));
-    statusMsg.setExtraButtonStyle(POSITIVE_BUTTON_STYLE);
-    statusMsg.execute();
+//    AlertMessageViewController statusMsg;
+//    statusMsg.setTimeout(2);
+//    statusMsg.setHeader(header);
+//    statusMsg.setMessage(message);
+//    statusMsg.setExtraButtonCaption(tr(UI_STR_BUTTON_OK));
+//    statusMsg.setExtraButtonStyle(POSITIVE_BUTTON_STYLE);
+//    statusMsg.execute();
+
+    mAlertMessageViewController= std::unique_ptr<AlertMessageViewController>(new AlertMessageViewController());
+	mAlertMessageViewController->setTimeout(2);
+	mAlertMessageViewController->setHeader(header);
+	mAlertMessageViewController->setMessage(message);
+	mAlertMessageViewController->setExtraButtonCaption(tr(UI_STR_BUTTON_OK));
+	mAlertMessageViewController->setExtraButtonStyle(POSITIVE_BUTTON_STYLE);
+	mAlertMessageViewController->execute();
 }
 
 void AlertMessageViewController::displayNotification(const std::string &title,
                                   const std::string &message)
 {
-    AlertMessageViewController notifMsg;
-    notifMsg.setTimeout(2);
-    notifMsg.setTitle(title);
-    notifMsg.setHeader(tr(UI_STR_SUCCESS));
-    notifMsg.setMessage(message);
-    notifMsg.setIconType(CHECK_ICON);
-    notifMsg.setExtraButtonCaption(tr(UI_STR_BUTTON_OK));
-    notifMsg.setExtraButtonStyle(POSITIVE_BUTTON_STYLE);
-    notifMsg.execute();
+//    AlertMessageViewController notifMsg;
+//    notifMsg.setTimeout(2);
+//    notifMsg.setTitle(title);
+//    notifMsg.setHeader(tr(UI_STR_SUCCESS));
+//    notifMsg.setMessage(message);
+//    notifMsg.setIconType(CHECK_ICON);
+//    notifMsg.setExtraButtonCaption(tr(UI_STR_BUTTON_OK));
+//    notifMsg.setExtraButtonStyle(POSITIVE_BUTTON_STYLE);
+//    notifMsg.execute();
+
+    mAlertMessageViewController= std::unique_ptr<AlertMessageViewController>(new AlertMessageViewController());
+	mAlertMessageViewController->setTimeout(2);
+	mAlertMessageViewController->setTitle(title);
+	mAlertMessageViewController->setHeader(tr(UI_STR_SUCCESS));
+	mAlertMessageViewController->setMessage(message);
+	mAlertMessageViewController->setIconType(CHECK_ICON);
+	mAlertMessageViewController->setExtraButtonCaption(tr(UI_STR_BUTTON_OK));
+	mAlertMessageViewController->setExtraButtonStyle(POSITIVE_BUTTON_STYLE);
+	mAlertMessageViewController->execute();
 }
 
 int AlertMessageViewController::handleUIEvent(int retcode)
@@ -178,7 +220,7 @@ int AlertMessageViewController::handleUIEvent(int retcode)
         break;
     }
     case VC_EVT_RET_BACK_BUTTON:
-	case VC_EVT_RET_CANCEL:
+    case VC_EVT_RET_CANCEL:
     {
         DBGF_TRACE("handleUIEvent: Back or Cancel button has been pressed");
         setReturnType(VC_EVT_RET_BACK_BUTTON);

@@ -71,16 +71,18 @@ class IAcquirer
         */
         virtual int ProcessPayment(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ProcessSettlement(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
-        virtual int ProcessReversal(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
+        virtual int ProcessReversal(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=true) = 0;
         virtual int ProcessAdvices(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ProcessConfigDownload(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) { return 0; }
         virtual int ProcessConfigImplementation() { return 0; }
         virtual int Connect(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ConnectAsync(transaction::GenericDataContainer& /*[out]*/TxnDataContainer) = 0;
         virtual int ConnectWait(transaction::GenericDataContainer& /*[out]*/TxnDataContainer) = 0;
+        virtual int ConnectAsyncWait(transaction::GenericDataContainer& /*[out]*/TxnDataContainer) = 0;
         virtual int Disconnect(void) = 0;
         virtual bool GetMerchantID(std::string& Value) = 0;
         virtual bool GetTerminalID(std::string& Value) = 0;
+        virtual bool GetBatchNumber(long& Value) = 0;
         virtual int Select(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int IncrementStan(void) = 0;
         virtual int GetStan(long& Value) = 0;
@@ -98,11 +100,19 @@ class IAcquirer
         virtual int SetConnectionString(std::string &strConnectionString) = 0;
 
         virtual int ReverseLastTxn() = 0;
-
+        virtual int ClearReversal() = 0;
+        virtual int FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber)=0;
+        virtual int FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber){return -1;};
+        virtual int FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable)=0;
+        virtual int FetchReport(common::TransactionType type){return -1;};
+        virtual int GetApprovedTransactionCount() = 0;
+    	virtual int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool aFromStart=false)=0;
         //--HSHM--190418-- fetch configuration from config.db
         virtual void FetchAcquirerConfig(){}
         //--HSHM--190418-- Commit configuration to config.db
         virtual void CommitAcquirerConfig(){}
+
+        virtual int GetExchangeRate(transaction::GenericDataContainer& TxnDataContainer) =0 ;
     protected:
         IMessagePackerFactory *getMessagePackerFactory() { return messagePackerFactory ; }
         IConfigProcessor *configProcessor;

@@ -55,6 +55,7 @@ void Transaction::InitDataContainer(transaction::GenericDataContainer * dataCont
 		dataContainer->SetDataString(TAG_MER_ADDRESS, mParams.merchantAddress);
 		dataContainer->SetDataString(TAG_ACQ_HOST_BUSINESS_DAY, mParams.businessDay);
 		dataContainer->SetDataInt(TAG_ACQ_M_BATCH_NUMBER, mParams.batchNumber);
+		dataContainer->SetDataInt(TAG_ACQ_M_STAN, mParams.txnNumber);//should separate the stan from receipt number
 		dataContainer->SetDataString(TAG_TXN_RECEIPT_HEADER, mParams.txnReceiptHeader);
 		dataContainer->SetDataString(TAG_TXN_RECEIPT_FOOTER, mParams.txnReceiptFooter);
 		dataContainer->SetDataString(TAG_TXN_CURRENCY_NAME, mParams.currencyName);
@@ -78,8 +79,15 @@ void Transaction::InitDataContainer(transaction::GenericDataContainer * dataCont
 		dataContainer->SetDataInt(TAG_CARD_CVV_BYPASS_REASON, mParams.cvvBypassReason);
 		dataContainer->SetDataInt(TAG_CARD_MANUAL_ENTRY_TYPE, mParams.manualEntryType);
 
+
+	    dataContainer->SetDataString(TAG_CARD_TRACK2_DATA, mParams.track2Data);
+	    dataContainer->SetDataInt(TAG_CARD_TRACK2_LENGTH, mParams.track2DataLen);
+
 		std::string strTID = AppComponents::getInstance()->getNetworkProfile()->GetTerminalID();
 		dataContainer->SetDataString(TAG_ACQ_M_TID, strTID);
+
+		dataContainer->SetDataString(TAG_MER_ADDRESS, mParams.merchantAddress);
+		dataContainer->SetDataString(TAG_MER_NAME, mParams.merchantName);
 
 		//set transaction start time
 		time_t t = time(0);
@@ -123,6 +131,10 @@ void Transaction::InitDataContainer() {
 	m_pTxnDC->SetDataInt(TAG_CARD_CVV_BYPASS_REASON, mParams.cvvBypassReason);
 	m_pTxnDC->SetDataInt(TAG_CARD_MANUAL_ENTRY_TYPE, mParams.manualEntryType);
 
+	m_pTxnDC->SetDataString(TAG_CARD_TRACK2_DATA, mParams.track2Data);
+	m_pTxnDC->SetDataInt(TAG_CARD_TRACK2_LENGTH, mParams.track2DataLen);
+
+
 	std::string strTID = AppComponents::getInstance()->getNetworkProfile()->GetTerminalID();
 	m_pTxnDC->SetDataString(TAG_ACQ_M_TID, strTID);
 
@@ -131,7 +143,43 @@ void Transaction::InitDataContainer() {
 	struct tm *dateTime = ::localtime(&t);		
 	m_pTxnDC->SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
 }
+bool Transaction::PrintDuplicate()
+{
+	if(m_pTxnDC)
+		return PrintDuplicate(m_pTxnDC);
+	return false;
+}
+bool Transaction::PrintDuplicate(transaction::GenericDataContainer *transactionDataParam)
+{
+	transaction::GenericDataContainer *transactionData = transactionDataParam;
+	int isDCC = 0;
+	transactionData->GetDataInt(TAG_TXN_IS_DCC,isDCC);
+	std::string resFile ="DUPLICATE.html";
+	if(isDCC == 1){
+		std::string symbol ="", decimal ="2";
+		transactionData->GetDataString(TAG_TXN_DCC_DECIMAL,decimal);
+		transactionData->GetDataString(TAG_TXN_DCC_CURR_SYMBOL,symbol);
+		common::Amount dccBase,dccTotal;
+		transactionData->GetDataAmount(TAG_TXN_BASE_DCC_AMT,dccBase);
+		transactionData->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT,dccTotal);
+		dccBase.SetSymbol(symbol);
+		dccBase.SetExponent(std::stoi(decimal));
+		dccTotal.SetSymbol(symbol);
+		dccTotal.SetExponent(std::stoi(decimal));
 
+		transactionData->SetDataAmount(TAG_TXN_BASE_DCC_AMT,dccBase);
+		transactionData->SetDataAmount(TAG_TXN_TOTAL_DCC_AMT,dccTotal);
+
+		resFile = "DUPLICATE_DCC.html";
+	}
+	FinancialTransactionReceipt receiptMerchantCopy(resFile);
+	receiptMerchantCopy.SetTransactionDataContainer(transactionData);
+	receiptMerchantCopy.SetCustomerCopy(false);
+	//receiptMerchantCopy.getCustomerPhone();
+	receiptMerchantCopy.execute();
+//	receiptMerchantCopy.PrintReceiptToPNG();
+	return true;
+}
 void Transaction::PrintMerchantCopy()
 {
 	if(m_pTxnDC)
@@ -140,16 +188,47 @@ void Transaction::PrintMerchantCopy()
 
 bool Transaction::PrintMerchantCopy(transaction::GenericDataContainer *transactionDataParam)
 {
+
 	transaction::GenericDataContainer *transactionData = transactionDataParam;
-	FinancialTransactionReceipt receiptMerchantCopy;
+	int isDCC = 0;
+	transactionData->GetDataInt(TAG_TXN_IS_DCC,isDCC);
+	std::string resFile ="TRX_RCPT.html";
+	if(isDCC == 1)
+		resFile = "TRX_RCPT_DCC.html";
+	FinancialTransactionReceipt receiptMerchantCopy(resFile);
 	receiptMerchantCopy.SetTransactionDataContainer(transactionData);
 	receiptMerchantCopy.SetCustomerCopy(false);
-	//receiptMerchantCopy.execute();
-	receiptMerchantCopy.PrintReceiptToPNG();
+	receiptMerchantCopy.execute();
 
 	return true;
 }
+bool Transaction::PrintCustomerCopy()
+{
+	if(m_pTxnDC)
+		return PrintCustomerCopy(m_pTxnDC);
+	return false;
+}
 
+bool Transaction::PrintCustomerCopy(transaction::GenericDataContainer *transactionDataParam)
+{
+	transaction::GenericDataContainer *transactionData = transactionDataParam;
+
+	int TrxStatus = -1;
+	transactionData->GetDataInt(TAG_TXN_TRN_STATUS,TrxStatus);
+	if(TrxStatus ==  common::APPROVED){
+		int isDCC = 0;
+		transactionData->GetDataInt(TAG_TXN_IS_DCC,isDCC);
+		std::string resFile ="TRX_RCPT.html";
+		if(isDCC == 1)
+			resFile = "TRX_RCPT_DCC.html";
+		FinancialTransactionReceipt receiptCustomerCopy(resFile);
+		receiptCustomerCopy.SetTransactionDataContainer(transactionData);
+		receiptCustomerCopy.SetCustomerCopy(true);
+		receiptCustomerCopy.execute();
+	}
+
+	return true;
+}
 void Transaction::GenerateTransactionID(std::string &txnId)
 {
 	time_t t = time(0);
@@ -201,10 +280,33 @@ int Transaction::GetTotals(common::Amount &purchases, common::Amount &refunds, c
 
 bool Transaction::registerOffline(const std::string &strAuthCode) {
 
-	IAcquirer* acquirer = AppComponents::getInstance()->getAcquirer();
+	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
 	if(!acquirer || !journal)
 		return false;
+
+
+	string M_ID="";
+	if(false == acquirer->GetMerchantID(M_ID))
+	{
+		DBGF_TRACE("Get M_ID failed");
+		return false;
+	}
+
+	m_pTxnDC->SetDataString(TAG_ACQ_M_MID, M_ID);
+
+
+	//--HSHM-- set batch number in TRX data container
+	long batchNumber=0;
+	if(false == acquirer->GetBatchNumber(batchNumber))
+	{
+		DBGF_TRACE("Get batchNumber failed");
+		return false;
+	}
+
+	m_pTxnDC->SetDataLong(TAG_ACQ_M_BATCH_NUMBER, batchNumber);
+
+
 
 	long stan = 0, txnInfo = 0;
 	acquirer->GetStan(stan);
@@ -213,23 +315,47 @@ bool Transaction::registerOffline(const std::string &strAuthCode) {
 	m_pTxnDC->SetDataLong(TAG_ACQ_M_STAN,stan);
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
 	m_pTxnDC->GetDataLong(TAG_TXN_INFO, txnInfo);
-	txnInfo |= (TXN_INFO_COMPLETED_OFFLINE | TXN_INFO_ADVICE | TXN_INFO_CVM_SIGNATURE | TXN_INFO_EFB_APPROVED);
+	txnInfo |= (TXN_INFO_COMPLETED_OFFLINE | TXN_INFO_ADVICE | /*TXN_INFO_CVM_SIGNATURE |*/ TXN_INFO_EFB_APPROVED);
 	m_pTxnDC->SetDataLong(TAG_TXN_INFO, txnInfo);
-	m_pTxnDC->SetDataString(TAG_ACQ_M_AUTH_CODE, strAuthCode);
 
-	long receiptInfo = 0L;
+	//TODO: check if amount is under limit
+	/*long FloorAmount = 0;
+	common::Amount txnAmt;
+	m_pTxnDC->GetDataLong(TAG_TXN_SALE_FLOORLIMIT, FloorAmount);
+	m_pTxnDC->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
+
+	if((unsigned long long)txnAmt <= FloorAmount)
+		m_pTxnDC->SetDataString(TAG_ACQ_M_AUTH_CODE, "000000");
+	else*/
+		m_pTxnDC->SetDataString(TAG_ACQ_M_AUTH_CODE, strAuthCode);
+
+	/*long receiptInfo = 0L;
 	m_pTxnDC->GetDataLong(TAG_TXN_RECEIPT_INFO, receiptInfo);
 	receiptInfo |= (TXN_INFO_OFFLINE_INDICATOR | TXN_INFO_ACTIVATE_MERCHANT_RISK_BANNER);
-	m_pTxnDC->SetDataLong(TAG_TXN_RECEIPT_INFO, receiptInfo);
+	m_pTxnDC->SetDataLong(TAG_TXN_RECEIPT_INFO, receiptInfo);*/
 
 	DBGF_TRACE("Transaction::ContinueOffline TDC updated, Saving...");
 	DBGF_TRACE(" ");
 //TODO uncomment the journal update after fixing its problem --HSHM--240817--
+
+
+	int type = common::UNDEFINED;
+	m_pTxnDC->GetDataInt(TAG_TXN_TRN_TYPE, type);
+
+
 	if(journal->Update(*m_pTxnDC) != SUCCESS)
 	{
 		DBGF_TRACE("journal->Update failed");
 		return false;
 	}
+
+	DBGF_TRACE("before receipt");
+	PrintMerchantCopy();
+
+	PrintCustomerCopy();
+
+
+	acquirer->CommitAcquirerConfig();
 
 	return true;
 }

@@ -33,6 +33,8 @@ public:
 
     virtual int GetLastTxn(transaction::GenericDataContainer &txnData);
 
+    virtual int GetFirstTxn(transaction::GenericDataContainer &txnData);
+
     virtual int GetPowerFailTxn(transaction::GenericDataContainer &txnData);
 
     virtual int GetTxn(std::map<std::string, std::string> txnReference, transaction::GenericDataContainer &txnData, int &totalCount, Position pos = First_Record);
@@ -40,6 +42,8 @@ public:
     virtual int GetTxnCount(unsigned long txnQualifier, int &totalCount, transaction::GenericDataContainer &txnData);
 
     virtual int Delete(unsigned long txnQualifier, transaction::GenericDataContainer &txnData);
+
+
 
     virtual int DeleteTxn(std::map<std::string, std::string> txnReference, transaction::GenericDataContainer &txnData);
 
@@ -65,6 +69,8 @@ public:
 
     int GetOfflineAmount(transaction::GenericDataContainer & txnData, common::Amount & totalAmount);
 
+
+
 protected:
 
     virtual int InitialiseFieldDefinition();
@@ -88,6 +94,8 @@ private:
 
     ~VFIJournal();
 
+
+    int IsEmpty();
     int ValidateOffset(Position pos, short totalRecordCount);
 
     int PrepareJournalEntry(transaction::GenericDataContainer &txnData);
@@ -104,20 +112,40 @@ private:
 
     // Issuer totals
     int ComputeIssuerSale(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerSaleDCC(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerOfflineSale(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerOfflineSaleDCC(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerInstallment(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerTip(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerCashBack(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerRefund(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerRefundDCC(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerVoidSale(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerVoidSaleDCC(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerVoidRefund(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerVoidRefundDCC(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerVoidOffline(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerVoidOfflineDCC(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerVoidInstallment(std::vector<VFIIssuerTotals> &issuerTotals);
 
     int ComputeDebitIssuer(std::vector<VFIIssuerTotals> &issuerTotals);
 
     int ComputeDebitIssuerSale(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerSaleDCC(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerOfflineSale(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerOfflineSaleDCC(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerInstallment(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeDebitIssuerTip(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeDebitIssuerCashBack(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeDebitIssuerRefund(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerRefundDCC(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeDebitIssuerVoidSale(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerVoidSaleDCC(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeDebitIssuerVoidRefund(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerVoidRefundDCC(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerVoidOffline(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerVoidOfflineDCC(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeDebitIssuerVoidInstallment(std::vector<VFIIssuerTotals> &issuerTotals);
 
     // Batch totals
     int ComputeBatchSale(VFIBatchTotals &batchTotals);

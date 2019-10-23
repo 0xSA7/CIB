@@ -58,6 +58,15 @@ void GridYesNoViewController::setHeader(const std::string &header)
 }
 
 
+void GridYesNoViewController::setPositiveCaption(const std::string &pos)
+{
+	((generic::GridYesNoView *)view)->setPositiveButtonCaption(pos);
+}
+void GridYesNoViewController::setNegativeCaption(const std::string &neg)
+{
+	((generic::GridYesNoView *)view)->setNegativeButtonCaption(neg);
+}
+
 int GridYesNoViewController::handleUIEvent(int retcode)
 {
 	DBGF_TRACE("TextInputViewController:handleUIEvent = [%d]", retcode);

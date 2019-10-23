@@ -1,5 +1,8 @@
+#if 1
 /*
- * RefundFlow.cpp
+
+
+* RefundFlow.cpp
  *
  *  Created on: Feb 10, 2015
  *      Author: Alex Paniutin
@@ -13,27 +16,85 @@
 #include "Framework\AppComponents\FinancialTransactions\Refund.h"
 #include "Framework\Presentation\Controllers\PresentCardViewController.h"
 
+#include "Framework\Presentation\UI\Translation.h"
+#include "Framework\Presentation\UI\UIDefines.h"
+
+#include "Framework\Core\Utilities\string_utils.h"//--HSHM--190418--
+
+#include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
+#include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
+#include "Framework\Core\Card\CardTags.h"
 namespace RefPayApp {
 
 RefundFlow::RefundFlow() : BaseFlow() {
 	params.type = common::REFUND;
 	params.name = "Refund";
+	m_ptr_refund=NULL;
+	mTransaction_result=false;//--HSHM--200518--
+	mCardResult=false;//--HSHM--200518--
+	mVendingResult=false;//--HSHM--200518--
+
+	std::string strConfigParam;
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		params.merchantName=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
+
+    m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::REFUND);//--HSHM--071117--use container
+
+    params.name = "Refund";
+    //params.txnReceiptFooter=tr(UI_STR_RECEIPTFOOTER);
+
+    m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_REFUND));//--HSHM--071117--use container
+
+    strConfigParam ="";
+
+	if ((mConfigProvider->get(config::CONFIG_TERMINAL_REFUND_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		if (std::stoi(strConfigParam) == 2 ){
+			m_bOffline = true;
+		}
+
+	}
 }
 
 RefundFlow::~RefundFlow() {
-	// TODO Auto-generated destructor stub
+	if(m_ptr_refund)
+	{
+		delete m_ptr_refund;
+		m_ptr_refund=NULL;
+	}
 }
 
 FlowReturn RefundFlow::execute() {
 
-	if(!GetBaseAmount())
-		return FLOW_RET_CANCEL;
+	if(CheckSettelmentStatus()){
+			return FLOW_RET_FAIL;
+		}
+
+	//if(!GetBaseAmount())
+		//return FLOW_RET_CANCEL;
 
 	std::string totalAmt = params.totalAmount.GetValue();
 
 	//TODO: Update params from Card reader
-	PresentCardViewController presentCardVC(params);
+	PresentCardViewController presentCardVC(params,&m_FlowContainer);
 	presentCardVC.execute();
+
+
+	if(presentCardVC.isCancelled()) {
+			return FLOW_RET_CANCEL;
+		}
 
 	if (presentCardVC.isCardAvailable() == false) {
 
@@ -50,56 +111,146 @@ FlowReturn RefundFlow::execute() {
 	presentCardVC.populate(params);
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
 
+	DBGF_TRACE("continue card Processing");
+	//Do any additional amount entry scenarios
+    // continue transaction
+	presentCardVC.updateParams(params);
+
+	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
+
+	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+
+	if (cardEntryMode != card::ICard::CTLS){
+		//check for dcc
+		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+
+		if (acquirer == NULL) {
+			DBGF_TRACE("Acquirer is not setup");
+			return FLOW_RET_FAIL;
+		}
+		m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
+		if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
+			int result = acquirer->GetExchangeRate(m_FlowContainer);
+			if(result == CANCEL_TXN){
+				return FLOW_RET_CANCEL;
+			}
+		}
+	}
+
+	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
+	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
+	{
+				showError("Card not accepted");
+				return FLOW_RET_FAIL;
+	}
+
+	presentCardVC.populate(params);
 	showProgress();
 
 	FlowReturn flowResult = FLOW_RET_FAIL;
 
-	vfiafc::Refund refund(params);
-	int extendedError = 0;
-	bool result = refund.execute(extendedError);
-	if (!result) {
+	DBGF_TRACE("Initiating refund");
 
-		flowResult = FLOW_RET_FAIL;
-		DBGF_TRACE("Refund failed, error = %d", extendedError);
-		
-		if(extendedError == -1) { //a network communication error
-
-			if(!confirmContinueOffline())
-				return FLOW_RET_CANCEL;
-
-			if(processOffline(refund))
+	m_ptr_refund=new vfiafc::Refund(params,&m_FlowContainer);////--HSHM--200518--
+	if(true == m_bOffline)
+		{
+		m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::REFUND);
+			if(processOffline(*m_ptr_refund))
+			{
+				mCardResult = true;
 				flowResult = FLOW_RET_OK;
+
+				mTransaction_result=true;			}
+			else
+			{
+				showError("Failed");
+				flowResult = FLOW_RET_FAIL;
+			}
+		}else{
+			int extendedError = 0;
+			bool result = m_ptr_refund->execute(extendedError);//purchase.execute(extendedError);
+			mTransaction_result=result;//--HSHM--200518--
+
+			//
+			int cardresult = presentCardVC.completeCardProcessing();
+
+			mCardResult=result;//(cardresult==CARD_SUCCESS);//--HSHM--200518--
+			//
+			if (!mCardResult)//should be considered failed if card decision failed or the flow result is failure
+			{
+				DBGF_TRACE("refund failed, error = %d", extendedError);
+				std::string statusAdditionalText;
+				m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+				showError("Failed\n"+statusAdditionalText);
+				flowResult = FLOW_RET_FAIL;
+
+			}
+
+			else
+			{
+				showSuccessMessage("Approved");
+				flowResult = FLOW_RET_OK;
+			}
+
+			//--HSHM--200518--
+		#ifndef SEE_UX
+			doCommit();//--HSHM--190418-- update transaction record and send reversal if needed
+		#endif
+
 		}
-	}
-	else
-		flowResult = FLOW_RET_OK;
-
-	if(flowResult == FLOW_RET_OK) {
-
-		refund.PrintMerchantCopy();
-
-		if(!processSignature(&refund)) {
-
-			refund.AcceptSignature(false);
-
-			flowResult = FLOW_RET_FAIL;
-		}
-		else {
-			refund.AcceptSignature(true);
-		}
-	}
-
-	if(flowResult == FLOW_RET_OK) {
-
-		showSuccessMessage("Approved");
-	}
-	else {
-		showError("Failed");
-	}
-
 	return flowResult;
 }
+void RefundFlow::doCommit()//--HSHM--200518--
+{
+	if(NULL==m_ptr_refund)
+		return;
+    DBGF_TRACE("DisplayProcessing...");
 
+    generic::StatusVC::displayWaitingStatus(params.name,tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+
+    /*generic::StatusVC statusMsg;
+    statusMsg.setStyle(generic::WAIT_STYLE);
+    statusMsg.setTitle(tr(UI_STR_TRANSACTION_LOGON));
+    statusMsg.setHeader(tr(UI_STR_PLEASE_WAIT));
+    statusMsg.setMessage(tr(UI_STR_PROCESSING_MESSAGE));
+    statusMsg.executeAsMessage();*/
+	m_ptr_refund->Commit(mTransaction_result,mCardResult,mVendingResult);//--HSHM--190418-- update transaction record and send reversal if needed
+	if(mTransaction_result&&mCardResult&&mVendingResult)//--HSHM--190418--
+	{
+
+		   LOGF_TRACE("check if update Batch open time needed");
+		   std:string batchOpenTime;
+		   std::string currTime;
+			mConfigProvider->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
+
+			long long ll_batchOpenTime=0L;
+
+			if(  batchOpenTime.empty()||
+				 (false==utility::strtoll(batchOpenTime.c_str(),ll_batchOpenTime,10)) ||
+				 (ll_batchOpenTime==0L))
+			{
+				LOGF_TRACE("need to update Batch open time: %s",batchOpenTime.c_str());
+
+				//utility::getCurrentDateTime(utility::YYYYMMDD,batchOpenTime);
+
+				utility::getCurrentDateTime(utility::YYYYMMDD,batchOpenTime);
+				utility::getCurrentDateTime(utility::HHMMSS, currTime);
+				batchOpenTime=batchOpenTime+currTime;
+				if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime))
+				{
+					LOGF_TRACE("Failed to set  Batch open time: %s",batchOpenTime.c_str());
+				}
+			}
+			else
+			{
+				LOGF_TRACE("no need to update Batch open time: %s",batchOpenTime.c_str());
+
+			}
+
+	}
+
+
+}
 bool RefundFlow::GetBaseAmount() {
 
 	AmountEntryViewController avc;
@@ -130,14 +281,14 @@ bool RefundFlow::GetBaseAmount() {
 bool RefundFlow::processOffline(vfiafc::Refund &txn) {
 
 	std::string strAuthCode;
-	if(!processAuthCode(strAuthCode))
-		return false;
+//	if(!processAuthCode(strAuthCode))
+	//	return false;
 
 	showProgress();
 
 	DBGF_TRACE("processOffline");
 
-	if(!txn.registerOffline(strAuthCode)) {
+	if(!txn.registerOffline("")) {
 		DBGF_TRACE("ContinueOffline failed");
 		return false;
 	}
@@ -147,3 +298,4 @@ bool RefundFlow::processOffline(vfiafc::Refund &txn) {
 
 
 } /* namespace RefPayApp */
+#endif

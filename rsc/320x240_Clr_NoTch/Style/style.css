@@ -56,13 +56,13 @@ div.header.error_header {background-color: #ec2e09;}
 ==============================================================================*/
 div.body_header {font-weight: 700;
     font-size: 26px;
-    line-height: 13px;
+    line-height: 28px;
     text-align: center;
     margin-top: 10px;
     color: #221e1f;}
 div.body_message {font-size: 14px;
     text-align: center;
-    line-height: 10px;
+    line-height: 16px;
     padding-top: 10px;
     padding-bottom: 10px;
     color: #221e1f;}
@@ -70,7 +70,7 @@ div.body_message {font-size: 14px;
 /*==============================================================================
     CONTENT
 ==============================================================================*/
-div.content {height: 156px;
+div.content {height: 160px;
     overflow: hidden;}
 
 /*==============================================================================
@@ -122,7 +122,7 @@ button.bttn_descr {height: 145px;
     background-color: #fff;}
 button.bttn_descr div.grid_left,
 button.bttn_descr div.grid_right {font-size: 17px;
-    line-height: 14px;}
+    line-height: 19px;}
 button.bttn_descr div.grid_left {padding-left: 16px;}
 button.bttn_descr div.grid_right {width: 120px;}
 div.desc_header {height: 44px;
@@ -194,19 +194,19 @@ center.alert_icon {margin: 15px 0px 5px 0px;
 /*==============================================================================
     INPUT
 ==============================================================================*/
-input.big_input {width: 235px;
+input.big_input {width: 240px;
     background-color: #f0f0f1;
     margin-left: 20px;
     text-align: center;
     border: 0px;
-    height: 76px;
+    height: 66px;
     padding: 3px 20px 6px 20px;}
 
-input.regular_input {width: 230px;
+input.regular_input {width: 215px;
     background-color: #f0f0f1;
     text-align: center;
     border: 0px;
-    height: 44px;
+    height: 34px;
     padding: 5px;
     text-align: right;}
 
@@ -220,7 +220,7 @@ div.clear_bttn_icon {background-image: url('Images/clear.png');}
     GRID (KEY-VALUE LIST)
 ==============================================================================*/
 div.grid_top {border-top: 1px solid #eee;
-    margin-top: 9px;}
+    margin-top: 6px;}
 table.grid {width: 100%;}
 table.grid td {height: 39px;
     overflow: hidden;
@@ -232,7 +232,7 @@ table.grid td {height: 39px;
     background-color: #fff;
     border-bottom: 1px solid #eee;
     color: #221e1f;
-    font-size: 17px;}
+    font-size: 15px;}
 div.grid_left {width: 130px;
     padding-left: 20px;}
 div.grid_right {color: #6c6d6f;}
@@ -256,7 +256,7 @@ div.toggle_bttn{width: 55px;
     border: 0px solid #000;
     height: 20px;
     font-size: 14px;
-    line-height: 16px;
+    line-height: 22px;
     text-align: left;
     padding: 0px;
     margin: 0px 10px 0px 0px;
@@ -343,7 +343,7 @@ div.about_body {width: 290px;
     overflow: hidden;
     color: #221e1f;
     font-size: 17px;
-    line-height: 17px;
+    line-height: 19px;
     padding: 0px 15px;}
 div.about_top {margin-top: 15px;}
 div.about_bottom {color: #6c6d6f;
@@ -368,7 +368,7 @@ div.helpers {height: 25px;
     color: #fff;
     overflow: hidden;
     font-size: 17px;
-    line-height: 10px;}
+    line-height: 19px;}
 div.helper_block {width: 80px;
     height: 25px;
     font-size: 12px;

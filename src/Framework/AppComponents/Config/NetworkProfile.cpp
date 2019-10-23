@@ -5,7 +5,7 @@
 #include <sysinfo/sysinfo.h>
 #include <com/libcom.h>
 #include "Framework\AppComponents\AppComponents.h"
-
+#include "Framework\Core\Utilities\string_utils.h"
 #include "keys.h"
 #include "keys_comms.h"
 #include "Framework\Core\PlatformSpecific\System.h"
@@ -13,9 +13,13 @@
 #include <iomanip>
 #include <fstream>
 #include <errno.h>
-
+#include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 
+#include "Framework\Presentation\UI\UIDefines.h"
+
+#include "Framework\Presentation\UI\Translation.h"
 NetworkProfile::NetworkProfile(void)
 {
 	use_xml_profile_ = false;
@@ -47,6 +51,11 @@ void NetworkProfile::SetCurrentMedia(const char *Media)
 std::string NetworkProfile::GetCurrentMedia()
 {
 	return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA);
+}
+
+std::string NetworkProfile::GetCurrentMediaDCC()
+{
+	return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_DCC);
 }
 
 void NetworkProfile::SetTerminalID(const char *TID)
@@ -230,7 +239,7 @@ void NetworkProfile::SetSSLEnabled(const char *SSLParam)
 		SetCurrentMedia(mediaType.c_str());
 	}
 
-	setCFGParam(config::CONFIG_ACQUIRER_SSL_ENABLED, SSL.c_str());
+	//setCFGParam(config::CONFIG_ACQUIRER_SSL_ENABLED, SSL.c_str());
 
 	std::string hostIP;
 	hostIP = GetHostURL(oldMedia.c_str());
@@ -294,25 +303,189 @@ void NetworkProfile::SetPassword(const char *Pwd)
 	setCFGNetworkParam(config::COMMS_GPRS_PROFILE_PASSWORD, MEDIA_GPRS, Pwd);
 }
 
-std::string NetworkProfile::GetConnectionString()
+std::string NetworkProfile::GetCurrentSIM()
+{
+	char mOperator[15];
+	memset(mOperator,0,sizeof(mOperator));
+	com_ErrorCodes com_errno;
+	int res = -2,result = -2;
+	res = com_GetDevicePropertyString(COM_PROP_GSM_HOME_OPERATOR,mOperator,sizeof(mOperator),& com_errno);
+	if(res < 0){
+		DBGF_TRACE("Failed to Get Operator Name, %d, %d", res,com_errno);
+		DBGF_TRACE("Setting Default Operator Vodafone");
+		memset(mOperator,0,sizeof(mOperator));
+		strcpy(mOperator,"UNDEFINED");
+	}else{
+		DBGF_TRACE("Operator is %s", mOperator);
+
+	}
+
+	int selectedSIM =-1;
+
+	selectedSIM= COM_SIM_SLOT_CURRENT;
+	result = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
+	DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
+
+	std::string s="";
+	s.append(std::to_string(selectedSIM)).append(" ").append(mOperator);
+	return s;
+}
+
+std::string NetworkProfile::GetSIMSignal()
+{
+	com_ErrorCodes com_errno;
+	int result = -2;
+	int signal = 0;
+	result = com_GetDevicePropertyInt(COM_PROP_GSM_SIGNAL_PERCENTAGE ,&signal,&com_errno);
+	DBGF_TRACE("SIM SIgnal %d, %d",signal,com_errno);
+
+	std::string s="";
+	s.append(std::to_string(signal)).append(" %");
+	return s;
+}
+
+bool NetworkProfile::Ping()
+{/*
+	generic::StatusVC statusMsg;
+	statusMsg.setStyle(generic::WAIT_STYLE);
+	statusMsg.setTitle("Ping");
+	statusMsg.setHeader("Please Wait..");
+	statusMsg.setMessage("PINGING");
+	statusMsg.executeAsMessage();
+
+
+	std::string PingIP = "",SecondPingIP = "";
+
+	PingIP = getCFGParam(config::CONFIG_HOST_MERCHANT_CONFIG_PINGIP);
+	SecondPingIP = getCFGParam(config::CONFIG_HOST_MERCHANT_CONFIG_SECONDPINGIP);
+
+
+	DBGF_TRACE("PingIP %s",PingIP.c_str());
+	DBGF_TRACE("SecondPingIP %s",SecondPingIP.c_str());
+
+	int result = -2;
+	com_PingInfo PingErrorresult;
+	com_ErrorCodes com_errno;
+	std::string mCurrentMedia = GetCurrentMedia();
+	com_Interfaces interface;
+	if(mCurrentMedia.find("GPRS") != std::string::npos){
+		interface = COM_INTERFACE_GPRS0;
+		DBGF_TRACE("iNTERFACE is GPRS");
+	}else{
+		interface = COM_INTERFACE_ETH0;
+		DBGF_TRACE("iNTERFACE is ETH");
+	}
+	result = com_Ping(PingIP.c_str(),interface,4,5,&PingErrorresult,&com_errno);
+
+	if(result == 0){
+		generic::AlertMessageViewController::displayNotification("Ping", "Ping Success");
+		return true;
+	}else{
+		DBGF_TRACE("Ping1 Failed, %d, %d", result,com_errno);
+		result = com_Ping(SecondPingIP.c_str(),interface,4,5,&PingErrorresult,&com_errno);
+		if(result == 0){
+			generic::AlertMessageViewController::displayNotification("Ping", "Ping Success");
+			return true;
+		}
+	}
+	DBGF_TRACE("Ping2 Failed, %d, %d", result,com_errno);
+	generic::AlertMessageViewController::displayError("Ping", "Ping Failed");
+	*/
+	return false;
+}
+std::string NetworkProfile::GetConnectionString(int dcc)
 {
 	if(use_xml_profile_)
 	{
 		return "CONN_PROFILE.XML";
 	}
 
-	if(mCurrentMedia.empty())
+	//if(mCurrentMedia.empty())
+	if(dcc == 1){
+		mCurrentMedia = GetCurrentMediaDCC();
+	}else{
 		mCurrentMedia = GetCurrentMedia();
+	}
+
 
 	std::stringstream ss;
 	std::string ConnectionProfilePath =	getCFGParam(config::CONFIG_ACQUIRER_CONNECT_PROFILE_PATH);
 
+	if(mCurrentMedia.find("GPRS") != std::string::npos){
+		std::string theRest = "";
+		theRest = mCurrentMedia.substr(4);// /SSL
+		int res = -1;
+		char mOperator[15];
+		memset(mOperator,0,sizeof(mOperator));
+		com_ErrorCodes com_errno;
+
+		res = com_GetDevicePropertyString(COM_PROP_GSM_HOME_OPERATOR,mOperator,sizeof(mOperator),& com_errno);
+		if(res < 0){
+			DBGF_TRACE("Failed to Get Operator Name, %d, %d", res,com_errno);
+			DBGF_TRACE("Setting Operator Undefined");
+			memset(mOperator,0,sizeof(mOperator));
+			strcpy(mOperator,"Undefined");
+		}else{
+			DBGF_TRACE("Operator is %s", mOperator);
+		}
+		mCurrentMedia = "GPRS/";
+		mCurrentMedia.append(mOperator).append(theRest);
+		utility::toUpper(mCurrentMedia);
+	}
+
+
+
 	ss << "infosvc@" << DB_FILE_NAME_COMMS << "@" << ConnectionProfilePath << mCurrentMedia;
 
 	std::string strCS = ss.str();
+	DBGF_TRACE("conectionString is %s", strCS.c_str());
 	return strCS;
 }
 
+std::string NetworkProfile::ApplyTMSProfile()
+{
+	std::string current_media = GetCurrentMedia();
+
+	DBGF_TRACE("current_media [%s]", current_media.c_str());
+	if(current_media == MEDIA_WIFI)
+	{
+		use_xml_profile_ = true;
+	}
+	
+	if(mCurrentMedia.find("GPRS") != std::string::npos){
+		std::string theRest = "";
+		theRest = mCurrentMedia.substr(4);// /SSL
+		int res = -1;
+		char mOperator[15];
+		memset(mOperator,0,sizeof(mOperator));
+		com_ErrorCodes com_errno;
+
+		res = com_GetDevicePropertyString(COM_PROP_GSM_HOME_OPERATOR,mOperator,sizeof(mOperator),& com_errno);
+		if(res < 0){
+			DBGF_TRACE("Failed to Get Operator Name, %d, %d", res,com_errno);
+			DBGF_TRACE("Setting Operator Undefined");
+			memset(mOperator,0,sizeof(mOperator));
+			strcpy(mOperator,"Undefined");
+		}else{
+			DBGF_TRACE("Operator is %s", mOperator);
+		}
+		mCurrentMedia = "GPRS/";
+		mCurrentMedia.append(mOperator).append("/TMS");
+		utility::toUpper(mCurrentMedia);
+	}else if(mCurrentMedia.find("ETH") != std::string::npos){
+		mCurrentMedia = "ETH/TMS";
+	}
+	std::string ConnectionProfilePath =	getCFGParam(config::CONFIG_ACQUIRER_CONNECT_PROFILE_PATH);
+	std::stringstream ss;
+	ss << "infosvc@" << DB_FILE_NAME_COMMS << "@" << ConnectionProfilePath << mCurrentMedia;
+
+	std::string strCS = ss.str();
+	std::string strConnectionString = strCS;
+	AppComponents::getInstance()->getCIBAcquirer()->SetConnectionString(strConnectionString);
+
+
+	return (ConnectionProfilePath+mCurrentMedia);
+}
 bool NetworkProfile::ApplyCurrentProfile()
 {
 	std::string current_media = GetCurrentMedia();
@@ -324,6 +497,21 @@ bool NetworkProfile::ApplyCurrentProfile()
 	}
 	
 	std::string strConnectionString = GetConnectionString();
+	AppComponents::getInstance()->getCIBAcquirer()->SetConnectionString(strConnectionString);
+
+	return true;
+}
+bool NetworkProfile::ApplyDCCProfile()
+{
+	std::string current_media = GetCurrentMediaDCC();
+
+	DBGF_TRACE("current_media [%s]", current_media.c_str());
+	if(current_media == MEDIA_WIFI)
+	{
+		use_xml_profile_ = true;
+	}
+
+	std::string strConnectionString = GetConnectionString(1);
 	AppComponents::getInstance()->getCIBAcquirer()->SetConnectionString(strConnectionString);
 
 	return true;

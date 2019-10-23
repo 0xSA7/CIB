@@ -35,6 +35,7 @@ public:
 			merchantAddress = other.merchantAddress;
 			businessDay = other.businessDay;
 			batchNumber = other.batchNumber;
+			txnNumber= other.txnNumber;
 			txnReceiptHeader = other.txnReceiptHeader;
 			txnReceiptFooter = other.txnReceiptFooter;
 			currencyName = other.currencyName;
@@ -49,14 +50,16 @@ public:
 			userId = other.userId;
 
 			// Card details
-			accountType = other.accountType;
-			cardType = other.cardType;
-			cardEntryMode = other.cardEntryMode;
-			cardPAN = other.cardPAN;
-			cardExpiryDate = other.cardExpiryDate;
-			cardCVV = other.cardCVV;
+			accountType     = other.accountType;
+			cardType        = other.cardType;
+			cardEntryMode   = other.cardEntryMode;
+			cardPAN         = other.cardPAN;
+			cardExpiryDate  = other.cardExpiryDate;
+			cardCVV         = other.cardCVV;
 			cvvBypassReason = other.cvvBypassReason;
 			manualEntryType = other.manualEntryType;
+			track2Data      = other.track2Data;
+			track2DataLen   = other.track2DataLen;
 		}
 		return *this;
 	}
@@ -76,6 +79,8 @@ public:
 	std::string merchantAddress; //TAG_MER_ADDRESS //NOT USED IN Acquirer
 	std::string businessDay; // TAG_ACQ_HOST_BUSINESS_DAY //This could be hardcoded to "0000" (xml value is this)
 	int batchNumber; //TAG_ACQ_M_BATCH_NUMBER // Is this incremental?
+	uint64_t txnNumber; //TODO should be separated from the STAN
+
 	std::string txnReceiptHeader; //TAG_TXN_RECEIPT_HEADER //Not used
 	std::string txnReceiptFooter; //TAG_TXN_RECEIPT_FOOTER //Not used
 	std::string currencyName; //TAG_TXN_CURRENCY_NAME //Not used
@@ -102,6 +107,8 @@ public:
 
 	//unsigned char* T_5F34_PANSequenceNo; // TAG_CARD_5F34_PAN_SEQ_NO //EMV_CT_Interface.h
 	//EMV_CT_TRACK2_TYPE track2Data; //TAG_CARD_TRACK2_DATA and TAG_CARD_TRACK2_LENGTH
+	std::string track2Data;
+	int track2DataLen;
 	//TODO: More CTLS and Contact card info to be added here.
 };
 
@@ -111,7 +118,9 @@ public:
 	Transaction(const TransactionParams& params,transaction::GenericDataContainer * dataContainer);//--HSHM--071117--
 	virtual ~Transaction();
 
+	bool PrintDuplicate();
 	void PrintMerchantCopy();
+	bool PrintCustomerCopy();
 
 	int GetTotals(common::Amount &purchases, common::Amount &refunds, common::Amount &TerminalTotals);
 	int DeleteJrn();
@@ -123,7 +132,9 @@ public:
 	bool AcceptSignature(bool bAccept);
 
 protected:
+	virtual bool PrintDuplicate(transaction::GenericDataContainer *transactionDataParam);
 	virtual bool PrintMerchantCopy(transaction::GenericDataContainer *transactionDataParam);
+	virtual bool PrintCustomerCopy(transaction::GenericDataContainer *transactionDataParam);
 	bool UpdateTxnInfo();
 
 	transaction::GenericDataContainer *m_pTxnDC;

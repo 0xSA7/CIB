@@ -1057,6 +1057,7 @@ int BaseJournal::GetJournalNames(std::vector<std::string> &journalNames)
     while (sqlite3_step(stmt) == SQLITE_ROW)
     {
         std::string journalName = (const char *) sqlite3_column_text(stmt, 0);
+        DBGF_TRACE("GetJournalName : %s", journalName.c_str());
         journalNames.push_back(journalName);
     }
 

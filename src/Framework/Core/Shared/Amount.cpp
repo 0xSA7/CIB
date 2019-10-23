@@ -280,7 +280,22 @@ bool Amount::operator <(const long long & rhsValue)
     return (lhsValue < rhsValue) ? true : false;
 }
 
-std::string Amount::GetFormattedValue(AmountFormat amtFormat)
+bool Amount::operator ==(const Amount & rhs)
+{
+    long long lhsValue = *this;
+    long long rhsValue = rhs;
+
+    return (lhsValue == rhsValue) ? true : false;
+}
+
+bool Amount::operator ==(const long long & rhsValue)
+{
+    long long lhsValue = *this;
+
+    return (lhsValue == rhsValue) ? true : false;
+}
+
+std::string Amount::GetFormattedValue(AmountFormat amtFormat) const
 {
     std::stringstream stream;
     std::string amtVal = m_value;

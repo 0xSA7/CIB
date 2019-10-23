@@ -166,6 +166,12 @@ int BaseEvents::waitForEvents(int timeout, events::EventData& eventData)
     if (ret == 0) {
         ret = evt_get_by_handle(waiter, mpEvents, evtCount);
 	}
+    if(waiter)//HSHM should destroy the waiter so the waiting thread is terminated otherwise it causes thread leak and at some point the the application wouldn't be able to start new threads to wait for events
+    {
+    	int destroyres=evt_destroy_waiter(waiter);
+
+        DBGF_TRACE("evt_destroy_waiter result: %d", destroyres);
+    }
 #else
     int ret = evt_wait_group(mpEvents, kEventsCount, timeout, WAIT_ANY);
 #endif

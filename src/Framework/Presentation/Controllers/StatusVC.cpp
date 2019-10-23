@@ -12,10 +12,11 @@
 #include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
 #include <html/gui.h>
 #include "Framework\Presentation\Views\SplashView.h"
-
+#include <memory>
 namespace generic
 {
 
+static std::unique_ptr<StatusVC> mStatusVC;
 StatusVC::StatusVC() :
     BViewController(view_controller::vcIDStatusVC)
 {
@@ -145,22 +146,34 @@ void StatusVC::displayWaitingStatus(const std::string &title,
                                     const std::string &header,
                                     const std::string &message)
 {
-    StatusVC statusMsg;
-    statusMsg.setStyle(WAIT_STYLE);
-    statusMsg.setTitle(title);
-    statusMsg.setHeader(header);
-    statusMsg.setMessage(message);
-    statusMsg.executeAsMessage();
+//    StatusVC statusMsg;
+//    statusMsg.setStyle(WAIT_STYLE);
+//    statusMsg.setTitle(title);
+//    statusMsg.setHeader(header);
+//    statusMsg.setMessage(message);
+//    statusMsg.executeAsMessage();
+	mStatusVC= std::unique_ptr<StatusVC>(new StatusVC());
+	mStatusVC->setStyle(WAIT_STYLE);
+	mStatusVC->setTitle(title);
+	mStatusVC->setHeader(header);
+	mStatusVC->setMessage(message);
+	mStatusVC->executeAsMessage();
 }
 
-void StatusVC::displayAlertStatus(const std::string &header, const std::string &message, IconType icon)
+void StatusVC::displayAlertStatus(const std::string &header, const std::string &message, IconType icon,StatusViewStyle aStyle)
 {
-    StatusVC statusMsg;
-    statusMsg.setStyle(ALERT_STYLE);
-    statusMsg.setHeader(header);
-    statusMsg.setMessage(message);
-    statusMsg.setIconType(icon);
-    statusMsg.executeAsMessage();
+//    StatusVC statusMsg;
+//    statusMsg.setStyle(ALERT_STYLE);
+//    statusMsg.setHeader(header);
+//    statusMsg.setMessage(message);
+//    statusMsg.setIconType(icon);
+//    statusMsg.executeAsMessage();
+	mStatusVC= std::unique_ptr<StatusVC>(new StatusVC());
+	mStatusVC->setStyle(/*ALERT_STYLE*/aStyle);
+	mStatusVC->setHeader(header);
+	mStatusVC->setMessage(message);
+	mStatusVC->setIconType(icon);
+	mStatusVC->executeAsMessage();
 }
 
 void StatusVC::displaySplashScreen(const std::string &header,int progress)

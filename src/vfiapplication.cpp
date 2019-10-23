@@ -28,6 +28,10 @@
 #include "Framework/Core/Card/EMVCTCardTransaction.h"
 #include "Framework/Core/Card/EMVCTLSCardTransaction.h"
 
+
+#include "html/jsproc.h"
+#include "html/scriptproc.h"
+
 #ifdef _VRXEVO
   #include <svc.h>
 #else
@@ -91,6 +95,9 @@ void Application::initAppComponents() {
 
 void Application::initADK()
 {
+	vfihtml::htmlSetScriptProcessor("js",js::jsProcessorExt,0);
+	js::jsSetHttpProxy("http://localhost:12345");
+
 	DBGF_TRACE("Application: initComDaemon...");
 	initComDaemon(2);
 

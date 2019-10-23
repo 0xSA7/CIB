@@ -49,7 +49,12 @@ bool Cashout::execute(int& extendedError) {
 	// Connect and process payment.
 	// TODO: Handle errors properly
 
-	DBGF_TRACE("Try to connect");
+	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
+	if (result == HOST_COMM_CONNECT_ERROR) {
+		extendedError = -1;
+		return (result == SUCCESS);//return HOST_COMM_CONNECT_ERROR;
+	}
+	/*DBGF_TRACE("Try to connect");
 	acquirer->ConnectAsync(*m_pTxnDC);
 
 	DBGF_TRACE("Try to connect wait");
@@ -62,7 +67,7 @@ bool Cashout::execute(int& extendedError) {
 		extendedError = -1;
 		return false;
 	}
-
+*/
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
 	DBGF_TRACE("Update journal");

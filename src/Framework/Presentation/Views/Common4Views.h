@@ -24,7 +24,7 @@ typedef enum {
     /**
      * List of common return codes being used in the application
      */
-    VC_EVT_RET_VALUE = VC_EVT_RET_MAX_ADK_VALUE + 100,
+    VC_EVT_RET_VALUE = VC_EVT_RET_MAX_ADK_VALUE + 200,
     VC_EVT_RET_CANCEL,
     VC_EVT_RET_BACK_BUTTON,
     VC_EVT_RET_YES,
@@ -35,6 +35,8 @@ typedef enum {
     VC_EVT_RET_EXTRA_BUTTON,
     VC_EVT_RET_CLEAR_SINGLE_CHAR,
     VC_EVT_RET_UPDATE_EVT,
+	VC_EVT_RET_FORIGN,
+	VC_EVT_RET_LOCAL,
 
     /**
      * The maximum value for common retcodes.
@@ -50,7 +52,11 @@ namespace generic {
 
 // maybe we can move that to some common place? It may be reused in some other classes
 typedef std::pair<std::string, std::string> StringPair;
+
+typedef std::pair<std::string, StringPair> StringStringPair;
 typedef std::vector<StringPair> StringPairList;
+
+typedef std::vector<StringStringPair> StringStringPairList;
 
 enum IconType {
     UNDEFINED_ICON_TYPE,

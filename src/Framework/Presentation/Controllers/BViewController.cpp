@@ -39,10 +39,10 @@ BViewController::BViewController(view_controller::VCID id) { //:app_controller::
 BViewController::~BViewController() {
     std::map<std::string, BaseView *>::iterator it ;
     for (it=managedViews.begin(); it!=managedViews.end(); ++it) {
-        BaseView *v = (BaseView *)it->second ;
+        BaseView *v = (BaseView *)it->second ;//TODO HSHM this is not thread safe because this pointer is used in callback function as well, -> need to be thread safe
         if (v!=NULL) {
 // canceling will terminate displaying background views like wait or splash
-//			v->cancel();
+			v->cancel();//HSHM uncomment to prevent callback events when possible as the view pointer is shared with the callback thread
 			delete v;
 		}
 	}

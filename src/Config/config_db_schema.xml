@@ -4,6 +4,22 @@
   <!--                                                                    -->
   <!-- DO NOT CHANGE THIS FILE MANUALLY OR YOUR APP'S DB/KEYS WILL BE OUT OF SYNC -->
   <!--                                                                    -->
+  <table create="true" name="INSTALLMENT">
+    <column default="NA" name="ID" nullable="false" primary_key="true" type="TEXT"/>
+    <column default="NA" name="NAME" type="TEXT"/>
+    <column default="NA" name="FEES" type="TEXT"/>
+    <column default="NA" name="PERIOD" type="TEXT"/>
+    <column default="NA" name="BENEFICIARY" type="TEXT"/>
+  </table>
+  <table create="true" name="INSTALLMENT_DEFINITION">
+    <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+    <column default="NA" name="FIELD_NAME" type="TEXT"/>
+    <column default="NA" name="PROMPT_NAME" type="TEXT"/>
+    <column default="0" name="TYPE" type="INTEGER"/>
+    <column default="0" name="VIEW_OPTION" type="INTEGER"/>
+    <column default="0" name="EDIT_OPTION" type="INTEGER"/>
+    <column default="0" name="TITLE" type="INTEGER"/>
+  </table>
   <table create="true" name="HOST_MERCHANT_CONFIG">
     <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
     <column default="NA" name="ACQUIRER_ID" type="TEXT"/>
@@ -239,6 +255,17 @@
     <column default="NA" name="LOGGING_ENABLED" type="TEXT"/>
     <column default="0" name="SUPPORTED_INTERFACES" type="INTEGER"/>
     <column default="0" name="CONFIG_IMPL_INDICATOR" type="INTEGER"/>
+	<column default="NA" name="PURCHASE_PWD" type="TEXT"/>
+	<column default="NA" name="PREAUTH_PWD" type="TEXT"/>
+	<column default="NA" name="PREAUTH_ENABLED" type="TEXT"/>
+	<column default="NA" name="OFFLINE_ENABLED" type="TEXT"/>
+	<column default="NA" name="COMPLETION_PWD" type="TEXT"/>
+	<column default="NA" name="COMPLETION_ENABLED" type="TEXT"/>
+	<column default="NA" name="INSTALLMENT_PWD" type="TEXT"/>
+	<column default="NA" name="INSTALLMENT_ENABLED" type="TEXT"/>
+	<column default="NA" name="CONSECUTIVE_ENABLED" type="TEXT"/>
+	<column default="NA" name="LAST_PAN" type="TEXT"/>
+	<column default="NA" name="DCC_ON" type="TEXT"/>
   </table>
   <table create="true" name="TERMINAL_DEFINITION">
     <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
@@ -299,7 +326,14 @@
     <column default="NA" name="SSL_ENABLED" type="TEXT"/>
     <column default="NA" name="KEY_EXCHANGE_STATE" type="TEXT"/>
 	<column default="F336AC78CDF6E6DA9FB67125F82E6E44" name="WORKING_KEY" type="TEXT"/>
+	<column default="1597F246DC4A20321C25BF293D86D064" name="MASTER_KEY1" type="TEXT"/>
+	<column default="E09D6201F207C40E976D67C225AB914C" name="MASTER_KEY2" type="TEXT"/>
+	<column default="51E35B024A1558310D4C1C5D29ECF40D" name="MASTER_KEY3" type="TEXT"/>
+	<column default="00000000000000000000000000000000" name="MASTER_KEY" type="TEXT"/>
 	<column default="00000000000000" name="BATCH_OPEN_TIME" type="TEXT"/>
+	<column default="NA" name="APP_NAME" type="TEXT"/>
+	<column default="GPRS" name="ACTIVE_MEDIA_DCC" type="TEXT"/>
+	<column default="005" name="NII_DCC" type="TEXT"/>
   </table>
   <table create="true" name="ACQUIRER_DEFINITION">
     <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
@@ -366,6 +400,13 @@
     <column default="NA" name="RFU7" type="TEXT"/>
     <column default="NA" name="RFU8" type="TEXT"/>
     <column default="NA" name="RFU9" type="TEXT"/>
+	<column default="NA" name="OFFLINE_ENABLED" type="TEXT"/>
+	<column default="NA" name="PREAUTH_ENABLED" type="TEXT"/>
+	<column default="NA" name="VOID_ENABLED" type="TEXT"/>
+	<column default="NA" name="COMPLETION_ENABLED" type="TEXT"/>
+	<column default="NA" name="INSTALLMENT_ENABLED" type="TEXT"/>
+	<column default="NA" name="CONSECUTIVE_ENABLED" type="TEXT"/>
+	<column default="NA" name="QUICK_PAYMENT" type="TEXT"/>
   </table>
   <table create="true" name="CARD_DEFINITION">
     <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

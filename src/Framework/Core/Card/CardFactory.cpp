@@ -10,6 +10,7 @@
 #include "MsrCardTransaction.h"
 #include "EMVCTCardTransaction.h"
 #include "EMVCTLSCardTransaction.h"
+#include "ManualCardTransaction.h"
 
 namespace card
 {
@@ -19,9 +20,9 @@ ICard * CardFactory::GetCard(int id)
     ICard * card;
     switch(id)
     {
-//    case ICard::MANUAL:
-//        card = new ManualCardTransaction;
-//        break;
+    case ICard::MANUAL:
+        card = new ManualCardTransaction();
+        break;
 
     case ICard::MSR:
         card = new MsrCardTransaction();

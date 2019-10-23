@@ -49,6 +49,7 @@ const long TXN_SETTLEMENT_SWITCH_TOTALS_NOT_BALANCED   = (1L << 2); // Switch To
 const long TXN_SETTLEMENT_SWITCH_TOTALS_NOT_AVAILABLE  = (1L << 3); // Switch Totals Not Balanced after the settlement
 const long TXN_SETTLEMENT_ALREADY_SETTLED              = (1L << 4); // Switch Has Already Settled the batch
 const long TXN_SETTLEMENT_PRINT_TOTALS                 = (1L << 5); // Print Totals only when response is received from Host.
+const long TXN_SETTLEMENT_FAILED                       = (1L << 6); // batch settlement failed
 
 // Acquirer information
 const long TXN_INFO_COMMS_FAILURE           = (1L << 0);       // Transaction has to be send as repeat advice

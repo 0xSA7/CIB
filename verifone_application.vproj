@@ -340,10 +340,11 @@
             "sdk": "$VDEROOT/SDKs/vos2/default",
             "eos": "",
             "toolchain": "gcc-linaro-arm-linux-gnueabihf-4.7-2013.03",
-            "signMethod": "SECURE",
+            "signMethod": "TEST",
             "CCFLAGS": [
                 "-g",
-                "-O0"
+                "-O0",
+                "-std=c++11"
             ],
             "buildCommands": {
                 "preBuild": [],
@@ -355,7 +356,7 @@
                         "command": "$VDEROOT\\scripts\\bin\\paxctl.exe -m $BINARIES_PATH\\$EXECUTABLE"
                     },
                     {
-                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-debug"
+                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-debug --sign"
                     }
                 ]
             },
@@ -380,20 +381,10 @@
                     "name": "VFI_PLATFORM_VOS"
                 },
                 {
-                    "name": "LOG_LEVEL",
-                    "value": "5"
-                },
-                {
                     "name": "_DEBUG"
                 },
                 {
                     "name": "LOGAPI_ENABLE_DEBUG"
-                },
-                {
-                    "name": "_VOS"
-                },
-                {
-                    "name": "VFI_PLATFORM_VOS"
                 },
                 {
                     "name": "LOGSYS_FLAG"
@@ -424,6 +415,9 @@
                 },
                 {
                     "name": "VFI_SYSINFO_DLL_IMPORT"
+                },
+                {
+                    "name": "OLD_CONFIG_INTERFACE"
                 }
             ],
             "includePaths": [
@@ -438,6 +432,12 @@
                 },
                 {
                     "path": "thirdParty/tlv/include"
+                },
+                {
+                    "path": "$ADK/usr/include"
+                },
+                {
+                    "path": "$ADK/usr/local/include"
                 }
             ],
             "libPaths": [
@@ -449,6 +449,9 @@
                 },
                 {
                     "path": "$SDK/usr/local/lib/svcmgr"
+                },
+                {
+                    "path": "$SDK/usr/lib"
                 }
             ],
             "libNames": [
@@ -514,11 +517,41 @@
                 },
                 {
                     "name": "libsec.so"
+                },
+                {
+                    "name": "libCTLS.so"
+                },
+                {
+                    "name": "libCTLSCFG.so"
+                },
+                {
+                    "name": "libvfisyspm.so"
+                },
+                {
+                    "name": "libcurl.so"
+                },
+                {
+                    "name": "libjsproc.so"
+                },
+                {
+                    "name": "libsvc_zontalk.so"
+                },
+                {
+                    "name": "libsvc_tms.so"
+                },
+                {
+                    "name": "libEmvSerialise.a"
+                },
+                {
+                    "name": "libEMV_CTLS_Link.so"
+                },
+                {
+                    "name": "libEMV_CT_Link.so"
                 }
             ],
             "environment": [],
-            "gdb": "",
-            "gdbInit": "",
+            "gdb": "windows\\vos2\\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\\bin",
+            "gdbInit": ".gdbinit",
             "sourcePaths": [],
             "LDFLAGS": []
         },
@@ -537,10 +570,21 @@
             "toolchain": "gcc-linaro-arm-linux-gnueabihf-4.7-2013.03",
             "signMethod": "SECURE",
             "CCFLAGS": [
-                "-O3"
+                "-O3",
+                "-std=c++11"
             ],
             "buildCommands": {
-                "postBuild": [],
+                "postBuild": [
+                    {
+                        "command": "$VDEROOT\\scripts\\bin\\paxctl.exe -c $BINARIES_PATH\\$EXECUTABLE"
+                    },
+                    {
+                        "command": "$VDEROOT\\scripts\\bin\\paxctl.exe -m $BINARIES_PATH\\$EXECUTABLE"
+                    },
+                    {
+                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-release --sign"
+                    }
+                ],
                 "preBuild": []
             },
             "defines": [
@@ -556,6 +600,30 @@
                 },
                 {
                     "name": "VFI_PLATFORM_VOS"
+                },
+                {
+                    "name": "LIB_CONFIG"
+                },
+                {
+                    "name": "STV_DEFAULT"
+                },
+                {
+                    "name": "TLV_UTIL_IMPORT"
+                },
+                {
+                    "name": "VFI_IPC_DLL_IMPORT"
+                },
+                {
+                    "name": "VFI_COM_DLL_IMPORT"
+                },
+                {
+                    "name": "VFI_GUIPRT_IMPORT"
+                },
+                {
+                    "name": "VFI_SYSINFO_DLL_IMPORT"
+                },
+                {
+                    "name": "OLD_CONFIG_INTERFACE"
                 }
             ],
             "includePaths": [
@@ -570,6 +638,24 @@
                 },
                 {
                     "path": "thirdParty/tlv/include"
+                },
+                {
+                    "path": "$ADK/usr/include"
+                },
+                {
+                    "path": "$ADK/usr/local/include"
+                },
+                {
+                    "path": "$ADK/vos2/include"
+                },
+                {
+                    "path": "$ADK/vos2/include/emv"
+                },
+                {
+                    "path": "$ADK/vos2/usr/include"
+                },
+                {
+                    "path": "$ADK/vos2/usr/local/include"
                 }
             ],
             "libPaths": [
@@ -581,11 +667,23 @@
                 },
                 {
                     "path": "$SDK/usr/local/lib/svcmgr"
+                },
+                {
+                    "path": "$SDK/usr/lib"
+                },
+                {
+                    "path": "$ADK/vos2/usr/lib"
+                },
+                {
+                    "path": "$ADK/vos2/usr/local/lib"
+                },
+                {
+                    "path": "$ADK/vos2/usr/local/lib/svcmgr"
                 }
             ],
             "libNames": [
                 {
-                    "name": "libTLV_Util.a"
+                    "name": "libTLV_Util.so"
                 },
                 {
                     "name": "libEMV_CTLS_Framework.so"
@@ -604,6 +702,78 @@
                 },
                 {
                     "name": "libvfictls.so"
+                },
+                {
+                    "name": "libsvc_net.so"
+                },
+                {
+                    "name": "libsvc_logmgr.so"
+                },
+                {
+                    "name": "libsvc_msr.so"
+                },
+                {
+                    "name": "libsvc_security.so"
+                },
+                {
+                    "name": "libmsr.so"
+                },
+                {
+                    "name": "libsvc_bluetooth.so"
+                },
+                {
+                    "name": "libsvc_sysinfo.so"
+                },
+                {
+                    "name": "libsvc_utility.so"
+                },
+                {
+                    "name": "libsvc_event.so"
+                },
+                {
+                    "name": "libsvc_usbg.so"
+                },
+                {
+                    "name": "libsvc_netloader.so"
+                },
+                {
+                    "name": "libsvc_powermngt.so"
+                },
+                {
+                    "name": "libevt.so"
+                },
+                {
+                    "name": "libsec.so"
+                },
+                {
+                    "name": "libCTLS.so"
+                },
+                {
+                    "name": "libCTLSCFG.so"
+                },
+                {
+                    "name": "libvfisyspm.so"
+                },
+                {
+                    "name": "libcurl.so"
+                },
+                {
+                    "name": "libjsproc.so"
+                },
+                {
+                    "name": "libsvc_zontalk.so"
+                },
+                {
+                    "name": "libsvc_tms.so"
+                },
+                {
+                    "name": "libEmvSerialise.a"
+                },
+                {
+                    "name": "libEMV_CTLS_Link.so"
+                },
+                {
+                    "name": "libEMV_CT_Link.so"
                 }
             ],
             "environment": [],
@@ -1149,7 +1319,7 @@
                             "name": "CIB",
                             "control": {
                                 "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
-                                "start": ""
+                                "start": "gdbserver"
                             },
                             "content": [
                                 {
@@ -1158,7 +1328,7 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "$VDEROOT\\gdb\\vos2\\gdbserver",
+                                    "source": "$VDEROOT\\gdbserver\\vos2\\gdbserver",
                                     "destination": "",
                                     "permission": "755"
                                 },
@@ -1188,29 +1358,30 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\App_Config.db",
+                                    "source": "rsc\\Print\\Vrx",
+                                    "destination": "www\\print",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\*.pem",
                                     "destination": "flash",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\comms_Config.db",
+                                    "source": "src\\Config\\DCCLOCALBINS.TXT",
                                     "destination": "flash",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "Libs",
-                                    "destination": "Libs",
+                                    "source": "src\\Config\\CURRENCIESINFO.TXT",
+                                    "destination": "flash",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "$ADK_PATH\\lib\\*.so*",
-                                    "destination": "lib",
+                                    "source": "src\\Config\\RESPONSE.TXT",
+                                    "destination": "flash",
                                     "permission": "755"
                                 }
-                            ],
-                            "terminalResources": [
-                                "V200",
-                                "V240m"
                             ]
                         },
                         {
@@ -1221,8 +1392,9 @@
                             },
                             "content": [],
                             "terminalResources": [
-                                "V200",
-                                "V240m"
+                                "V240m",
+                                "E285",
+                                "V200t"
                             ]
                         },
                         {
@@ -1240,9 +1412,10 @@
                             ]
                         },
                         {
-                            "name": "dl.fonts",
+                            "name": "dl.CIB_fonts",
                             "control": {
-                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
+                                "control": "Package: CIB_fonts\nUser: usr1\nGroup: share\nVersion: 4.0.0\nType: userfont\n",
+                                "start": ""
                             },
                             "content": [
                                 {
@@ -1312,37 +1485,25 @@
                             ]
                         },
                         {
-                            "name": "dl.resources",
+                            "name": "CIB_RSC",
                             "control": {
                                 "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
                                 "start": "CIB.exe"
                             },
                             "content": [],
                             "terminalResources": [
-                                "V200"
+                                "V240m"
                             ]
                         },
                         {
-                            "name": "appuser.bundles",
+                            "name": "CIB_CONFIG",
                             "control": {
-                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n"
+                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "start": ""
                             },
                             "content": [
                                 {
                                     "source": "src\\Config\\appconfig.ini",
-                                    "destination": "",
-                                    "permission": "0755"
-                                }
-                            ]
-                        },
-                        {
-                            "name": "dl.fonts",
-                            "control": {
-                                "control": "Package: CIB_fonts\nGroup: share\nUser: usr1\nVersion: 4.0.0\nType: userfont\n"
-                            },
-                            "content": [
-                                {
-                                    "source": "rsc\\Fonts\\Vos\\*",
                                     "destination": "",
                                     "permission": "0755"
                                 }
@@ -2408,6 +2569,148 @@
                     "source": "rsc\\Print\\Vrx",
                     "destination": "www\\print",
                     "permission": "0755"
+                }
+            ]
+        },
+        {
+            "id": "E285",
+            "content": [
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Htmls\\ButtonsView\\*.html",
+                    "destination": "www\\240x320C15T",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Htmls\\ButtonsView\\*.png",
+                    "destination": "www\\240x320C15T\\Images",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Htmls\\DialogView\\*.html",
+                    "destination": "www\\240x320C15T",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Htmls\\InputView\\*.html",
+                    "destination": "www\\240x320C15T",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Htmls\\NotificationView\\*.html",
+                    "destination": "www\\240x320C15T",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Htmls\\NotificationView\\*.png",
+                    "destination": "www\\240x320C15T\\Images",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Htmls\\SpecialView\\*.html",
+                    "destination": "www\\240x320C15T",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Htmls\\SpecialView\\*.png",
+                    "destination": "www\\240x320C15T\\Images",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Images",
+                    "destination": "www\\240x320C15T\\Images",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\240x320_Clr_Touch\\Style\\*",
+                    "destination": "www\\240x320C15T",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\Catalog\\en.ctlg",
+                    "destination": "www\\240x320C15T",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\Print\\Vrx",
+                    "destination": "www\\print",
+                    "permission": "755"
+                }
+            ]
+        },
+        {
+            "id": "V200t",
+            "content": [
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x240_Clr_NoTch\\Htmls\\SpecialView\\*.html",
+                    "destination": "www\\320x240C21N",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x240_Clr_NoTch\\Images",
+                    "destination": "www\\320x240C21N\\Images",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x240_Clr_NoTch\\Style\\*",
+                    "destination": "www\\320x240C21N",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\Catalog\\en.ctlg",
+                    "destination": "www\\320x240C21N",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x240_Clr_NoTch\\Htmls\\ButtonsView\\*.html",
+                    "destination": "www\\320x240C21N",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x240_Clr_NoTch\\Htmls\\DialogView\\*.html",
+                    "destination": "www\\320x240C21N",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x240_Clr_NoTch\\Htmls\\InputView\\*.html",
+                    "destination": "www\\320x240C21N",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\320x240_Clr_NoTch\\Htmls\\NotificationView\\*.html",
+                    "destination": "www\\320x240C21N",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "src\\Config\\Vos\\V200t_3G_D_E.ini",
+                    "destination": "\\etc\\config\\adk-pm",
+                    "permission": "755"
+                },
+                {
+                    "comment": "Comment",
+                    "source": "rsc\\Catalog\\ar.ctlg",
+                    "destination": "www\\320x240C21N",
+                    "permission": "755"
                 }
             ]
         }

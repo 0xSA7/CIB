@@ -33,7 +33,7 @@ void receiptViewController::Init(const vfiafc::TransactionParams& params,transac
 }
 
 int receiptViewController::handleUIEvent(int eventCode) {
-	char text[100] = {NULL};
+	char text[100] = {0};
 	DBGF_TRACE("handleUIEvent: eventCode %d", eventCode);
 
 	receiptView* view = (receiptView*) getActiveView();

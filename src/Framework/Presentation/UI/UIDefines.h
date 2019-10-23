@@ -11,12 +11,13 @@
 #define UI_STR_CASHBACK_AMOUNT "cashback_amount"
 #define UI_STR_EMV_ERROR "emv_error"
 #define UI_STR_ENTER_AMOUNT "enter_amount"
+#define UI_STR_ENTER_TRXNO "enter_Trx_No"
 #define UI_STR_ENTER_AMOUNT_VARIATION "enter_amount_variation"
 #define UI_STR_FALLBACK_MAGSTRIPE "fallback_magstripe"
 #define UI_STR_HOST_CONNECTION "host_connection"
 #define UI_STR_SWIPE_OR_INSERT_CARD "swipe_or_insert_card"
 #define UI_STR_INSERT_2_CARDS "insert_2_cards"
-#define UI_STR_MOBILE "mobile"
+#define UI_STR_MOBILE "please see phone"
 #define UI_STR_TRY_ANOTHER "try_another"
 #define UI_STR_RETAP_CARD "retap_card"
 
@@ -33,7 +34,7 @@
 #define UI_STR_HOST_REF_BANK_RESPONSE "host_ref_bank_response"
 #define UI_STR_HOST_REF_BANK_APPROVED "host_ref_bank_approved"
 #define UI_STR_HOST_REF_BANK_DECLINED "host_ref_bank_declined"
-
+#define UI_STR_CLOSE_BATCH_FIRST "please_close_batch_first"
 #define UI_STR_PLEASE_CONFIRM "please_confirm"
 #define UI_STR_PLEASE_REMOVE "please_remove_card"
 #define UI_STR_REMOVE_AND_INSERT "remove_insert_card"
@@ -60,6 +61,8 @@
 #define UI_STR_SELECT_APP "select_app"
 #define UI_STR_SELECT_APPLICATION "select_application"
 #define UI_STR_TRAN_APPROVED "tran_approved"
+#define UI_STR_ONLINE "online"
+#define UI_STR_OFFLINE "offline"
 #define UI_STR_TRAN_DECLINED "tran_declined"
 #define UI_STR_TRAN_INCOMPLETE "tran_incomplete"
 #define UI_STR_TRAN_TERMINATED "tran_terminated"
@@ -72,6 +75,7 @@
 #define UI_STR_BUTTON_NO "bttn_no"
 #define UI_STR_BUTTON_CANCEL "button_cancel"
 #define UI_STR_BUTTON_OK "button_ok"
+#define UI_STR_BUTTON_MENU "button_mneu"
 #define UI_STR_SELECT_UI_LANGUAGE "select_ui_language"
 #define UI_STR_SELECT_COUNTRY "select_country"
 #define UI_STR_SELECT_CURRENCY "select_currency"
@@ -245,19 +249,27 @@
 // Transaction Types
 #define UI_STR_TRANSACTION_TYPE                 "transaction_type"
 #define UI_STR_TRANSACTION_PURCHASE             "transaction_purchase"
+#define UI_STR_TRANSACTION_OFFLINE             "transaction_offline"
+#define UI_STR_TRANSACTION_MAILORDER             "transaction_mailorder"
+#define UI_STR_TRANSACTION_QUASICASH             "transaction_quasicash"
+#define UI_STR_RECEIPTFOOTER					"receipt_footer"//--HSHM--
 #define UI_STR_TRANSACTION_LOGON                "transaction_logon"
 #define UI_STR_TRANSACTION_RKI                  "transaction_rki"
 #define UI_STR_TRANSACTION_REFUND               "transaction_refund"
+#define UI_STR_TRANSACTION_INSTALMMENT          "transaction_instalment"
 #define UI_STR_TRANSACTION_PREAUTH              "transaction_preauth"
 #define UI_STR_TRANSACTION_COMPLETION           "transaction_completion"
 #define UI_STR_TRANSACTION_CANCELLATION         "transaction_cancellation"
 #define UI_STR_TRANSACTION_SETTLEMENT           "transaction_settlement"
 #define UI_STR_TRANSACTION_CONFIG_UPDATE        "transaction_config_update"
 #define UI_STR_TRANSACTION_CASHOUT             	"transaction_cashout"
-#define UI_STR_TRANSACTION_REFUND             	"transaction_refund"
+#define UI_STR_TRANSACTION_SALE_COMPLETION	   	"transaction_sale_completion"
 #define UI_STR_TRANSACTION_TIP_ADJUST          	"transaction_tip_adjust"
 #define UI_STR_TRANSACTION_REPRINTS             "transaction_reprints"
 #define UI_STR_TRANSACTION_VOID                 "transaction_void"
+#define UI_STR_TRANSACTION_SALEWITHTIPS         "transaction_salewithtips"
+#define UI_STR_TRANSACTION_SALEWITHFEES         "transaction_salewithfees"
+#define UI_STR_TRANSACTION_DUPLICATE             "transaction_duplicate"
 #define UI_STR_TRANSACTION_BATCH_TOTAL          "transaction_batch_total"
 #define UI_STR_TRANSACTION_BATCH_REVIEW         "transaction_batch_review"
 #define UI_STR_TRANSACTION_VOUCHER_ENTRY        "transaction_voucher_entry"
@@ -726,6 +738,35 @@
 
 // Response text - host response
 #define UI_STR_APPROVED_RESP						"approved_resp"
+#define UI_STR_CALL_ISSUER_BANK                     "call_issuer_bank"//HSHM
+#define UI_STR_APPROVED_WITH_ID                     "approved_with_ID"//HSHM
+#define UI_STR_NO_SUCH_ISSUER                       "no_such_issuer"//HSHM
+#define UI_STR_CUSTOMER_CANCEL						"customer_cancel"//HSHM
+#define UI_STR_DECLINED								"declined"//HSHM
+#define UI_STR_TRANSACTION_FAILED					"transaction_failed"//HSHM
+#define UI_STR_SUSPECTED_TRANSACTION				"suspected_transaction"//HSHM
+#define UI_STR_CALL_YOUR_BANK						"call_your_bank"//HSHM
+#define UI_STR_EXCEED_PIN_TRIALS                    "exceed_pin_trials"//HSHM
+#define UI_STR_TRANSACTION_NOT_SUPPORTED			"transaction_not_supported"//HSHM
+#define UI_STR_NO_ACCOUNT							"no_account"//HSHM
+#define UI_STR_INVALID_RESPONSE						"invalid_response"//HSHM
+#define UI_STR_TRANSACTION_NO_PERMIT				"transaction_not_permitted"//HSHM
+#define UI_STR_SUSPECTED							"suspected"//HSHM
+#define UI_EXCEED_AMOUNT_LIMT						"amount_limit_exceeded"//HSHM
+#define UI_SECURITY_VIOLATE							"security_violate"//HSHM
+#define UI_EXCEED_LIMIT								"limit_exceeded"//HSHM
+#define UI_RESP_RECD_LATE							"resp_recd_late"//HSHM
+#define UI_BAD_BATCH_NUMBER							"bad_batch_number"//HSHM
+#define UI_BAD_TERM_DATA							"bad_terminal_data"//HSHM
+#define UI_INOPERATIVE_MODE							"inopertative_mode"//HSHM
+#define UI_INVALID_TOTAL							"invalid_total"//HSHM
+#define UI_SYSTEM_ERROR								"system_error"//HSHM
+#define UI_TRY_AGAIN								"try_again"//HSHM
+#define UI_INAVLID_NO_OF_INSTALL					"invalid_number_of_install"//HSHM
+#define UI_INSTALL_NOT_SUPPORT						"install_not_supported"//HSHM
+#define UI_INSTALL_AMOUNT_BELOW_MIN					"install_amount_below_min"//HSHM
+#define UI_INVALID_MCC								"invalid_mcc"//HSHM
+#define UI_INST_NOT_SUPPORTED                       "inst_not_supported"//HSHM
 #define UI_STR_HONOUR_WITH_ID						"honour_id"
 #define UI_STR_APPROVED_PARTIAL						"approved_partial"
 #define UI_STR_APPROVED_VIP							"approved_vip"
@@ -786,6 +827,9 @@
 #define UI_STR_SETTLEMENT_NOT_ALLOWED				"future_settlement_not_allowed"
 #define UI_STR_INVALID_TRANSACTION					"invalid_transaction"
 #define UI_STR_INVALID_TRANSACTION_TERM					"invalid_transaction_term"
+#define UI_STR_PICK_UP_CARD                         "pick_up_card"//HSHM
+#define UI_STR_ISSUER_TIMEOUT						"Issuer_Timeout"//HSHM
+#define UI_STR_NO_ORIGINAL                          "no_original"//HSHM
 #define UI_STR_REENTER_TRANSACTION					"re-enter_transaction"
 #define UI_STR_ACQUIRER_NOT_SUPPORTED				"acquirer_not_supported"
 #define UI_STR_CUTOVER_IN_PROGRESS					"cutover_in_progress"
@@ -941,11 +985,16 @@
 //Receipts
 #define UI_STR_AAC
 #define UI_STR_ACCOUNT
+#define UI_STR_CARD_HOLDER_NAME
 #define UI_STR_ACC_TYPE_CREDIT
 #define UI_STR_ACC_TYPE_CHECK
 #define UI_STR_ACC_TYPE_SAV
 #define UI_STR_AID
+#define UI_STR_APP_NAME
 #define UI_STR_AUTHID
+#define UI_STR_CUSTOMER_DISCLAIMER1
+#define UI_STR_CUSTOMER_DISCLAIMER2
+#define UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT
 #define UI_STR_CARD_EM_MANUAL
 #define UI_STR_CARD_EM_MANUAL_MAIL
 #define UI_STR_CARD_EM_MANUAL_PHONE
@@ -965,9 +1014,12 @@
 #define UI_STR_STAN_INV
 #define UI_STR_SW_VER
 #define UI_STR_REFERENCE
+#define UI_STR_OFFLINEPIN_VERIFIED
+#define UI_STR_ONLINEPIN_ENTERED
 #define UI_STR_TC
 #define UI_STR_ARQC
 #define UI_STR_TIP_AMT
+#define UI_STR_FEE_AMT
 #define UI_STR_TSI
 #define UI_STR_TVR
 #define UI_STR_TOTAL_CURR
@@ -997,6 +1049,8 @@
 #define UI_STR_TXN_ABOVE_LIMIT
 #define UI_STR_TXN_NAME_LOGON
 #define UI_STR_TXN_NAME_RKI
+#define UI_STR_TXN_NAME_SUMMRY_REPORT
+#define UI_STR_TXN_NAME_AUDIT_REPORT
 #define UI_STR_TXN_NAME_SETTLEMENT
 #define UI_STR_TXN_NAME_CONFIG_UPDATE
 #define UI_STR_TXN_RES_APPROVED
@@ -1103,7 +1157,9 @@
 #define UI_STR_CFGREP_CTLS_TAC
 #define UI_STR_CFGREP_OPTIONS
 #define UI_STR_CFGREP_KEYS
-
+#define UI_STR_MIGS_TXN_NO
+#define UI_STR_MIGS_BATCH_NO
+#define UI_STR_MIGS_RECPT_NO
 //Interactive Test
 #define UI_STR_PRT_TEST						"printer_test"
 #define UI_STR_PRT_TEST_SUCCESS				"printer_test_succesful"
@@ -1163,6 +1219,6 @@
 #define UI_STR_PAPER_JAM					"paper_roll_jammed"
 #define	UI_STR_HEAD_OPEN					"printer_head_open"
 #define UI_STR_PAPER_END					"paper_roll_empty"
-#define UI_STR_OUT_OF_BALANCE                    "out_of_balance"
+#define UI_STR_OUT_OF_BALANCE               "out_of_balance"
 
 #endif /* UIDEFINES_H_ */

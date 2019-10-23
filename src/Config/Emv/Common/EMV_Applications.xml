@@ -8,7 +8,7 @@
     <TermIdent>3132333435363738</TermIdent>
     <FloorLimit>00000000</FloorLimit>
     <SecurityLimit>00000000</SecurityLimit>
-    <BelowLimitTerminalCapabilities>E008C8</BelowLimitTerminalCapabilities>
+    <BelowLimitTerminalCapabilities>E0F848</BelowLimitTerminalCapabilities>
     <Threshold>00000000</Threshold>
     <TargetPercentage>00</TargetPercentage>
     <MaxTargetPercentage>00</MaxTargetPercentage>
@@ -28,10 +28,10 @@
     <AdditionalTagsTRM></AdditionalTagsTRM>
     <AdditionalTagsCRD></AdditionalTagsCRD>
     <MandatoryTaglistCRD>00579F08</MandatoryTaglistCRD>
-    <AppTermCap>E0D048</AppTermCap>
+    <AppTermCap>E0F848</AppTermCap>
     <CountryCodeTerm>0818</CountryCodeTerm>
     <AppTermAddCap>6000801001</AppTermAddCap>
-     <AppTerminalType>24</AppTerminalType>
+     <AppTerminalType>22</AppTerminalType>
     <AID_Prio></AID_Prio>
     <FallbackMIDs>000000</FallbackMIDs>
     <SpecialTRX>2120110000000000</SpecialTRX>
@@ -40,15 +40,15 @@
     <ChksumParams>2105000000</ChksumParams>
     <ChksumASCII_EMVCO>01250C9C</ChksumASCII_EMVCO>
     <MasterAID></MasterAID></Application>
-  <Application AID="A0000000032010">
+   <Application AID="A0000000033010">
     <VerNum>008C</VerNum>
-    <AppName>Visa Electron</AppName>
-     <ASI>01</ASI>
+    <AppName>Visa</AppName>
+    <ASI>01</ASI>
     <BrKey>0000</BrKey>
     <TermIdent>3132333435363738</TermIdent>
     <FloorLimit>00000000</FloorLimit>
     <SecurityLimit>00000000</SecurityLimit>
-    <BelowLimitTerminalCapabilities>E008C8</BelowLimitTerminalCapabilities>
+    <BelowLimitTerminalCapabilities>E0F848</BelowLimitTerminalCapabilities>
     <Threshold>00000000</Threshold>
     <TargetPercentage>00</TargetPercentage>
     <MaxTargetPercentage>00</MaxTargetPercentage>
@@ -68,10 +68,10 @@
     <AdditionalTagsTRM></AdditionalTagsTRM>
     <AdditionalTagsCRD></AdditionalTagsCRD>
     <MandatoryTaglistCRD>00579F08</MandatoryTaglistCRD>
-    <AppTermCap>E0D048</AppTermCap>
+    <AppTermCap>E0F848</AppTermCap>
     <CountryCodeTerm>0818</CountryCodeTerm>
     <AppTermAddCap>6000801001</AppTermAddCap>
-     <AppTerminalType>24</AppTerminalType>
+     <AppTerminalType>22</AppTerminalType>
     <AID_Prio></AID_Prio>
     <FallbackMIDs>000000</FallbackMIDs>
     <SpecialTRX>2120110000000000</SpecialTRX>
@@ -86,15 +86,15 @@
     <ASI>01</ASI>
     <BrKey>5999</BrKey>
     <TermIdent>3132333435363738</TermIdent>
-    <FloorLimit>000007D0</FloorLimit>
+    <FloorLimit>00000000</FloorLimit>
     <SecurityLimit>00000000</SecurityLimit>
-    <BelowLimitTerminalCapabilities>E008C8</BelowLimitTerminalCapabilities>
+    <BelowLimitTerminalCapabilities>E0F048</BelowLimitTerminalCapabilities>
     <Threshold>000001F4</Threshold>
     <TargetPercentage>00</TargetPercentage>
     <MaxTargetPercentage>00</MaxTargetPercentage>
     <TAC_Denial>0000000000</TAC_Denial>
-    <TAC_Online>FC50BC8000</TAC_Online>
-    <TAC_Default>FC50BC8000</TAC_Default>
+    <TAC_Online>FC50BCF800</TAC_Online>
+    <TAC_Default>FC50BCA000</TAC_Default>
     <EMV_Application>01</EMV_Application>
     <DefaultTDOL>9F02065F2A029A039C0195059F3704</DefaultTDOL>
     <DefaultDDOL>9F3704</DefaultDDOL>
@@ -104,14 +104,14 @@
     <AIP_CVM_NotSupported>00</AIP_CVM_NotSupported>
     <POS_EntryMode>05</POS_EntryMode>
     <AdditionalVersionNumbers>01010202030304040505FFFFFFFFFFFFFFFFFFFF</AdditionalVersionNumbers>
-    <AppFlowCap>3F1F170000</AppFlowCap>
+    <AppFlowCap>3F1F170500</AppFlowCap>
     <AdditionalTagsTRM>9F530152</AdditionalTagsTRM>
     <AdditionalTagsCRD>DF2305C0029F5005</AdditionalTagsCRD>
     <MandatoryTaglistCRD>008E</MandatoryTaglistCRD>
-    <AppTermCap>E0D048</AppTermCap>
+    <AppTermCap>E0F848</AppTermCap>
     <CountryCodeTerm>0818</CountryCodeTerm>
     <AppTermAddCap>6000801001</AppTermAddCap>
-     <AppTerminalType>24</AppTerminalType>
+     <AppTerminalType>22</AppTerminalType>
     <AID_Prio></AID_Prio>
     <FallbackMIDs>000000</FallbackMIDs>
     <SpecialTRX>2120110000000000</SpecialTRX>
@@ -126,15 +126,15 @@
     <ASI>01</ASI>
     <BrKey>5999</BrKey>
     <TermIdent>3132333435363738</TermIdent>
-    <FloorLimit>000007D0</FloorLimit>
+    <FloorLimit>00000000</FloorLimit>
     <SecurityLimit>00000000</SecurityLimit>
-    <BelowLimitTerminalCapabilities>E008C8</BelowLimitTerminalCapabilities>
+    <BelowLimitTerminalCapabilities>E0F048</BelowLimitTerminalCapabilities>
     <Threshold>000001F4</Threshold>
     <TargetPercentage>00</TargetPercentage>
     <MaxTargetPercentage>00</MaxTargetPercentage>
 	<TAC_Denial>0000000000</TAC_Denial>
-    <TAC_Online>FC50BC8000</TAC_Online>
-    <TAC_Default>FC50BC8000</TAC_Default>
+    <TAC_Online>FC50BCF800</TAC_Online>
+    <TAC_Default>FC50BCA000</TAC_Default>
     <EMV_Application>01</EMV_Application>
     <DefaultTDOL>9F02065F2A029A039C0195059F3704</DefaultTDOL>
     <DefaultDDOL>9F3704</DefaultDDOL>
@@ -146,12 +146,12 @@
     <AdditionalVersionNumbers>01010002FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF</AdditionalVersionNumbers>
     <AppFlowCap>3F1F170000</AppFlowCap>
     <AdditionalTagsTRM>9F530152</AdditionalTagsTRM>
-    <AdditionalTagsCRD></AdditionalTagsCRD>
+    <AdditionalTagsCRD>9F5C08</AdditionalTagsCRD>
     <MandatoryTaglistCRD></MandatoryTaglistCRD>
-    <AppTermCap>E0D048</AppTermCap>
+    <AppTermCap>E0F848</AppTermCap>
     <CountryCodeTerm>0818</CountryCodeTerm>
     <AppTermAddCap>6000801001</AppTermAddCap>
-     <AppTerminalType>24</AppTerminalType>
+     <AppTerminalType>22</AppTerminalType>
     <AID_Prio></AID_Prio>
     <FallbackMIDs>000000</FallbackMIDs>
     <SpecialTRX>2120110000000000</SpecialTRX>

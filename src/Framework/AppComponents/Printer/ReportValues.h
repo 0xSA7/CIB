@@ -117,13 +117,33 @@ private:
 #define RFC_DATE_VAL						"date_val"
 #define RFC_TIME_VAL						"time_val"
 
+#define RFC_BATCH_GP_NUMBER					"batch_GP_ACCEPTED"
+
+#define RFC_CARDNUM_VAL						"card_num"//--HSHM--
+#define RFC_CARDNAME_VAL					"card_name"//--HSHM--
+#define RFC_CARDEXP_VAL 					"card_exp"
+#define RFC_ENTRY_MODE_VAL                  "entry_mode_val"
+#define RFC_AUTHCODE_VAL 					"auth_code_val"
+#define RFC_AUTHCODE_LBL 					"auth_code_lbl"
+#define RFC_CARDHOLDER_VAL 					"cardholder_val"
+#define RFC_CAMP_VAL 					"camp_val"
+#define RFC_INST_VAL 					"inst_val"
+#define RFC_CUSTOMER_DISCLAIMER1			"cust_disclaimer1"
+#define RFC_CUSTOMER_DISCLAIMER2			"cust_disclaimer2"
 
 //#define RFC_TRANS_TYPE_HEIGHT				"trans_type_height"
 //#define RFC_TRANS_TYPE_OVERFLOW			"trans_type_overflow"
 #define RFC_TRANS_TYPE						"trans_type"
+#define RFC_BATCH_OPEN_TIME					"batch_open_time"
+#define RFC_BATCH_LAST_TIME					"batch_last_time"
 
 #define RFC_OFFLINE_HEIGHT					"offline_height"
 #define RFC_OFFLINE_OVERFLOW				"offline_overflow"
+
+#define RFC_ALL_TRANS_DETAILS_HEIGHT			"all_trans_details_height"
+#define RFC_ALL_TRANS_DETAILS_OVERFLOW			"all_trans_details_overflow"
+#define RFC_ALL_TRANS_DETAILS_OBJ				"all_trans_details_obj"
+#define RFC_ALL_TRANS_ITEM_NAME					"all_ti_name"
 
 #define RFC_TRANS_DETAILS_HEIGHT			"trans_details_height"
 #define RFC_TRANS_DETAILS_OVERFLOW			"trans_details_overflow"
@@ -131,10 +151,40 @@ private:
 #define RFC_TRANS_ITEM_NAME					"ti_name"
 #define RFC_TRANS_ITEM_VAL					"ti_val"
 
+
+#define RFC_ISSUERTOTALS_DETAILS_HEIGHT			"issuerstotals__details_height"
+#define RFC_ISSUERTOTALS_DETAILS_OVERFLOW     "issuerstotals_details_overflow"
+#define RFC_ISSUERTOTALS_DETAILS_OBJ		"issuerstotals_details_obj"
+#define RFC_ISSUERTOTALS_ISSUER_ITEM_NAME	"ti_issuer_name"
+#define RFC_ISSUERTOTALS_TRANS_ITEM_NAME	"ti_trans_name"
+#define RFC_ISSUERTOTALS_TRANS_ITEM_COUNT		"ti_count_val"
+#define RFC_ISSUERTOTALS_TRANS_ITEM_AMOUNT		"ti_amount_val"
+
+
 #define RFC_EMV_DATA_OVERFLOW				"emv_data_overflow"
 #define RFC_EMV_DATA_OBJ					"emv_data_obj"
 #define RFC_DATA_ITEM_NAME					"di_name"
 #define RFC_DATA_ITEM_VAL					"di_val"
+
+
+#define RFC_TRANS_DCC1_HEIGHT				"trans_dcc_height"
+#define RFC_TRANS_DCC1_OVERFLOW				"trans_dcc_overflow"
+
+#define RFC_TRANS_EXCHANGE					"trans_exchange"
+#define RFC_TRANS_EXCHANGE_VAL				"trans_exchange_val"
+#define RFC_TRANS_CURR_CONV					"trans_curr_conv"
+#define RFC_TRANS_CURR_CONV_VAL				"trans_curr_conv_val"
+#define RFC_TRANS_CURR						"trans_curr"
+#define RFC_TRANS_CURR_VAL					"trans_curr_val"
+
+
+#define RFC_TRANS_DCC2_HEIGHT				"trans_dcc2_height"
+#define RFC_TRANS_DCC2_OVERFLOW				"trans_dcc2_overflow"
+#define RFC_TRANS_DCC_FOOTER1				"trans_dcc_footer1_val"
+#define RFC_TRANS_DCC_FOOTER1_COMMON		"trans_dcc_footer1_common_val"
+#define RFC_TRANS_DCC_FOOTER2				"trans_dcc_footer2_val"
+
+
 
 #define RFC_TRANS_TOTAL1_HEIGHT				"trans_total1_height"
 #define RFC_TRANS_TOTAL1_OVERFLOW			"trans_total1_overflow"
@@ -155,6 +205,15 @@ private:
 #define RFC_TIPLINE_OVERFLOW				"tip_overflow"
 #define RFC_TOTAL_TIPLINE_OVERFLOW			"totalwithtip_overflow"
 #define RFC_SIGNLINE_OVERFLOW				"sign_line_overflow"
+#define RFC_SIGNCAPLINE_OVERFLOW  			"signcap_line_overflow"
+#define RFC_CARD_NUM_OVERFLOW				"card_num_overflow"			//--HSHM--
+#define RFC_CARD_NAME_EXP_OVERFLOW			"card_name_exp_overflow"	//--HSHM--
+#define RFC_AUTHCODE_OVERFLOW				"auth_code_overflow"		//--HSHM--
+#define RFC_ENTRYMODE_OVERFLOW				"entry_mode_overflow"		//--HSHM--
+#define RFC_CARDHOLDER_OVERFLOW             "cardholder_overflow" 		//--HSHM--
+#define RFC_INSTALLMENT_OVERFLOW             "installment_overflow" 		//--HSHM--
+#define RFC_CUSTOMER_DISCLAIMER_OVERFLOW1   "cust_disclaimer_overflow1" //--HSHM--
+#define RFC_CUSTOMER_DISCLAIMER_OVERFLOW2   "cust_disclaimer_overflow2" //--HSHM--
 
 
 #define RFC_TRANS_RES1_HEIGHT				"trans_res1_height"
@@ -174,6 +233,9 @@ private:
 #define RFC_FOOTER     						"footerline1"
 
 #define RFC_FOOTER_LOGO_OVERFLOW			"footer_logo_overflow"
+
+#define RFC_DCC_LOGO_OVERFLOW			"dcc_logo_overflow"
+#define RFC_DCC_LOGO			"dcc_logo"
 
 
 

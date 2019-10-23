@@ -91,7 +91,10 @@ namespace view_controller
 		vcIDButtonsViewController,
 		vcSignatureViewController,
 		vcIDDisplayTestVC,
-		vcIDKeybordTestVC
+		vcIDKeybordTestVC,
+		vcMainMenuVC,
+		vcTransactionIDVC,
+		vcEditConfig
 	};
 
 #else

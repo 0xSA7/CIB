@@ -1,4 +1,6 @@
+
 /*
+
  * PurchaseFlow.h
  *
  *  Created on: Feb 10, 2015
@@ -24,9 +26,16 @@ public:
     virtual FlowReturn execute();
 
 private:
+    void doCommit();//--HSHM--200518--
+
 	bool GetBaseAmount();
 	bool processOffline(vfiafc::Refund &txn);
 
+	vfiafc::Refund* m_ptr_refund;//--HSHM--200518--
+	bool mTransaction_result;//--HSHM--200518--
+	bool mCardResult;//--HSHM--200518--
+	bool mVendingResult;//--HSHM--200518--
+	bool m_bOffline;
 };
 
 } /* namespace RefPayApp */

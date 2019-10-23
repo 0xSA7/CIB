@@ -13,7 +13,7 @@
 
 #include "BViewController.h"
 #include "Framework\AppComponents\Config\IConfigProvider.h"
-
+#include "Framework\Core\Shared\Common.h"
 
 const std::string IdleViewId = "idle";
 const std::string ScreenSaverViewId = "screen_saver";
@@ -50,14 +50,14 @@ public:
      *	Create / initialize components here
      *  Create View object, and add the view to the ViewController
      */
-    virtual void init();
+    virtual void init(common::TransactionType Type);
 
     /**
      * Returns the user input amount as unsigned long long
      */
     unsigned long long getAmount();
 
-
+    common::TransactionType getTrxType();
 protected:
     /**
      * This function handles view events appropriately
@@ -70,6 +70,7 @@ private:
      */
     config::IConfigProvider* mConfigProvider;
     unsigned long long mAmount;
+    common::TransactionType trxType;
 };
 
 #endif /* IDLEVIEWCONTROLLER_H_ */

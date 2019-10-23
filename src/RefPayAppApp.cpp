@@ -5,6 +5,7 @@
 
 #include "RefPayAppApp.h"
 #include <log/liblog.h>
+#include "Presentation/Controllers/IdleLogoViewController.h"
 #include "Presentation\Controllers\RefPayAppIdleViewController.h"
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
@@ -13,7 +14,7 @@
 #include "Framework\Presentation\UI\direct.h"
 #include "UX300-Sielaff.h"
 #include "Presentation/Controllers/UX300IdleViewController.h"
-
+#include "sysinfo/vfisyspm.h"
 #include <vficom.h>
 
 vfiafc::Application *getApplication() {
@@ -34,7 +35,7 @@ RefPayAppApp::~RefPayAppApp() {
 vfiafc::AppResult RefPayAppApp::onCreate() {
 
 	//ui::direct::set_resource_dir("I:4/WWW/VX675");
-	//generic::StatusVC::displaySplashScreen("Initializing application...", 20);
+	generic::StatusVC::displaySplashScreen("Initializing application...", 20);
 	return vfiafc::APP_SUCCESS;
 }
 
@@ -45,18 +46,21 @@ vfiafc::AppResult RefPayAppApp::onStart(bool firstLaunch) {
 	bootFlow->setDisplayOOB(firstLaunch);
 
 	bootFlow->execute();
+
+	vfisyspm::vfisyspmError vfisyspmErrorRetval=vfisyspm::sys_CriticalSectionEnter(vfisyspm::PM_CRIT_SUPRESS_STANDBY);
+			DBGF_TRACE("sys_CriticalSectionEnter retval: %d",vfisyspmErrorRetval);
 	return vfiafc::APP_SUCCESS;
 }
 
 vfiafc::AppResult RefPayAppApp::onIdle() {
 
 	DBGF_TRACE("RefPayAppApp::onIdle - Running an IdleVC\n");
-//	RefPayApp::RefPayAppIdleViewController vc;
-//	vc.init();
-//	vc.execute();
+	RefPayAppLogo::RefPayAppLogoViewController vc;
+	vc.init();
+	vc.execute();
 
 
-	int rc = ProcessVendingMahchine();
+//	int rc = ProcessVendingMahchine();
 
 	return vfiafc::APP_SUCCESS;
 }

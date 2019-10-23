@@ -562,8 +562,6 @@ int vss_reinstall_3DES_script()
 
 int vss_load_3DES_keys(unsigned char *mKey, unsigned char *wKey)
 {
-
-
 	int  ret = iPS_DeleteKeys(DEL_ALL);
 	LOGF_TRACE("iPS_DeleteKeys = %d\n", ret);
 	ret = iPS_LoadSysClearKey (0x00, (unsigned char *)CLEAR_KLK);
@@ -571,9 +569,9 @@ int vss_load_3DES_keys(unsigned char *mKey, unsigned char *wKey)
 	ret = iPS_LoadSysEncKey (0x00, (unsigned char *)KLK_ENC);
 	LOGF_TRACE("iPS_LoadSysEncKey = %d\n", ret);
 
-	unsigned char MasterKeyEnc[16];
-	ret = GetEncMasterKey(MasterKeyEnc);
-	if (ret=load_master_key(0, MasterKeyEnc))
+	//unsigned char MasterKeyEnc[16];
+	//ret = GetEncMasterKey(MasterKeyEnc);
+	if (ret=load_master_key(0, mKey))// 05082019 aelshal add masterKey from DB
 	 {
 	   //  vSystemError(__FILE_ID__, __LINE__);
 	   LOGF_TRACE("load_master_key (failed) =%d", ret);
@@ -596,29 +594,34 @@ int vss_load_3DES_keys(unsigned char *mKey, unsigned char *wKey)
 }
 int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amount)
 {
-
 	int ret;
 
-	 memset(PAN, 0x00, sizeof(PAN));
-	 memset(szPAN, 0x00, sizeof(szPAN));
-	 strcpy((char*)szPAN,(char*) pan);
+	memset(PAN, 0x00, sizeof(PAN));
+	memset(szPAN, 0x00, sizeof(szPAN));
+	strcpy((char*)szPAN,(char*) pan);
 
-	 //Get Working key from Database
-	 std::string WorkingKeyAsc ;
+	//Get Working key from Database
+	std::string WorkingKeyAsc ;
+	std::string ascMasterKey ;
 
-	 ConfigManager* configManager = ConfigManager::getInstance();
-	 configManager->get(config::CONFIG_ACQUIRER_WORKING_KEYE, WorkingKeyAsc);
+	ConfigManager* configManager = ConfigManager::getInstance();
+	configManager->get(config::CONFIG_ACQUIRER_WORKING_KEY, WorkingKeyAsc);
+	configManager->get(config::CONFIG_ACQUIRER_MASTER_KEY, ascMasterKey);// 05082019 aelshal add masterKey from DB
+
 
 	unsigned char WorkingKeyHex[17];
 	memset(WorkingKeyHex,0,sizeof(WorkingKeyHex));
+	ascii2bin(WorkingKeyHex,(unsigned char*)WorkingKeyAsc.c_str(),32);
 
-	 ascii2bin(WorkingKeyHex,(unsigned char*)WorkingKeyAsc.c_str(),32);
+	unsigned char MasterKeyHex[17];
+	memset(MasterKeyHex,0,sizeof(MasterKeyHex));
+	ascii2bin(MasterKeyHex,(unsigned char*)ascMasterKey.c_str(),32);
 
-     vss_reinstall_3DES_script();
-     vss_load_3DES_keys(MKEY,WorkingKeyHex);
-     ret= get_enc_PIN(PAN,pinblock,amount);
-      LOGF_TRACE("PinBlock=%X%X%X%X%X%X%X%X", pinblock[0],pinblock[1],pinblock[2],pinblock[3],pinblock[4],pinblock[5],pinblock[6],pinblock[7]);
-      LOGF_TRACE("PAN=%s", pan);
+	vss_reinstall_3DES_script();
+	vss_load_3DES_keys(MasterKeyHex,WorkingKeyHex);
+	ret= get_enc_PIN(PAN,pinblock,amount);
+	LOGF_TRACE("PinBlock=%X%X%X%X%X%X%X%X", pinblock[0],pinblock[1],pinblock[2],pinblock[3],pinblock[4],pinblock[5],pinblock[6],pinblock[7]);
+	LOGF_TRACE("PAN=%s", pan);
 
 	return ret;
 }

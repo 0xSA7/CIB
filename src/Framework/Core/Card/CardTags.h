@@ -49,7 +49,6 @@
 #define TAG_CARD_CARDACCOUNT_TYPE 		"\x5F\x57"
 #define TAG_TRACK2_DISC_DATA            "\x9F\x20"
 
-
 // Tags specific to EMV to update the data container for DE 55 derivation
 #define TAG_CARD_9F27_CID               "\x9F\x27"
 #define TAG_CARD_9F36_ATC               "\x9F\x36"
@@ -107,5 +106,5 @@
 #define TAG_CARD_DF8105_MC_BALANCE      "\xDF\x81\x05"
 #define TAG_CARD_8A_RESP_CODE           "\x8A"
 #define TAG_CARD_8F_CAPK_INDEX          "\x8F"
-
+#define TAG_CARD_9F6E_THIRD_PARTY_DATA  "\x9F\x6E"
 #endif/* defined(TAGS_CARD_H_) */

@@ -12,7 +12,7 @@
 #include "BViewController.h"
 #include "Framework\Presentation\Views\StatusView.h"
 #include "Framework\Presentation\Views\Common4Views.h"
-
+#include <memory>
 namespace generic
 {
 
@@ -43,7 +43,7 @@ public:
     void setInsertVisibility(bool showInsert);
 
     static void displayWaitingStatus(const std::string &title, const std::string &header, const std::string &message);
-    static void displayAlertStatus(const std::string &header, const std::string &message, IconType icon);
+    static void displayAlertStatus(const std::string &header, const std::string &message, IconType icon,StatusViewStyle aStyle=ALERT_STYLE);
     static void displaySplashScreen(const std::string &header,int progress);
 
 protected:

@@ -171,6 +171,7 @@ public:
     bool get(const std::string &key, long & value);
     bool get(const std::string &key, std::map<std::string, std::string> & value);  //  used for tagged array
     bool get(const std::string &key, std::string & value, int & len);
+    bool getByIndex(const std::string &key, std::string & value,int index);
     /**
      * @brief Set the value against the key at the config store
      * @param[in] key path to requested key
@@ -178,6 +179,8 @@ public:
      * @return true, if the operation succeed. false, if the operation fail
      *
      */
+    bool setByIndex(const std::string &key, const std::string& value,int index);
+
     bool set(const std::string &key, const std::string& value);
 	bool set(const std::string &key, const char *value) { std::string _v(value); return set(key, _v); }
     bool set(const std::string &key, int value);
@@ -282,6 +285,7 @@ private:
     int connectToDatabase();
 
     bool getContext(std::string key, sqlite3_stmt ** stmt);
+    bool getContextByIndex(std::string key, sqlite3_stmt ** stmt,int index);
     /**
      * @brief Checks the table context is loaded into the config manager and load the table context if it is not loaded; Ensure the field belongs to the table
      * @param[in] tableName name of the table

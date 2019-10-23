@@ -46,4 +46,9 @@
 #define    RKI_REQUIRED_ERROR                    0x00020025
 #define    KI_MISSING_ERROR                      0x00020026
 #define    SETTELMENT_ERROR						 0x00020027
+#define    CLEAR_REVERSAL_ERROR					 0x00020028
+#define    INVALID_RECEIPT_NUMBER		    	 0x00020029//--aelshal
+#define    TXN_ALREADY_VOIDED					 0x0002002A//--aelshal
+#define    TXN_CANNOT_BE_VOIDED			 	 	 0x0002002B//--aelshal
+#define    CANCEL_TXN					 	 	 0x0002002C//--aelshal
 #endif

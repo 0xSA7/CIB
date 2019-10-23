@@ -4,6 +4,7 @@
 
 #include "BViewController.h"
 #include "Framework\Presentation\Views\Common4Views.h"
+#include "Framework\Presentation\Views\TextInputView.h"
 
 namespace generic
 {
@@ -39,6 +40,13 @@ public:
      */
 	void setTitle(const std::string &header);
 
+	void setInputMaxVal(const std::string aMaxVal);
+
+	void setInputMinVal( std::string aMinVal);
+	void splitInputData( std::string aData,std::vector<std::string> &aSplittedData);
+	void setInputMaxlength(const int aMaxLen);
+	void setInputMinlength(const int aMinLen);
+
     /**
      *      Sets the header in the AlertMessageView HTML
      *      @param[in] header as string
@@ -50,6 +58,11 @@ public:
      * @param[out] returns the input data as string
      */
 	std::string getData() { return m_strData; }
+	void setData(std::string data);
+	void setInputType(presentation::INPUT_ALLOWED_DATA_TYPES type);
+	void setInputFormat(std::string aFormat){
+		m_strFrmt=aFormat;
+	}
  protected:
 
     /**
@@ -64,9 +77,34 @@ public:
      */
     virtual int handleTimerEvent(long timerId);
 
+
+    /**
+     * checks the updated input against its format
+     * @param[in/out ] aInputUpdate: the user input data and the newly formatted value if needed
+     * @return true/false if view refresh is needed or not.
+     */
+    bool checkInputUpdate(std::string &aInputUpdate);
+    bool isInRange(std::string &aInputData);
+    bool deformatInputData(std::string &aInputUpdate);
+
+    int cmpSplittedData(std::vector<std::string> &aSplittedInputData_1,std::vector<std::string> &aSplittedInputData_2);
+    /**
+     * format the input against its format
+     * @param[in/out ] aInputUpdate: deformatted input data and the newly formatted value if needed
+     * @return true/false for valid/invalid input data.
+     */
+    bool formatInputData(std::string &aInputUpdate);
+    void preExecute();
+    void postExecute();
 	BaseView *view;
 
+
+	int mOrigUpdateEventProp;
 	std::string m_strData;
+	std::string m_strFrmt;
+	unsigned int m_minInputLen;
+	std::vector<std::string> m_MaxVal;
+	std::vector<std::string> m_MinVal;
 };
 
 } // namespace

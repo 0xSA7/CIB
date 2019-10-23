@@ -1,12 +1,15 @@
-
 #include "SettlementFlow.h"
-#include "Framework\Presentation\Controllers\AlertYesNoViewController.h"
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include "Framework\Presentation\Controllers\GridYesNoViewController.h"
-
+#include "Framework\AppComponents\Journal\VFIJournal.h"
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include <log/liblog.h>
 
-
+#include "Framework\Presentation\UI\Translation.h"
+#include "Framework\Presentation\UI\UIDefines.h"
+#include "Framework/Presentation/Controllers/AlertYesNoViewController.h"
+#include <sstream>
+#include <iomanip>
 namespace RefPayApp {
 
 SettlementFlow::SettlementFlow()  : BaseFlow() {
@@ -19,13 +22,28 @@ SettlementFlow::~SettlementFlow() {
 }
 
 FlowReturn SettlementFlow::execute() {
+	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
+	long batchNumber=0;
+	acquirer->GetBatchNumber(batchNumber);
+	stringstream strm;
+	strm << setfill('0') << setw(6) << std::right << batchNumber;
 
 	vfiafc::TransactionParams params;
-	vfiafc::Settlement s(params);
+	vfiafc::Settlement s(params,strm.str());
 
 	LOGF_TRACE("Getting Confirmation");
 	if(!confirmTxn(s))
 		return FLOW_RET_CANCEL;
+
+
+	long txnInfo = 0L;
+	txnInfo |=  TXN_SETTLEMENT_INFO_REPEAT_SETTLEMENT;
+	if ( mConfigProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txnInfo)==false)
+	{
+		//CONFIG_MERCHANT_LAST_SETTLEMENT_INFO = 0
+		DBGF_TRACE("Failed to set CONFIG_MERCHANT_LAST_SETTLEMENT_INFO  lastSettlementInfo: %d", txnInfo);
+	}
+
 
 	showProgress();
 
@@ -37,6 +55,7 @@ FlowReturn SettlementFlow::execute() {
 	else if(err!= SUCCESS) //--HSHM--190418--
 	{
 		showError("Failed!");
+		int WrkeyResult = s.CheckWorkingKey();
 		return FLOW_RET_FAIL;
 	}
 
@@ -45,18 +64,49 @@ FlowReturn SettlementFlow::execute() {
 	{
 		LOGF_TRACE("Failed to set  Batch open time: %s","00000000000000");
 	}
-	showSuccessMessage();
+//	showSuccessMessage();
 
+	int WrkeyResult = s.CheckWorkingKey();
 	return FLOW_RET_OK;
 }
 
 bool SettlementFlow::confirmTxn(vfiafc::Transaction &txn)
 {
 
+	transaction::GenericDataContainer dataContainer;
+
+	journal::VFIJournal* ljournal = (journal::VFIJournal*)AppComponents::getInstance()->getJournal();
+
+	int isSuccess = -1;
+	isSuccess = ljournal->GetFirstTxn(dataContainer);
+	if(isSuccess != SUCCESS){
+		generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
+		return false;
+	}
 	common::Amount purchases, refunds, terminalTotals;
 	txn.GetTotals(purchases, refunds, terminalTotals);
 
-	return true;
+	generic::AlertYesNoViewController vc;
+	vc.setTitle("Settelment");
+	vc.setHeader("Confirmation");
+	vc.setMessage("Proceed ?");
+
+	std::string strTotals;
+
+
+
+//	vc.addKeyValue("Purchases", purchases.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+	//vc.addKeyValue("Refunds", refunds.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+	//vc.addKeyValue("Total", terminalTotals.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+
+	vc.execute();
+
+	if(vc.getReturnType() == VC_EVT_RET_YES)
+	{
+		return true;
+	}
+
+	return false;
 
 	/*
 	 generic::GridYesNoViewController vc;

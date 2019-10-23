@@ -21,82 +21,224 @@ namespace journal
         ~VFIIssuerTotals();
 
         bool  operator == (const VFIIssuerTotals &obj);
-
-        std::string GetIssuerLabel();
-
-        int GetSaleCount();
-        int GetTipCount();
-        int GetRefundCount();
-        int GetCashBackCount();
-        int GetSurchargeCount();
-        int GetVoidSaleCount();
-        int GetVoidRefundCount();
-
-        common::Amount GetSaleAmount();
-        common::Amount GetTipAmount();
-        common::Amount GetRefundAmount();
-        common::Amount GetCashBackAmount();
-        common::Amount GetSurchargeAmount();
-        common::Amount GetVoidSaleAmount();
-        common::Amount GetVoidRefundAmount();
-
         void Reset();
 
+        std::string GetIssuerLabel();
         void SetIssuerLabel(std::string issuerLabel);
 
+// Sale
+        int GetSaleCount();
         void SetSaleCount(int saleCount);
-        void SetTipCount(int tipCount);
-        void SetRefundCount(int refundCount);
-        void SetCashBackCount(int cashBackCount);
-        void SetSurchargeCount(int surchargeCount);
-        void SetVoidSaleCount(int voidCount);
-        void SetVoidRefundCount(int voidCount);
-
+        int GetVoidSaleCount();
+		void SetVoidSaleCount(int voidCount);
+        common::Amount GetSaleAmount();
         void SetSaleAmount(common::Amount saleAmount);
-        void SetTipAmount(common::Amount tipAmount);
+		common::Amount GetVoidSaleAmount();
+		void SetVoidSaleAmount(common::Amount voidSaleAmount);
+////////////////
+
+//Sale DCC
+        int GetSaleDCCCount();
+        void SetSaleDCCCount(int saleDCCCount);
+        int GetVoidSaleDCCCount();
+        void SetVoidSaleDCCCount(int voidCount);
+        common::Amount GetSaleDCCAmount();
+        void SetSaleDCCAmount(common::Amount saleDCCAmount);
+		common::Amount GetVoidSaleDCCAmount();
+		void SetVoidSaleDCCAmount(common::Amount voidSaleDCCAmount);
+////////////////
+
+//Refund
+        int GetRefundCount();
+        void SetRefundCount(int refundCount);
+        int GetVoidRefundCount();
+        void SetVoidRefundCount(int voidCount);
+        common::Amount GetRefundAmount();
         void SetRefundAmount(common::Amount refundAmount);
+		common::Amount GetVoidRefundAmount();
+		void SetVoidRefundAmount(common::Amount voidRefundAmount);
+////////////////
+
+//Refund DCC
+		int GetRefundDCCCount();
+		void SetRefundDCCCount(int refundDCCCount);
+		int GetVoidRefundDCCCount();
+		void SetVoidRefundDCCCount(int voidDCCCount);
+		common::Amount GetRefundDCCAmount();
+		void SetRefundDCCAmount(common::Amount refundDCCAmount);
+		common::Amount GetVoidRefundDCCAmount();
+		void SetVoidRefundDCCAmount(common::Amount voidRefundDCCAmount);
+////////////////
+
+// Offline
+        int GetOfflineCount();
+        void SetOfflineCount(int offlineCount);
+        int GetVoidOfflineCount();
+        void SetVoidOfflineCount(int voidCount);
+        common::Amount GetOfflineAmount();
+        void SetOfflineAmount(common::Amount offlineAmount);
+		common::Amount GetVoidOfflineAmount();
+		void SetVoidOfflineAmount(common::Amount voidOfflineAmount);
+////////////////
+
+// Offline DCC
+		int GetOfflineDCCCount();
+		void SetOfflineDCCCount(int offlineDCCCount);
+		int GetVoidOfflineDCCCount();
+		void SetVoidOfflineDCCCount(int voidDCCCount);
+		common::Amount GetOfflineDCCAmount();
+		void SetOfflineDCCAmount(common::Amount offlineDCCAmount);
+		common::Amount GetVoidOfflineDCCAmount();
+		void SetVoidOfflineDCCAmount(common::Amount voidOfflineDCCAmount);
+////////////////
+
+//Installment
+        int GetInstallmentCount();
+        void SetInstallmentCount(int installmentCount);
+		int GetVoidInstallmentCount();
+		void SetVoidInstallmentCount(int voidInstallmentCount);
+		common::Amount GetInstallmentAmount();
+		void SetInstallmentAmount(common::Amount installmentAmount);
+		common::Amount GetVoidInstallmentAmount();
+		void SetVoidInstallmentAmount(common::Amount voidInstallmentAmount);
+////////////////
+
+//Tip
+		int GetTipCount();
+		void SetTipCount(int tipCount);
+		int GetCashBackCount();
+		void SetCashBackCount(int cashBackCount);
+		int GetSurchargeCount();
+		void SetSurchargeCount(int surchargeCount);
+        common::Amount GetTipAmount();
+        void SetTipAmount(common::Amount tipAmount);
+        common::Amount GetCashBackAmount();
         void SetCashBackAmount(common::Amount cashBackAmount);
+        common::Amount GetSurchargeAmount();
         void SetSurchargeAmount(common::Amount surchargeAmount);
-        void SetVoidSaleAmount(common::Amount voidSaleAmount);
-        void SetVoidRefundAmount(common::Amount voidRefundAmount);
+////////////////
 
         private:
 
         std::string issuerLabel;
-
+//Sale
         int saleCount;
-        int tipCount;
-        int refundCount;
-        int cashBackCount;
-        int surchargeCount;
-        int voidSaleCount;
-        int voidRefundCount;
-
         common::Amount saleAmount;
-        common::Amount tipAmount;
-        common::Amount refundAmount;
-        common::Amount cashBackAmount;
-        common::Amount surchargeAmount;
+        int voidSaleCount;
         common::Amount voidSaleAmount;
+////////////////
+
+//Sale DCC
+        int saleDCCCount;
+        common::Amount saleDCCAmount;
+        int voidSaleDCCCount;
+        common::Amount voidSaleDCCAmount;
+////////////////
+
+//Refund
+        int refundCount;
+        common::Amount refundAmount;
+        int voidRefundCount;
         common::Amount voidRefundAmount;
+////////////////
+
+//Refund DCC
+		int refundDCCCount;
+		common::Amount refundDCCAmount;
+		int voidRefundDCCCount;
+		common::Amount voidRefundDCCAmount;
+////////////////
+
+//Offline
+        int offlineCount;
+        common::Amount offlineAmount;
+		int voidOfflineCount;
+		common::Amount voidOfflineAmount;
+////////////////
+
+//Offline DCC
+		int offlineDCCCount;
+		common::Amount offlineDCCAmount;
+		int voidOfflineDCCCount;
+		common::Amount voidOfflineDCCAmount;
+////////////////
+//Installment
+		int installmentCount;
+		common::Amount installmentAmount;
+		int voidInstallmentCount;
+		common::Amount voidInstallmentAmount;
+////////////////
+
+//Tip
+		int tipCount;
+        common::Amount tipAmount;
+        int cashBackCount;
+        common::Amount cashBackAmount;
+        int surchargeCount;
+        common::Amount surchargeAmount;
+////////////////
 
 		void Copy(const VFIIssuerTotals &src)
 		{
 			issuerLabel = src.issuerLabel;
+//Sale
+////////////////
 			saleCount = src.saleCount;
-			tipCount = src.tipCount;
-			refundCount = src.refundCount;
-			cashBackCount = src.cashBackCount;
-			surchargeCount = src.surchargeCount;
-			voidSaleCount = src.voidSaleCount;
-			voidRefundCount = src.voidRefundCount;
 			saleAmount = src.saleAmount;
-			tipAmount = src.tipAmount;
-			refundAmount = src.refundAmount;
-			cashBackAmount = src.cashBackAmount;
-			surchargeAmount = src.surchargeAmount;
+			voidSaleCount = src.voidSaleCount;
 			voidSaleAmount = src.voidSaleAmount;
+//Sale DCC
+			saleDCCCount = src.saleDCCCount;
+			saleDCCAmount = src.saleDCCAmount;
+			voidSaleDCCCount = src.voidSaleDCCCount;
+			voidSaleDCCAmount = src.voidSaleDCCAmount;
+////////////////
+
+//Refund
+			refundCount = src.refundCount;
 			voidRefundAmount = src.voidRefundAmount;
+			voidRefundCount = src.voidRefundCount;
+			voidRefundAmount = src.voidRefundAmount;
+
+////////////////
+
+//Refund DCC
+			refundDCCCount = src.refundDCCCount;
+			voidRefundDCCAmount = src.voidRefundDCCAmount;
+			voidRefundDCCCount = src.voidRefundDCCCount;
+			voidRefundDCCAmount = src.voidRefundDCCAmount;
+
+////////////////
+
+//Offline
+			offlineCount = src.offlineCount;
+			offlineAmount = src.offlineAmount;
+			voidOfflineCount = src.voidOfflineCount;
+			voidOfflineAmount = src.voidOfflineAmount;
+////////////////
+
+//Offline DCC
+			offlineDCCCount = src.offlineDCCCount;
+			offlineDCCAmount = src.offlineDCCAmount;
+			voidOfflineDCCCount = src.voidOfflineDCCCount;
+			voidOfflineDCCAmount = src.voidOfflineDCCAmount;
+////////////////
+
+//Installment
+			installmentCount = src.installmentCount;
+			installmentAmount = src.installmentAmount;
+			voidInstallmentCount = src.voidInstallmentCount;
+			voidInstallmentAmount = src.voidInstallmentAmount;
+////////////////
+
+//Tips
+			tipCount = src.tipCount;
+			tipAmount = src.tipAmount;
+			cashBackCount = src.cashBackCount;
+			cashBackAmount = src.cashBackAmount;
+			surchargeCount = src.surchargeCount;
+			surchargeAmount = src.surchargeAmount;
+////////////////
 		}
     };
 }

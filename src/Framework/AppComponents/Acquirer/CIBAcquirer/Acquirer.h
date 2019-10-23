@@ -29,7 +29,7 @@
 #include "Framework\AppComponents\Acquirer\CIBAcquirerMessageData.h"
 
 #include <sec/libseccmd.h>
-
+#include <fstream>
 #define MSG_SIZE				1024
 
 #ifndef SUCCESS
@@ -44,25 +44,18 @@ using namespace transaction;
 enum CIBMessageID
 {
     CIBMSGID_UNDEFINED = 0,
-//	CIBMSGID_9820_191,
-//	CIBMSGID_9820_192,
-//	CIBMSGID_9820_193,
-//	CIBMSGID_1800_001,
-//	CIBMSGID_1820_101,
-//	CIBMSGID_1200,
-//	CIBMSGID_1100,
-//	CIBMSGID_1220,
-//	CIBMSGID_1221,
-//	CIBMSGID_1420,
-//	CIBMSGID_1421,
-//	CIBMSGID_1304,
-//	CIBMSGID_1520,
-//	CIBMSGID_1521,
 	CIBMSGID_0200,
 	CIBMSGID_0500,
 	CIBMSGID_0800,
 	CIBMSGID_0400,
 	CIBMSGID_0320,
+	CIBMSGID_0200_VOID,
+	CIBMSGID_0100_PREAUTH,
+	CIBMSGID_0200_REFUND,
+	CIBMSGID_0220,
+	CIBMSGID_0220_COMPLETTION,
+	CIBMSGID_0200_INSTALLMENT,
+	CIBMSGID_0904_DCC,
 	CIBMSGID_END
 };
 enum CIBResponseCodeStatus
@@ -198,28 +191,58 @@ public:
 	int configUpdateState; // CONFIG_UPDATE_STATE = 0
 	int terminalConfigRequired; //TERMINAL_CONFIG_REQUIRED = 1
 	std::string merchantName; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+	std::string merchantAddress; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 	std::string terminalID;
 	std::string spsParametersStatus; //CONFIG_SPS_PARAMETERS_STATUS = "I"
 	std::string strConnectionString;
 
 }; //class AcquirerConfigParams
 
+
+struct CurrInfo{
+	std::string symbol, code, masterDec, visaDec;
+
+	CurrInfo(std::string currCode) :code(currCode){}
+	bool getCurrInfo(){
+		bool isFound = false;
+
+		DBGF_TRACE("CurrencyCode = %s", code.c_str());
+		std::ifstream currenciesFile("./flash/CURRENCIESINFO.TXT");
+		std::string info;
+		while(currenciesFile >>info){
+			//DBGF_TRACE("bin = %s", bin.c_str());
+			if(info.find(code) != std::string::npos){
+				currenciesFile.close();
+				DBGF_TRACE("Currency found Currency = %s", info.c_str());
+				symbol = info.substr(0,3);
+				masterDec = info.substr(6,1);
+				visaDec = info.substr(7,1);
+				isFound =true;
+				break;
+			}
+			info.clear();
+		}
+		currenciesFile.close();
+		return isFound;
+	}
+};
 class Acquirer: public IAcquirer
 {
 
   public:
 
-	 static const int DefaultTimeout = 60;
-	 static Acquirer* getInstance(IMessagePackerFactory *factory, const AcquirerConfigParams& configParams);
-	 void SetLogonFlowCallBack(void (*CallBack)(GenericDataContainer* TxnDataContainer));
-	 int ProcessLogon(GenericDataContainer& /*[in,out]*/TxnDataContainer);
-	 int Connect(GenericDataContainer& /*[in,out]*/TxnDataContainer);
-	    int ConnectAsync(GenericDataContainer& /*[out]*/TxnDataContainer);
-	    int ConnectWait(GenericDataContainer& /*[out]*/TxnDataContainer);
-	    int Disconnect(void);
+	static const int DefaultTimeout = 60;
+	static Acquirer* getInstance(IMessagePackerFactory *factory, const AcquirerConfigParams& configParams);
+	void SetLogonFlowCallBack(void (*CallBack)(GenericDataContainer* TxnDataContainer));
+	int ProcessLogon(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+	int Connect(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+	int ConnectAsync(GenericDataContainer& /*[out]*/TxnDataContainer);
+	int ConnectWait(GenericDataContainer& /*[out]*/TxnDataContainer);
+	int ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer);
+	int Disconnect(void);
     int ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ProcessSettlement(GenericDataContainer& /*[in,out]*/TxnDataContainer);
-    int ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=true);
     int FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable);
     int ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData);
     void UpdateCurrentTransaction(transaction::GenericDataContainer& /*[in,out]*/TxnData, transaction::GenericDataContainer& /*[in,out]*/childTxnData);
@@ -231,7 +254,7 @@ class Acquirer: public IAcquirer
     int GetStan(long& Value);
     int SetStan(long Value);
     bool GetMerchantID(std::string& Value);
-
+    bool GetBatchNumber(long& Value);
     bool GetTerminalID(std::string& Value);
     void SetRKIRequired();
        int GetRKIState();
@@ -265,12 +288,14 @@ class Acquirer: public IAcquirer
     int GetBitmapDef(CIBMessageID /*[in]*/ ID, CIBBitmapDef **BmpDef );
     int GetMessageHeader(DL_UINT8*  /*[out]*/MessageHeader, DL_UINT16& /*[out]*/ HeaderLength, bool EncryptionEnabled, GenericDataContainer& /*[in,out]*/TxnDataContainer);
     void InitConnectParams();
+    void InitConnectParamsDCC(std::string &media);
     int InitializeSEC(void);
     int GetTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer, CIBMessageID &ID);
     int BuildMessage(CIBMessageID MsgID, DL_UINT8* MessageBuf, DL_UINT16& MessageSize, GenericDataContainer& /*[in,out]*/TxnDataContainer);
     void ProcessProtocolException(GenericDataContainer& /*[in, out]*/TxnDataContainer, int result);
     int ParseResponse(CIBMessageID MsgID, DL_UINT8* MessageBuf, DL_UINT16 MessageSize);
     int AnalysePaymentResponse(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+
     int AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     void InitalizeCIBResponseCodeTable();
     int SetConnectionString(std::string &strConnectionString) { m_configParams.strConnectionString = strConnectionString; return 0; }
@@ -289,6 +314,10 @@ class Acquirer: public IAcquirer
     int ExecuteSettlement(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int UpdateSettlementData(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
 
+    int SaveSettelmentDateTime();
+    int GetAdviceCount();
+    int FetchAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable);
+    int ExecuteAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData);
     //Eid 02052018
     int ExecuteGetWorkingKey(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int AnalyseGetWorkeyResponse(transaction::GenericDataContainer& /*[out]*/TxnDataContainer);
@@ -296,10 +325,22 @@ class Acquirer: public IAcquirer
     int ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int GetApprovedTransactionCount();
     int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable);
+    int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool aFromStart);
     int AnalyseTxnUploadResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ExecuteTxnUpload(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData);
     int SendSeconed500Message(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ReverseLastTxn();
+    int ClearReversal();
+    int FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber);
+    int FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber);
+    int FetchReport(common::TransactionType type);
+
+
+    int GetExchangeRate(transaction::GenericDataContainer& TxnDataContainer);
+    int ProcessFixco(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int AnalyseDCCResponse(GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int SelectCurrency(const common::Amount& txnAmount, const common::Amount& dccAmount,const std::string& resMessage,std::string& margin, const std::string& exchRate );
+
 };
 
 #endif /* _CIBACQUIRER_H_ */

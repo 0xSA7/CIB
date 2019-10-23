@@ -132,7 +132,7 @@ const std::string HTML = "TextInputView.html";
 
     void TextInputView::setInputPrefix(const std::string &prefix)
     {
-//    	setHtmlVariables(VAR_INPUT_PREFIX, prefix);
+    	setHtmlVariables(VAR_INPUT_PREFIX, prefix);
     }
 
     std::string TextInputView::getDataStr()
@@ -222,6 +222,13 @@ const std::string HTML = "TextInputView.html";
             values[VAR_INPUT_TYPE] = "mask";
             values[VAR_INPUT_ALLOWED_CHARS] = "0123456789";
         }
+        else if (type == INPUT_ALL)
+		   {
+			   values[INPUT_VALUE_NAME] = "";
+			   values[VAR_INPUT_ALLOWED_CHARS] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnoprqstuvwxyz/!@#$%^&*()\\";
+			   values[VAR_INPUT_TYPE] = "text";
+			   vfigui::uiSetPropertyString(vfigui::UI_PROP_THOUSANDS_SEPARATOR, "");
+		   }
     }
 
 

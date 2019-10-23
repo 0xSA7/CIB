@@ -18,7 +18,7 @@
 #include "CardTags.h"
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Core\Utilities\bcd_utils.h"
-
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 namespace card
 {
 
@@ -59,12 +59,25 @@ CardValidationResult CardValidator::Validate(card::ICard *card)
     }
 
     DBGF_TRACE("Validate CADR");
+
     unsigned int ValidationOptions=VALIDATE_LUHN|
 								   VALIDATE_SERVICE_CODE|
 								   VALIDATE_EXPIRY_DATE|
 								   VALIDATE_CARD_TABLE|
 								   VALIDATE_MANDATE_TRACK1|
 								   VALIDATE_MANDATE_TRACK2;
+
+
+    int lCardValidationOptions=0;
+	if(transaction::TAG_FOUND==cardContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions))
+	{
+		ValidationOptions=lCardValidationOptions|
+				   VALIDATE_CARD_TABLE|
+				   VALIDATE_MANDATE_TRACK1|
+				   VALIDATE_MANDATE_TRACK2;
+	}
+
+
     result=ValidateCard(cardContainer,ValidationOptions );
    if (result != /*CARD_SUCCESS*/CARD_VALIDATION_OK)
    {
@@ -211,7 +224,7 @@ bool CardValidator::ValidateLuhn(const std::string & acctNumber)
 
 int CardValidator::GetCentury(int year)
 {
-    return ((year >= 50) && (year <= 99)) ? 1900 : 2000;
+    return /*((year >= 50) && (year <= 99)) ? 1900 :*/ 2000;
 }
 
 void CardValidator::UpdateMaskPANDigit(transaction::GenericDataContainer &cardDataContainer)
@@ -353,6 +366,9 @@ CardValidationResult CardValidator::ValidateCardNumber(const std::string & pan, 
 	DBGF_TRACE("Before SetCardType");
     SetCardType(cardDataContainer);
 	DBGF_TRACE("SetCardType is done");
+
+
+
     return /*CARD_SUCCESS*/CARD_VALIDATION_OK;
 }
 
@@ -454,9 +470,12 @@ CardValidationResult CardValidator::ValidateCard(transaction::GenericDataContain
 {
     /*int*/CardValidationResult ret = /*CARD_SUCCESS*/CARD_VALIDATION_OK;
 
+    int cardEntryMode = 0;
+    dataContainer->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+
     std::string trackData;
     // check the track 2 data
-    if (dataContainer->GetDataString(TAG_CARD_TRACK2_DATA, trackData) != transaction::TAG_FOUND)
+    if ((cardEntryMode!=card::ICard::MANUAL)&&(dataContainer->GetDataString(TAG_CARD_TRACK2_DATA, trackData) != transaction::TAG_FOUND))
     {
         DBGF_TRACE("Track 2 data is missing");
         ERROR_RETURN(/*CARD_BAD_TRACK2*/CARD_VALIDATION_CARD_BAD_TRACK2);
@@ -516,8 +535,6 @@ CardValidationResult CardValidator::ValidateCard(transaction::GenericDataContain
 
     // check the service code
     bool serviceCodeCheck = true;
-    int cardEntryMode = 0;
-    dataContainer->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
     m_ConfigManager->get(config::CONFIG_CARD_SERVICE_CODE_CHECK_ENABLED, serviceCodeCheck);
     if ((cardEntryMode == card::ICard::MSR) && serviceCodeCheck && (validationOption & VALIDATE_SERVICE_CODE))
     {
@@ -540,6 +557,43 @@ CardValidationResult CardValidator::ValidateCard(transaction::GenericDataContain
             return /*ret*/CARD_VALIDATION_CARD_NOT_SUPPORTED;
         }
     }
+
+
+	//aelshal Validate Transaction Support
+
+	int txnType = common::UNDEFINED;
+	dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	std::string trxEnabled= "";
+	switch(txnType){
+	case common::PURCHASE:
+		 m_ConfigManager->get(config::CONFIG_CARD_PURCHASE_TXN_ENABLED, trxEnabled);
+		break;
+	case common::REFUND:
+		 m_ConfigManager->get(config::CONFIG_CARD_REFUND_ENABLED, trxEnabled);
+		break;
+	case common::PURCHASE_OFFLINE:
+		 m_ConfigManager->get(config::CONFIG_CARD_OFFLINE_ENABLED, trxEnabled);
+		break;
+	case common::PRE_AUTH:
+		 m_ConfigManager->get(config::CONFIG_CARD_PREAUTH_ENABLED, trxEnabled);
+		break;
+	case common::VOID:
+		 m_ConfigManager->get(config::CONFIG_CARD_VOID_ENABLED, trxEnabled);
+		break;
+	case common::COMPLETION:
+		 m_ConfigManager->get(config::CONFIG_CARD_COMPLETION_ENABLED, trxEnabled);
+		break;
+	case common::INSTALLMENT:
+		 m_ConfigManager->get(config::CONFIG_CARD_INSTALLMENT_ENABLED, trxEnabled);
+		break;
+	}
+	//
+	if (trxEnabled == "0"){
+		//generic::StatusVC::displayAlertStatus("Alert","Transaction not Supported",generic::CHECK_ICON);
+		generic::AlertMessageViewController::displayError("Failed", "Transaction not Supported");
+		DBGF_TRACE("Transaction not supported for this card");
+		ERROR_RETURN(CARD_VALIDATION_TRANSACTION_NOT_SUPPORTED);
+	}
 
     return /*CARD_SUCCESS*/CARD_VALIDATION_OK;
 }

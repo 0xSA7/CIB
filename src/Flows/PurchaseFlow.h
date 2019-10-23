@@ -18,7 +18,7 @@ namespace RefPayApp {
  */
 class PurchaseFlow : public BaseFlow {
 public:
-    PurchaseFlow();
+    PurchaseFlow(bool bOffline=false);
     virtual ~PurchaseFlow();
 
     void setTipsAllowedStatus(bool status);
@@ -28,20 +28,21 @@ public:
 
 	void setVendingResult(bool aVendingResult=false){mVendingResult=aVendingResult;};//--HSHM--200518--
 	void doCommit();//--HSHM--200518--
- 
+	bool ProcessOfflineAmount(); //Eid 250209
 private:
 	bool processCashbackAmount();
 	bool processTipAmount();
 	bool processOffline(vfiafc::Purchase &txn);
     bool PrepareFlowExecution();//--HSHM--071117--
+    int retryError65(vfiafc::Purchase &txn);
 	bool allowedCashback;
 	bool allowedTips;
 	vfiafc::Purchase* m_ptr_purchase;//--HSHM--200518--
 	bool mTransaction_result;//--HSHM--200518--
 	bool mCardResult;//--HSHM--200518--
 	bool mVendingResult;//--HSHM--200518--
-
+	bool m_bOffline;
 };
-
+bool isPANExist (const char* PAN,std::string PANranges);
 } /* namespace RefPayApp */
 #endif /* PURCHASEFLOW_H_ */

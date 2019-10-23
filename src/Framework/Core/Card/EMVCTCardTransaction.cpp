@@ -48,6 +48,10 @@
 #include "Framework/Presentation/Controllers/ButtonsVC.h"
 
 
+#include <iostream>
+#include <sstream>
+
+#include <fstream>
 #ifndef FALSE
 #define FALSE 0
 #endif
@@ -58,7 +62,7 @@ namespace card
 {
 //--HSHM--100917-- added for ADK-GUI pin entry
 #define DISPLAYTIME 3
-#define ENTER_PIN_MESSAGE "Enter PIN"
+#define ENTER_PIN_MESSAGE "Enter offline PIN"
 #define GENERALTIMEOUT 15
 
 typedef unsigned char (*guiCallbackT)(void);
@@ -111,7 +115,8 @@ int inGUIPINInputAction(const char *szTitle, char *szAux, char *szResult, int in
 
 		values.clear();
 		values["msgPIN"] = szTitle;
-		values["amount"] = szAux;
+		//values["amount"] = szAux;
+		values["extra2"] = szAux;
 		while ((inResult = vfigui::uiInvokeURL(values, "EnterOffPin.html", &guiCallback, NULL)) == vfigui::UI_ERR_PERMISSION){
 
 
@@ -172,7 +177,9 @@ int inGUIONLINEPINInputAction(const char *szTitle, char *szAux, char *szResult, 
 
 		values.clear();
 		values["msgPIN"] = szTitle;
-		values["amount"] = szAux;
+		//values["amount"] = szAux;
+
+		values["extra2"] = szAux;
 		while ((inResult = vfigui::uiInvokeURL(values, "EnterPin.html", &guiCallback, NULL)) == vfigui::UI_ERR_PERMISSION){
 
 
@@ -319,8 +326,7 @@ void vdEndTransaction(const char *szStatusMessage, unsigned char ucReader, int i
 	//cts_StopSelection();
 	EMV_CT_SmartPowerOff(ucReader);
 	if (EMV_CT_SmartDetect(0) == EMV_ADK_SMART_STATUS_OK){
-		generic::StatusVC statusMsg;
-		statusMsg.displayAlertStatus("Alert","Please Remove Card",generic::CHECK_ICON);
+		generic::StatusVC::displayAlertStatus("Alert","Please Remove Card",generic::CHECK_ICON);
 //		inGUIInputAction(DISPLAYMESSAGE, szStatusMessage, (char *)"Don't forget your card", NULL, 0);
 		do{
 			//sysBeepNormal(BEEPVOLUME);
@@ -385,6 +391,154 @@ unsigned char UIEnterPin(guiPinParam *pinParam)
   return inResult;
 }
 
+
+bool CheckSupportedAID(
+	    const EMV_CT_APPLI_TYPE* aid, unsigned char ASI,
+	    const unsigned char* defaultLabel)
+{
+	EMV_CT_CandListType ll_EMV_CT_CandList[EMV_CT_COMMON_CANDS];
+	unsigned char lCandidateCount=0;
+	unsigned short lsw12;
+	unsigned char adtCardTagList[200];
+	memset ((void*)ll_EMV_CT_CandList,0,sizeof(ll_EMV_CT_CandList));
+	memset(adtCardTagList,0,sizeof(adtCardTagList));
+	int lcheckres=0;
+	int lValidCandIndx=0;
+	lCandidateCount=0;
+	lsw12=0;
+	memset ((void*)ll_EMV_CT_CandList,0,sizeof(ll_EMV_CT_CandList));
+	memset(adtCardTagList,0,sizeof(adtCardTagList));
+	lcheckres=0;
+	lcheckres=EMV_CT_CheckSupportedAID(aid,ASI,defaultLabel,
+										ll_EMV_CT_CandList,
+										EMV_CT_COMMON_CANDS,
+										&lCandidateCount,
+										&lsw12,
+										adtCardTagList);
+
+
+
+	DBGF_TRACE("--> EMV_CT_CheckSupportedAID res:%d count:%d",lcheckres,lCandidateCount);
+	if((lCandidateCount>0)&&(EMV_ADK_OK==lcheckres)){
+		DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[0].aid.aidlen, ll_EMV_CT_CandList[0].aid.AID[0],  ll_EMV_CT_CandList[0].aid.AID[1],  ll_EMV_CT_CandList[0].aid.AID[2],  ll_EMV_CT_CandList[0].aid.AID[3],  ll_EMV_CT_CandList[0].aid.AID[4],  ll_EMV_CT_CandList[0].aid.AID[5],  ll_EMV_CT_CandList[0].aid.AID[6]);
+		DBGF_TRACE( (char*)ll_EMV_CT_CandList[0].aid.AID);
+		DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[1].aid.aidlen, ll_EMV_CT_CandList[1].aid.AID[0],  ll_EMV_CT_CandList[1].aid.AID[1],  ll_EMV_CT_CandList[1].aid.AID[2],  ll_EMV_CT_CandList[1].aid.AID[3],  ll_EMV_CT_CandList[1].aid.AID[4],  ll_EMV_CT_CandList[1].aid.AID[5],  ll_EMV_CT_CandList[1].aid.AID[6]);
+		DBGF_TRACE( (char*)ll_EMV_CT_CandList[1].aid.AID);
+		DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[2].aid.aidlen, ll_EMV_CT_CandList[2].aid.AID[0],  ll_EMV_CT_CandList[2].aid.AID[1],  ll_EMV_CT_CandList[2].aid.AID[2],  ll_EMV_CT_CandList[2].aid.AID[3],  ll_EMV_CT_CandList[2].aid.AID[4],  ll_EMV_CT_CandList[2].aid.AID[5],  ll_EMV_CT_CandList[2].aid.AID[6]);
+		DBGF_TRACE( (char*)ll_EMV_CT_CandList[2].aid.AID);
+		DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[3].aid.aidlen, ll_EMV_CT_CandList[3].aid.AID[0],  ll_EMV_CT_CandList[3].aid.AID[1],  ll_EMV_CT_CandList[3].aid.AID[2],  ll_EMV_CT_CandList[3].aid.AID[3],  ll_EMV_CT_CandList[3].aid.AID[4],  ll_EMV_CT_CandList[3].aid.AID[5],  ll_EMV_CT_CandList[3].aid.AID[6]);
+		DBGF_TRACE( (char*)ll_EMV_CT_CandList[3].aid.AID);
+		DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[4].aid.aidlen, ll_EMV_CT_CandList[4].aid.AID[0],  ll_EMV_CT_CandList[4].aid.AID[1],  ll_EMV_CT_CandList[4].aid.AID[2],  ll_EMV_CT_CandList[4].aid.AID[3],  ll_EMV_CT_CandList[4].aid.AID[4],  ll_EMV_CT_CandList[4].aid.AID[5],  ll_EMV_CT_CandList[4].aid.AID[6]);
+		DBGF_TRACE( (char*)ll_EMV_CT_CandList[4].aid.AID);
+		DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[5].aid.aidlen, ll_EMV_CT_CandList[5].aid.AID[0],  ll_EMV_CT_CandList[5].aid.AID[1],  ll_EMV_CT_CandList[5].aid.AID[2],  ll_EMV_CT_CandList[5].aid.AID[3],  ll_EMV_CT_CandList[5].aid.AID[5],  ll_EMV_CT_CandList[5].aid.AID[5],  ll_EMV_CT_CandList[5].aid.AID[6]);
+		DBGF_TRACE( (char*)ll_EMV_CT_CandList[5].aid.AID);
+
+		utility::util::printHexLog((unsigned char *)adtCardTagList,adtCardTagList[0]);
+		return true;
+	}
+	return false;
+}
+void dumpEMVdebugData(transaction::GenericDataContainer & aCardContainer)
+{
+    /*
+     * TAG_5F2A_TRANS_CURCY_CODE,TAG_9B00_TSI,TAG_4F_AID,TAG_8200_APPL_INTCHG_PROFILE,
+		TAG_9500_TVR,TAG_9A_TRAN_DATE,TAG_9C00_TRAN_TYPE,
+		TAG_9F02_AMT_AUTH_NUM,TAG_9F03_AMT_OTHER_NUM,TAG_9F09_TERM_VER_NUM,
+		TAG_9F10_ISSUER_APP_DATA,TAG_9F1A_TERM_COUNTY_CODE,
+		TAG_9F26_APPL_CRYPTOGRAM,TAG_9F27_CRYPT_INFO_DATA,
+		TAG_9F33_TERM_CAP,TAG_9F34_CVM_RESULTS,TAG_9F35_TERM_TYPE,
+		TAG_9F36_ATC,TAG_9F37_UNPRED_NUM,TAG_5F34_APPL_PAN_SEQNUM,TAG_5A_APPL_PAN
+     */
+std::string debugData[]={TAG_CARD_5F2A_TRANS_CURRENCY,
+		TAG_CARD_9B_1ST_GEN_TSI,
+		TAG_CARD_9B_2ND_GEN_TSI,
+		TAG_CARD_82_AIP,
+		TAG_CARD_95_1ST_GEN_TVR,
+		TAG_CARD_95_2ND_GEN_TVR,
+		TAG_CARD_9A_DATE,
+		TAG_CARD_9C_TRANS_TYPE,
+		TAG_CARD_9F02_TXN_AMOUNT,
+		TAG_CARD_9F03_TXN_ADD_AMOUNT,
+		TAG_CARD_9F09_VERSION_NUMBER,
+		TAG_CARD_9F10_ISS_APPL_DATA,
+		TAG_CARD_9F1A_TERM_COUNTRY_CODE,
+		TAG_CARD_9F26_CRYPTOGRAM,
+		TAG_CARD_9F27_CID,
+		TAG_CARD_9F33_TERM_CAPABILITY,
+		TAG_CARD_9F34_CVM_RES,
+		TAG_CARD_9F35_TERM_TYPE,
+		TAG_CARD_9F36_ATC,
+		TAG_CARD_9F37_RANDOM_NUMBER,
+		TAG_CARD_5F34_PAN_SEQ_NO,
+		TAG_CARD_5A_PAN
+};
+
+	/////////////////////////////////////////////
+		  {
+
+				std::ifstream infile;
+				std::ofstream outfile;
+
+				infile.open ("./flash/ISO_logs.txt",std::ofstream::in);
+				if( infile.rdstate()& std::iostream::failbit)
+				{
+				  DBGF_TRACE("dumpISOLog : failed to open infile ./flash/ISO_logs.txt");
+
+				}
+				std::stringstream ss;
+				ss<<(infile.rdbuf());
+				infile.close();
+			  std::string jsNewISOLog1;
+			  outfile.open ("./flash/ISO_logs.txt",std::ofstream::out);
+					  if( outfile.rdstate()& std::iostream::failbit)
+					  {
+						  DBGF_TRACE("dumpISOLog : failed to open file ");
+
+					  }
+					  std::string binarydata;
+                      char asciidata[100];
+                      char asciitag[10];
+                      binarydata.clear();
+					  memset(asciidata,0,sizeof(asciidata));
+					  memset(asciitag,0,sizeof(asciitag));
+					  if(aCardContainer.GetDataBinary(debugData[0], binarydata) == transaction::TAG_NOTFOUND)
+					  {
+						  return;
+					  }
+
+					  utility::hex2asc((unsigned char *)(asciitag),(unsigned char *)debugData[0].c_str(),2);
+
+					  utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)binarydata.c_str(),binarydata.length());
+					  jsNewISOLog1+=std::string("\"msg\":[")+std::string("{\"field\":\"")+std::string(asciitag)+std::string("\",\"value\":\"")+asciidata+std::string("\"}");
+
+					  for(int i=1;i<sizeof(debugData)/sizeof(debugData[0]);i++)
+					  {
+						  binarydata.clear();
+						  memset(asciidata,0,sizeof(asciidata));
+
+						  memset(asciitag,0,sizeof(asciitag));
+						  if(aCardContainer.GetDataBinary(debugData[i], binarydata) == transaction::TAG_NOTFOUND)
+						  {
+							  return;
+						  }
+
+						  utility::hex2asc((unsigned char *)(asciitag),(unsigned char *)debugData[i].c_str(),2);
+						  utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)binarydata.c_str(),binarydata.length());
+
+						  jsNewISOLog1+=std::string(",{\"field\":\"")+asciitag+std::string("\",\"value\":\"")+asciidata+std::string("\"}");
+
+					  }
+
+				jsNewISOLog1+="]";
+
+				ss.seekp(ss.tellp()-1);
+				ss<<",{"<<jsNewISOLog1<<"}"<<"]";
+				outfile<<ss.str();
+		  //outfile<<"[{"<<jsNewISOLog1<<"}"<<"]";
+		  outfile.flush();
+		  outfile.close();
+		  }
+}
 ///////////////////////////////////////////////////////
 EMVCTCardTransaction::EMVCTCardTransaction()
 {
@@ -534,7 +688,7 @@ int EMVCTCardTransaction::StartCardTransaction()
     // Call EMV_CT_StartTransaction
     // do the transaction in several substeps
     m_xEMVStartData.TxnSteps[0] = RETURN_CANDIDATE_LIST;
-    m_xEMVStartData.TxnSteps[1] = RETURN_CAND_LIST_PREPROC;//0; // AP
+    m_xEMVStartData.TxnSteps[1] = RETURN_CAND_LIST_PREPROC;//0; // AP //reset as we don't need cand list modification
     m_xEMVStartData.TxnSteps[2] = MS_RETURN_CALLBACKS;  // all callbacks disabled
     m_xEMVStartData.Info_Included_Data[2] |= INPUT_SEL_TXN_STEPS;  //raise the flag
 
@@ -556,10 +710,22 @@ int EMVCTCardTransaction::StartCardTransaction()
             {
                 DBGF_TRACE("==> REENTRANCE FOR CAND LIST MODIFICATION");
 
+                int lValid_Candidate_list[EMV_CT_COMMON_CANDS];
+
+                //HSHM for real world use  EMV_CT_CheckSupportedAID to filter the candidates list
                 // AP this copied from Demo
                 unsigned char ii;
                 // for demo: automatically skip candidate 2 if there are more than 2 candidates available + sort candidate 3 to position No 1
                 // You should of course evaluate xSelectRes->T_BF04_Candidates and do modifications according to your needs
+//                EMV_CT_CandListType ll_EMV_CT_CandList[EMV_CT_COMMON_CANDS];
+//                unsigned char lCandidateCount=0;
+//                unsigned short lsw12;
+//                unsigned char adtCardTagList[200];
+//                memset ((void*)ll_EMV_CT_CandList,0,sizeof(ll_EMV_CT_CandList));
+//                memset(adtCardTagList,0,sizeof(adtCardTagList));
+//                int lcheckres=0;
+                memset ((void*)lValid_Candidate_list,0,sizeof(lValid_Candidate_list));
+                int lValidCandIndx=0;
                 for(ii=0; ii<EMV_CT_COMMON_CANDS; ii++)
                 {
                   if(m_xSelectRes.T_BF04_Candidates[ii].candidate.aidlen == 0)
@@ -567,6 +733,48 @@ int EMVCTCardTransaction::StartCardTransaction()
 
                   if(strlen((char*)m_xSelectRes.T_BF04_Candidates[ii].name) == 0)
                     break;
+
+//                  lCandidateCount=0;
+//				  lsw12=0;
+//				  memset ((void*)ll_EMV_CT_CandList,0,sizeof(ll_EMV_CT_CandList));
+//				  memset(adtCardTagList,0,sizeof(adtCardTagList));
+//				  lcheckres=0;
+//                  lcheckres=EMV_CT_CheckSupportedAID(&(m_xSelectRes.T_BF04_Candidates[ii].candidate),
+//                		                                0,
+//														m_xSelectRes.T_BF04_Candidates[ii].name,
+//														ll_EMV_CT_CandList,
+//														EMV_CT_COMMON_CANDS,
+//														&lCandidateCount,
+//														&lsw12,
+//														adtCardTagList);
+//
+//
+//
+//                  DBGF_TRACE("--> EMV_CT_CheckSupportedAID res:%d count:%d",lcheckres,lCandidateCount);
+//                  if((lCandidateCount>0)&&(EMV_ADK_OK==lcheckres)){
+//						DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[0].aid.aidlen, ll_EMV_CT_CandList[0].aid.AID[0],  ll_EMV_CT_CandList[0].aid.AID[1],  ll_EMV_CT_CandList[0].aid.AID[2],  ll_EMV_CT_CandList[0].aid.AID[3],  ll_EMV_CT_CandList[0].aid.AID[4],  ll_EMV_CT_CandList[0].aid.AID[5],  ll_EMV_CT_CandList[0].aid.AID[6]);
+//						DBGF_TRACE( (char*)ll_EMV_CT_CandList[0].aid.AID);
+//						DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[1].aid.aidlen, ll_EMV_CT_CandList[1].aid.AID[0],  ll_EMV_CT_CandList[1].aid.AID[1],  ll_EMV_CT_CandList[1].aid.AID[2],  ll_EMV_CT_CandList[1].aid.AID[3],  ll_EMV_CT_CandList[1].aid.AID[4],  ll_EMV_CT_CandList[1].aid.AID[5],  ll_EMV_CT_CandList[1].aid.AID[6]);
+//						DBGF_TRACE( (char*)ll_EMV_CT_CandList[1].aid.AID);
+//						DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[2].aid.aidlen, ll_EMV_CT_CandList[2].aid.AID[0],  ll_EMV_CT_CandList[2].aid.AID[1],  ll_EMV_CT_CandList[2].aid.AID[2],  ll_EMV_CT_CandList[2].aid.AID[3],  ll_EMV_CT_CandList[2].aid.AID[4],  ll_EMV_CT_CandList[2].aid.AID[5],  ll_EMV_CT_CandList[2].aid.AID[6]);
+//						DBGF_TRACE( (char*)ll_EMV_CT_CandList[2].aid.AID);
+//						DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[3].aid.aidlen, ll_EMV_CT_CandList[3].aid.AID[0],  ll_EMV_CT_CandList[3].aid.AID[1],  ll_EMV_CT_CandList[3].aid.AID[2],  ll_EMV_CT_CandList[3].aid.AID[3],  ll_EMV_CT_CandList[3].aid.AID[4],  ll_EMV_CT_CandList[3].aid.AID[5],  ll_EMV_CT_CandList[3].aid.AID[6]);
+//						DBGF_TRACE( (char*)ll_EMV_CT_CandList[3].aid.AID);
+//						DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[4].aid.aidlen, ll_EMV_CT_CandList[4].aid.AID[0],  ll_EMV_CT_CandList[4].aid.AID[1],  ll_EMV_CT_CandList[4].aid.AID[2],  ll_EMV_CT_CandList[4].aid.AID[3],  ll_EMV_CT_CandList[4].aid.AID[4],  ll_EMV_CT_CandList[4].aid.AID[5],  ll_EMV_CT_CandList[4].aid.AID[6]);
+//						DBGF_TRACE( (char*)ll_EMV_CT_CandList[4].aid.AID);
+//						DBGF_TRACE("SupportedAID: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", ll_EMV_CT_CandList[5].aid.aidlen, ll_EMV_CT_CandList[5].aid.AID[0],  ll_EMV_CT_CandList[5].aid.AID[1],  ll_EMV_CT_CandList[5].aid.AID[2],  ll_EMV_CT_CandList[5].aid.AID[3],  ll_EMV_CT_CandList[5].aid.AID[5],  ll_EMV_CT_CandList[5].aid.AID[5],  ll_EMV_CT_CandList[5].aid.AID[6]);
+//						DBGF_TRACE( (char*)ll_EMV_CT_CandList[5].aid.AID);
+//
+//						utility::util::printHexLog((unsigned char *)adtCardTagList,adtCardTagList[0]);
+//						lValid_Candidate_list[lValidCandIndx]=ii;
+//						lValidCandIndx++;
+//                  }
+                  if(CheckSupportedAID(&(m_xSelectRes.T_BF04_Candidates[ii].candidate),0,m_xSelectRes.T_BF04_Candidates[ii].name)||CheckSupportedAID(&(m_xSelectRes.T_BF04_Candidates[ii].candidate),1,m_xSelectRes.T_BF04_Candidates[ii].name))//try exact and partial
+                  {
+                	  lValid_Candidate_list[lValidCandIndx]=ii;
+                	  lValidCandIndx++;
+                  }
+
                 }
 
 
@@ -584,35 +792,54 @@ int EMVCTCardTransaction::StartCardTransaction()
                 DBGF_TRACE("Candidate: Len: (%#.2x) AID: (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x) (%#.2x)", m_xSelectRes.T_BF04_Candidates[5].candidate.aidlen, m_xSelectRes.T_BF04_Candidates[5].candidate.AID[0],  m_xSelectRes.T_BF04_Candidates[5].candidate.AID[1],  m_xSelectRes.T_BF04_Candidates[5].candidate.AID[2],  m_xSelectRes.T_BF04_Candidates[5].candidate.AID[3],  m_xSelectRes.T_BF04_Candidates[5].candidate.AID[5],  m_xSelectRes.T_BF04_Candidates[5].candidate.AID[5],  m_xSelectRes.T_BF04_Candidates[5].candidate.AID[6]);
                 DBGF_TRACE( (char*)m_xSelectRes.T_BF04_Candidates[5].name);
 
-
-                if(ii > 2)
+                if(lValidCandIndx>0)
                 {
-                  DBGF_TRACE("==> CAND LIST NOW MODIFIED");
-
-                  if(ii > 7)
-                  {
-                      m_xEMVStartData.SEL_Data.countCommonCands = 1;
-                      m_xEMVStartData.SEL_Data.ModifiedCandidates[0] = 5;
-                  }
-                  else
-                  {
-                    // start modifying the list --> Remove cand 2 and bring cand 3 to top (example)
-                      m_xEMVStartData.SEL_Data.countCommonCands = ii-1;
-                      m_xEMVStartData.SEL_Data.ModifiedCandidates[0] = 2;
-                      m_xEMVStartData.SEL_Data.ModifiedCandidates[1] = 0; // candidate 1 is skipped
-
-                    for(ii=2; ii < m_xEMVStartData.SEL_Data.countCommonCands; ii++)
-                        m_xEMVStartData.SEL_Data.ModifiedCandidates[ii] = ii+1;
-                  }
-
-                  m_xEMVStartData.Info_Included_Data[2] |=  INPUT_SEL_MOD_CANDLIST; //raise the flag
+                    // start modifying the list
+                	m_xEMVStartData.SEL_Data.countCommonCands = lValidCandIndx;
+					  for(int jj=0; jj < lValidCandIndx; jj++)
+					  {
+						  m_xEMVStartData.SEL_Data.ModifiedCandidates[jj] = lValid_Candidate_list[jj];
+					  }
+					  m_xEMVStartData.Info_Included_Data[2] |=  INPUT_SEL_MOD_CANDLIST; //raise the flag
                 }
-                else
+                else if (0==lValidCandIndx)
                 {
-                    m_xEMVStartData.SEL_Data.countCommonCands = ii;
-                    m_xEMVStartData.SEL_Data.ModifiedCandidates[0] = 0;
-                    m_xEMVStartData.SEL_Data.ModifiedCandidates[1] = 1;
+                	//no valid candidate ??
+                	m_xEMVStartData.SEL_Data.countCommonCands = lValidCandIndx;
+
+					  m_xEMVStartData.Info_Included_Data[2] |=  INPUT_SEL_MOD_CANDLIST; //raise the flag
                 }
+//HSHM the below is made for the demo described above so comment it as we don't need to modify the list
+//                if(ii > 2)
+//                {
+//                  DBGF_TRACE("==> CAND LIST NOW MODIFIED");
+//
+//                  if(ii > 7)
+//                  {
+//                      m_xEMVStartData.SEL_Data.countCommonCands = 1;
+//                      m_xEMVStartData.SEL_Data.ModifiedCandidates[0] = 5;
+//                  }
+//                  else
+//                  {
+//                    // start modifying the list --> Remove cand 2 and bring cand 3 to top (example)
+//                      m_xEMVStartData.SEL_Data.countCommonCands = ii-1;
+//                      m_xEMVStartData.SEL_Data.ModifiedCandidates[0] = 2;
+//                      m_xEMVStartData.SEL_Data.ModifiedCandidates[1] = 0; // candidate 1 is skipped
+//
+//                    for(ii=2; ii < m_xEMVStartData.SEL_Data.countCommonCands; ii++)
+//                        m_xEMVStartData.SEL_Data.ModifiedCandidates[ii] = ii+1;
+//                  }
+//
+//                  m_xEMVStartData.Info_Included_Data[2] |=  INPUT_SEL_MOD_CANDLIST; //raise the flag
+//                }
+//                else
+//                {
+//                    m_xEMVStartData.SEL_Data.countCommonCands = ii;
+//                    m_xEMVStartData.SEL_Data.ModifiedCandidates[0] = 0;
+//                    m_xEMVStartData.SEL_Data.ModifiedCandidates[1] = 1;
+//                }
+
+
             }
             break;
         case EMV_ADK_APP_REQ_CANDIDATE:
@@ -700,7 +927,16 @@ int EMVCTCardTransaction::StartCardTransaction()
 
     // Retrieve Application Details
     EMV_CT_GetAppliData(EMV_ADK_READ_AID, &m_xSelectRes.T_DF04_Aidselected, &m_xAppliData);
-
+//    m_xAppliData.App_FlowCap[0] |= FORCE_ACCEPTANCE;    // additionally activate "Force Risk management" for this AID in this transaction (legacy parameter, it is mandatory in EMV specs in the meantime anyhow)
+//
+//    //xAppliData.App_FlowCap[2] |= AMOUNT_CONFIRM_ON_SIGNATURE; // amount confirm on signature
+//    m_xAppliData.Info_Included_Data[2] |= EMV_CT_INPUT_APL_FLOW_CAPS;    // set flag that this parameter is changed (if more flags are raised, all the other params will be rest as well, not necessary, even it will not do any harm here because we just read the current config a couple of lines above ...)
+//
+//    m_xAppliData.App_TermTyp=EMV_ADK_TT_ATTENDED_OFFL_ONLY;
+//
+//    m_xAppliData.Info_Included_Data[3] |= EMV_CT_INPUT_APL_TRM_TYPE;
+//	EMV_ADK_INFO res= EMV_CT_SetAppliData(EMV_ADK_TEMP_UPDATE, NULL, (EMV_CT_APPLIDATA_TYPE*) &m_xAppliData);
+//	DBGF_TRACE("before continue offline EMV_CT_SetAppliData ret [%d]", res);
     // Account Selection
     cardResult = SelectAccount();
     if (cardResult)
@@ -722,6 +958,7 @@ int EMVCTCardTransaction::StartCardTransaction()
     m_xEMVTransType.TxnSteps[1] = 0;
     m_xEMVTransType.TxnSteps[2] = MS_RETURN_CALLBACKS;  // all callbacks disabled
     m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;  //raise the flag
+
 
 // AP - we dont have merchants yet. lets keep it away yet
 //    // Merchant Category Code
@@ -762,7 +999,7 @@ int EMVCTCardTransaction::StartCardTransaction()
     default:
         ERROR_RETURN(CARD_INTERNAL_ERROR);
     }
-    UpdateEmvData(m_xTrxRec.xEMVTransRes);
+    UpdateEmvData(m_xTrxRec.xEMVTransRes); //DCC
     m_CardContainer->SetDataInt(TAG_CARD_ENTRY_MODE, CONTACT);
     return CARD_SUCCESS;
 }
@@ -799,10 +1036,22 @@ int EMVCTCardTransaction::ContinueCardTransaction()
 
     // start EMV-payment
     // do the transaction in several substeps
-    m_xEMVTransType.TxnSteps[0] = RETURN_AFTER_READ_RECORD | RETURN_AFTER_DATA_AUTH | RETURN_FOR_CVM_FINISH | RETURN_FOR_CVM_PROCESS | RETURN_AFTER_RISK_MANGEMENT;
+
+    m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+    if(txnInfo&TXN_INFO_COMPLETED_OFFLINE)
+    {
+    	m_xEMVTransType.TxnSteps[0] &=~( RETURN_AFTER_READ_RECORD | RETURN_AFTER_DATA_AUTH | RETURN_FOR_CVM_FINISH | RETURN_FOR_CVM_PROCESS | RETURN_AFTER_RISK_MANGEMENT);
+
+    }else
+    {
+        m_xEMVTransType.TxnSteps[0] = RETURN_AFTER_READ_RECORD | RETURN_AFTER_DATA_AUTH | RETURN_FOR_CVM_FINISH | RETURN_FOR_CVM_PROCESS | RETURN_AFTER_RISK_MANGEMENT;
+    }
     m_xEMVTransType.TxnSteps[1] = 0;
     m_xEMVTransType.TxnSteps[2] |= MS_RETURN_CALLBACKS;  // all callbacks disabled
     m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;  //raise the flag
+
+
+
 
     int cardResult = CARD_UNKNOWN;
 
@@ -1070,6 +1319,19 @@ int EMVCTCardTransaction::CompleteCardTransaction()
         DBGF_TRACE("Card is not inserted");
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::UNKNOWN);
         vdEndTransaction("END transaction", 0, true);
+
+
+		std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
+
+		m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
+		m_CardContainer->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+//-- moved to financialTransactionreceipt class
+//		   std::string ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED);
+//		   Translation::setLocale(1);
+//		   ReceiptStatusTXT+="\r\n";
+//		   ReceiptStatusTXT+=tr(UI_STR_TRAN_DECLINED);
+//		   Translation::setLocale(0);
+//		  m_CardContainer->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);
         ERROR_RETURN(CARD_REMOVED_ERROR);
     }
 
@@ -1098,23 +1360,26 @@ int EMVCTCardTransaction::CompleteCardTransaction()
      * Successful scenario
      */
     case EMV_ADK_TC:
-        DBGF_TRACE("Txn Approved");
+      //  DBGF_TRACE("Txn Approved");
         m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
-        txnInfo |= TXN_INFO_CARD_APPROVED_Y3;
+        //txnInfo |= TXN_INFO_CARD_APPROVED_Y3;
 
         //Eid --> checking if host declined txn
         if(txnInfo & TXN_INFO_HOST_DECLINED)
         {
+        	txnInfo |= TXN_INFO_CARD_DECLINED_Z3;
             m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+            cardResult = CARD_DECLINED;
         }
         else
         {
+        	txnInfo |= TXN_INFO_CARD_APPROVED_Y3;
         	 m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
-
+        	 cardResult = CARD_SUCCESS;
         }
 
         m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
-        cardResult = CARD_SUCCESS;
+        //cardResult = CARD_SUCCESS;
         break;
 
     /**
@@ -1126,8 +1391,21 @@ int EMVCTCardTransaction::CompleteCardTransaction()
         m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
 
         if(txnInfo & TXN_INFO_HOST_APPROVED)
+        {
             txnInfo |=  TXN_INFO_REVERSAL;
 
+    		std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
+
+    		m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
+    		m_CardContainer->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+    		//-- moved to financialTransactionreceipt class
+// 		   std::string ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED);
+// 		   Translation::setLocale(1);
+// 		   ReceiptStatusTXT+="\r\n";
+// 		   ReceiptStatusTXT+=tr(UI_STR_TRAN_DECLINED);
+// 		   Translation::setLocale(0);
+// 		  m_CardContainer->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);
+        }
         txnInfo |= TXN_INFO_CARD_DECLINED_Z3;
         m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
@@ -1157,6 +1435,17 @@ int EMVCTCardTransaction::CompleteCardTransaction()
 
 
     UpdateEmvData(m_xTrxRec.xEMVTransRes, Second_Gen_AC);
+    //dump emv dedug data
+    /*
+     * TAG_5F2A_TRANS_CURCY_CODE,TAG_9B00_TSI,TAG_4F_AID,TAG_8200_APPL_INTCHG_PROFILE,
+		TAG_9500_TVR,TAG_9A_TRAN_DATE,TAG_9C00_TRAN_TYPE,
+		TAG_9F02_AMT_AUTH_NUM,TAG_9F03_AMT_OTHER_NUM,TAG_9F09_TERM_VER_NUM,
+		TAG_9F10_ISSUER_APP_DATA,TAG_9F1A_TERM_COUNTY_CODE,
+		TAG_9F26_APPL_CRYPTOGRAM,TAG_9F27_CRYPT_INFO_DATA,
+		TAG_9F33_TERM_CAP,TAG_9F34_CVM_RESULTS,TAG_9F35_TERM_TYPE,
+		TAG_9F36_ATC,TAG_9F37_UNPRED_NUM,TAG_5F34_APPL_PAN_SEQNUM,TAG_5A_APPL_PAN
+     */
+    dumpEMVdebugData(*m_CardContainer);
 	vdEndTransaction("Transaction done", 0, FALSE);
     return cardResult;
 }
@@ -1229,7 +1518,7 @@ int EMVCTCardTransaction::SelectApplication()
 {
     int i = 0;
     EMV_ADK_INFO info;
-    generic::ButtonsVC applSelectVC;
+    generic::ButtonsVC applSelectVC(generic::SCROLL_LIST_STYLE);
 
     std::string txnName = "";
     m_CardContainer->GetDataString(TAG_TXN_TRN_NAME, txnName);
@@ -1276,7 +1565,6 @@ int EMVCTCardTransaction::SelectApplication()
 
     m_xEMVStartData.InitTXN_Buildlist = REUSE_EXISTING_LIST_SEL_0 + item.Retcode - 1;
     m_xEMVStartData.Info_Included_Data[0] |= INPUT_SEL_BUILDLIST;  //raise the flag
-
     return CARD_SUCCESS;
 }
 
@@ -1432,6 +1720,17 @@ void EMVCTCardTransaction::UpdateEmvData(EMV_CT_TRANSRES_TYPE & transResult, Gen
         m_CardContainer->SetDataBinary(TAG_CARD_95_TVR, sizeof(transResult.T_95_TVR),
                 (const char *) transResult.T_95_TVR);
 
+        std::string strTVR;
+               std::string strPrintVal;
+               transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+       		tagStat = m_CardContainer->GetDataString(TAG_CARD_95_TVR, strTVR);
+       		if(tagStat == transaction::TAG_FOUND)
+       		{
+       			DBGF_TRACE("Printing TVR SHAL");
+       			strPrintVal = utility::bytes_to_hex((const unsigned char *)strTVR.c_str(), strTVR.length());
+       			utility::util::printHexLog((unsigned char*)strPrintVal.c_str(),strPrintVal.length());
+       			DBGF_TRACE(strPrintVal.c_str());
+       		}
         switch(genACType)
         {
             case First_Gen_AC:
@@ -1465,7 +1764,7 @@ void EMVCTCardTransaction::UpdateEmvData(EMV_CT_TRANSRES_TYPE & transResult, Gen
                 (const char *) &transResult.T_9C_TransType);
     }
 
-    // 5f2a - trans currency code
+    // 5f2a - trans currency code //DCC
     if (transResult.T_DF61_Info_Received_Data[2] & TRX_5F2A_TRX_CURRENCY)
     {
         m_CardContainer->SetDataBinary(TAG_CARD_5F2A_TRANS_CURRENCY, sizeof(transResult.T_5F2A_CurrencyTrans),
@@ -1520,7 +1819,7 @@ void EMVCTCardTransaction::UpdateEmvData(EMV_CT_TRANSRES_TYPE & transResult, Gen
                 case 0x03: // Offline plain PIN + Signature
                 case 0x05: // Offline enciphered PIN + signature
                 	//--HSHM-- pin verified by ICC -> offline pin change from TXN_INFO_CVM_ONLINE_PIN | TXN_INFO_CVM_SIGNATURE to TXN_INFO_CVM_OFFLINE_PIN | TXN_INFO_CVM_SIGNATURE
-                    txnInfo |= TXN_INFO_CVM_OFFLINE_PIN | TXN_INFO_CVM_SIGNATURE;//--
+                    txnInfo |= TXN_INFO_CVM_OFFLINE_PIN | TXN_INFO_CVM_SIGNATURE;
                     break;
 
                 default:
@@ -1545,11 +1844,12 @@ void EMVCTCardTransaction::UpdateEmvData(EMV_CT_TRANSRES_TYPE & transResult, Gen
     }
 
     // 9f1e - Interface device serial number
-    if (transResult.T_DF61_Info_Received_Data[2] & TRX_9F1E_IFDSERIALNUMBER)
+    // 05082019 aelshal remove this tag in Contact cards
+    /*if (transResult.T_DF61_Info_Received_Data[2] & TRX_9F1E_IFDSERIALNUMBER)
     {
         m_CardContainer->SetDataBinary(TAG_CARD_9F1E_IFD_NUMBER, sizeof(transResult.T_9F1E_IFDSerialNumber),
                 (const char *) transResult.T_9F1E_IFDSerialNumber);
-    }
+    }*/
 
     // 84 - Dedicated File(DF) Name
     if (transResult.T_DF61_Info_Received_Data[2] & TRX_84_DFNAME)
@@ -1581,6 +1881,18 @@ void EMVCTCardTransaction::UpdateEmvData(EMV_CT_TRANSRES_TYPE & transResult, Gen
     {
         m_CardContainer->SetDataBinary(TAG_CARD_9B_TSI, sizeof(transResult.T_9B_TSI),
                 (const char *) transResult.T_9B_TSI);
+
+        std::string strTSI;
+        std::string strPrintVal;
+        transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+		tagStat = m_CardContainer->GetDataString(TAG_CARD_9B_TSI, strTSI);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+			DBGF_TRACE("Printing TSI SHAL");
+			strPrintVal = utility::bytes_to_hex((const unsigned char *)strTSI.c_str(), strTSI.length());
+			utility::util::printHexLog((unsigned char*)strPrintVal.c_str(),strPrintVal.length());
+			DBGF_TRACE(strPrintVal.c_str());
+		}
 
         switch(genACType)
         {
@@ -2001,6 +2313,9 @@ bool EMVCTCardTransaction::SetupTransaction()
 bool EMVCTCardTransaction::SetupContinueCTData()
 {
     static int transCount = 0;
+
+    long txnInfo = 0L;
+    m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
     // fetch terminal and application data for information
     EMV_CT_GetTermData(&m_xTerminalConfig);
     EMV_CT_GetAppliData(EMV_ADK_READ_AID, &m_xSelectRes.T_DF04_Aidselected, &m_xAppliData);
@@ -2031,7 +2346,63 @@ bool EMVCTCardTransaction::SetupContinueCTData()
     std::string bcdAmt;
     common::Amount autheriseAmt;
 
-    m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, autheriseAmt);
+    int isDCC=0;
+	m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
+	if(isDCC == 1){
+		m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, autheriseAmt);
+
+		stringstream sstream;
+		std::string cCode;
+		std::string currencyCode = "";
+		m_CardContainer->GetDataString(TAG_TXN_DCC_CURRENCY_CODE, currencyCode);
+
+		sstream << setfill('0') << setw(4) <<currencyCode;
+		//utility::ascii2bin((unsigned char*)cCode.c_str(),(unsigned char*)sstream.str().c_str(),3);
+		utility::bcd::string_to_bcd(sstream.str(), cCode, 4);
+		memcpy((unsigned char*)m_xEMVTransType.TXN_Data.CurrencyTrans, cCode.c_str(), 2);  // Currency Code
+
+	//	m_xEMVTransType.TXN_Data.CurrencyTrans[0] = 0x09;
+		//m_xEMVTransType.TXN_Data.CurrencyTrans[1] = 0x78;
+
+		unsigned char tlvBuffer[5];
+		memset(tlvBuffer,0,sizeof(tlvBuffer));
+
+		tlvBuffer[0]= 0x5F;
+		tlvBuffer[1]= 0x2A;
+		tlvBuffer[2]= 0x02;
+		tlvBuffer[3]= m_xEMVTransType.TXN_Data.CurrencyTrans[0];
+		tlvBuffer[4]= m_xEMVTransType.TXN_Data.CurrencyTrans[1];
+
+		EMV_CT_updateTxnTags(TAG_5F2A_TRANS_CURRENCY,tlvBuffer,sizeof(tlvBuffer));
+
+		m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT_CURRENCY;  //raise the flag
+
+
+		std::string decimal="",decimalBCD="";
+		m_CardContainer->GetDataString(TAG_TXN_DCC_DECIMAL, decimal);
+		/*sstream.str(string());
+		sstream << setfill('0') << setw(2) <<decimal;
+
+		utility::bcd::string_to_bcd(sstream.str(), decimalBCD, 2);
+		memcpy((unsigned char*)m_xEMVTransType.TXN_Data.ExpTrans, decimalBCD.c_str(), 1);  // Currency Code
+*/
+		m_xEMVTransType.TXN_Data.ExpTrans = std::stoi(decimal);
+		unsigned char tlvBuffer2[4];
+		memset(tlvBuffer2,0,sizeof(tlvBuffer2));
+
+		tlvBuffer2[0]= 0x5F;
+		tlvBuffer2[1]= 0x36;
+		tlvBuffer2[2]= 0x01;
+		tlvBuffer2[3]= m_xEMVTransType.TXN_Data.ExpTrans;
+
+		EMV_CT_updateTxnTags(TAG_5F36_TRANS_CURRENCY_EXP,tlvBuffer2,sizeof(tlvBuffer2));
+
+		m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_CUREXPONENT;  //raise the flag
+
+	}else{
+		m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, autheriseAmt);
+	}
+
     strm << setfill('0') << setw(12) << autheriseAmt.GetValue();
     utility::bcd::string_to_bcd(strm.str(), bcdAmt, 6);
     memcpy((unsigned char*)m_xEMVTransType.TXN_Data.Amount, bcdAmt.c_str(), 6);  // amount
@@ -2064,7 +2435,15 @@ bool EMVCTCardTransaction::SetupContinueCTData()
     // in all other cases it is expected that the application performs language selection after final select, once the card supported languages are known.
     // If not done by the application, a default will be chosen automatically == this example
     m_xEMVTransType.TXN_Data.PreSelected_Language = EMV_ADK_LANG_NO_LANG;    // no preselected language
+  //  m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_LANGUAGE;
+
+
+    m_xEMVTransType.TXN_Data.Force_Online = 0;  // no force Online
+    m_xEMVTransType.TXN_Data.Force_Acceptance = (txnInfo&TXN_INFO_COMPLETED_OFFLINE)? 1:0;  // no force acceptance
+    m_xEMVTransType.TXN_Data.Online_Switch = 0;
+   ///wrong according to info included data of EMV_CT_TRANSAC_TYPE  m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_LANGUAGE|INPUT_SEL_FORCE_ONLINE | INPUT_SEL_FORCE_ACCEPT | INPUT_SEL_ONLINE_SWITCH;  //raise the flags
     m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_LANGUAGE;
+    m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_FORCE_ONLINE | INPUT_OFL_FORCE_ACCEPT | INPUT_OFL_ONLINE_SWITCH;  //raise the flags
 
     UpdateAdditionalTags();
 //--HSHM--071117-- comment below
@@ -2083,8 +2462,7 @@ bool EMVCTCardTransaction::SetupContinueCTData()
         m_xEMVTransType.TxnSteps[2] |= MS_DECLINE_AAC;
         m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
     }
-
-//--HSHM comment below
+//
 //    // You even can update the AID parameter if you really need it. Well, it is not recommended because at the end of the final select the correct AID
 //    // parameters from the configuration are loaded anyhow. However, once there are circumstances in the application after final select
 //    // and before ContinueOffline, you can do so:
@@ -2093,7 +2471,8 @@ bool EMVCTCardTransaction::SetupContinueCTData()
 //    // 2. set the flag for the changed param
 //    // 3. Beam it to the framework
 //    memset(m_xAppliData.Info_Included_Data, 0x00, sizeof(m_xAppliData.Info_Included_Data));
-//    m_xAppliData.App_FlowCap[0] |= FORCE_RISK_MANAGEMENT;    // additionally activate "Force Risk management" for this AID in this transaction (legacy parameter, it is mandatory in EMV specs in the meantime anyhow)
+//    m_xAppliData.App_FlowCap[0] |= FORCE_RISK_MANAGEMENT|FORCE_ACCEPTANCE;    // additionally activate "Force Risk management" for this AID in this transaction (legacy parameter, it is mandatory in EMV specs in the meantime anyhow)
+//
 //    //xAppliData.App_FlowCap[2] |= AMOUNT_CONFIRM_ON_SIGNATURE; // amount confirm on signature
 //    m_xAppliData.Info_Included_Data[2] |= EMV_CT_INPUT_APL_FLOW_CAPS;    // set flag that this parameter is changed (if more flags are raised, all the other params will be rest as well, not necessary, even it will not do any harm here because we just read the current config a couple of lines above ...)
 //    memcpy(m_xAppliData.App_CountryCodeTerm, m_xTerminalConfig.TermCountryCode,
@@ -2102,7 +2481,7 @@ bool EMVCTCardTransaction::SetupContinueCTData()
 //
 //    //  MID
 //    std::string data;
-//    stringstream strm;
+//    //stringstream strm;
 //
 //    strm.str(std::string());
 //    m_CardContainer->GetDataString(TAG_ACQ_M_MID, data);
@@ -2162,8 +2541,9 @@ int EMVCTCardTransaction::GetOfflinePin()
 
     long txnInfo = 0L;
     m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
-    txnInfo |= TXN_INFO_CVM_OFFLINE_PIN;
-    m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+    //--HSHM--110918--
+//    txnInfo |= TXN_INFO_CVM_OFFLINE_PIN;///shouldn't be set here as the pin may be bypassed so it is better to check the CVM result instead
+//    m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
 
     if (m_PinParams == 0)
     {
@@ -2524,6 +2904,8 @@ int EMVCTCardTransaction::SelectAccount()
 	m_CardContainer->SetDataChar(TAG_TXN_ACCOUNT_TYPE, (unsigned char)common::UNDEFINED);
 	m_xEMVTransType.TXN_Data.uc_AccountType = 0x00;
 	m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_ACCOUNT_TYPE;  //raise the flag
+
+//	IsAccountTypeInPDOL();
   /*  if (std::memcmp(RID_EPAL, m_xSelectRes.T_DF04_Aidselected.AID, 5) == 0)
     {
         // First byte of PIX is set as account type

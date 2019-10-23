@@ -8,7 +8,7 @@
 #ifdef _VRXEVO
 #include <svc_net.h>
 #endif
-
+#include "Framework\AppComponents\Acquirer\IAcquirer.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <iostream>
@@ -26,8 +26,9 @@
 #include "Framework\Core\Shared\Amount.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
 
-FinancialTransactionReceipt::FinancialTransactionReceipt()
+FinancialTransactionReceipt::FinancialTransactionReceipt(std::string aHTMLFile)
 {
+	_HTMLFile=aHTMLFile;
 	Reset();
 }
 
@@ -86,7 +87,7 @@ bool FinancialTransactionReceipt::CreateNewReport()
 	
 	DBGF_TRACE("FTR::CreateNewReport() TxnInfo: %x", receiptInfo);
 	
-	_view = new PrinterView;
+	_view = new PrinterView(_HTMLFile);
 
 	if(_view == NULL)
 	{
@@ -143,7 +144,119 @@ void FinancialTransactionReceipt::BuildMerchantDetails()
 
 	PrinterViewController::BuildMerchantDetails();
 }
+void FinancialTransactionReceipt::BuildFinacialDetails()
+{
 
+
+	transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+	long txnInfo = 0;
+	m_pTxnDataCtr->GetDataLong(TAG_TXN_INFO, txnInfo);
+	int txnStatus = common::UNKNOWN;
+	m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_STATUS,txnStatus);
+    std::string strData;
+    //////////////////////////////////////////////////////////////////////////
+    //123456...123
+        if (GetMaskedCardNum(m_pTxnDataCtr, strData))
+        {
+        	_view->SetCardNum(strData);
+
+        }
+        strData.clear();
+        if(GetMaskedExpiryDate(m_pTxnDataCtr, strData))
+        {
+        	std::string cardname;
+        	//GetCardLabel(m_pTxnDataCtr, cardname);
+
+        	m_pTxnDataCtr->GetDataString(TAG_CARD_LABEL, cardname);
+            _view->SetCadrName_Exp(cardname,strData);
+        }
+    ///////////////////////////////////////////////////////////////////////////
+	//Authcode
+
+    	if(common::APPROVED==txnStatus)
+    	{
+			strData.clear();
+			transaction::TagStatus tagStat = m_pTxnDataCtr->GetDataString(TAG_ACQ_M_AUTH_CODE, strData);
+			if(tagStat == transaction::TAG_FOUND)
+			{
+				if(!strData.empty())
+					_view->SetAuthCode(tr2(UI_STR_AUTHID), strData);
+			}
+    	}
+
+	//////////////////////////////////////////////////////////////////////////
+	//VISA => SWIPE
+		strData.clear();
+
+		if(GetCardLabel(m_pTxnDataCtr, strData))
+		{
+		    int nCardEntryMode = 0;
+			tagStat = m_pTxnDataCtr->GetDataInt(TAG_CARD_ENTRY_MODE, nCardEntryMode);
+			if(tagStat == transaction::TAG_FOUND)
+			{
+				GetEntryModeStr((card::ICard::CardEntryMode)nCardEntryMode, strData);
+				_view->SetEnrtryMode(strData);
+			}
+		}
+
+	///////////////////////////////////////////////////////////////////////////
+    ///card holder name
+
+
+		strData.clear();
+    	tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_5F20_CARD_HOLDER_NAME, strData);
+    	if(tagStat == transaction::TAG_FOUND)
+    	{
+    		if(!strData.empty())
+    			_view->SetCardHolderName(strData);
+    	}
+
+
+    	strData.clear();
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_INSTALLMENT_FEES, strData);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+			if(!strData.empty())
+				_view->SetInstallmentName("Campagin Name: " + strData +" %");
+		}
+
+		strData.clear();
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_INSTALLMENT_PERIOD, strData);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+			if(!strData.empty())
+				_view->SetInstallmentPeriod("Installment NO: " + strData + " Monthes");
+		}
+	///////////////////////////////////////////////////////////////////////////
+	//disclaimer1 in approved transactions only
+
+
+    	if(common::APPROVED==txnStatus)
+    	{
+    		int txnType = common::UNDEFINED;
+    		m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+    		if(txnType == common::PURCHASE){
+    			int isDCC = 0;
+				m_pTxnDataCtr->GetDataInt(TAG_TXN_IS_DCC, isDCC);
+    			    if(isDCC == 1){
+    			    	_view->SetCustomerDisclaimer1("");
+						_view->SetCustomerDisclaimer2("******* THANK YOU *******");
+    			    }else{
+    			    	_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER1));
+						_view->SetCustomerDisclaimer2(tr2(UI_STR_CUSTOMER_DISCLAIMER2));
+    			    }
+    		}else if(txnType == common::INSTALLMENT){
+				_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT));
+				_view->SetCustomerDisclaimer2("******* THANK YOU *******");
+    		}
+    		else{
+    			_view->SetCustomerDisclaimer1("");
+    			_view->SetCustomerDisclaimer2("******* THANK YOU *******");
+    		}
+
+    	}
+
+}
 void FinancialTransactionReceipt::BuildTransactionDetails()
 {
 	SearchTransactionTags(); 
@@ -171,7 +284,7 @@ void FinancialTransactionReceipt::SearchTransactionTags()
     int nCardEntryMode = 0;
 	transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
 
-//////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 //VISA => SWIPE
 	std::string strCardLabel;
 
@@ -183,46 +296,71 @@ void FinancialTransactionReceipt::SearchTransactionTags()
             std::string strEntryMode;
             GetEntryModeStr((card::ICard::CardEntryMode)nCardEntryMode, strEntryMode);
 
-            _view->AddTransactionItem(strCardLabel, strEntryMode);
+//            _view->AddTransactionItem(strCardLabel, strEntryMode);
         }
 	}
-//////////////////////////////////////////////////////////////////////////
-//123456...123
-	std::string strMaskedPan;
-    if (GetMaskedCardNum(m_pTxnDataCtr, strMaskedPan))
-    {
-        std::string strExpiryDate;
+////////////////////////////////////////////////////////////////////////////
+////123456...123
+//	std::string strMaskedPan;
+//    if (GetMaskedCardNum(m_pTxnDataCtr, strMaskedPan))
+//    {
+//        std::string strExpiryDate;
+//
+//        strExpiryDate.clear();
+//        GetMaskedExpiryDate(m_pTxnDataCtr, strExpiryDate);
+//
+//        _view->AddTransactionItem(strMaskedPan, strExpiryDate);
+//    }
+/////////////////////////////////////////////////////////////////////////////
+/////card holder name
+//
+//
+//    std::string strCardHolderName;
+//	tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_5F20_CARD_HOLDER_NAME, strCardHolderName);
+//	if(tagStat == transaction::TAG_FOUND)
+//	{
+//		if(!strCardHolderName.empty())
+//			_view->AddTransactionItem(strCardHolderName," ");
+//	}
+////////////////////////////////////////////////////////////////////////////
+////ACCOUNT=>SAVINGS
+//
+//	unsigned char cAcc = 0;
+//	tagStat = m_pTxnDataCtr->GetDataChar(TAG_TXN_ACCOUNT_TYPE, cAcc);
+//	if(tagStat == transaction::TAG_FOUND)
+//	{
+//		std::string strAccountType;
+//		GetAccountTypeStr((common::AccountType)cAcc, strAccountType);
+//
+//		_view->AddTransactionItem(tr2(UI_STR_ACCOUNT), strAccountType);
+//	}
+//
+////////////////////////////////////////////////////////////////////////////
+////APPROVAL CODE
+//
+//	std::string strApprovalCode;
+//	tagStat = m_pTxnDataCtr->GetDataString(TAG_ACQ_M_AUTH_CODE, strApprovalCode);
+//	if(tagStat == transaction::TAG_FOUND)
+//	{
+//		if(!strApprovalCode.empty())
+//			_view->AddTransactionItem(tr2(UI_STR_AUTHID), strApprovalCode);
+//	}
 
-        strExpiryDate.clear();
-        GetMaskedExpiryDate(m_pTxnDataCtr, strExpiryDate);
+	 std::string strCVM;
+	 long txnInfo = 0L;
 
-        _view->AddTransactionItem(strMaskedPan, strExpiryDate);
-    }
+	unsigned char pinStatus=0;
+	 m_pTxnDataCtr->GetDataLong(TAG_TXN_INFO, txnInfo);
 
-//////////////////////////////////////////////////////////////////////////
-//ACCOUNT=>SAVINGS
-
-	unsigned char cAcc = 0;
-	tagStat = m_pTxnDataCtr->GetDataChar(TAG_TXN_ACCOUNT_TYPE, cAcc);
-	if(tagStat == transaction::TAG_FOUND)
+	 m_pTxnDataCtr->GetDataChar(TAG_TXN_PIN_STATUS, pinStatus);
+	if ((txnInfo & TXN_INFO_CVM_OFFLINE_PIN  )&&(pinStatus == common::PIN_PROMPTED_AND_ENTERED))
 	{
-		std::string strAccountType;
-		GetAccountTypeStr((common::AccountType)cAcc, strAccountType);
-
-		_view->AddTransactionItem(tr2(UI_STR_ACCOUNT), strAccountType);
+		_view->AddTransactionItem(tr2(UI_STR_OFFLINEPIN_VERIFIED), "");
 	}
-
-//////////////////////////////////////////////////////////////////////////
-//APPROVAL CODE
-
-	std::string strApprovalCode;
-	tagStat = m_pTxnDataCtr->GetDataString(TAG_ACQ_M_AUTH_CODE, strApprovalCode);
-	if(tagStat == transaction::TAG_FOUND)
+	else if((txnInfo & TXN_INFO_CVM_ONLINE_PIN)&&(pinStatus == common::PIN_PROMPTED_AND_ENTERED))
 	{
-		if(!strApprovalCode.empty())
-			_view->AddTransactionItem(tr2(UI_STR_AUTHID), strApprovalCode);
+		_view->AddTransactionItem(tr2(UI_STR_ONLINEPIN_ENTERED), "");
 	}
-
 //////////////////////////////////////////////////////////////////////////
 //REFERENCE
 
@@ -233,9 +371,38 @@ void FinancialTransactionReceipt::SearchTransactionTags()
 		if(!strReference.empty())
 			_view->AddTransactionItem(tr2(UI_STR_REFERENCE), strReference);
 	}
-//////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////////////////////
+////MIGS transaction VPC_TRANSNO
+//
+//	std::string strVPC_TRANSNO;
+//	tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_MIGS_TXN_NO, strVPC_TRANSNO);
+//	if(tagStat == transaction::TAG_FOUND)
+//	{
+//		if(!strVPC_TRANSNO.empty())
+//			_view->AddTransactionItem(tr2(UI_STR_MIGS_TXN_NO), strVPC_TRANSNO);
+//	}
+////////////////////////////////////////////////////////////////////////////
+////MIGS transaction VPC_BATCHNO
+//	std::string strVPC_BATCHNO;
+//	tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_MIGS_BATCH_NO, strVPC_BATCHNO);
+//	if(tagStat == transaction::TAG_FOUND)
+//	{
+//		if(!strVPC_BATCHNO.empty())
+//			_view->AddTransactionItem(tr2(UI_STR_MIGS_BATCH_NO), strVPC_BATCHNO);
+//	}
+////////////////////////////////////////////////////////////////////////////
+////MIGS transaction VPC_RECEIPTNO
+//	std::string strVPC_RECEIPTNO;
+//	tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_MIGS_RCPT_NO, strVPC_RECEIPTNO);
+//	if(tagStat == transaction::TAG_FOUND)
+//	{
+//		if(!strVPC_RECEIPTNO.empty())
+//			_view->AddTransactionItem(tr2(UI_STR_MIGS_RECPT_NO), strVPC_RECEIPTNO);
+//	}
+////////////////////////////////////////////////////////////////////////////
 //EMV data
-	long txnInfo = 0L;
+	//long txnInfo = 0L;
 	m_pTxnDataCtr->GetDataLong(TAG_TXN_INFO, txnInfo);
 	card::ICard::CardEntryMode entryMode = (card::ICard::CardEntryMode)nCardEntryMode;
 	if(((entryMode == card::ICard::CONTACT) && !(txnInfo & TXN_INFO_EARLY_EMV)) || ((entryMode == card::ICard::CTLS) && !(txnInfo & TXN_INFO_CTLS_MSD)))
@@ -243,70 +410,103 @@ void FinancialTransactionReceipt::SearchTransactionTags()
 		std::string strPrintVal;
 
 		std::string strAID;
+
+
 		tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_84_DEDICATED_FILE_NAME, strAID);
 		if(tagStat == transaction::TAG_FOUND)
 		{
 			strPrintVal = utility::bytes_to_hex((const unsigned char *)strAID.c_str(), strAID.length());
 			_view->AddEMVItem(tr2(UI_STR_AID), strPrintVal);
 		}
+		strAID.clear();
 
-		std::string strAAC;
-		tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_9F26_CRYPTOGRAM, strAAC);
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_APPL_NAME, strAID);
 		if(tagStat == transaction::TAG_FOUND)
 		{
-			strPrintVal = utility::bytes_to_hex((const unsigned char *)strAAC.c_str(), strAAC.length());
-
-			std::string strKey;
-			std::string strCID;
-			tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_9F27_CID, strCID);
-			if(tagStat == transaction::TAG_FOUND)
-			{
-				unsigned char CID = (unsigned char) strCID[0] & 0xC0; // Bit 8 and 7 indicates the result
-				switch (CID)
-				{
-					case common::TC:
-						strKey = tr2(UI_STR_TC);
-						break;
-
-					case common::ARQC:
-						strKey = tr2(UI_STR_ARQC);
-						break;
-
-					case common::AAC:
-						strKey = tr2(UI_STR_AAC);
-						break;
-
-					default:
-						DBGF_TRACE("Invalid CID %d", CID);
-						break;
-				}
-			}
-			_view->AddEMVItem(strKey, strPrintVal);
-
+			_view->AddEMVItem(tr2(UI_STR_APP_NAME), strAID);
 		}
-		
 
-		int txnStatus = common::APPROVED;
-		m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_STATUS, txnStatus);
 
-		if(txnStatus == common::DECLINED)
+		std::string strTSI;
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_9B_TSI, strTSI);
+		if(tagStat == transaction::TAG_FOUND)
 		{
-			std::string strTSI;
-			tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_9B_TSI, strTSI);
-			if(tagStat == transaction::TAG_FOUND)
-			{
-				strPrintVal = utility::bytes_to_hex((const unsigned char *)strTSI.c_str(), strTSI.length());
-				_view->AddEMVItem(tr2(UI_STR_TSI), strPrintVal);
-			}
-
-			std::string strTVR;
-			tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_95_TVR, strTVR);
-			if(tagStat == transaction::TAG_FOUND)
-			{
-				strPrintVal = utility::bytes_to_hex((const unsigned char *)strTVR.c_str(), strTVR.length());
-				_view->AddEMVItem(tr2(UI_STR_TVR), strPrintVal);
-			}
+			strPrintVal = utility::bytes_to_hex((const unsigned char *)strTSI.c_str(), strTSI.length());
+			_view->AddEMVItem(tr2(UI_STR_TSI), strPrintVal);
 		}
+		std::string strTVR;
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_95_TVR, strTVR);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+			strPrintVal = utility::bytes_to_hex((const unsigned char *)strTVR.c_str(), strTVR.length());
+			_view->AddEMVItem(tr2(UI_STR_TVR), strPrintVal);
+		}
+
+		std::string strCVMRes;
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_9F34_CVM_RES, strCVMRes);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+			strPrintVal = utility::bytes_to_hex((const unsigned char *)strCVMRes.c_str(), strCVMRes.length());
+			_view->AddEMVItem("CMV Result: ", strPrintVal);
+		}
+//
+//		std::string strAAC;
+//		tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_9F26_CRYPTOGRAM, strAAC);
+//		if(tagStat == transaction::TAG_FOUND)
+//		{
+//			strPrintVal = utility::bytes_to_hex((const unsigned char *)strAAC.c_str(), strAAC.length());
+//
+//			std::string strKey;
+//			std::string strCID;
+//			tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_9F27_CID, strCID);
+//			if(tagStat == transaction::TAG_FOUND)
+//			{
+//				unsigned char CID = (unsigned char) strCID[0] & 0xC0; // Bit 8 and 7 indicates the result
+//				switch (CID)
+//				{
+//					case common::TC:
+//						strKey = tr2(UI_STR_TC);
+//						break;
+//
+//					case common::ARQC:
+//						strKey = tr2(UI_STR_ARQC);
+//						break;
+//
+//					case common::AAC:
+//						strKey = tr2(UI_STR_AAC);
+//						break;
+//
+//					default:
+//						DBGF_TRACE("Invalid CID %d", CID);
+//						break;
+//				}
+//			}
+//			_view->AddEMVItem(strKey, strPrintVal);
+//
+//		}
+//
+//
+//		int txnStatus = common::APPROVED;
+//		m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_STATUS, txnStatus);
+//
+//		if(txnStatus == common::DECLINED)
+//		{
+//			std::string strTSI;
+//			tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_9B_TSI, strTSI);
+//			if(tagStat == transaction::TAG_FOUND)
+//			{
+//				strPrintVal = utility::bytes_to_hex((const unsigned char *)strTSI.c_str(), strTSI.length());
+//				_view->AddEMVItem(tr2(UI_STR_TSI), strPrintVal);
+//			}
+//
+//			std::string strTVR;
+//			tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_95_TVR, strTVR);
+//			if(tagStat == transaction::TAG_FOUND)
+//			{
+//				strPrintVal = utility::bytes_to_hex((const unsigned char *)strTVR.c_str(), strTVR.length());
+//				_view->AddEMVItem(tr2(UI_STR_TVR), strPrintVal);
+//			}
+//		}
 
 
 	}
@@ -414,10 +614,11 @@ bool FinancialTransactionReceipt::GetMaskedExpiryDate(transaction::GenericDataCo
     tagStat = pTxnDataCtr->GetDataBool(TAG_TXN_MASK_EXPIRY_DATE, maskExpiryDate);
     if((tagStat == transaction::TAG_FOUND) && maskExpiryDate)
     {
-        strOut = "";
+    	strOut = "**/**";
         return true;
     }
-
+    else
+    {
     DBGF_TRACE("Converting from YYMM to MMYY for the receipt only");
     // take month first as 2 digits started from position 2
     strOut.append(strExpirationDateYYMM, 2, 2);
@@ -426,6 +627,7 @@ bool FinancialTransactionReceipt::GetMaskedExpiryDate(transaction::GenericDataCo
     // take year as 2 digits started from 0
     strOut.append(strExpirationDateYYMM, 0, 2);
 
+    }
     return true;
 }
 
@@ -436,7 +638,23 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 	std::stringstream ss;
 
     common::Amount baseAmt;
-	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_BASE_AMT, baseAmt);
+    int isDCC = 0;
+    m_pTxnDataCtr->GetDataInt(TAG_TXN_IS_DCC, isDCC);
+
+
+    if(isDCC == 1){
+    	std::string rate="",fees="",symbol="";
+    	m_pTxnDataCtr->GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, rate);
+    	m_pTxnDataCtr->GetDataString(TAG_TXN_DCC_CONV_FEES, fees);
+    	m_pTxnDataCtr->GetDataString(TAG_TXN_DCC_CURR_SYMBOL, symbol);
+
+    	_view->SetDCC1(rate,fees,symbol);
+    }
+
+    if(isDCC == 1)
+    	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_BASE_DCC_AMT, baseAmt);
+    else
+    	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_BASE_AMT, baseAmt);
 	if(tagStat == transaction::TAG_FOUND)
 	{
 
@@ -473,15 +691,38 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 	}
 
     common::Amount totalAmt;
-	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_TOTAL_AMT, totalAmt);
+  /*  if(isDCC == 1)
+    	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, totalAmt);
+    else*/
+    	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_TOTAL_AMT, totalAmt);
+
 	if(tagStat == transaction::TAG_FOUND)
 	{
+		unsigned long long lIntTotalAmt=0ULL;
+		unsigned long long lIntBaseAmt=0ULL;
+		totalAmt.GetValue(lIntTotalAmt);
+		baseAmt.GetValue(lIntBaseAmt);
+		if(lIntTotalAmt!=lIntBaseAmt)
+		{
 	    std::string totalMsg;
 	    m_pTxnDataCtr->GetDataString(TAG_TXN_CURRENCY_NAME, totalMsg);
 	    totalMsg  = tr2(UI_STR_TOTAL_CURR) + " " + totalMsg;
 		_view->SetTotal3(totalMsg, totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+		}
 	}
 
+   if(isDCC == 1){
+		std::string issuerName ="";
+		m_pTxnDataCtr->GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+		std::string footer1 ="",footer1common ="" ;
+		if(issuerName == "MASTERCARD"){
+			footer1 = "I have chosen not to use the MasterCard currency conversion process and I will have no recourse against MasterCard concerning the currency conversion or its disclosure";
+		}else{
+			footer1 = "I have been offered a choice of currencies including the merchant's local currency";
+		}
+		footer1common = "My choice is final and transactions can also be conducted in ("+ totalAmt.GetSymbol()+")";
+		_view->SetDCC2(footer1,footer1common,"The Currency Conversion Service is provided to the merchant by FEXCO in association with CIB.");
+	}
 	long lTransInfo = 0;
 	tagStat = m_pTxnDataCtr->GetDataLong(TAG_TXN_INFO, lTransInfo);
 	if(tagStat == transaction::TAG_FOUND)
@@ -489,34 +730,100 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 		int txnStatus = common::DECLINED;
 		m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_STATUS, txnStatus);
 
+		int txnType;
+		m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 		if(txnStatus == common::APPROVED)
 		{
-			if(lTransInfo & TXN_INFO_CVM_SIGNATURE && _bIsMerchantCopy)
+			if(((lTransInfo & TXN_INFO_CVM_SIGNATURE)) && _bIsMerchantCopy)
 			{
-				_view->ShowSignLine();
+				//_view->ShowSignLine();//use signcap line for capture signature and manual signature
+
+				_view->ShowSignCapLine();
 			}
 
-			if(lTransInfo & TXN_INFO_TIP_ADJUST_ALLOWED)
+			/*if(lTransInfo & TXN_INFO_TIP_ADJUST_ALLOWED)
 			{
 				_view->ShowTipLine();
 				_view->ShowTotalLine();
 				_view->ShowTotal3(false);
-			}
+			}*/
 		}
 	}
 }
+void FinancialTransactionReceipt::SetTransactionReceiptStatusTxt()
+{
+	 long txnInfo = 0L;
+	 int lTrxStatus=common::DECLINED;
+	 int lHostDec=HOST_DECLINED;
+	 std::string respCode="";
+	 m_pTxnDataCtr->GetDataInt(TAG_TXN_HOST_DECISION, lHostDec);
+	 m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_STATUS,lTrxStatus);
+	 m_pTxnDataCtr->GetDataLong(TAG_TXN_INFO, txnInfo);
+	 m_pTxnDataCtr->GetDataString(TAG_TXN_HOST_RESPONSE_CODE, respCode);
 
+	   std::string ReceiptStatusTXT;
+	if(common::APPROVED==lTrxStatus)
+	{
+		ReceiptStatusTXT=tr(UI_STR_TRAN_APPROVED);
+		if((txnInfo&TXN_INFO_COMPLETED_ONLINE)&&
+		   (txnInfo&TXN_INFO_HOST_APPROVED)&&
+		   (HOST_APPROVED==lHostDec))
+		{
+			 ReceiptStatusTXT+= " "+tr(UI_STR_ONLINE);
+		}
+		else
+		{
+			ReceiptStatusTXT+= " "+tr(UI_STR_OFFLINE);
+		}
+	   Translation::setLocale(1);
+	   ReceiptStatusTXT+="\r\n";
+	   ReceiptStatusTXT+="عملية مقبولة";
+	   Translation::setLocale(0);
+	}
+	else
+	{
+		ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED);
+		if((txnInfo&TXN_INFO_COMPLETED_ONLINE)&&
+		   (txnInfo&TXN_INFO_HOST_DECLINED)&&
+		   (HOST_DECLINED==lHostDec))
+		{
+			 ReceiptStatusTXT+= " "+tr(UI_STR_ONLINE);
+		}
+		else
+		{
+			ReceiptStatusTXT+= " "+tr(UI_STR_OFFLINE);
+		}
+	   Translation::setLocale(1);
+	   ReceiptStatusTXT+="\r\n";
+	   ReceiptStatusTXT+="عملية مرفوضة";
+	   Translation::setLocale(0);
+	}
+   m_pTxnDataCtr->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);
+}
 void FinancialTransactionReceipt::BuildTransactionResult()
 {
+	SetTransactionReceiptStatusTxt();
 	std::string statusText = "";
 	std::string statusAdditionalText = "";
 
 	m_pTxnDataCtr->GetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, statusText);
 	m_pTxnDataCtr->GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
 
+//	if(statusText.empty())
+//	{
+//	   statusText=tr(UI_STR_TRAN_DECLINED);
+//	   Translation::setLocale(1);
+//	   statusText+="\r\n";
+//	   statusText+=tr(UI_STR_TRAN_DECLINED);
+//	   Translation::setLocale(0);
+//
+//	}
 	if(!statusText.empty())
 	_view->SetTransactionRes1(statusText);
-
+//	if(statusAdditionalText.empty())
+//	{
+//		statusAdditionalText=tr(UI_STR_TRAN_DECLINED);
+//	}
 	if(!statusAdditionalText.empty())
 		_view->SetTransactionRes2(statusAdditionalText);
 
@@ -639,37 +946,37 @@ void FinancialTransactionReceipt::GetAccountTypeStr(common::AccountType accType,
 
 void FinancialTransactionReceipt::GetTotalLabelStr(common::TransactionType trType, common::TransactionType trParentType, std::string &str)
 {
-	if(trType == common::VOID)
-		trType = trParentType;
-
-	switch(trType)
-	{
-        case common::PURCHASE:
-        case common::VOUCHER_ENTRY_PURCHASE:
-        case common::TIP_ADJUST:
-        case common::COMPLETION:
-            str = tr2(UI_STR_TOTAL_PURCHASE);
-            break;
-        case common::CASH_OUT:
-            str = tr2(UI_STR_TOTAL_CASH);
-            break;
-        case common::REFUND:
-        case common::VOUCHER_ENTRY_REFUND:
-            str = tr2(UI_STR_TOTAL_REFUND);
-            break;
-        case common::MERCHANT_DEPOSIT:
-            str = tr2(UI_STR_TOTAL_MRC_DEP);
-            break;
-        case common::PRE_AUTH:
-        case common::CANCELLATION:
-            str = tr2(UI_STR_TOTAL_PRE_AUTH);
-            break;
-        case common::CLEAR_REVERSAL:
-            str = tr2(UI_STR_TOTAL_CLEAR_REVERSAL);
-            break;
-        default:
+//	if(trType == common::VOID)
+//		trType = trParentType;
+//
+//	switch(trType)
+//	{
+//        case common::PURCHASE:
+//        case common::VOUCHER_ENTRY_PURCHASE:
+//        case common::TIP_ADJUST:
+//        case common::COMPLETION:
+//            str = tr2(UI_STR_TOTAL_PURCHASE);
+//            break;
+//        case common::CASH_OUT:
+//            str = tr2(UI_STR_TOTAL_CASH);
+//            break;
+//        case common::REFUND:
+//        case common::VOUCHER_ENTRY_REFUND:
+//            str = tr2(UI_STR_TOTAL_REFUND);
+//            break;
+//        case common::MERCHANT_DEPOSIT:
+//            str = tr2(UI_STR_TOTAL_MRC_DEP);
+//            break;
+//        case common::PRE_AUTH:
+//        case common::CANCELLATION:
+//            str = tr2(UI_STR_TOTAL_PRE_AUTH);
+//            break;
+//        case common::CLEAR_REVERSAL:
+//            str = tr2(UI_STR_TOTAL_CLEAR_REVERSAL);
+//            break;
+//        default:
             str = tr2(UI_STR_TOTAL_AMT);
-	}
+//	}
 }
 
 bool FinancialTransactionReceipt::GetCardLabel(transaction::GenericDataContainer *pTxnDataCtr, std::string &strCardLabel)

@@ -20,7 +20,8 @@
 #define TAG_ACQ_PARENT_TX_DATE_TIME "\x4E\x10"
 #define TAG_ACQ_TX_DATE_TIME        "\x4E\x11"
 #define TAG_ACQ_HOST_BUSINESS_DAY   "\x4E\x12"
-#define TAG_ACQ_TRICKLE_FEED       "\x4E\x13"
+#define TAG_ACQ_TRICKLE_FEED        "\x4E\x13"
+#define TAG_ACQ_M_INVOICE_NUM		"\x4E\x14"
 
 
 #endif /* defined(TAGS_ACQ_H_) */

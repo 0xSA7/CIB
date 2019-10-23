@@ -46,6 +46,9 @@ public:
      */
     void setHeader(const std::string &header);
 
+    void setPositiveCaption(const std::string &pos);
+    void setNegativeCaption(const std::string &neg);
+
 
 	std::string getData() { return m_strData; }
 

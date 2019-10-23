@@ -42,7 +42,7 @@ FlowReturn BootFlow::execute() {
 	vfiafc::Application *app = getApplication();
 	//generic::StatusVC::displaySplashScreen("Starting application...", 40);
 	app->initADK();
-
+/*
 	if (getDisplayOOB()) {
 
 		readCommSettings();
@@ -51,7 +51,7 @@ FlowReturn BootFlow::execute() {
 			ConfigureOOB();
 		}
 	}
-
+*/
     return FLOW_RET_OK;
 }
 

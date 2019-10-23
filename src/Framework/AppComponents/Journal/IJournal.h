@@ -44,6 +44,8 @@ public:
 
     virtual int GetLastTxn(transaction::GenericDataContainer &txnData) = 0;
 
+    virtual int GetFirstTxn(transaction::GenericDataContainer &txnData) = 0;
+
     virtual int GetPowerFailTxn(transaction::GenericDataContainer &txnData) = 0;
 
     virtual int GetTxn(std::map<std::string, std::string> txnReference, transaction::GenericDataContainer &txnData, int &totalCount, Position pos = First_Record) = 0;

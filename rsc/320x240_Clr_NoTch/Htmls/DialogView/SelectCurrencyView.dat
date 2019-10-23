@@ -1,0 +1,8 @@
+[value]
+disabled_back_bttn=disabled
+header_title=Header Title
+body_header=Body Header
+key_value_items=(<({"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"}, {"left_text": "Label", "right_text": "Data"})>)
+bttn_positive=OK
+bttn_negative=Cancel
+img_path=../../

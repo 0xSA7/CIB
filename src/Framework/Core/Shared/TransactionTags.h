@@ -69,5 +69,25 @@
 #define TAG_TXN_PARENT_TOTAL_AMT            "\x1E\x39"
 #define TAG_TXN_PRINTER_ERROR_TEXT          "\x1E\x3A"
 #define TAG_TXN_CUSTOMER_RECEIPT_PRINTED    "\x1E\x3B"
+#define TAG_TXN_PARENT_TRX_INFO	            "\x1E\x3C"
+
+#define TAG_TXN_INSTALLMENT_NAME	            "\x1E\x3D"
+#define TAG_TXN_INSTALLMENT_FEES	            "\x1E\x3E"
+#define TAG_TXN_INSTALLMENT_PERIOD	            "\x1E\x3F"
+#define TAG_TXN_INSTALLMENT_BENEFICIARY         "\x1E\x40"
+
+#define TAG_TXN_IS_DCC							"\x1E\x41"
+#define TAG_TXN_TOTAL_DCC_AMT  					"\x1E\x42"
+#define TAG_TXN_BASE_DCC_AMT  					"\x1E\x43"
+#define TAG_TXN_DCC_CURRENCY_CODE				"\x1E\x44"
+
+#define TAG_TXN_DCC_EXCHANGE_RATE				"\x1E\x45"
+#define TAG_TXN_DCC_CONV_FEES					"\x1E\x46"
+#define TAG_TXN_DCC_CURR_SYMBOL					"\x1E\x47"
+
+#define TAG_TXN_DCC_DECIMAL						"\x1E\x48"
+
+#define TAG_TXN_IS_QPS							"\x1E\x49"
+#define TAG_TXN_IS_RETRY						"\x1E\x50"
 
 #endif /* TAGS_TXN_H_ */

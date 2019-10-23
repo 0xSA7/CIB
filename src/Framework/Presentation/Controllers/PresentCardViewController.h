@@ -57,7 +57,7 @@ public:
     int updateParams(vfiafc::TransactionParams &params);
 private:
     void init();
-//    int processManual();
+    int processManual();
     //--MSR
     int processMSR();
     int processMSR_FallBack();

@@ -110,8 +110,23 @@ void signView::SaveSign() {
 		{
 			DBGF_TRACE("ahmed no file");
 		}
+
 		fclose(fp);
 		DBGF_TRACE("file=%s<br>",sigfile.c_str());
+
+		std::ifstream infile(sigfile.c_str(), std::ios::in|std::ios::binary|std::ios::ate);
+		if (infile.is_open())
+		{
+
+		infile.seekg (0, std::ios::beg);
+		 std::ofstream out ("./www/print/SIGCAP.png", std::ios::out|std::ios::binary|std::ios::ate);
+		 if (infile.is_open())
+			{
+			 out << infile.rdbuf();
+			 out.close();
+		 	}
+		}
+		infile.close();
 	}
 
 }

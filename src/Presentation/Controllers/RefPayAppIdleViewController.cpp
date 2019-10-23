@@ -30,6 +30,8 @@
 #include "Flows\SettlementFlow.h"
 #include "Flows\UploadAdviceFlow.h"
 #include "Flows\ClearBatchFlow.h"
+#include "Flows\SaleCompletionFlow.h"
+#include "Flows\InstallmentFlow.h"
 #include "RefPayAppApp.h"
 
 
@@ -64,12 +66,33 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 	else if(viewRetunValue == IdleViewController::OK) {
 		amount = IdleViewController::getAmount();
 		if (amount > 0) {
-			//PurchaseFlow *purchaseFlow = dynamic_cast<PurchaseFlow *>(pFlowFactory->getFlow(FLOW_PURCHASE));
-			PurchaseFlow *purchaseFlow = dynamic_cast<PurchaseFlow *>(new PurchaseFlow());
-			purchaseFlow->setBaseAmount(amount);
-			purchaseFlow->execute();
+
+			common::TransactionType type = IdleViewController::getTrxType();
+			if(type == common::PURCHASE){
+				PurchaseFlow purchaseFlow;
+				purchaseFlow.setBaseAmount(amount);
+				purchaseFlow.execute();
+			}else if(type == common::REFUND){
+				RefundFlow refundFlow ;
+				refundFlow.setBaseAmount(amount);
+				refundFlow.execute();
+			}
+			else if(type == common::COMPLETION){
+				SaleCompletionFlow saleCompletionFlow ;
+				saleCompletionFlow.setBaseAmount(amount);
+				saleCompletionFlow.execute();
+			}
+			else if(type == common::INSTALLMENT){
+				InstallmentFlow installmentFlow ;
+				installmentFlow.setBaseAmount(amount);
+				installmentFlow.execute();
+			}
+			IdleViewController::BViewController::scheduleRefreshView();
 		}
 		IdleViewController::BViewController::scheduleRefreshView();
+	}
+	else if(viewRetunValue ==IdleViewController::CANCEL){
+			return  TerminateExecution;
 	}
 	/*else if(viewRetunValue == IdleViewController::SETTINGS) {
 		BViewController::scheduleRefreshView();

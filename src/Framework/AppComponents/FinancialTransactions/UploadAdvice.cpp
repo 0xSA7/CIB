@@ -31,16 +31,23 @@ bool UploadAdvice::execute(int& extendedError) {
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_TYPE, common::UPLOAD_ADVICE);
 
 
-	DBGF_TRACE("Try to connect");
+	/*DBGF_TRACE("Try to connect");
 	acquirer->ConnectAsync(*m_pTxnDC);
 
 	DBGF_TRACE("Try to connect wait");
-	acquirer->ConnectWait(*m_pTxnDC);
+	acquirer->ConnectWait(*m_pTxnDC);*/
+
+	DBGF_TRACE("Try to connect");
+	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
+	/*if (result == HOST_COMM_CONNECT_ERROR) {
+		extendedError = -1;
+		return HOST_COMM_CONNECT_ERROR;
+	}*/
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
 	DBGF_TRACE("BEFORE ProcessAdvices");
 
-	int result = acquirer->ProcessAdvices(*m_pTxnDC);
+	result = acquirer->ProcessAdvices(*m_pTxnDC);
 
 	DBGF_TRACE("acquirer->ProcessAdvices RET %d", result);
 

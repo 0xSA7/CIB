@@ -7,6 +7,8 @@
 #include "Framework\Presentation\Views\BaseView.h"
 #include "Framework\Presentation\Views\Common4Views.h"
 
+#include "Framework\AppComponents\Journal\VFIIssuerTotals.h"
+
 using namespace generic;//for StringPairList
 
 struct MerchantPrintInfo
@@ -28,7 +30,9 @@ struct MerchantPrintInfo
 class PrinterView : public BaseView
 {
 public:
-	PrinterView();
+	//PrinterView();
+
+	PrinterView(std::string aHTMLFile);
 	virtual ~PrinterView();
 
 
@@ -42,6 +46,20 @@ public:
 //////////////////////////////////////////////////////////////////////////
 	void SetMerchantInfo(MerchantPrintInfo *pInfo);
 	void SetDateTime(const std::string &strDate, const std::string &strTime);
+
+
+	void SetGPNumner(const std::string &sGPNumber);
+
+	void SetCardNum(const std::string &strCardNum);
+
+	void SetCadrName_Exp(const std::string &strCardName, const std::string &strExp);
+	void SetEnrtryMode(const std::string &strEntryMode);
+	void SetAuthCode(const std::string &strAuthCodeLbl,const std::string &strAuthCode);
+	void SetCardHolderName(const std::string &strCardHolder);
+	void SetInstallmentName(const std::string &strCardHolder);
+	void SetInstallmentPeriod(const std::string &strCardHolder);
+	void SetCustomerDisclaimer1(const std::string &strCustomerDisclaimer1);
+	void SetCustomerDisclaimer2(const std::string &strCustomerDisclaimer2);
 	void SetMerchantCustCopyIndicator(bool bMerchantCopy);
 	void SetMerchantDetails();
 
@@ -49,15 +67,24 @@ public:
 
 	void SetTransactionType(const std::string &strTT);
 
+	void SetBatchTime(const std::string &strTT,const std::string &strTL);
+
+
 	void SetTransactionRes1(const std::string &strRes);
 	void SetTransactionRes2(const std::string &strRes);
 	void SetTransactionRes3(const std::string &strRes, bool invBkgrnd = false);
+
+	void SetDCC1(const std::string &exchange, const std::string fees, const std::string &currency);
+
+	void SetDCC2(const std::string &footer1,const std::string footer1Common, const std::string footer2);
+
 	void SetTotal1(const std::string &strName, const std::string &strVal);
 	void SetTotal2(const std::string &strName, const std::string &strVal);
 	void SetTotal3(const std::string &strName, const std::string &strVal);
 	void ShowTipLine(bool bShow = true);
 	void ShowTotalLine(bool bShow = true);
 	void ShowSignLine(bool bShow = true);
+	void ShowSignCapLine(bool bShow = true);
 	void ShowTotal3(bool bShow = true);
 	
 	void SetFooter(const std::string &strVal);
@@ -70,10 +97,15 @@ public:
 	void ShowCopyIndicator(bool bShow = true);
 	void ShowDuplicateCopyIndicator(bool bShow = true);
 
+	void AddssuersTotals(journal::VFIIssuerTotals&  aIssuerTotals);
+
+	void AddTrxDetails(std::string receiptNum,std::string trxDateTime,std::string cardNum,std::string ExpDate,std::string TrxName,std::string amount,std::string ahuthCode,std::string RRN);
+
 	void AddTransactionItem(const std::string &strName, const std::string &strVal);
 	void AddEMVItem(const std::string &strName, const std::string &strVal);
 	void DeletAllTransactionItems() { _transactionItems.clear(); }
-
+	void PrintPNGReceipt(std::string RcptName,std::string html);
+	void SetReceiptPNGname(std::string RcptName){m_RcptPNG = RcptName;}
 protected:
 	virtual void OnBeforePrint() {}
 	virtual void OnAfterPrint() {}
@@ -84,22 +116,27 @@ protected:
 	typedef std::map<std::string, std::string> Str2Str;
 	HTMLValues _vls;
 
+	bool askPrintCopy();
 	bool _DoPrint(HTMLValues &vals, const std::string &strReportName);
 
 	bool SaveHTMLVals(const char *fName, const HTMLValues &values);
 	bool LoadHTMLVals(const char *fName, HTMLValues &values);
 
+
 private:
 
 	void InitDefVals(HTMLValues &vals);
 	void DumpTransactionItems();
-
+	void DumpIssuerTotalsItems();
+	void DumpTransactionDetails();
 	StringPairList _transactionItems;
 	StringPairList _EMVDataItems;
-
+	std::vector<StringStringPairList> _IssuersTotalsItems;
+	std:: vector<std::string> trxDetails;
 	bool m_bAsync;
 	bool m_bLoaded;
-
+	std::string m_RcptPNG;
+	bool isMerchantCopy;
 protected:
 	//the last value of prtURL
 	int m_res;

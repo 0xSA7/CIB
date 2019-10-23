@@ -40,12 +40,120 @@
 
 #include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
 // LBR: can't find sys/types.h for vos, so hardcode the define here
+
+#include <iostream>
+#include <sstream>
+
+#include <fstream>
+
 #ifndef FALSE
 #define FALSE 0
 #endif
 
 namespace card
 {
+void dumpEMV_CTLS_debugData(transaction::GenericDataContainer & aCardContainer)
+{
+    /*
+     * TAG_5F2A_TRANS_CURCY_CODE,TAG_9B00_TSI,TAG_4F_AID,TAG_8200_APPL_INTCHG_PROFILE,
+		TAG_9500_TVR,TAG_9A_TRAN_DATE,TAG_9C00_TRAN_TYPE,
+		TAG_9F02_AMT_AUTH_NUM,TAG_9F03_AMT_OTHER_NUM,TAG_9F09_TERM_VER_NUM,
+		TAG_9F10_ISSUER_APP_DATA,TAG_9F1A_TERM_COUNTY_CODE,
+		TAG_9F26_APPL_CRYPTOGRAM,TAG_9F27_CRYPT_INFO_DATA,
+		TAG_9F33_TERM_CAP,TAG_9F34_CVM_RESULTS,TAG_9F35_TERM_TYPE,
+		TAG_9F36_ATC,TAG_9F37_UNPRED_NUM,TAG_5F34_APPL_PAN_SEQNUM,TAG_5A_APPL_PAN
+     */
+std::string debugData[]={TAG_CARD_5F2A_TRANS_CURRENCY,
+		TAG_CARD_9B_1ST_GEN_TSI,
+		TAG_CARD_9B_2ND_GEN_TSI,
+		TAG_CARD_82_AIP,
+		TAG_CARD_95_1ST_GEN_TVR,
+		TAG_CARD_95_2ND_GEN_TVR,
+		TAG_CARD_9A_DATE,
+		TAG_CARD_9C_TRANS_TYPE,
+		TAG_CARD_9F02_TXN_AMOUNT,
+		TAG_CARD_9F03_TXN_ADD_AMOUNT,
+		TAG_CARD_9F09_VERSION_NUMBER,
+		TAG_CARD_9F10_ISS_APPL_DATA,
+		TAG_CARD_9F1A_TERM_COUNTRY_CODE,
+		TAG_CARD_9F26_CRYPTOGRAM,
+		TAG_CARD_9F27_CID,
+		TAG_CARD_9F33_TERM_CAPABILITY,
+		TAG_CARD_9F34_CVM_RES,
+		TAG_CARD_9F35_TERM_TYPE,
+		TAG_CARD_9F36_ATC,
+		TAG_CARD_9F37_RANDOM_NUMBER,
+		TAG_CARD_5F34_PAN_SEQ_NO,
+		TAG_CARD_5A_PAN
+};
+
+	/////////////////////////////////////////////
+		  {
+
+				std::ifstream infile;
+				std::ofstream outfile;
+
+				infile.open ("./flash/ISO_logs.txt",std::ofstream::in);
+				if( infile.rdstate()& std::iostream::failbit)
+				{
+				  DBGF_TRACE("dumpISOLog : failed to open infile ./flash/ISO_logs.txt");
+
+				}
+				std::stringstream ss;
+				ss<<(infile.rdbuf());
+				infile.close();
+			  std::string jsNewISOLog1;
+			  outfile.open ("./flash/ISO_logs.txt",std::ofstream::out);
+			  if( outfile.rdstate()& std::iostream::failbit)
+			  {
+				  DBGF_TRACE("dumpISOLog : failed to open file ");
+
+			  }
+			  std::string binarydata;
+			  char asciidata[100];
+			  char asciitag[10];
+			  binarydata.clear();
+			  memset(asciidata,0,sizeof(asciidata));
+			  memset(asciitag,0,sizeof(asciitag));
+			  if(aCardContainer.GetDataBinary(debugData[0], binarydata) == transaction::TAG_NOTFOUND)
+			  {
+				  return;
+			  }
+
+			  utility::hex2asc((unsigned char *)(asciitag),(unsigned char *)debugData[0].c_str(),2);
+
+			  utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)binarydata.c_str(),binarydata.length());
+			  jsNewISOLog1+=std::string("\"msg\":[")+std::string("{\"field\":\"")+std::string(asciitag)+std::string("\",\"value\":\"")+asciidata+std::string("\"}");
+
+			  for(int i=1;i<sizeof(debugData)/sizeof(debugData[0]);i++)
+			  {
+				  binarydata.clear();
+				  memset(asciidata,0,sizeof(asciidata));
+
+				  memset(asciitag,0,sizeof(asciitag));
+				  if(aCardContainer.GetDataBinary(debugData[i], binarydata) == transaction::TAG_NOTFOUND)
+				  {
+
+					 continue;
+				  }
+
+				  utility::hex2asc((unsigned char *)(asciitag),(unsigned char *)debugData[i].c_str(),2);
+				  utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)binarydata.c_str(),binarydata.length());
+
+				  jsNewISOLog1+=std::string(",{\"field\":\"")+asciitag+std::string("\",\"value\":\"")+asciidata+std::string("\"}");
+
+			  }
+
+				jsNewISOLog1+="]";
+
+				ss.seekp(ss.tellp()-1);
+				ss<<",{"<<jsNewISOLog1<<"}"<<"]";
+				outfile<<ss.str();
+		  //outfile<<"[{"<<jsNewISOLog1<<"}"<<"]";
+		  outfile.flush();
+		  outfile.close();
+		  }
+}
 
 EMVCTLSCardTransaction::EMVCTLSCardTransaction()
 {
@@ -215,6 +323,13 @@ int EMVCTLSCardTransaction::StartCardTransaction()
          * Erroneous scenario
          * EMV_ADK_FALLBACK EMV_ADK_TXN_CTLS_L1_ERR
          */
+        case EMV_ADK_FALLBACK_CHIP_ONLY://added to fallback TODO need to enable chip only
+		{
+			DBGF_TRACE("fallback scenario");
+			cardResult = CARD_CTLS_CHIP_ONLY_FALLBACK; //TODO [kasi]: change to success and handle this scenario at continueTxnOffline fn
+			break;
+		}
+
         case EMV_ADK_FALLBACK:
         case EMV_ADK_TXN_CTLS_EMPTY_LIST:
         case EMV_ADK_TXN_CTLS_EMV_USE_OTHER_CARD:
@@ -227,13 +342,17 @@ int EMVCTLSCardTransaction::StartCardTransaction()
         case EMV_ADK_NO_CARD:
         case EMV_ADK_CTLS_RETAP_SAME:
         case EMV_ADK_TXN_CTLS_L1_ERR:
-        case EMV_ADK_TXN_CTLS_MOBILE:
-        {
+         {
             DBGF_TRACE("Retap...");
             cardResult = CARD_CTLS_RETAP;
             break;
-        }
-
+         }
+        case EMV_ADK_TXN_CTLS_MOBILE:
+		 {
+			DBGF_TRACE("Retap... Mobile");
+			cardResult = CARD_CTLS_RETAP_SEEPHONE;
+			break;
+		 }
         default:
             m_EmvStatus = info;
             DBGF_TRACE("EMV_CTLS_ContinueOffline ret %x", info);
@@ -287,7 +406,8 @@ int EMVCTLSCardTransaction::CompleteCardTransaction()
     if (m_EmvStatus != EMV_ADK_ARQC)
     {
         DBGF_TRACE("Does not deserve 2nd GEN AC");
-        ERROR_RETURN(CARD_SUCCESS);
+      //  ERROR_RETURN(CARD_SUCCESS);
+        return ((m_EmvStatus==EMV_ADK_TC))?CARD_SUCCESS:CARD_DECLINED;
     }
 
     EMV_ADK_INFO info;
@@ -297,7 +417,12 @@ int EMVCTLSCardTransaction::CompleteCardTransaction()
 
     info = EMV_CTLS_ContinueOnline(&m_xEMVOnlineType, &m_xTrxRec.xEMVTransRes);
     DBGF_TRACE("EMV_CTLS_ContinueOnline %x", info);
-    return CARD_SUCCESS;
+
+
+
+    UpdateEmvData(m_xTrxRec.xEMVTransRes, Second_Gen_AC);
+    dumpEMV_CTLS_debugData(*m_CardContainer);
+    return ((info==EMV_ADK_OK)||(info==EMV_ADK_TC))?CARD_SUCCESS:CARD_DECLINED;
 }
 
 int EMVCTLSCardTransaction::ExcuteCardTransaction(int transactionId, unsigned char *inData, unsigned short inDataSize,
@@ -624,18 +749,19 @@ int EMVCTLSCardTransaction::SetupTransaction()
     strm << setfill('0') << setw(12) << otherAmt.GetValue();
     DBGF_TRACE("CB Amount %s", otherAmt.GetValue().c_str());
     utility::bcd::string_to_bcd(strm.str(), bcdAmt, 6);
-    memcpy((unsigned char*) m_xEMVStartData.TXN_Data.Cashback_Amount, bcdAmt.c_str(), 6);  // cashback amount
-    m_xEMVStartData.Info_Included_Data[1] |= INPUT_CTLS_SEL_CB_AMOUNT;  //raise the flag
-
-    m_xEMVStartData.TXN_Data.Online_Switch = FALSE;
-    m_xEMVStartData.Info_Included_Data[0] |=  0;
-    m_xEMVStartData.Info_Included_Data[1] |=  INPUT_CTLS_SEL_ONLINE_SWITCH; //raise the flags
+    //280919
+//    memcpy((unsigned char*) m_xEMVStartData.TXN_Data.Cashback_Amount, bcdAmt.c_str(), 6);  // cashback amount
+//    m_xEMVStartData.Info_Included_Data[1] |= INPUT_CTLS_SEL_CB_AMOUNT;  //raise the flag
+//
+//    m_xEMVStartData.TXN_Data.Online_Switch = FALSE;
+//    m_xEMVStartData.Info_Included_Data[0] |=  0;
+//    m_xEMVStartData.Info_Included_Data[1] |=  INPUT_CTLS_SEL_ONLINE_SWITCH; //raise the flags
 
     m_xEMVStartData.TxnOptions[0] |= CLTRXOP_PP_TORNTXN_RESET;
     //m_xEMVStartData.TxnOptions[1] |= CLTRXOP_CANDLIST_CALLBACK;
     //m_xEMVStartData.TxnOptions[1] |= CLTRXOP_RND_CALLBACK;
     m_xEMVStartData.TxnOptions[1] |= CLTRXOP_NO_BUL12;
-    m_xEMVStartData.TxnOptions[1] |= CLTRXOP_SPURIOUS_CARD_DETECT;
+//    m_xEMVStartData.TxnOptions[1] |= CLTRXOP_SPURIOUS_CARD_DETECT; //280919
 
     //m_xEMVStartData.TxnOptions[1] |= CLTRXOP_MULTIPLE_MATCH_AID;
     //m_xEMVStartData.TxnOptions[1] |= CLTRXOP_APPSELECTED_CALLBACK;
@@ -664,9 +790,9 @@ int EMVCTLSCardTransaction::SetupTransaction()
 
     // test: exclude AIDs
     //exclude
-    memcpy(m_xEMVStartData.SEL_Data.ExcludeEmvAIDs[0].AID, "\xA1\x00\x00\x00\x03\x10\x10", 7);
-    m_xEMVStartData.SEL_Data.ExcludeEmvAIDs[0].aidlen = 7;
-    m_xEMVStartData.Info_Included_Data[0] |=  INPUT_CTLS_SEL_EXCLUDE_AID; //raise the flag
+//    memcpy(m_xEMVStartData.SEL_Data.ExcludeEmvAIDs[0].AID, "\xA1\x00\x00\x00\x03\x10\x10", 7);
+//    m_xEMVStartData.SEL_Data.ExcludeEmvAIDs[0].aidlen = 7;
+//    m_xEMVStartData.Info_Included_Data[0] |=  INPUT_CTLS_SEL_EXCLUDE_AID; //raise the flag
 
     // server polling
     //m_xEMVStartData.ServerPollTimeout = 10;
@@ -887,15 +1013,25 @@ void EMVCTLSCardTransaction::UpdateEmvData(EMV_CTLS_TRANSRES_TYPE & transResult,
             DBGF_TRACE("Signature required");
         }
 
-        if (transResult.StatusInfo & EMV_ADK_SI_CONTACTLESS_MSR)
+        if ((transResult.StatusInfo & EMV_ADK_SI_CONTACTLESS_MSR ) && !(transResult.StatusInfo & EMV_ADK_SI_ONLINE_PIN_REQUIRED))
         {
             long txnInfo = 0L;
             m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
             txnInfo &= ~(TXN_INFO_CVM_SIGNATURE | TXN_INFO_CVM_ONLINE_PIN);
-            txnInfo |= (TXN_INFO_CTLS_MSD | TXN_INFO_CVM_ONLINE_PIN);
+            txnInfo |= (TXN_INFO_CTLS_MSD | TXN_INFO_CVM_SIGNATURE /*TXN_INFO_CVM_ONLINE_PIN*/);
 			m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
             DBGF_TRACE("CTLS MSD based transaction");
         }
+    }
+
+    unsigned long  lTag9f6e=0x9F6E;
+    unsigned char tlvBuffer[50+1];
+    unsigned short        tlvDataLength;
+    memset(tlvBuffer,0,sizeof(tlvBuffer));
+    if((EMV_ADK_OK==EMV_CTLS_fetchTxnTags(EMV_ADK_FETCHTAGS_NO_EMPTY,&lTag9f6e,1,tlvBuffer,50,&tlvDataLength))&&(tlvDataLength>3))
+    {
+        m_CardContainer->SetDataBinary(TAG_CARD_9F6E_THIRD_PARTY_DATA, tlvDataLength-3,
+                       (const char *) &tlvBuffer[3]);
     }
 
     // 9F27 - CID
@@ -1061,7 +1197,7 @@ void EMVCTLSCardTransaction::UpdateEmvData(EMV_CTLS_TRANSRES_TYPE & transResult,
             switch (cvmMethod)
             {
                 case 0x0F:// No CVM
-                    DBGF_TRACE("+ TXN_INFO_CVM_ONLINE_PIN");
+                    DBGF_TRACE("+ TXN_INFO_CVM_NO_CVM");
                     txnInfo |= TXN_INFO_CVM_NO_CVM;
                     break;
 

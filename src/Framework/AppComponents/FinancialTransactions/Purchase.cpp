@@ -75,7 +75,13 @@ bool Purchase::execute(int& extendedError) {
 	// TODO: Handle errors properly
 
 
-	int result = acquirer->ConnectAsync(*m_pTxnDC);
+	DBGF_TRACE("Try to connect");
+	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
+	if (result == HOST_COMM_CONNECT_ERROR) {
+		extendedError = -1;
+		return (result == SUCCESS);//return HOST_COMM_CONNECT_ERROR;
+	}
+	/*int result = acquirer->ConnectAsync(*m_pTxnDC);
 
 	result = acquirer->ConnectWait(*m_pTxnDC);
 	DBGF_TRACE("ConnectWait %d", result);
@@ -83,7 +89,7 @@ bool Purchase::execute(int& extendedError) {
 	if (result == HOST_COMM_CONNECT_ERROR) {
 		extendedError = -1;
 		return false;
-	}
+	}*/
 
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
@@ -101,7 +107,9 @@ bool Purchase::execute(int& extendedError) {
 	extendedError = result;
 
 
-	acquirer->Disconnect();
+/* if( acquirer->GetWorkingKeyState() == STATE_KEY_EXCHANGE_REQUIRED)//Eman 120319
+		result =  acquirer->ProcessRKI(*m_pTxnDC);
+	acquirer->Disconnect();*/
 
 	///Print Data
 	transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
@@ -152,14 +160,20 @@ int Purchase::CheckWorkingKey()
 	// Connect and process payment.
 	// TODO: Handle errors properly
 
-	int result = acquirer->ConnectAsync(*m_pTxnDC);
+	DBGF_TRACE("Try to connect");
+	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
+	if (result == HOST_COMM_CONNECT_ERROR) {
+	//	extendedError = -1;
+		return HOST_COMM_CONNECT_ERROR;
+	}
+	/*int result = acquirer->ConnectAsync(*m_pTxnDC);
 
 	result = acquirer->ConnectWait(*m_pTxnDC);
 	DBGF_TRACE("ConnectWait %d", result);
 
 	if (result == HOST_COMM_CONNECT_ERROR) {
 		return HOST_COMM_CONNECT_ERROR;
-	}
+	}*/
 
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
@@ -175,11 +189,20 @@ int Purchase::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResu
 {
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
-//--HSHM--200518--
-	if(aTransaction_result&& ((aCardResult==false)||(aVendingResult==false)))
-	{
-		long txnInfo = 0;
-		m_pTxnDC->GetDataLong(TAG_TXN_INFO, txnInfo);
+	//--HSHM--200518--
+		if(aTransaction_result&&
+				(
+					(aCardResult==false)
+	#ifdef SEE_UX
+
+					||
+					(aVendingResult==false)
+	#endif
+				)
+		  )
+		{
+		 long txnInfo = 0;
+		 m_pTxnDC->GetDataLong(TAG_TXN_INFO, txnInfo);
 
 		if(txnInfo & TXN_INFO_HOST_APPROVED)
 		{
@@ -188,38 +211,98 @@ int Purchase::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResu
 		}
 		m_pTxnDC->SetDataLong(TAG_TXN_INFO, txnInfo);
 		m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+		}
+	//--------------------------
+
+		DBGF_TRACE("Check acquirer");
+		if (acquirer == NULL) {
+			DBGF_TRACE("Acquirer is not setup");
+			return false;
+		}
+
+		journal->Update(*m_pTxnDC);
+
+
+
+	int isQPS=0;
+	m_pTxnDC->GetDataInt(TAG_TXN_IS_QPS, isQPS);
+	if(!isQPS){
+		//Do printing after batch update
+		DBGF_TRACE("before receipt");
+		PrintMerchantCopy();
+
+		std::string txnName = "";
+		m_pTxnDC->GetDataString(TAG_TXN_TRN_NAME, txnName);
+
+		PrintCustomerCopy();
 	}
-//--------------------------
 
-	DBGF_TRACE("Check acquirer");
-	if (acquirer == NULL) {
-		DBGF_TRACE("Acquirer is not setup");
-		return false;
-	}
 
-	journal->Update(*m_pTxnDC);
-
+	acquirer->CommitAcquirerConfig();
 
 	// Connect and process reversal.
 	// TODO: Handle errors properly
 
-	int result = acquirer->ConnectAsync(*m_pTxnDC);
+	transaction::GenericDataContainer reversalTxnData(common::REVERSAL);
+	int result;
+	DBGF_TRACE("In ProcessReversal");
 
-	result = acquirer->ConnectWait(*m_pTxnDC);
-	DBGF_TRACE("ConnectWait %d", result);
+	bool reversalAvailable = false;
+	acquirer->FetchReversal(reversalTxnData, reversalAvailable);
 
-	if (result == HOST_COMM_CONNECT_ERROR) {
 
-		return HOST_COMM_CONNECT_ERROR;
+	if(reversalAvailable)
+	{
+
+		DBGF_TRACE("Try to connect");
+		int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
+		/*if (result == HOST_COMM_CONNECT_ERROR) {
+			//extendedError = -1;
+			return HOST_COMM_CONNECT_ERROR;
+		}*/
+		/*int result= acquirer->ConnectAsync(*m_pTxnDC);
+
+		result = acquirer->ConnectWait(*m_pTxnDC);
+		DBGF_TRACE("ConnectWait %d", result);
+
+//		int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
+		if (result == HOST_COMM_CONNECT_ERROR) {
+
+			return HOST_COMM_CONNECT_ERROR;
+		}*/
+
+		if (result == SUCCESS) {
+		//process reversal
+		transaction::GenericDataContainer dummyContainer;
+		result = acquirer->ProcessReversal(dummyContainer,false);
+
+		acquirer->Disconnect();
+		}
 	}
 
-	//process reversal
-	result = acquirer->ProcessReversal(*m_pTxnDC);
+	//--HSHM--190418-- HSHM--130518--
+	long lTransInfo = 0;
+	int txnStatus = common::DECLINED;
+	if( (m_pTxnDC->GetDataLong(TAG_TXN_INFO, lTransInfo) == transaction::TAG_FOUND)&&
+		(!(lTransInfo & TXN_INFO_REVERSAL))&&
+		(aCardResult==false)&&
+		(m_pTxnDC->GetDataInt(TAG_TXN_TRN_STATUS, txnStatus)== transaction::TAG_FOUND)&&
+		(txnStatus!=common::APPROVED))
+	{
+	 map<std::string,std::string> searchContext;
+	 searchContext[TAG_TXN_INFO]=utility::lltostr(lTransInfo);
+	 long Templ=0L;
+	 m_pTxnDC->GetDataLong(TAG_ACQ_M_STAN, Templ);
 
-	acquirer->Disconnect();
-	//--HSHM--190418--
-	acquirer->CommitAcquirerConfig();
+	 searchContext[TAG_ACQ_M_STAN]=utility::lltostr(Templ);
+	 Templ=0L;
+	 m_pTxnDC->GetDataLong(TAG_ACQ_M_BATCH_NUMBER, Templ);
+
+	 searchContext[TAG_ACQ_M_BATCH_NUMBER]=utility::lltostr(Templ);
+	 journal->DeleteTxn(searchContext,*m_pTxnDC);
+	}
 	return result;
+
 }
 
 
@@ -233,7 +316,14 @@ int Purchase::RerverseLastPurchaseTxn()
 		return 1;
 	}
 
-	int result = acquirer->ConnectAsync(*m_pTxnDC);
+	DBGF_TRACE("Try to connect");
+	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
+	if (result == HOST_COMM_CONNECT_ERROR) {
+	//	extendedError = -1;
+		return HOST_COMM_CONNECT_ERROR;
+	}
+
+	/*int result = acquirer->ConnectAsync(*m_pTxnDC);
 
 	result = acquirer->ConnectWait(*m_pTxnDC);
 	DBGF_TRACE("ConnectWait %d", result);
@@ -241,7 +331,7 @@ int Purchase::RerverseLastPurchaseTxn()
 	if (result == HOST_COMM_CONNECT_ERROR) {
 		return HOST_COMM_CONNECT_ERROR;
 	}
-
+*/
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
 

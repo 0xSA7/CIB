@@ -44,8 +44,9 @@ IdleViewController::~IdleViewController() {
 	;
 }
 
-void IdleViewController::init() {
+void IdleViewController::init(common::TransactionType Type) {
 	presentation::IdleView *view = new presentation::IdleView(IdleViewId);
+	this->trxType = Type;
 	view->setTitle("Purchase");
     view->setHeader("Amount");
     view->setMessage("Enter to continue");
@@ -61,15 +62,17 @@ void IdleViewController::init() {
     int currencyExponent = 2;
     mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent);
     view->setInputPrecision(currencyExponent);
-    view->setMaxSize(8);
-    view->setInputSize(8);
+    view->setMaxSize(12);
+    view->setInputSize(12);
     view->SetTimeoutInMillisecs(-1);
 
     addView(view->getID(), view) ;
     setActiveViewByName(view->getID());
 
 }
-
+common::TransactionType IdleViewController::getTrxType() {
+	return this->trxType;
+}
 unsigned long long IdleViewController::getAmount() {
 	unsigned long long amount;
 	presentation::IdleView *view = dynamic_cast<presentation::IdleView *>(getActiveView());

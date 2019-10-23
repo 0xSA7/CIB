@@ -44,5 +44,7 @@
 #define    CARD_INVALID_DATE                0x00040020
 #define    CARD_INVALID_PIN_LENGTH          0x00040021
 #define    CARD_BLOCKED                     0x00040022
+#define    CARD_CTLS_CHIP_ONLY_FALLBACK     0x00040023
+#define    CARD_CTLS_RETAP_SEEPHONE         0x00040024
 
 #endif /* CARDERROR_H_ */

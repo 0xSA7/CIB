@@ -10,15 +10,140 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <fstream>
+#include <iostream>
+#include <cstdlib>
+#include <cstdio>
+#include <iomanip>
+#include <sstream>
 #include <sys/stat.h>
 #include "util.h"
+#include "iosfwd"
 
+
+
+#include <sysinfo/sysinfo.h>
 #include "Framework\AppComponents\Acquirer\AcquirerTags.h"
-
+#include "Framework/AppComponents/Config/ConfigSQLite/ConfigManager.h"
+#include "Framework/AppComponents/Config/keys_config.h"
+#include "Framework/AppComponents/AppComponents.h"
+#include "string_utils.h"
+#include "Framework\Presentation\Controllers\TextInputViewController.h"
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
+#include <fstream>
 namespace utility
 {
 namespace util
 {
+bool isTrxEnabled(common::TransactionType type){
+	bool isEnabled = false;
+	std::string sVal="";
+	switch(type){
+	case common::PURCHASE:
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_PURCHASE_ENABLED), sVal);
+		break;
+	case common::VOID:
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_VOID_ENABLED), sVal);
+		break;
+	case common::REFUND:
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_REFUND_ENABLED), sVal);
+		break;
+	case common::PRE_AUTH:
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_PREAUTH_ENABLED), sVal);
+		break;
+	case common::PURCHASE_OFFLINE:
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_PURCHASE_OFFLINE_ENABLED), sVal);
+		break;
+	case common::COMPLETION:
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_COMPLETION_ENABLED), sVal);
+		break;
+	case common::INSTALLMENT:
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_INSTALLMENT_ENABLED), sVal);
+		break;
+	default:
+		break;
+	}
+	if(sVal != "0")
+		isEnabled = true;
+	return isEnabled;
+}
+bool checkPassword(common::TransactionType trxType){
+	std::string password;
+	switch(trxType){
+		case common::PURCHASE:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_PURCHASE_PWD), password);
+			break;
+		}
+		case common::VOID:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_VOID_PWD), password);
+			break;
+		}
+		case common::REFUND:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_REFUND_PWD), password);
+			break;
+		}
+		case common::PRE_AUTH:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_PREAUTH_PWD), password);
+			break;
+		}
+		case common::PURCHASE_OFFLINE:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_OFFLINE_PWD), password);
+			break;
+		}
+		case common::MANUAL_SETTLEMENT:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_SETTLE_PWD), password);
+			break;
+		}
+		case common::COMPLETION:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_COMPLETION_PWD), password);
+			break;
+		}
+		case common::INSTALLMENT:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_INSTALLMENT_PWD), password);
+			break;
+		}
+		case common::FUNCTIONS_MENU:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_SUPER_PWD), password);
+			break;
+		}
+
+	}
+
+	if(password==""){
+		//generic::AlertMessageViewController::displayError("Password Manager", "Failed to Read Password");
+		return true;
+	}
+	std::string trxPassword = getPassword();
+	if(trxPassword == password)
+		return true;
+
+	generic::AlertMessageViewController::displayError("Password Manager", "Invalid Password");
+	return false;
+}
+
+std::string getPassword(){
+	std::string password = "";
+	generic::TextInputViewController config;
+	config.setInputType(presentation::INPUT_PASSWORD_NUMBERS);
+	config.setHeader("Password");
+	//config.setData(value);
+	config.execute();
+	if(config.getReturnType() == VC_EVT_RET_YES)
+	{
+		password =  config.getData();
+
+	}
+	return password;
+}
 void printHexLog(unsigned char *data, const short dataLen)
 {
 
@@ -123,7 +248,21 @@ long long GettimerDiffinSec(std::string sttime,std::string endtime)
     }
 }
 
+std::string intToString(int32_t /*[in]*/value, size_t /*[in]*/width)
+{
+	std::ostringstream strm;
 
+	if(width <= 0)
+	{
+		strm << value;
+	}
+	else
+	{
+		strm << std::setw(width) << std::setfill('0') << std::right << value;
+	}
+
+	return strm.str();
+}
 bool isFileExists(const char* filename)
 {
     struct stat st;
@@ -186,6 +325,326 @@ std::string & buffer_to_string(unsigned char *uc, int len)
 
 	return *s;
 }
+static unsigned char charset[] = { "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/" };
+
+unsigned char revchar_new(char ch)
+{
+	if (ch >= 'A' && ch <= 'Z')
+		ch -= 'A';
+	else if (ch >= 'a' && ch <= 'z')
+		ch = ch - 'a' + 26;
+	else if (ch >= '0' && ch <= '9')
+		ch = ch - '0' + 52;
+	else if (ch == '+')
+		ch = 62;
+	else if (ch == '/')
+		ch = 63;
+	return(ch);
+}
+
+int base64_encode_new(unsigned char in[], unsigned char out[], int len, int newline_flag)
+{
+	int idx, idx2, blks, left_over;
+	// Since 3 input bytes = 4 output bytes, figure out how many even sets of 3 input bytes
+	// there are and process those. Multiplying by the equivilent of 3/3 (int arithmetic)
+	// will reduce a number to the lowest multiple of 3.
+	blks = (len / 3) * 3;
+	for (idx = 0, idx2 = 0; idx < blks; idx += 3, idx2 += 4) {
+		out[idx2] = charset[in[idx] >> 2];
+		out[idx2 + 1] = charset[((in[idx] & 0x03) << 4) + (in[idx + 1] >> 4)];
+		out[idx2 + 2] = charset[((in[idx + 1] & 0x0f) << 2) + (in[idx + 2] >> 6)];
+		out[idx2 + 3] = charset[in[idx + 2] & 0x3F];
+		// The offical standard requires insertion of a newline every 76 chars
+		if (!(idx2 % 77) && newline_flag) {
+			out[idx2 + 4] = '\n';
+			idx2++;
+		}
+	}
+	left_over = len % 3;
+	if (left_over == 1) {
+		out[idx2] = charset[in[idx] >> 2];
+		out[idx2 + 1] = charset[(in[idx] & 0x03) << 4];
+		out[idx2 + 2] = '=';
+		out[idx2 + 3] = '=';
+		idx2 += 4;
+	}
+	else if (left_over == 2) {
+		out[idx2] = charset[in[idx] >> 2];
+		out[idx2 + 1] = charset[((in[idx] & 0x03) << 4) + (in[idx + 1] >> 4)];
+		out[idx2 + 2] = charset[(in[idx + 1] & 0x0F) << 2];
+		out[idx2 + 3] = '=';
+		idx2 += 4;
+	}
+	out[idx2] = '\0';
+	return(idx2);
+}
+int base64_encode_new(std::string &in, std::string &out, int len, int newline_flag)
+{
+	int idx, idx2, blks, left_over;
+	// Since 3 input bytes = 4 output bytes, figure out how many even sets of 3 input bytes
+	// there are and process those. Multiplying by the equivilent of 3/3 (int arithmetic)
+	// will reduce a number to the lowest multiple of 3.
+	blks = (len / 3) * 3;
+	for (idx = 0, idx2 = 0; idx < blks; idx += 3, idx2 += 4) {
+		out[idx2] = charset[in[idx] >> 2];
+		out[idx2 + 1] = charset[((in[idx] & 0x03) << 4) + (in[idx + 1] >> 4)];
+		out[idx2 + 2] = charset[((in[idx + 1] & 0x0f) << 2) + (in[idx + 2] >> 6)];
+		out[idx2 + 3] = charset[in[idx + 2] & 0x3F];
+		// The offical standard requires insertion of a newline every 76 chars
+		if (!(idx2 % 77) && newline_flag) {
+			out[idx2 + 4] = '\n';
+			idx2++;
+		}
+	}
+	left_over = len % 3;
+	if (left_over == 1) {
+		out[idx2] = charset[in[idx] >> 2];
+		out[idx2 + 1] = charset[(in[idx] & 0x03) << 4];
+		out[idx2 + 2] = '=';
+		out[idx2 + 3] = '=';
+		idx2 += 4;
+	}
+	else if (left_over == 2) {
+		out[idx2] = charset[in[idx] >> 2];
+		out[idx2 + 1] = charset[((in[idx] & 0x03) << 4) + (in[idx + 1] >> 4)];
+		out[idx2 + 2] = charset[(in[idx + 1] & 0x0F) << 2];
+		out[idx2 + 3] = '=';
+		idx2 += 4;
+	}
+	out[idx2] = '\0';
+	return(idx2);
+}
+int PNG2base64(const std::string &in,std::string &out)
+{
+
+	char lBinBlock[300+1];
+	char l64Block[600+1];
+
+
+	std::ifstream infile(in.c_str(), std::ios::in|std::ios::binary|std::ios::ate);
+	std::ofstream outfile(out.c_str(), std::ios::out|std::ios::binary|std::ios::ate);
+
+	if(infile.good()&&infile.is_open()&&outfile.good()&&outfile.is_open())
+	{
+
+		infile.seekg (0, std::ios::beg);
+		do{
+
+			memset(lBinBlock,0,sizeof(lBinBlock));
+			memset(l64Block,0,sizeof(l64Block));
+			infile.read (lBinBlock, 300);
+		    int encLen=utility::util::base64_encode_new((unsigned char*)lBinBlock,
+		    								 (unsigned char*)l64Block,
+											 infile.gcount(),false);
+
+		    outfile.write(l64Block,encLen);
+		}while(!infile.eof());
+
+		infile.close();
+		outfile.close();
+		return 0;
+	}
+		return -1;
+}
+int base64_encode_new(const std::string &in,std::string &out, int len, int newline_flag)
+{
+	int idx, idx2, blks, left_over;
+	// Since 3 input bytes = 4 output bytes, figure out how many even sets of 3 input bytes
+	// there are and process those. Multiplying by the equivilent of 3/3 (int arithmetic)
+	// will reduce a number to the lowest multiple of 3.
+	blks = (len / 3) * 3;
+	for (idx = 0, idx2 = 0; idx < blks; idx += 3, idx2 += 4) {
+		out[idx2] = charset[in[idx] >> 2];
+		out[idx2 + 1] = charset[((in[idx] & 0x03) << 4) + (in[idx + 1] >> 4)];
+		out[idx2 + 2] = charset[((in[idx + 1] & 0x0f) << 2) + (in[idx + 2] >> 6)];
+		out[idx2 + 3] = charset[in[idx + 2] & 0x3F];
+		// The offical standard requires insertion of a newline every 76 chars
+		if (!(idx2 % 77) && newline_flag) {
+			out[idx2 + 4] = '\n';
+			idx2++;
+		}
+	}
+	left_over = len % 3;
+	if (left_over == 1) {
+		out[idx2] = charset[in[idx] >> 2];
+		out[idx2 + 1] = charset[(in[idx] & 0x03) << 4];
+		out[idx2 + 2] = '=';
+		out[idx2 + 3] = '=';
+		idx2 += 4;
+	}
+	else if (left_over == 2) {
+		out[idx2] = charset[in[idx] >> 2];
+		out[idx2 + 1] = charset[((in[idx] & 0x03) << 4) + (in[idx + 1] >> 4)];
+		out[idx2 + 2] = charset[(in[idx + 1] & 0x0F) << 2];
+		out[idx2 + 3] = '=';
+		idx2 += 4;
+	}
+	out[idx2] = '\0';
+	return(idx2);
+}
+/*
+ADD: Option to strip out newlines
+*/
+int base64_decode_new(unsigned char in[], unsigned char out[], int len)
+{
+
+	int idx, idx2, blks, left_over;
+
+	if (in[len - 1] == '=')
+		len--;
+	if (in[len - 1] == '=')
+		len--;
+
+	blks = (len / 4) * 4;
+	for (idx = 0, idx2 = 0; idx2 < blks; idx += 3, idx2 += 4) {
+		out[idx] = (revchar_new(in[idx2]) << 2) + ((revchar_new(in[idx2 + 1]) & 0x30) >> 4);
+		out[idx + 1] = (revchar_new(in[idx2 + 1]) << 4) + (revchar_new(in[idx2 + 2]) >> 2);
+		out[idx + 2] = (revchar_new(in[idx2 + 2]) << 6) + revchar_new(in[idx2 + 3]);
+	}
+	left_over = len % 4;
+	if (left_over == 2) {
+		out[idx] = (revchar_new(in[idx2]) << 2) + ((revchar_new(in[idx2 + 1]) & 0x30) >> 4);
+		out[idx + 1] = (revchar_new(in[idx2 + 1]) << 4);
+		idx += 2;
+	}
+	else if (left_over == 3) {
+		out[idx] = (revchar_new(in[idx2]) << 2) + ((revchar_new(in[idx2 + 1]) & 0x30) >> 4);
+		out[idx + 1] = (revchar_new(in[idx2 + 1]) << 4) + (revchar_new(in[idx2 + 2]) >> 2);
+		out[idx + 2] = revchar_new(in[idx2 + 2]) << 6;
+		idx += 3;
+	}
+	out[idx] = '\0';
+	return(idx);
+}
+int base64_decode_new(std::string in, std::string out, int len)
+{
+
+	int idx, idx2, blks, left_over;
+
+	if (in[len - 1] == '=')
+		len--;
+	if (in[len - 1] == '=')
+		len--;
+
+	blks = (len / 4) * 4;
+	for (idx = 0, idx2 = 0; idx2 < blks; idx += 3, idx2 += 4) {
+		out[idx] = (revchar_new(in[idx2]) << 2) + ((revchar_new(in[idx2 + 1]) & 0x30) >> 4);
+		out[idx + 1] = (revchar_new(in[idx2 + 1]) << 4) + (revchar_new(in[idx2 + 2]) >> 2);
+		out[idx + 2] = (revchar_new(in[idx2 + 2]) << 6) + revchar_new(in[idx2 + 3]);
+	}
+	left_over = len % 4;
+	if (left_over == 2) {
+		out[idx] = (revchar_new(in[idx2]) << 2) + ((revchar_new(in[idx2 + 1]) & 0x30) >> 4);
+		out[idx + 1] = (revchar_new(in[idx2 + 1]) << 4);
+		idx += 2;
+	}
+	else if (left_over == 3) {
+		out[idx] = (revchar_new(in[idx2]) << 2) + ((revchar_new(in[idx2 + 1]) & 0x30) >> 4);
+		out[idx + 1] = (revchar_new(in[idx2 + 1]) << 4) + (revchar_new(in[idx2 + 2]) >> 2);
+		out[idx + 2] = revchar_new(in[idx2 + 2]) << 6;
+		idx += 3;
+	}
+	out[idx] = '\0';
+	return(idx);
+}
+
+std::string getCurrentDate(){
+	std::string dateTime = "";
+	char date[20];
+	memset(date,0,sizeof(date));
+
+	vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC ,date,sizeof(date));
+	std::string currentDate(date);
+	dateTime.append(currentDate.substr(0,4)).append("/").append(currentDate.substr(4,2)).append("/").append(currentDate.substr(6,2));
+	return dateTime;
+}
+
+std::string generateMasterKey(std::string mk1, std::string mk2, std::string mk3){
+	unsigned char mKey[32 + 1];
+
+	char aMasterKey1[32 + 1];
+	char aMasterKey2[32 + 1];
+	char aMasterKey3[32 + 1];
+
+	char abinMasterKey1[16 + 1];
+	char abinMasterKey2[16 + 1];
+	char abinMasterKey3[16 + 1];
+	char abinResultKey[16 + 1];
+
+	memset(mKey, 0, sizeof(mKey));
+	memset(aMasterKey1, 0, sizeof(aMasterKey1));
+	memset(aMasterKey2, 0, sizeof(aMasterKey2));
+	memset(aMasterKey3, 0, sizeof(aMasterKey3));
+	memset(abinMasterKey1, 0, sizeof(abinMasterKey1));
+	memset(abinMasterKey2, 0, sizeof(abinMasterKey2));
+	memset(abinMasterKey3, 0, sizeof(abinMasterKey3));
+	memset(abinResultKey, 0, sizeof(abinResultKey));
+
+	strcpy(aMasterKey1,mk1.c_str());
+	strcpy(aMasterKey2,mk2.c_str());
+	strcpy(aMasterKey3,mk3.c_str());
+
+	utility::ascii2bin(reinterpret_cast<unsigned char*>(abinMasterKey1), reinterpret_cast<unsigned char*>(aMasterKey1), 32);
+	utility::ascii2bin(reinterpret_cast<unsigned char*>(abinMasterKey2), reinterpret_cast<unsigned char*>(aMasterKey2), 32);
+	utility::ascii2bin(reinterpret_cast<unsigned char*>(abinMasterKey3), reinterpret_cast<unsigned char*>(aMasterKey3), 32);
+
+	GetEncryptedMasterKey(abinMasterKey1, abinMasterKey2, abinResultKey, 16);
+	GetEncryptedMasterKey(abinResultKey, abinMasterKey3, abinResultKey, 16);
+
+	utility::hex2asc(mKey,reinterpret_cast<unsigned char*>(abinResultKey),16);
+
+	std::string masterKey(reinterpret_cast<char*>(mKey));
+	return masterKey;
+}
+
+void GetEncryptedMasterKey(char * a_buff1,char *a_buff2 ,char *ao_buff, long a_bufSiz)
+ {
+
+	int i;
+	unsigned char a= 0;
+	unsigned char b=0;
+	unsigned char c=0;
+
+	for( i=0; i< a_bufSiz ; i++)
+	{
+		a = (unsigned char) a_buff1[i];
+		b = (unsigned char) a_buff2[i];
+
+		c = a^b;
+		ao_buff [i] =c;
+
+		//(unsigned char)a[i] =(unsigned char)a_buff1[i]^(unsigned char)a_buff2 [i];
+
+	}
+
+
+	return ;
+}
+
+bool checkDCC(std::string pan){
+	DBGF_TRACE("checkDCC %s",pan.c_str());
+
+	int dccON=0;
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_DCC_ON), dccON);
+    if(dccON != 1)
+    	return false;
+
+	std::ifstream dccFile("./flash/DCCLOCALBINS.TXT");
+	std::string bin;
+	while(dccFile >>bin){
+		//DBGF_TRACE("bin = %s", bin.c_str());
+		if(bin == pan){
+			dccFile.close();
+			DBGF_TRACE("bin found bin = %s", bin.c_str());
+			return false;
+		}
+		bin.clear();
+	}
+	dccFile.close();
+
+	DBGF_TRACE("DCC Card");
+	return true;
+}// checkDCC
 
 }
 

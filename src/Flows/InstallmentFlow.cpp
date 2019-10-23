@@ -1,0 +1,382 @@
+#if 1
+/*
+
+
+* InstallmentFlow.cpp
+ *
+ *  Created on: Feb 10, 2015
+ *      Author: Alex Paniutin
+ */
+
+#include "InstallmentFlow.h"
+#include "Framework\Presentation\Controllers\AmountEntryViewController.h"
+#include "Framework\Presentation\Controllers\StatusVC.h"
+#include "Framework\Presentation\Controllers\IdleViewController.h"
+#include <log/liblog.h>
+#include "Framework\AppComponents\FinancialTransactions\Refund.h"
+#include "Framework\Presentation\Controllers\PresentCardViewController.h"
+
+#include "Framework\Presentation\UI\Translation.h"
+#include "Framework\Presentation\UI\UIDefines.h"
+
+#include "Framework\Core\Utilities\string_utils.h"//--HSHM--190418--
+#include "Framework/AppComponents/Config/keys_config.h"
+#include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
+#include "Framework/AppComponents/AppComponents.h"
+#include "Framework/AppComponents/Config/ConfigSQLite/ConfigManager.h"
+#include "Framework/Presentation/Controllers/ButtonsVC.h"
+#include "Framework\Presentation\Controllers\GridYesNoViewController.h"
+#include <iomanip>
+namespace RefPayApp {
+
+InstallmentFlow::InstallmentFlow() : BaseFlow() {
+	params.type = common::INSTALLMENT;
+	params.name = "Installment";
+	m_ptr_installment=NULL;
+	mTransaction_result=false;//--HSHM--200518--
+	mCardResult=false;//--HSHM--200518--
+	mVendingResult=false;//--HSHM--200518--
+
+	std::string strConfigParam;
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		params.merchantName=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
+
+    m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::INSTALLMENT);//--HSHM--071117--use container
+
+
+    //params.txnReceiptFooter=tr(UI_STR_RECEIPTFOOTER);
+
+    m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_INSTALMMENT));//--HSHM--071117--use container
+
+    strConfigParam ="";
+
+	if ((mConfigProvider->get(config::CONFIG_TERMINAL_INSTALLMENT_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		if (std::stoi(strConfigParam) == 2 ){
+			m_bOffline = true;
+		}
+
+	}
+}
+
+InstallmentFlow::~InstallmentFlow() {
+	if(m_ptr_installment)
+	{
+		delete m_ptr_installment;
+		m_ptr_installment=NULL;
+	}
+}
+
+FlowReturn InstallmentFlow::execute() {
+
+	if(CheckSettelmentStatus()){
+			return FLOW_RET_FAIL;
+		}
+
+	if(!GetInstallmentPlan())
+		return FLOW_RET_CANCEL;
+
+
+	std::string totalAmt = params.totalAmount.GetValue();
+
+
+	generic::GridYesNoViewController vc;
+	vc.setTitle("Installment");
+	vc.setHeader("Are You Sure ?");
+
+	common::Amount txnAmt;
+	string period ="";
+	string fees="";
+	m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_PERIOD, period);
+	m_FlowContainer.GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
+	m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_FEES,fees);
+	//double amount =  atof(txnAmt.GetValue().c_str())/100.0;
+
+	double lAmt = std::stod(totalAmt)/100.0;
+	std::ostringstream str;
+	str << std::fixed;
+	str << std::setprecision(2);
+	str<<lAmt;
+	vc.addKeyValue(txnAmt.GetCurrencySymbol(),  str.str());
+	vc.addKeyValue("to " + fees +"%", "Installment");
+	vc.addKeyValue("over" + period, "Monthes");
+
+
+	vc.execute();
+
+	if(vc.getReturnType() != VC_EVT_RET_YES)
+	{
+		return FLOW_RET_CANCEL;
+	}
+
+
+
+	//TODO: Update params from Card reader
+	PresentCardViewController presentCardVC(params,&m_FlowContainer);
+	presentCardVC.execute();
+
+
+	if(presentCardVC.isCancelled()) {
+			return FLOW_RET_CANCEL;
+		}
+
+	if (presentCardVC.isCardAvailable() == false) {
+
+		if(presentCardVC.isCancelled()) {
+			return FLOW_RET_CANCEL;
+		}
+		else {
+			DBGF_ERROR("Failed to process card");
+			showError("Card not accepted");
+			return FLOW_RET_FAIL;
+		}
+	}
+
+	presentCardVC.populate(params);
+	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
+
+
+	int TermConson =0;
+
+		int CardConOn = 0;
+
+		this->mConfigProvider->get(config::CONFIG_TERMINAL_CONSECUTIVE_ENABLED,TermConson);
+		this->mConfigProvider->get(config::CONFIG_CARD_CONSECUTIVE_ENABLED,CardConOn);
+		if(CardConOn & TermConson)
+		{
+		//LAST_PAN param
+		string lastPan;
+		lastPan.clear();
+		 this->mConfigProvider->get(config::CONFIG_TERMINAL_LAST_PAN,lastPan);
+		 if(lastPan.compare(params.cardPAN)== 0)
+		 {
+			 //consecutive transaction
+			 DBGF_TRACE("Purchase failed, Consecutive Transaction");
+			showError("Consecutive Transaction");
+
+			return FLOW_RET_FAIL;
+		 }
+
+		}
+	DBGF_TRACE("continue card Processing");
+	//Do any additional amount entry scenarios
+    // continue transaction
+	presentCardVC.updateParams(params);
+	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
+	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
+	{
+				showError("Card not accepted");
+				return FLOW_RET_FAIL;
+	}
+
+	presentCardVC.populate(params);
+	showProgress();
+
+	FlowReturn flowResult = FLOW_RET_FAIL;
+
+	DBGF_TRACE("Initiating Installment");
+
+	m_ptr_installment=new vfiafc::Installment(params,&m_FlowContainer);////--HSHM--200518--
+	if(true == m_bOffline)
+		{
+			if(processOffline(*m_ptr_installment))
+			{
+				mCardResult = true;
+				flowResult = FLOW_RET_OK;
+
+				mTransaction_result=true;			}
+			else
+			{
+				showError("Failed");
+				flowResult = FLOW_RET_FAIL;
+			}
+		}else{
+			int extendedError = 0;
+			bool result = m_ptr_installment->execute(extendedError);//purchase.execute(extendedError);
+			mTransaction_result=result;//--HSHM--200518--
+
+			//
+			int cardresult = presentCardVC.completeCardProcessing();
+
+			mCardResult=result;//(cardresult==CARD_SUCCESS);//--HSHM--200518--
+			//
+			if (!mCardResult)//should be considered failed if card decision failed or the flow result is failure
+			{
+				DBGF_TRACE("Installment failed, error = %d", extendedError);
+				std::string statusAdditionalText;
+				m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+				showError("Failed\n"+statusAdditionalText);
+				flowResult = FLOW_RET_FAIL;
+
+			}
+
+			else
+			{
+				showSuccessMessage("Approved");
+				flowResult = FLOW_RET_OK;
+			}
+
+			//--HSHM--200518--
+		#ifndef SEE_UX
+			doCommit();//--HSHM--190418-- update transaction record and send reversal if needed
+		#endif
+
+		}
+	return flowResult;
+}
+void InstallmentFlow::doCommit()//--HSHM--200518--
+{
+	if(NULL==m_ptr_installment)
+		return;
+    DBGF_TRACE("DisplayProcessing...");
+
+    generic::StatusVC::displayWaitingStatus(params.name,tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+
+    /*generic::StatusVC statusMsg;
+    statusMsg.setStyle(generic::WAIT_STYLE);
+    statusMsg.setTitle(tr(UI_STR_TRANSACTION_LOGON));
+    statusMsg.setHeader(tr(UI_STR_PLEASE_WAIT));
+    statusMsg.setMessage(tr(UI_STR_PROCESSING_MESSAGE));
+    statusMsg.executeAsMessage();*/
+	m_ptr_installment->Commit(mTransaction_result,mCardResult,mVendingResult);//--HSHM--190418-- update transaction record and send reversal if needed
+	if(mTransaction_result&&mCardResult&&mVendingResult)//--HSHM--190418--
+	{
+
+		   LOGF_TRACE("check if update Batch open time needed");
+		   std:string batchOpenTime;
+		   std::string currTime;
+			mConfigProvider->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
+
+			long long ll_batchOpenTime=0L;
+
+			if(  batchOpenTime.empty()||
+				 (false==utility::strtoll(batchOpenTime.c_str(),ll_batchOpenTime,10)) ||
+				 (ll_batchOpenTime==0L))
+			{
+				LOGF_TRACE("need to update Batch open time: %s",batchOpenTime.c_str());
+
+				//utility::getCurrentDateTime(utility::YYYYMMDD,batchOpenTime);
+
+				utility::getCurrentDateTime(utility::YYYYMMDD,batchOpenTime);
+				utility::getCurrentDateTime(utility::HHMMSS, currTime);
+				batchOpenTime=batchOpenTime+currTime;
+				if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime))
+				{
+					LOGF_TRACE("Failed to set  Batch open time: %s",batchOpenTime.c_str());
+				}
+			}
+			else
+			{
+				LOGF_TRACE("no need to update Batch open time: %s",batchOpenTime.c_str());
+
+			}
+
+	}
+
+
+}
+bool InstallmentFlow::GetBaseAmount() {
+
+	AmountEntryViewController avc;
+
+	avc.setMinAmount(1L);
+	avc.setMaxAmount(MAX_AMOUNT);
+	avc.setTitle(params.name);
+
+	avc.execute();
+
+	bool bRet = false;
+
+	switch(avc.getReturnType()) {
+	case VC_EVT_RET_VALUE: {
+			setBaseAmount(avc.getAmount());
+			bRet = true;
+		}
+	break;
+	case VC_EVT_RET_CANCEL:
+	case VC_EVT_RET_TIMEOUT:
+	default:
+		break;
+	}
+
+	return bRet;
+}
+
+
+bool InstallmentFlow::processOffline(vfiafc::Installment &txn) {
+
+	std::string strAuthCode;
+//	if(!processAuthCode(strAuthCode))
+	//	return false;
+
+	showProgress();
+
+	DBGF_TRACE("processOffline");
+
+	if(!txn.registerOffline("")) {
+		DBGF_TRACE("ContinueOffline failed");
+		return false;
+	}
+
+	return true;
+}
+
+bool InstallmentFlow::GetInstallmentPlan() {
+	bool bRet = false;
+	int recCount = 0;
+	std::vector<std::string> recordNames;
+
+	config::ConfigManager* configManager = dynamic_cast<config::ConfigManager*>(AppComponents::getInstance()->getConfig());
+	bRet =configManager->getConfigRecordCount(std::string(config::CONFIG_INSTALLMENT), recCount,recordNames);
+	if(!bRet)
+		return bRet;
+	generic::ButtonsVC instSelectVC;
+
+	instSelectVC.setHeader("Select Installment");
+	instSelectVC.setTitle("Installment");
+
+	for(int i=0;i <recCount;i++ ){
+		instSelectVC.addButton(generic::Button(recordNames[i], i+1));
+	}
+	instSelectVC.execute();
+
+	// Process returns
+	if (instSelectVC.getReturnType() != VC_EVT_RET_VALUE)
+	{
+		return false;
+	}else{
+		generic::Button item = instSelectVC.getSelectedButton();
+		if ( item.Retcode > 0)//Eman  200519  save rate value , monthNo and full selected option as string
+		{
+			std::string sVal ="";
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_NAME, item.Caption);
+
+			bRet =configManager->getByIndex(std::string(config::CONFIG_INSTALLMENT_FEES), sVal,item.Retcode);
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_FEES, sVal);
+			sVal.clear();
+			bRet =configManager->getByIndex(std::string(config::CONFIG_INSTALLMENT_PERIOD), sVal,item.Retcode);
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_PERIOD, sVal);
+			sVal.clear();
+			bRet =configManager->getByIndex(std::string(config::CONFIG_INSTALLMENT_BENEFICIARY), sVal,item.Retcode);
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_BENEFICIARY, sVal);
+
+			return bRet;
+		}
+		return false;
+	}
+	return bRet;
+}
+} /* namespace RefPayApp */
+#endif

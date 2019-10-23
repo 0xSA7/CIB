@@ -1,13 +1,20 @@
 
 #include "PrintView.h"
 #include "ReportValues.h"
+#include "stdlib.h"
 #include <html/gui.h>
 #include <html/prt.h>
 #include <log/liblog.h>
 #include <sstream>
 #include "Framework\Core\Utilities\SystemUtils.h"
+#include "Framework\Core\Utilities\util.h"
 #include "Framework/Core/Communication/FTP_Com_Util.h"
-
+#include "Framework\Core\Shared\Common.h"
+#include "Framework\AppComponents\Acquirer\AcquirerTags.h"
+#include "Framework\Presentation\Controllers\scrollableImageController.h"
+#include "Framework/Presentation/Controllers/AlertYesNoViewController.h"
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
+#include <sysinfo/sysinfo.h>
 #define VAR(id) ReportHTMLVars::GetInstance()->GetVarName(ReportHTMLVars::##id)
 
 
@@ -22,12 +29,16 @@ void MerchantPrintInfo::Reset()
 
 }
 
-PrinterView::PrinterView()
+//PrinterView::PrinterView()
+//{
+//	htmlSourceFileName = "QNB_TRX_RCPT.html";//"Purchase.html";
+//	InitDefVals(_vls);
+//}
+PrinterView::PrinterView(std::string aHTMLFile)
 {
-	htmlSourceFileName = "Purchase.html";
+	htmlSourceFileName =aHTMLFile;
 	InitDefVals(_vls);
 }
-
 PrinterView::~PrinterView(void)
 {
 }
@@ -35,6 +46,8 @@ PrinterView::~PrinterView(void)
 void PrinterView::show()
 {
 	DumpTransactionItems();
+	DumpTransactionDetails();
+	DumpIssuerTotalsItems();
 	OnBeforePrint();
 	_DoPrint(_vls, htmlSourceFileName);	
 	OnAfterPrint();
@@ -45,37 +58,121 @@ void PrinterView::PrintToPNG()
 	DumpTransactionItems();
 	OnBeforePrint();
 
-	DBGF_TRACE("printing file %s", htmlSourceFileName.c_str());
+//	DBGF_TRACE("printing file %s", htmlSourceFileName.c_str());
+//
+////	std::string paths[10]={"share","usr1","sys1","sys2","sys3","sys4","sys6","sys7","sys12","sys13"};
+//
+//
+//	std::string PNGfile ="/mnt/flash/userdata/share/r.png";
+//	//std::string PNGfile ="/mnt/flash/logs/share/r.png";
+////	PNGfile.append(_vls[RFC_MERCH_ID_VAL]);
+////	PNGfile.append("_");
+////	PNGfile.append(_vls[RFC_TERM_ID_VAL]);
+////	PNGfile.append(".png");
+//
+//
+//	m_res = vfiprt::prtURL2PNG(PNGfile,320,_vls,htmlSourceFileName,false);
+//
+////	m_res = vfigui::uiURL2PNG(PNGfile.c_str(),320,480,_vls,htmlSourceFileName);
+//	DBGF_TRACE("vfiprt::prtURL PNGfile:%s return %d",PNGfile.c_str(), m_res);
+//
+////	for(int i=0;i<10;i++)
+////	{
+////		PNGfile = "/mnt/flash/logs/"+paths[i]+"/r.png";
+////		m_res = vfiprt::prtURL2PNG(PNGfile,320,_vls,htmlSourceFileName,false);
+////
+////		DBGF_TRACE("vfiprt::prtURL PNGfile:%s return %d",PNGfile.c_str(), m_res);
+////	}
+//
+//
+//	stConfiguration config;
+//
+////	FTPcomUtil ftpUtil(&config);
+////	int ret = ftpUtil.FTP_PutFile(PNGfile);
+////	DBGF_TRACE("ftpUtil.FTP_PutFile return %d", ret);
+	DBGF_TRACE("printing file2PNG %s", htmlSourceFileName.c_str());
 
-	std::string PNGfile = "/mnt/flash/logs/share/Rcpt_";
-	PNGfile.append(_vls[RFC_MERCH_ID_VAL]);
-	PNGfile.append("_");
-	PNGfile.append(_vls[RFC_TERM_ID_VAL]);
-	PNGfile.append(".png");
+		std::string PNGfile ="/mnt/flash/logs/share/r.png";
+		std::string PNG64file ="./flash/r64.png";
+		//m_res = vfigui::uiURL2PNG(PNGfile.c_str(),320,480,vals,strReportName);
+		//m_res = vfigui::uiURL2PNG(PNGfile.c_str(),320,480,vals,"testScreen.html");
+		m_res=vfiprt::prtURL2PNG(PNGfile,350,_vls,htmlSourceFileName,false);//vfiprt::prtURL2PNG(PNGfile,320,"testScreen.html",false);//
+		DBGF_TRACE("printing file2PNG:%s result :%d",PNGfile.c_str(), m_res);
+
+		if(m_res==0)
+		{
+			m_res=utility::util::PNG2base64(PNGfile,PNG64file);
+			DBGF_TRACE("printing PNG2base64:%s result :%d",PNG64file.c_str(), m_res);
 
 
-	m_res = vfiprt::prtURL2PNG(PNGfile,320,_vls,htmlSourceFileName,false);
-
-	DBGF_TRACE("vfiprt::prtURL return %d", m_res);
-
-
-	stConfiguration config;
-
-	FTPcomUtil ftpUtil(&config);
-	int ret = ftpUtil.FTP_PutFile(PNGfile);
-	DBGF_TRACE("ftpUtil.FTP_PutFile return %d", ret);
-
+		}
 
 	OnAfterPrint();
 }
+bool PrinterView::askPrintCopy(){
+	/*int isPrinterAvailable = 0;
+	vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_PRINTER_AVAILABLE ,&isPrinterAvailable);
+	if(isPrinterAvailable == 0){
+		return false;
+	}*/
+	if(isMerchantCopy)
+		return true;
 
+	generic::AlertYesNoViewController vc;
+	vc.setTitle("Confirm Print");
+	vc.setHeader("Confirmation");
+	vc.setMessage("Print a Customer Copy?");
+	vc.execute();
+
+	if(vc.getReturnType() == VC_EVT_RET_YES)
+	{
+		return true;
+	}
+
+	return false;
+}
 bool PrinterView::_DoPrint(HTMLValues &vals, const std::string &strReportName)
 {
+	DBGF_TRACE("printing file2PNG %s", strReportName.c_str());
+
+	std::string PNGfile ="/mnt/flash/logs/share/r.png";
+	std::string PNG64file ="./flash/r64.png";
+	std::string PNG64file1 ="./r64.png";
+
+	//m_res = vfigui::uiURL2PNG(PNGfile.c_str(),320,480,vals,strReportName);
+	//m_res = vfigui::uiURL2PNG(PNGfile.c_str(),320,480,vals,"testScreen.html");
+	m_res=vfiprt::prtURL2PNG(PNGfile,350,vals,strReportName,false);//vfiprt::prtURL2PNG(PNGfile,320,"testScreen.html",false);//
+	DBGF_TRACE("printing file2PNG:%s result :%d",PNGfile.c_str(), m_res);
+
+	if(m_res==0)
+	{
+		m_res=utility::util::PNG2base64(PNGfile,PNG64file);
+		m_res=utility::util::PNG2base64(PNGfile,PNG64file1);
+
+		DBGF_TRACE("printing PNG2base64:%s result :%d",PNG64file.c_str(), m_res);
+
+		//generic::scrollableImageController rv("/mnt/flash/logs/share/r.png",strReportName);
+		//rv.execute();
+		if(strReportName == "SETT_RCPT.html"){
+			remove("/mnt/flash/logs/share/BatchHistory.png");
+			std::string tempTrxName = _vls[RFC_TRANS_TYPE] ;
+			_vls[RFC_TRANS_TYPE] = "Batch History";
+			m_res=vfiprt::prtURL2PNG("/mnt/flash/logs/share/BatchHistory.png",350,vals,strReportName,false);
+			_vls[RFC_TRANS_TYPE] = tempTrxName;
+		}
+	}
+//	return true;
+	if(strReportName == "TRX_RCPT.html" || strReportName == "TRX_RCPT_DCC.html"){
+		if(!askPrintCopy()){
+			return true;
+		}
+	}
+
 	DBGF_TRACE("printing file %s", strReportName.c_str());
 	m_res = vfiprt::prtURL(vals, strReportName);
 	DBGF_TRACE("vfiprt::prtURL return %d", m_res);
-
 	return (m_res == vfiprt::PRT_OK || m_res == vfiprt::PRT_BUSY);
+	//return true ;
 }
 
 void PrinterView::wait()
@@ -157,10 +254,61 @@ void PrinterView::SetDateTime(const std::string &strDate, const std::string &str
 	_vls[RFC_TIME_VAL] = strTime;
 }
 
+void PrinterView::SetGPNumner(const std::string &sGPNumber)
+{
+	_vls[RFC_BATCH_GP_NUMBER] = "GP " + _vls[RFC_BATCH_NUM_VAL] + " ACCEPTED";
+}
+void PrinterView::SetCardNum(const std::string &strCardNum)
+{
+	ShowTag(true, "", RFC_CARD_NUM_OVERFLOW);
+
+	_vls[RFC_CARDNUM_VAL] = strCardNum;
+}
+void PrinterView::SetCadrName_Exp(const std::string &strCardName, const std::string &strExp)
+{
+	ShowTag(true, "", RFC_CARD_NAME_EXP_OVERFLOW);
+	_vls[RFC_CARDNAME_VAL] = strCardName;
+	_vls[RFC_CARDEXP_VAL] = strExp;
+}
+
+void PrinterView::SetEnrtryMode(const std::string &strEntryMode){
+	ShowTag(true, "", RFC_ENTRYMODE_OVERFLOW);
+	_vls[RFC_ENTRY_MODE_VAL] = strEntryMode;
+}
+void PrinterView::SetAuthCode(const std::string &strAuthCodeLbl,const std::string &strAuthCode){
+	ShowTag(true, "", RFC_AUTHCODE_OVERFLOW);
+	_vls[RFC_AUTHCODE_LBL] = strAuthCodeLbl;
+	_vls[RFC_AUTHCODE_VAL] = strAuthCode;
+}
+void PrinterView::SetCardHolderName(const std::string &strCardHolder){
+	ShowTag(true, "", RFC_CARDHOLDER_OVERFLOW);
+	_vls[RFC_CARDHOLDER_VAL] = strCardHolder;
+}
+
+void PrinterView::SetInstallmentName(const std::string &strInstallmentName){
+	ShowTag(true, "", RFC_INSTALLMENT_OVERFLOW);
+	_vls[RFC_CAMP_VAL] = strInstallmentName;
+}
+
+void PrinterView::SetInstallmentPeriod(const std::string &strInstallmentPeriod){
+	ShowTag(true, "", RFC_INSTALLMENT_OVERFLOW);
+	_vls[RFC_INST_VAL] = strInstallmentPeriod;
+}
+void PrinterView::SetCustomerDisclaimer1(const std::string &strCustomerDisclaimer1){
+	ShowTag(true, "", RFC_CUSTOMER_DISCLAIMER_OVERFLOW1);
+	_vls[RFC_CUSTOMER_DISCLAIMER1] = strCustomerDisclaimer1;
+}
+
+void PrinterView::SetCustomerDisclaimer2(const std::string &strCustomerDisclaimer2){
+	ShowTag(true, "", RFC_CUSTOMER_DISCLAIMER_OVERFLOW2);
+	_vls[RFC_CUSTOMER_DISCLAIMER2] = strCustomerDisclaimer2;
+}
 void PrinterView::SetMerchantCustCopyIndicator(bool bMerchantCopy)
 {
 	ShowTag(true, RFC_MRCH_CUST_COPY_HEIGHT, RFC_MRCH_CUST_COPY_OVERFLOW);
 	_vls[RFC_MRCH_CUST_COPY] = bMerchantCopy ? "MERCHANT COPY" : "CUSTOMER COPY";
+
+	isMerchantCopy = bMerchantCopy;
 }
 
 
@@ -168,6 +316,16 @@ void PrinterView::SetTransactionType(const std::string &strTT)
 {
 	//ShowTag(true, RFC_TRANS_TYPE_HEIGHT, RFC_TRANS_TYPE_OVERFLOW);
 	_vls[RFC_TRANS_TYPE] = strTT;
+}
+
+void PrinterView::SetBatchTime(const std::string &strTT,const std::string &strTL)
+{
+	//ShowTag(true, RFC_TRANS_TYPE_HEIGHT, RFC_TRANS_TYPE_OVERFLOW);
+	_vls[RFC_BATCH_OPEN_TIME] = "First: "+ strTT;
+	if(strTT != strTL)
+		_vls[RFC_BATCH_LAST_TIME] = "Last: "+ strTL;
+	else
+		_vls[RFC_BATCH_LAST_TIME] = "";
 }
 
 void PrinterView::SetTransactionRes1(const std::string &strRes)
@@ -187,6 +345,33 @@ void PrinterView::SetTransactionRes3(const std::string &strRes, bool invBkgrnd)
 	ShowTag(true, "", RFC_TRANS_RES3_OVERFLOW);
 	_vls[RFC_TRANS_RES3] = strRes;
 	_vls[RFC_TRANS_RES3_CLASS] = invBkgrnd ? INV_STYLE_CLASS : DEF_RESULT_CLASS;
+}
+
+
+void PrinterView::SetDCC1(const std::string &exchange, const std::string fees, const std::string &currency)
+{
+	ShowTag(true, RFC_TRANS_DCC1_HEIGHT, RFC_TRANS_DCC1_OVERFLOW);
+	_vls[RFC_TRANS_EXCHANGE] = "EXCHANGE RATE:";
+	_vls[RFC_TRANS_EXCHANGE_VAL] = exchange;
+
+	_vls[RFC_TRANS_CURR_CONV] = "Currency Conversion Fee:";
+	_vls[RFC_TRANS_CURR_CONV_VAL] = fees +" %";
+
+	_vls[RFC_TRANS_CURR] = "Trasnaction Currency:";
+	_vls[RFC_TRANS_CURR_VAL] = currency;
+
+
+}
+
+void PrinterView::SetDCC2(const std::string &footer1, const std::string footer1Common, const std::string footer2)
+{
+	ShowTag(true, RFC_TRANS_DCC2_HEIGHT, RFC_TRANS_DCC2_OVERFLOW);
+	_vls[RFC_TRANS_DCC_FOOTER1] = footer1;
+	_vls[RFC_TRANS_DCC_FOOTER1_COMMON] = footer1Common;
+	_vls[RFC_TRANS_DCC_FOOTER2] = footer2;
+
+	//ShowTag(true, "", RFC_DCC_LOGO_OVERFLOW);
+	//_vls[RFC_DCC_LOGO] = "DCC_Logo.png" ;
 }
 
 void PrinterView::SetTotal1(const std::string &strName, const std::string &strVal)
@@ -242,6 +427,10 @@ void PrinterView::ShowSignLine(bool bShow)
 	ShowTag(bShow, "", RFC_SIGNLINE_OVERFLOW);
 }
 
+void PrinterView::ShowSignCapLine(bool bShow)
+{
+	ShowTag(bShow, "",RFC_SIGNCAPLINE_OVERFLOW);
+}
 void PrinterView::ShowTotal3(bool bShow)
 {
     ShowTag(bShow, "", RFC_TRANS_TOTAL3_OVERFLOW);
@@ -272,6 +461,298 @@ void PrinterView::ShowTag(bool bShow, const char *HeightVal, const char *Overflo
 	_vls[OverflowVal] = bShow ? OVFL_VISIBLE : OVFL_HIDDEN;
 }
 
+void PrinterView::AddTrxDetails(std::string receiptNum,std::string trxDateTime,std::string cardNum,std::string ExpDate,std::string TrxName,std::string amount,std::string ahuthCode,std::string RRN){
+
+	std::string stan = "";
+	for(int i= receiptNum.size();i<6;i++)
+		stan+="0";
+	trxDetails.push_back(stan+receiptNum + " "+ trxDateTime);
+	cardNum.replace(6,6,"******");
+
+	ExpDate.replace(0,2,"**");
+	ExpDate.replace(2,2,"**");
+
+	std::string strOut = "";
+    strOut.append(ExpDate, 2, 2);
+    strOut.append("/");
+    strOut.append(ExpDate, 0, 2);
+
+
+
+	trxDetails.push_back(cardNum + " "+ strOut);
+	trxDetails.push_back(TrxName + " "+ ahuthCode + " "+ amount);
+	trxDetails.push_back("RRN: "+ RRN);
+	trxDetails.push_back("<br>");
+}
+void PrinterView::AddssuersTotals(journal::VFIIssuerTotals  &aIssuerTotals)
+{
+	common::Amount amount;
+	StringStringPairList lIssuerData;
+	StringStringPair lpair;
+	std::string issuerLabel = aIssuerTotals.GetIssuerLabel();
+	lpair=std::make_pair(aIssuerTotals.GetIssuerLabel(),std::make_pair("",
+            ""));
+	DBGF_TRACE("AddssuersTotals lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+	lIssuerData.push_back(std::make_pair(aIssuerTotals.GetIssuerLabel(),std::make_pair("",
+			                                     "")));
+
+	if(0<aIssuerTotals.GetSaleCount() && issuerLabel != "DCC Grand Totals")
+	{
+	amount = aIssuerTotals.GetSaleAmount();
+	lIssuerData.push_back(std::make_pair("Sale",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetSaleCount(),0),
+			                                     amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+	lpair=std::make_pair("Sale",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetSaleCount(),0),
+            									amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+	DBGF_TRACE("AddssuersTotals Sale lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+	}
+
+	if(0<aIssuerTotals.GetSaleDCCCount() && issuerLabel != "Grand Totals")
+	{
+	amount = aIssuerTotals.GetSaleDCCAmount();
+	lIssuerData.push_back(std::make_pair("SaleDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetSaleDCCCount(),0),
+												 amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+	lpair=std::make_pair("SaleDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetSaleDCCCount(),0),
+												amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+	DBGF_TRACE("AddssuersTotals SaleDCC lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+	}
+
+	if(0<aIssuerTotals.GetVoidSaleCount()&& issuerLabel != "DCC Grand Totals")
+	{
+		long long amountValue=0LL;
+		aIssuerTotals.GetVoidSaleAmount().GetValue(amountValue);
+		amount = common::Amount((long long) (-1) * amountValue);
+		lIssuerData.push_back(std::make_pair("Void Sale",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidSaleCount(),0),
+																		amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+		lpair=std::make_pair("Void Sale",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidSaleCount(),0),
+														std::string("-")+amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		DBGF_TRACE("AddssuersTotals Void Sale lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+	}
+
+	if(0<aIssuerTotals.GetVoidSaleDCCCount()&& issuerLabel != "Grand Totals")
+	{
+		long long amountValue=0LL;
+		aIssuerTotals.GetVoidSaleDCCAmount().GetValue(amountValue);
+		amount = common::Amount((long long) (-1) * amountValue);
+		lIssuerData.push_back(std::make_pair("Void SaleDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidSaleDCCCount(),0),
+																		amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+		lpair=std::make_pair("Void SaleDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidSaleDCCCount(),0),
+														std::string("-")+amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		DBGF_TRACE("AddssuersTotals Void SaleDCC lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+	}
+
+		if(0<aIssuerTotals.GetOfflineCount()&& issuerLabel != "DCC Grand Totals")
+		{
+		amount = aIssuerTotals.GetOfflineAmount();
+		lIssuerData.push_back(std::make_pair("Offline Sale",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetOfflineCount(),0),
+				                                     amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+		lpair=std::make_pair("Offline Sale",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetOfflineCount(),0),
+	            									amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		DBGF_TRACE("AddssuersTotals Offline Sale lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+		}
+
+		if(0<aIssuerTotals.GetOfflineDCCCount()&& issuerLabel != "Grand Totals")
+		{
+		amount = aIssuerTotals.GetOfflineDCCAmount();
+		lIssuerData.push_back(std::make_pair("Offline SaleDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetOfflineDCCCount(),0),
+				                                     amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+		lpair=std::make_pair("Offline SaleDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetOfflineDCCCount(),0),
+	            									amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		DBGF_TRACE("AddssuersTotals Offline SaleDCC lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+		}
+
+		if(0<aIssuerTotals.GetVoidOfflineCount() && issuerLabel != "DCC Grand Totals")
+		{
+			long long amountValue=0LL;
+			aIssuerTotals.GetVoidOfflineAmount().GetValue(amountValue);
+			amount = common::Amount((long long) (-1) * amountValue);
+			lIssuerData.push_back(std::make_pair("Void Offline Sale",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidOfflineCount(),0),
+																			amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+			lpair=std::make_pair("Void Offline Sale",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidOfflineCount(),0),
+															std::string("-")+amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+			DBGF_TRACE("AddssuersTotals Void Offline Sale lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+		}
+
+		if(0<aIssuerTotals.GetVoidOfflineDCCCount() && issuerLabel != "Grand Totals")
+		{
+			long long amountValue=0LL;
+			aIssuerTotals.GetVoidOfflineDCCAmount().GetValue(amountValue);
+			amount = common::Amount((long long) (-1) * amountValue);
+			lIssuerData.push_back(std::make_pair("Void Offline SaleDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidOfflineDCCCount(),0),
+																			amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+			lpair=std::make_pair("Void Offline SaleDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidOfflineDCCCount(),0),
+															std::string("-")+amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+			DBGF_TRACE("AddssuersTotals Void Offline SaleDCC lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+		}
+
+
+	if(0<aIssuerTotals.GetInstallmentCount() && issuerLabel != "DCC Grand Totals")
+		{
+		amount = aIssuerTotals.GetInstallmentAmount();
+		lIssuerData.push_back(std::make_pair("Installment",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetInstallmentCount(),0),
+													 amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+		lpair=std::make_pair("Installment",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetInstallmentCount(),0),
+													amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		DBGF_TRACE("AddssuersTotals Installment lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+		}
+
+	if(0<aIssuerTotals.GetVoidInstallmentCount()&& issuerLabel != "DCC Grand Totals")
+		{
+			long long amountValue=0LL;
+			aIssuerTotals.GetVoidInstallmentAmount().GetValue(amountValue);
+			amount = common::Amount((long long) (-1) * amountValue);
+			lIssuerData.push_back(std::make_pair("Void Installment",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidInstallmentCount(),0),
+																			amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+			lpair=std::make_pair("Void Installment",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidInstallmentCount(),0),
+															std::string("-")+amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+			DBGF_TRACE("AddssuersTotals Void Installment lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+		}
+
+
+
+
+
+	if(0<aIssuerTotals.GetRefundCount() && issuerLabel != "DCC Grand Totals")
+	{
+		long long amountValue=0LL;
+		aIssuerTotals.GetRefundAmount().GetValue(amountValue);
+		amount = common::Amount((long long) (-1) * amountValue);
+		lIssuerData.push_back(std::make_pair("Refund",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetRefundCount(),0),
+				                                                     amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+		lpair=std::make_pair("Refund",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetRefundCount(),0),amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		DBGF_TRACE("AddssuersTotals lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+	}
+	if(0<aIssuerTotals.GetRefundDCCCount() && issuerLabel != "Grand Totals")
+		{
+			long long amountValue=0LL;
+			aIssuerTotals.GetRefundDCCAmount().GetValue(amountValue);
+			amount = common::Amount((long long) (-1) * amountValue);
+			lIssuerData.push_back(std::make_pair("RefundDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetRefundDCCCount(),0),
+					                                                     amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+			lpair=std::make_pair("RefundDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetRefundDCCCount(),0),amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+			DBGF_TRACE("AddssuersTotals lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+		}
+	if(0<aIssuerTotals.GetVoidRefundCount() && issuerLabel != "DCC Grand Totals")
+	{
+		amount = aIssuerTotals.GetVoidRefundAmount();
+		lIssuerData.push_back(std::make_pair("Void Refund",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidRefundCount(),0),
+																		  amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+
+		lpair=std::make_pair("Void Refund",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidRefundCount(),0),
+														  amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		DBGF_TRACE("AddssuersTotals Void Refund lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+	}
+
+	if(0<aIssuerTotals.GetVoidRefundDCCCount() && issuerLabel != "Grand Totals")
+		{
+			amount = aIssuerTotals.GetVoidRefundDCCAmount();
+			lIssuerData.push_back(std::make_pair("Void RefundDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidRefundDCCCount(),0),
+																			  amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+
+			lpair=std::make_pair("Void RefundDCC",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidRefundDCCCount(),0),
+															  amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+			DBGF_TRACE("AddssuersTotals Void RefundDCC lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+		}
+	int totalTransactions=0;
+	if(issuerLabel == "Grand Totals"){
+		amount			  =   (aIssuerTotals.GetSaleAmount()+
+							  aIssuerTotals.GetOfflineAmount()+
+							  aIssuerTotals.GetInstallmentAmount()+
+							  aIssuerTotals.GetVoidRefundAmount())
+							 -
+							 (aIssuerTotals.GetVoidSaleAmount()+
+							  aIssuerTotals.GetVoidOfflineAmount()+
+							  aIssuerTotals.GetVoidInstallmentAmount()+
+							  aIssuerTotals.GetRefundAmount());
+
+		totalTransactions =	 (aIssuerTotals.GetSaleCount()+
+							  aIssuerTotals.GetOfflineCount()+
+							  aIssuerTotals.GetInstallmentCount()+
+							  aIssuerTotals.GetRefundCount())
+							 -
+							 (aIssuerTotals.GetVoidSaleCount()+
+							  aIssuerTotals.GetVoidOfflineCount()+
+							  aIssuerTotals.GetVoidInstallmentCount()+
+							  aIssuerTotals.GetVoidRefundCount());
+	}else if (issuerLabel == "DCC Grand Totals"){
+		amount 				= (aIssuerTotals.GetSaleDCCAmount()+
+							   aIssuerTotals.GetOfflineDCCAmount()+
+							   aIssuerTotals.GetVoidRefundDCCAmount())
+				 	 	 	 -
+							 (aIssuerTotals.GetVoidSaleDCCAmount()+
+							  aIssuerTotals.GetVoidOfflineDCCAmount()+
+							  aIssuerTotals.GetRefundDCCAmount());
+
+		totalTransactions =	 (aIssuerTotals.GetSaleDCCCount()+
+							  aIssuerTotals.GetOfflineDCCCount()+
+							  aIssuerTotals.GetRefundDCCCount())
+							 -
+							 (aIssuerTotals.GetVoidSaleDCCCount()+
+							  aIssuerTotals.GetVoidOfflineDCCCount()+
+							  aIssuerTotals.GetVoidRefundDCCCount());
+	}else{
+		amount 				=(aIssuerTotals.GetSaleAmount()+
+							  aIssuerTotals.GetSaleDCCAmount()+
+							  aIssuerTotals.GetOfflineAmount()+
+							  aIssuerTotals.GetOfflineDCCAmount()+
+							  aIssuerTotals.GetInstallmentAmount()+
+							  aIssuerTotals.GetVoidRefundAmount()+
+							  aIssuerTotals.GetVoidRefundDCCAmount())
+							 -
+							 (aIssuerTotals.GetVoidSaleAmount()+
+							  aIssuerTotals.GetVoidSaleDCCAmount()+
+							  aIssuerTotals.GetVoidOfflineAmount()+
+							  aIssuerTotals.GetVoidOfflineDCCAmount()+
+							  aIssuerTotals.GetVoidInstallmentAmount()+
+							  aIssuerTotals.GetRefundAmount()+
+							  aIssuerTotals.GetRefundDCCAmount());
+
+		totalTransactions =	 (aIssuerTotals.GetSaleCount()+
+							  aIssuerTotals.GetSaleDCCCount()+
+							  aIssuerTotals.GetOfflineCount()+
+							  aIssuerTotals.GetOfflineDCCCount()+
+							  aIssuerTotals.GetInstallmentCount()+
+							  aIssuerTotals.GetRefundCount()+
+							  aIssuerTotals.GetRefundDCCCount())
+							 -
+							 (aIssuerTotals.GetVoidSaleCount()+
+							  aIssuerTotals.GetVoidSaleDCCCount()+
+							  aIssuerTotals.GetVoidOfflineCount()+
+							  aIssuerTotals.GetVoidOfflineDCCCount()+
+							  aIssuerTotals.GetVoidInstallmentCount()+
+							  aIssuerTotals.GetVoidRefundCount()+
+							  aIssuerTotals.GetVoidRefundDCCCount());
+	}
+
+
+	lIssuerData.push_back(std::make_pair("total",std::make_pair(utility::util::intToString((int32_t)totalTransactions,0),amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+	lpair=std::make_pair("Total",std::make_pair(utility::util::intToString((int32_t)totalTransactions,0),amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+	DBGF_TRACE("AddssuersTotals lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+	_IssuersTotalsItems.push_back(lIssuerData);
+}
 void PrinterView::AddTransactionItem(const std::string &strName, const std::string &strVal)
 {
 	_transactionItems.push_back(std::make_pair(strName, strVal));
@@ -281,7 +762,27 @@ void PrinterView::AddEMVItem(const std::string &strName, const std::string &strV
 {
 	_EMVDataItems.push_back(std::make_pair(strName, strVal));
 }
+void PrinterView::DumpTransactionDetails()
+{
+	if(trxDetails.empty())
+		return;
 
+	using namespace vfigui;
+
+	ShowTag(true, RFC_ALL_TRANS_DETAILS_HEIGHT, RFC_ALL_TRANS_DETAILS_OVERFLOW);
+
+	JSObject trans_objAll;
+	int ind = 0;
+	for(int i=0;i <trxDetails.size();i++)
+	{
+		JSObject trans_obj;
+
+		trans_obj(RFC_ALL_TRANS_ITEM_NAME) = trxDetails[i];
+		trans_objAll[ind++] = trans_obj;
+	}
+
+	_vls[RFC_ALL_TRANS_DETAILS_OBJ] = trans_objAll.dump();
+}
 void PrinterView::DumpTransactionItems()
 {
 	if(_transactionItems.empty())
@@ -305,6 +806,7 @@ void PrinterView::DumpTransactionItems()
 
 	_vls[RFC_TRANS_DETAILS_OBJ] = trans_objAll.dump();
 //////////////////////////////////////////////////////////////////////////
+
 	//Now fill in the EMV data if available
 
 	if(_EMVDataItems.empty())
@@ -326,7 +828,55 @@ void PrinterView::DumpTransactionItems()
 
 	_vls[RFC_EMV_DATA_OBJ] = emv_dataAll.dump();
 }
+void PrinterView::DumpIssuerTotalsItems()
+{
+	if(_IssuersTotalsItems.empty())
+		return;
 
+	using namespace vfigui;
+
+	ShowTag(true, RFC_ISSUERTOTALS_DETAILS_HEIGHT, RFC_ISSUERTOTALS_DETAILS_OVERFLOW);
+
+	JSObject Issuer_objAll;
+	JSObject Issuer_obj;
+	int ind = 0;
+	for(std::vector<StringStringPairList>::const_iterator it = _IssuersTotalsItems.begin(); it != _IssuersTotalsItems.end(); it++)
+	{
+		JSObject Issuer_obj;
+
+		JSObject Issuer_container_obj;
+
+		int ind_Issuer = 0;
+		for(StringStringPairList::const_iterator it_issuer = it->begin(); it_issuer != it->end(); it_issuer++)
+		{
+
+			JSObject trans_obj;
+
+			trans_obj(RFC_ISSUERTOTALS_TRANS_ITEM_NAME) = it_issuer->first;
+		if(it_issuer != it->begin())
+		{
+
+			trans_obj(RFC_ISSUERTOTALS_TRANS_ITEM_COUNT) = it_issuer->second.first;
+
+			trans_obj(RFC_ISSUERTOTALS_TRANS_ITEM_AMOUNT) = it_issuer->second.second;
+		}
+		else
+		{
+			trans_obj(RFC_ISSUERTOTALS_TRANS_ITEM_COUNT) = "";
+			trans_obj(RFC_ISSUERTOTALS_TRANS_ITEM_AMOUNT) = "";
+
+		}
+		Issuer_obj[ind_Issuer++] = trans_obj;
+		}
+
+		Issuer_container_obj(RFC_ISSUERTOTALS_ISSUER_ITEM_NAME)=Issuer_obj;
+		Issuer_objAll[ind++] = Issuer_container_obj;
+		//Issuer_objAll[ind++] = Issuer_obj;
+	}
+
+	DBGF_TRACE("Issuer_objAll %s", Issuer_objAll.dump().c_str());
+	_vls[RFC_ISSUERTOTALS_DETAILS_OBJ] = Issuer_objAll.dump();
+}
 void PrinterView::InitDefVals(HTMLValues &vals)
 {
 	vals[RFC_LOGO_HEIGHT] = HEIGHT_ZERO;
@@ -395,6 +945,7 @@ void PrinterView::InitDefVals(HTMLValues &vals)
 	vals[RFC_TIPLINE_OVERFLOW] = OVFL_HIDDEN;
 	vals[RFC_TOTAL_TIPLINE_OVERFLOW] = OVFL_HIDDEN;
 	vals[RFC_SIGNLINE_OVERFLOW] = OVFL_HIDDEN;
+	vals[RFC_SIGNCAPLINE_OVERFLOW] = OVFL_HIDDEN;
 
 
 	vals[RFC_TRANS_RES1_HEIGHT] = HEIGHT_ZERO;
@@ -410,4 +961,21 @@ void PrinterView::InitDefVals(HTMLValues &vals)
 
 	vals[RFC_FOOTER_LOGO_OVERFLOW] = OVFL_HIDDEN;
 
+	vals[RFC_AUTHCODE_OVERFLOW]  = OVFL_HIDDEN;
+
+	vals[RFC_CARD_NUM_OVERFLOW]  			= OVFL_HIDDEN;
+	vals[RFC_CARD_NAME_EXP_OVERFLOW]  		= OVFL_HIDDEN;
+	vals[RFC_CARDHOLDER_OVERFLOW]  			= OVFL_HIDDEN;//cardholder name section
+	vals[RFC_CUSTOMER_DISCLAIMER_OVERFLOW1] = OVFL_HIDDEN;
+	vals[RFC_CUSTOMER_DISCLAIMER_OVERFLOW2] = OVFL_HIDDEN;
+
+}
+void PrinterView::PrintPNGReceipt(std::string RcptName,std::string hmtl)
+{
+	if(askPrintCopy()){
+		_vls["btpng"] = RcptName;
+
+		m_res = vfiprt::prtURL(_vls, hmtl);
+		DBGF_TRACE("vfiprt::prtURL return %d", m_res);
+	}
 }

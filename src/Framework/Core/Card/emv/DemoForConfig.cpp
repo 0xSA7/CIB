@@ -114,7 +114,7 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
     erg = EMV_CT_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CT_INIT_OPT_CONFIG_MODE | EMV_CT_INIT_OPT_L1_DUMP));
   // trace on
   else
-    erg = EMV_CT_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CT_INIT_OPT_CONFIG_MODE | EMV_CT_INIT_OPT_L1_DUMP | EMV_CT_INIT_OPT_TRACE | EMV_CT_INIT_OPT_TRACE_CLT));
+    erg = EMV_CT_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CT_INIT_OPT_CONFIG_MODE | EMV_CT_INIT_OPT_L1_DUMP | EMV_CT_INIT_OPT_TRACE | EMV_CT_INIT_OPT_TRACE_CLT| EMV_CTLS_INIT_OPT_TRACE_ADK_LOG));
 
   DBGF_TRACE("EMV_CT_Init_Framework returned %d", erg);
   if(erg != EMV_ADK_OK)
@@ -127,10 +127,10 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
   // trace off
   DBGF_TRACE("EMV_CTLS_Init_Framework...");
   if(!EnableTRACE)
-    erg = EMV_CTLS_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CTLS_INIT_OPT_CONFIG_MODE | EMV_CTLS_INIT_OPT_L1_DUMP | EMV_CTLS_INIT_OPT_AUTO_RETAP), &Result );
+    erg = EMV_CTLS_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CTLS_INIT_OPT_CONFIG_MODE | EMV_CTLS_INIT_OPT_L1_DUMP | EMV_CTLS_INIT_OPT_AUTO_RETAP|EMV_CTLS_INIT_OPT_NEW_CFG_INTF), &Result );
   // trace on
   else
-    erg = EMV_CTLS_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, virtTerm | EMV_CTLS_INIT_OPT_CONFIG_MODE | EMV_CTLS_INIT_OPT_L1_DUMP | EMV_CTLS_INIT_OPT_AUTO_RETAP | EMV_CTLS_INIT_OPT_TRACE | EMV_CTLS_INIT_OPT_TRACE_CLT, &Result );
+    erg = EMV_CTLS_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, virtTerm | EMV_CTLS_INIT_OPT_CONFIG_MODE | EMV_CTLS_INIT_OPT_L1_DUMP | EMV_CTLS_INIT_OPT_AUTO_RETAP | EMV_CTLS_INIT_OPT_NEW_CFG_INTF | EMV_CTLS_INIT_OPT_TRACE | EMV_CTLS_INIT_OPT_TRACE_CLT| EMV_CTLS_INIT_OPT_TRACE_ADK_LOG, &Result );
 
   DBGF_TRACE("EMV_CTLS_Init_Framework returned %d", erg);
   if(erg != EMV_ADK_OK)
@@ -138,6 +138,8 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
       DBGF_TRACE("Init EMV framework returned %d", erg);
       return(EMV_INIT_ERR_INIT_KERNEL);
   }
+
+
 
 #endif
   /****************************************************************/
@@ -173,6 +175,8 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
   {
 
 	     DBGF_TRACE("isConfigurationConsistent returned true");
+
+
 #ifdef TEST_FORCE_NEW_AID
     // update params of all the AID parameters sets
     EMV_CTLS_APPLI_TYPE xAID_CTLS = {0};
@@ -189,6 +193,59 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
 #endif
   }
 
+//  EMV_CTLS_APPLI_KERNEL_TYPE lpxAID;
+//  EMV_CTLS_APPLIDATA_SCHEME_SPECIFIC_TYPE lpxAppliData;
+//
+//  memset((void*)&lpxAID,0,sizeof(lpxAID));
+//
+//  memset((void*)&lpxAppliData,0,sizeof(lpxAppliData));
+//  memcpy((void*)lpxAID.AID, "\xA0\x00\x00\x00\x42\x10\x10", 7);
+//  lpxAID.aidlen=7;
+//  memcpy((void*)lpxAID.KernelID,"\x02\x00\x00",3);
+//  memcpy((void*)lpxAppliData.Scheme.MK.TerminalCountryCode_9F1A,"\x08\x18",2);
+//  memcpy((void*)lpxAppliData.Scheme.MK.FloorLimit_DF8123,"\x00\x00\x00\x00\x00\x00",6);                       ///< TempUpdate allowed: YES @n Description: Reader Contactless Floor Limit (n12) @n Use '999999999999' to disable. @n Availability bit: #INPUT_CTLS_APL_MK_DF8123_1  @n TLV tag: #TAG_DF8123_FLOOR_LIMIT, @n XML Tag: #XML_TAG_AD_MK_DF8123_FLOOR_LIMIT
+//  memcpy((void*)lpxAppliData.Scheme.MK.TransactionLimitNoOnDevice_DF8124,"\x00\x00\x99\x99\x99x99",6);                       ///< TempUpdate allowed: YES @n Description: Reader Contactless Transaction Limit (No On-device CVM) (n12) @n Availability bit: #INPUT_CTLS_APL_MK_DF8124_1 @n  TLV tag #TAG_DF8124_READER_CTLS_TRX_LIMIT__NO_ON_DEV_CVM, @n XML Tag: #XML_TAG_AD_MK_DF8124_TRX_LIMIT_NO_ON_DEVICE
+//  memcpy((void*)lpxAppliData.Scheme.MK.TransactionLimitOnDevice_DF8125,"\x00\x00\x99\x99\x99x99",6);                       ///< TempUpdate allowed: YES @n Description: Reader Contactless Transaction Limit (On-device CVM) (n12) @n Availability bit: #INPUT_CTLS_APL_MK_DF8125_1 @n  TLV tag #TAG_DF8125_READER_CTLS_TRX_LIMIT__ON_DEVICE_CVM, @n XML Tag: #XML_TAG_AD_MK_DF8125_TRX_LIMIT_ON_DEVICE
+//  lpxAppliData.Scheme.MK.IncludedData[0]|=INPUT_CTLS_APL_MK_9F1A_0;
+//  lpxAppliData.Scheme.MK.IncludedData[1]|=INPUT_CTLS_APL_MK_DF8123_1;
+//  lpxAppliData.Scheme.MK.IncludedData[1]|=INPUT_CTLS_APL_MK_DF8124_1;
+//  lpxAppliData.Scheme.MK.IncludedData[1]|=INPUT_CTLS_APL_MK_DF8125_1;
+//
+//  if(EMV_ADK_OK!=EMV_CTLS_SetAppliDataSchemeSpecific(EMV_ADK_SET_ONE_RECORD,&lpxAID,&lpxAppliData))
+//  {
+//
+//	    DBGF_TRACE("EMV_CTLS_SetAppliDataSchemeSpecific Failed!!!!!");
+//  }
+//  else{
+//
+//	    DBGF_TRACE("EMV_CTLS_SetAppliDataSchemeSpecific success!!!!!");
+//  }
+  /* 5. VFI Reader needs injection of the Configuration, also for storing a config session */
+
+     DBGF_TRACE("EMV_CTLS_ApplyConfiguration...");
+     erg = EMV_CTLS_ApplyConfiguration(CTLS_APPLY_CFG_ALL);
+     if(erg != EMV_ADK_OK)
+     {
+       DBGF_TRACE("VFI Reader Injection failed %d", erg);
+       return(EMV_INIT_ERR_APPLY_CFG + ((long)erg & 0x0FFFF));
+     }
+     EMV_CTLS_APPLI_KERNEL_TYPE l_AID;
+    	 EMV_CTLS_APPLIDATA_SCHEME_SPECIFIC_TYPE l_AppliData;
+    	 EMV_ADK_INFO EMV_ADK_INFO_res;
+
+    	    EMV_ADK_READAPPLI_TYPE recType =EMV_ADK_READ_FIRST;
+//    	do
+//    	 {
+//
+//    		 EMV_ADK_INFO_res=EMV_CTLS_GetAppliDataSchemeSpecific(recType,&l_AID, &l_AppliData);
+//    		 if(EMV_ADK_OK==EMV_ADK_INFO_res){
+//    		 DBGF_TRACE("EMV_CTLS_GetAppliDataSchemeSpecific: AID: %s  ,KerneID: %s",l_AppliData.DefaultApplicationName_DFAB22,l_AID.KernelID);
+//    		 }
+//    		 else{
+//    			 DBGF_TRACE("EMV_CTLS_GetAppliDataSchemeSpecific: %d",EMV_ADK_INFO_res);
+//    		 }
+//    		 recType =EMV_ADK_READ_NEXT;
+//    	 } while(EMV_ADK_OK==EMV_ADK_INFO_res );
   gettimeofday(&startTime, NULL);
 
   // Exit Frameworks in Config mode
@@ -209,7 +266,7 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
      erg = EMV_CT_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CT_INIT_OPT_L1_DUMP));
    // trace on
    else
-     erg = EMV_CT_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CT_INIT_OPT_L1_DUMP | EMV_CT_INIT_OPT_TRACE | EMV_CT_INIT_OPT_TRACE_CLT));
+     erg = EMV_CT_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CT_INIT_OPT_L1_DUMP | EMV_CT_INIT_OPT_TRACE | EMV_CT_INIT_OPT_TRACE_CLT| EMV_CTLS_INIT_OPT_TRACE_ADK_LOG));
 
    DBGF_TRACE("EMV_CT_Init_Framework returned %d", erg);
    if(erg != EMV_ADK_OK)
@@ -222,10 +279,10 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
    DBGF_TRACE("EMV_CTLS_Init_Framework...");
     // trace off
     if(!EnableTRACE)
-     erg = EMV_CTLS_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CTLS_INIT_OPT_L1_DUMP /*| EMV_CTLS_INIT_OPT_LED_CBK_EXT*/ | AutoRetap), &Result );
+     erg = EMV_CTLS_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CTLS_INIT_OPT_L1_DUMP /*| EMV_CTLS_INIT_OPT_LED_CBK_EXT*/ | AutoRetap| EMV_CTLS_INIT_OPT_NEW_CFG_INTF), &Result );
     // trace on
     else
-     erg = EMV_CTLS_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CTLS_INIT_OPT_L1_DUMP /*| EMV_CTLS_INIT_OPT_LED_CBK_EXT*/ | AutoRetap  | EMV_CTLS_INIT_OPT_TRACE | EMV_CTLS_INIT_OPT_TRACE_CLT /*|EMV_CTLS_LED_CALLBACK_EXT*/), &Result );
+     erg = EMV_CTLS_Init_Framework(64, (EMV_CT_CALLBACK_FnT)FrameworkEMVCallbackFunction, (void*)NULL, (virtTerm | EMV_CTLS_INIT_OPT_L1_DUMP /*| EMV_CTLS_INIT_OPT_LED_CBK_EXT*/ | AutoRetap | EMV_CTLS_INIT_OPT_NEW_CFG_INTF | EMV_CTLS_INIT_OPT_TRACE | EMV_CTLS_INIT_OPT_TRACE_CLT | EMV_CTLS_INIT_OPT_TRACE_ADK_LOG/*|EMV_CTLS_LED_CALLBACK_EXT*/), &Result );
 
     DBGF_TRACE("EMV_CTLS_Init_Framework returned %d", erg);
     if(erg != EMV_ADK_OK)
@@ -247,6 +304,22 @@ unsigned long EMV_InitEMV(unsigned char virtualTerminal, unsigned char EnableTRA
       return(EMV_INIT_ERR_APPLY_CFG + ((long)erg & 0x0FFFF));
     }
 
+//    EMV_CTLS_APPLI_KERNEL_TYPE l_AID;
+//	 EMV_CTLS_APPLIDATA_SCHEME_SPECIFIC_TYPE l_AppliData;
+//	 EMV_ADK_INFO EMV_ADK_INFO_res;
+    recType =EMV_ADK_READ_FIRST;
+	do
+	 {
+
+		 EMV_ADK_INFO_res=EMV_CTLS_GetAppliDataSchemeSpecific(recType,&l_AID, &l_AppliData);
+		 if(EMV_ADK_OK==EMV_ADK_INFO_res){
+		 DBGF_TRACE("EMV_CTLS_GetAppliDataSchemeSpecific: AID: %s  ,KerneID: %s",l_AppliData.DefaultApplicationName_DFAB22,l_AID.KernelID);
+		 }
+		 else{
+			 DBGF_TRACE("EMV_CTLS_GetAppliDataSchemeSpecific: %d",EMV_ADK_INFO_res);
+		 }
+		 recType =EMV_ADK_READ_NEXT;
+	 } while(EMV_ADK_OK==EMV_ADK_INFO_res );
   return(EMV_INIT_ERR_NONE);
 }
 

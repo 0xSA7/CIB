@@ -4,6 +4,48 @@
   <!--                                                                    -->
   <!-- DO NOT CHANGE THIS FILE MANUALLY OR YOUR APP'S DB/KEYS WILL BE OUT OF SYNC -->
   <!--                                                                    -->
+  <record_type name="INSTALLMENT">
+    <xattr name="path" value="/data/INSTALLMENT/REC"/>
+    <field name="ID" type="TEXT">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="NAME" type="TEXT">
+      <xattr name="path" value="NAME"/>
+    </field>
+    <field name="FEES" type="TEXT">
+      <xattr name="path" value="FEES"/>
+    </field>
+    <field name="PERIOD" type="TEXT">
+      <xattr name="path" value="PERIOD"/>
+    </field>
+    <field name="BENEFICIARY" type="TEXT">
+      <xattr name="path" value="BENEFICIARY"/>
+    </field>
+  </record_type>
+  <record_type name="INSTALLMENT_DEFINITION">
+    <xattr name="path" value="/data/INSTALLMENT_DEFINITION/REC"/>
+    <field name="ID" type="INTEGER">
+      <xattr name="path" value="ID"/>
+    </field>
+    <field name="FIELD_NAME" type="TEXT">
+      <xattr name="path" value="FIELD_NAME"/>
+    </field>
+    <field name="PROMPT_NAME" type="TEXT">
+      <xattr name="path" value="PROMPT_NAME"/>
+    </field>
+    <field name="TYPE" type="INTEGER">
+      <xattr name="path" value="TYPE"/>
+    </field>
+    <field name="VIEW_OPTION" type="INTEGER">
+      <xattr name="path" value="VIEW_OPTION"/>
+    </field>
+    <field name="EDIT_OPTION" type="INTEGER">
+      <xattr name="path" value="EDIT_OPTION"/>
+    </field>
+    <field name="TITLE" type="INTEGER">
+      <xattr name="path" value="TITLE"/>
+    </field>
+  </record_type>
   <record_type name="HOST_MERCHANT_CONFIG">
     <xattr name="path" value="/data/HOST_MERCHANT_CONFIG/MERCHANT_CONFIG"/>
     <field name="ID" type="INTEGER">
@@ -684,6 +726,39 @@
     <field name="CONFIG_IMPL_INDICATOR" type="INTEGER">
       <xattr name="path" value="CONFIG_IMPL_INDICATOR"/>
     </field>
+	<field name="PURCHASE_PWD" type="TEXT">
+      <xattr name="path" value="PURCHASE_PWD"/>
+    </field>
+	<field name="PREAUTH_PWD" type="TEXT">
+      <xattr name="path" value="PREAUTH_PWD"/>
+    </field>
+	<field name="PREAUTH_ENABLED" type="TEXT">
+      <xattr name="path" value="PREAUTH_ENABLED"/>
+    </field>
+	<field name="OFFLINE_ENABLED" type="TEXT">
+      <xattr name="path" value="OFFLINE_ENABLED"/>
+    </field>
+	<field name="COMPLETION_PWD" type="TEXT">
+      <xattr name="path" value="COMPLETION_PWD"/>
+    </field>
+	<field name="COMPLETION_ENABLED" type="TEXT">
+      <xattr name="path" value="COMPLETION_ENABLED"/>
+    </field>
+	<field name="INSTALLMENT_PWD" type="TEXT">
+      <xattr name="path" value="INSTALLMENT_PWD"/>
+    </field>
+	<field name="INSTALLMENT_ENABLED" type="TEXT">
+      <xattr name="path" value="INSTALLMENT_ENABLED"/>
+    </field>
+	<field name="CONSECUTIVE_ENABLED" type="TEXT">
+      <xattr name="path" value="CONSECUTIVE_ENABLED"/>
+    </field>
+	<field name="LAST_PAN" type="TEXT">
+      <xattr name="path" value="LAST_PAN"/>
+    </field>
+	<field name="DCC_ON" type="TEXT">
+      <xattr name="path" value="DCC_ON"/>
+    </field>
   </record_type>
   <record_type name="TERMINAL_DEFINITION">
     <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
@@ -852,8 +927,29 @@
 	<field name="WORKING_KEY" type="TEXT">
       <xattr name="path" value="WORKING_KEY"/>
     </field>
+	<field name="MASTER_KEY1" type="TEXT">
+      <xattr name="path" value="MASTER_KEY1"/>
+    </field>
+	<field name="MASTER_KEY2" type="TEXT">
+      <xattr name="path" value="MASTER_KEY2"/>
+    </field>
+	<field name="MASTER_KEY3" type="TEXT">
+      <xattr name="path" value="MASTER_KEY3"/>
+    </field>
+	<field name="MASTER_KEY" type="TEXT">
+      <xattr name="path" value="MASTER_KEY"/>
+    </field>
     <field name="BATCH_OPEN_TIME" type="TEXT">
       <xattr name="path" value="BATCH_OPEN_TIME"/>
+    </field>
+	<field name="APP_NAME" type="TEXT">
+      <xattr name="path" value="APP_NAME"/>
+    </field>
+	<field name="ACTIVE_MEDIA_DCC" type="TEXT">
+      <xattr name="path" value="ACTIVE_MEDIA_DCC"/>
+    </field>
+	<field name="NII_DCC" type="TEXT">
+      <xattr name="path" value="NII_DCC"/>
     </field>
   </record_type>
   <record_type name="ACQUIRER_DEFINITION">
@@ -1046,6 +1142,27 @@
     </field>
     <field name="RFU9" type="TEXT">
       <xattr name="path" value="RFU9"/>
+    </field>
+	<field name="OFFLINE_ENABLED" type="TEXT">
+      <xattr name="path" value="OFFLINE_ENABLED"/>
+    </field>
+	<field name="PREAUTH_ENABLED" type="TEXT">
+      <xattr name="path" value="PREAUTH_ENABLED"/>
+    </field>
+	<field name="VOID_ENABLED" type="TEXT">
+      <xattr name="path" value="VOID_ENABLED"/>
+    </field>
+	<field name="COMPLETION_ENABLED" type="TEXT">
+      <xattr name="path" value="COMPLETION_ENABLED"/>
+    </field>
+	<field name="INSTALLMENT_ENABLED" type="TEXT">
+      <xattr name="path" value="INSTALLMENT_ENABLED"/>
+    </field>
+	<field name="CONSECUTIVE_ENABLED" type="TEXT">
+      <xattr name="path" value="CONSECUTIVE_ENABLED"/>
+    </field>
+	<field name="QUICK_PAYMENT" type="TEXT">
+      <xattr name="path" value="QUICK_PAYMENT"/>
     </field>
   </record_type>
   <record_type name="CARD_DEFINITION">

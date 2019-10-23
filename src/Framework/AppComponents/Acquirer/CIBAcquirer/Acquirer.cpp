@@ -26,7 +26,10 @@
 #include "Framework\AppComponents\Journal\VFIJournal.h"
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
-
+#include "Framework\Presentation\Controllers\SelectCurrencyViewController.h"
+#include "Framework\AppComponents\FinancialTransactions\ReportReceipt.h"
+#include "Framework\AppComponents\FinancialTransactions\Transaction.h"
+#include "Framework\Presentation\Controllers\StatusVC.h"
 
 #include <fstream>
 #ifdef _VRXEVO
@@ -48,6 +51,338 @@ using namespace utility;
 using namespace bcd;
 using namespace _protocol;
 using namespace generic;
+
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0904_DCC[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x02", 2) }, // Primary Account Number (PAN)						//F2 C Card Number
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code									//F3 M Processing Code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x04", 2) }, // Transaction amount									//F4 M Transaction Amount
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number					    //F37 M Retrieval Reference Number
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)							//F42 M Merchant ID
+{   48 , 1, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }
+};
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0914_DCC[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code								//F3 R
+{   5 ,  0, com_verifone_TLVLite::ConstData("\xDF\x05", 2)  },
+{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  },
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  },
+{   44 , 0, com_verifone_TLVLite::ConstData("\xDF\x44", 2)  },
+{   50 , 0, com_verifone_TLVLite::ConstData("\xDF\x50", 2)  },
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  },
+{   56 , 0, com_verifone_TLVLite::ConstData("\xDF\x53", 2)  },
+{   57 , 0, com_verifone_TLVLite::ConstData("\xDF\x57", 2)  },
+{   58 , 0, com_verifone_TLVLite::ConstData("\xDF\x58", 2)  },
+{   59 , 0, com_verifone_TLVLite::ConstData("\xDF\x59", 2)  },
+{   60 , 0, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  }
+};
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0200_Void[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x02", 2) }, // Primary Account Number (PAN)						//F2 C Card Number
+
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code									//F3 M Processing Code
+																														//02A000=Void Sale Transaction
+																														//22A000=Void Refund Transaction
+																														//28A000=Void Deposit/Payment Transaction
+																															//A is the account type selected at the terminal
+																																//Value 0=default account or no selection supported
+																																//Value 1=savings account																																//Value 2=checking account																																//Value 3=credit account
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x04", 2) }, // Transaction amount									//F4 M Transaction Amount
+{   5  , 0, com_verifone_TLVLite::ConstData("\xDF\x05", 2) }, // Transaction amount									//F4 M Transaction Amount
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  },// Trace Audit Number									//F11 M Systems Trace Audit Number
+																														//This value accompanies the transaction and should be
+																														//used in any subsequent cancellations or reversals.
+{   11 , 0, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // Local transaction date and time					//F12 M Local Time
+
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time					//F12 M Local Time
+
+{   13 , 1, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time					//F13 M Local Date
+
+{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date										//F14 C Expiration Date
+{   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data											//F22 M POS Entry Mode
+																														//See section 10 for values
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII												//F24 M Acquirer ID
+{   25 , 1, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code								//F25 M POS Condition Code
+																														//See section 10 for values
+//{   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data										//F35 C Track 2 Data
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number					    //F37 M Retrieval Reference Number
+																														//FDH assigned reference number for the transaction.
+{   38 , 1, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Auth. Id. Response
+																														//Must be retained by the terminal
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)		//F41 M Terminal ID
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)							//F42 M Merchant ID
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, // Transaction currency code							//F49 M Currency Code
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data											//F55 C See section 10
+{   60 , 0, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  },
+{   62 , 1, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  }														//F62 M See section 10
+};
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0210_Void[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code								//F3 R
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  },// Trace Audit Number								//F11 R
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time				//F12 M Local Time
+{   13 , 1, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time				//F13 M Local Date
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII											//F24 R
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number				    //F37 M Retrieval Reference Number
+																													//FDH assigned reference number for the transaction.
+																													//Must be retained by the terminal
+{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Approval Code									//F38 C Authorisation Code
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code									//F39 M Response Code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID) //F41 R
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data										//F55 C See section 10
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x63", 2)  }													//F63 C See section 10
+};
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0200_INSTALLMENT[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x02", 2) }, // Primary Account Number (PAN)						//F2 C Card Number
+
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code									//F3 M Processing Code
+																														//02A000=Void Sale Transaction
+																														//22A000=Void Refund Transaction
+																														//28A000=Void Deposit/Payment Transaction
+																															//A is the account type selected at the terminal
+																																//Value 0=default account or no selection supported
+																																//Value 1=savings account																																//Value 2=checking account																																//Value 3=credit account
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x04", 2) }, // Transaction amount									//F4 M Transaction Amount
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  },// Trace Audit Number									//F11 M Systems Trace Audit Number
+																														//This value accompanies the transaction and should be
+																														//used in any subsequent cancellations or reversals.
+//{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time					//F12 M Local Time
+
+//{   13 , 1, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time					//F13 M Local Date
+
+//{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date										//F14 C Expiration Date
+{   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data											//F22 M POS Entry Mode
+																														//See section 10 for values
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII												//F24 M Acquirer ID
+{   25 , 1, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code								//F25 M POS Condition Code
+																														//See section 10 for values
+{   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data										//F35 C Track 2 Data
+//{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number					    //F37 M Retrieval Reference Number
+																														//FDH assigned reference number for the transaction.
+//{   38 , 1, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Auth. Id. Response
+																														//Must be retained by the terminal
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)		//F41 M Terminal ID
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)							//F42 M Merchant ID
+{   52 , 1, com_verifone_TLVLite::ConstData("\xDF\x52", 2)  }, // Transaction currency code							//F49 M Currency Code
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data											//F55 C See section 10
+//{   60 , 0, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  },
+{   62 , 1, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  },														//F62 M See section 10
+{   63 , 1, com_verifone_TLVLite::ConstData("\xDF\x63", 2)  }														//F62 M See section 10
+};
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0210_INSTALLMENT[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code								//F3 R
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  },// Trace Audit Number								//F11 R
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time				//F12 M Local Time
+{   13 , 1, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time				//F13 M Local Date
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII											//F24 R
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number				    //F37 M Retrieval Reference Number
+																													//FDH assigned reference number for the transaction.
+																													//Must be retained by the terminal
+{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Approval Code									//F38 C Authorisation Code
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code									//F39 M Response Code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID) //F41 R
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data										//F55 C See section 10
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x63", 2)  }													//F63 C See section 10
+};
+//aelshal PreAuth
+static DL_ISO8583_MSG_FIELD_DEF _fields0100_PreAuth[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   1  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
+//{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN)
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+//{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+//{   12 , 0, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+//{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+//{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date
+//{   19 , 0, com_verifone_TLVLite::ConstData("\xDF\x19", 2)  }, // NII
+{   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
+//{   23 , 0, com_verifone_TLVLite::ConstData("\xDF\x23", 2)  }, // PAN Sequence Number
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
+//{   32 , 0, com_verifone_TLVLite::ConstData("\xDF\x32", 2)  }, // Acquiring Institution Identification Code (AIIC)
+{   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
+//{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+//{   46 , 0, com_verifone_TLVLite::ConstData("\xDF\x46", 2)  }, // Amounts fee
+//{   48 , 0, com_verifone_TLVLite::ConstData("\xDF\x48", 2)  }, // Additional data Private
+//{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, // Transaction currency code
+{   52 , 0, com_verifone_TLVLite::ConstData("\xDF\x52", 2)  }, // Personal Identification Number (PIN) data
+//{   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, // Additional amounts (sale + cash out)
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  } // INVOICE
+};
+
+// CIB - 0210 - Financial transaction response
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0110_PreAuth[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   1  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+//{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+//{   18 , 0, com_verifone_TLVLite::ConstData("\xDF\x18", 2)  }, // Reconciliation date
+{   24 , 0, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Approval Code
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+//{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, //
+{   51 , 0, com_verifone_TLVLite::ConstData("\xDF\x51", 2)  }, //
+{   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, //
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+//{   60 , 0, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  }, // Network management data
+//{   64 , 0, com_verifone_TLVLite::ConstData("\xDF\x64\x25", 3)  }, // Message Authentication Code
+//{   68 , 0, com_verifone_TLVLite::ConstData("\xDF\x68\x25", 3)  }, // Configuration Action code
+//{   70 , 0, com_verifone_TLVLite::ConstData("\xDF\x70\x25", 3)  }, // Network Management Information Code
+//{   128  , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x2\x8\x25", 4)  } // Message Authentication Code
+};
+//end aelshal PreAuth
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0200_REFUND[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   1  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
+//{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN)
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x03", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x04", 2) }, // Transaction amount
+{   5  , 0, com_verifone_TLVLite::ConstData("\xDF\x05", 5) }, // Transaction amount
+//{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+//{   12 , 0, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+//{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+//{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date
+//{   19 , 0, com_verifone_TLVLite::ConstData("\xDF\x19", 2)  }, // NII
+{   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
+//{   23 , 0, com_verifone_TLVLite::ConstData("\xDF\x23", 2)  }, // PAN Sequence Number
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
+//{   32 , 0, com_verifone_TLVLite::ConstData("\xDF\x32", 2)  }, // Acquiring Institution Identification Code (AIIC)
+{   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
+//{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+//{   46 , 0, com_verifone_TLVLite::ConstData("\xDF\x46", 2)  }, // Amounts fee
+//{   48 , 0, com_verifone_TLVLite::ConstData("\xDF\x48", 2)  }, // Additional data Private
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, // Transaction currency code
+{   50 , 0, com_verifone_TLVLite::ConstData("\xDF\x50", 2)  }, // Transaction currency code
+{   52 , 0, com_verifone_TLVLite::ConstData("\xDF\x52", 2)  }, // Personal Identification Number (PIN) data
+//{   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, // Additional amounts (sale + cash out)
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  } // INVOICE
+};
+
+// NBE - 0210 - Financial transaction response
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0210_REFUND[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+//{   1  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+//{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+//{   18 , 0, com_verifone_TLVLite::ConstData("\xDF\x18", 2)  }, // Reconciliation date
+{   24 , 0, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Approval Code
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+//{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, //
+{   51 , 0, com_verifone_TLVLite::ConstData("\xDF\x51", 2)  }, //
+{   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, //
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+//{   60 , 0, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  }, // Network management data
+//{   64 , 0, com_verifone_TLVLite::ConstData("\xDF\x64\x25", 3)  }, // Message Authentication Code
+//{   68 , 0, com_verifone_TLVLite::ConstData("\xDF\x68\x25", 3)  }, // Configuration Action code
+//{   70 , 0, com_verifone_TLVLite::ConstData("\xDF\x70\x25", 3)  }, // Network Management Information Code
+//{   128  , 0, com_verifone_TLVLite::ConstData("\xDF\x1\x2\x8\x25", 4)  } // Message Authentication Code
+};
+// aelshal Refund
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0220[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN)
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x04", 2) }, // Transaction amount
+{   5  , 0, com_verifone_TLVLite::ConstData("\xDF\x05", 2) }, // Transaction amount
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   12 , 0, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date
+{   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
+{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Approval Code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  },
+{   50 , 0, com_verifone_TLVLite::ConstData("\xDF\x50", 2)  },
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  } // INVOICE
+};
+
+// NBE - 0230 - offline sale response  //bitmap 001800000A800002
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0230[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   63 , 1, com_verifone_TLVLite::ConstData("\xDF\x63", 2)  } // Batch Totals
+};
+
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0220_COMPLETION[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN)
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x04", 2) }, // Transaction amount
+{   5  , 0, com_verifone_TLVLite::ConstData("\xDF\x05", 2) }, // Transaction amount
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   12 , 0, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date
+{   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
+{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  }, // Approval Code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  },
+{   50 , 0, com_verifone_TLVLite::ConstData("\xDF\x50", 2)  },
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  } // INVOICE
+};
+
+// NBE - 0230 - offline sale response  //bitmap 001800000A800002
+
+static DL_ISO8583_MSG_FIELD_DEF _fields0230_COMPLETION[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   12 , 1, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
+{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
+{   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   39 , 1, com_verifone_TLVLite::ConstData("\xDF\x39", 2)  }, // Action code
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   63 , 1, com_verifone_TLVLite::ConstData("\xDF\x63", 2)  } // Batch Totals
+};
 
 // SPS - 1800 - Network Management Logon request
 static DL_ISO8583_MSG_FIELD_DEF _fields1800[] = {
@@ -468,14 +803,15 @@ static DL_ISO8583_MSG_FIELD_DEF _fields1530[] = {
 static DL_ISO8583_MSG_FIELD_DEF _fields0200[] = {
 {   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
 //{   1  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // secondary bitmap
-{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN)
+{   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN) // 05082019 aelshal remove FIELD 2 PAN From Sale Message
 {   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
 {   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+{   5  , 0, com_verifone_TLVLite::ConstData("\xDF\x05", 2) }, // Transaction amount
 //{   7  , 1, com_verifone_TLVLite::ConstData("\xDF\x07", 2)  }, // Transmission date and time
 {   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
 //{   12 , 0, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
 //{   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
-//{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date
+{   14 , 0, com_verifone_TLVLite::ConstData("\xDF\x14", 2)  }, // Expiry date
 //{   19 , 0, com_verifone_TLVLite::ConstData("\xDF\x19", 2)  }, // NII
 {   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
 //{   23 , 0, com_verifone_TLVLite::ConstData("\xDF\x23", 2)  }, // PAN Sequence Number
@@ -488,7 +824,8 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0200[] = {
 {   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
 //{   46 , 0, com_verifone_TLVLite::ConstData("\xDF\x46", 2)  }, // Amounts fee
 //{   48 , 0, com_verifone_TLVLite::ConstData("\xDF\x48", 2)  }, // Additional data Private
-//{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, // Transaction currency code
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }, // Transaction currency code
+{   50 , 0, com_verifone_TLVLite::ConstData("\xDF\x50", 2)  }, // Transaction currency code
 {   52 , 0, com_verifone_TLVLite::ConstData("\xDF\x52", 2)  }, // Personal Identification Number (PIN) data
 //{   54 , 0, com_verifone_TLVLite::ConstData("\xDF\x54", 2)  }, // Additional amounts (sale + cash out)
 {   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
@@ -615,7 +952,8 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0320[] = {
 {   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
 {   2  , 0, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Primary Account Number (PAN)
 {   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
-{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x04", 2) }, // Transaction amount
+{   5  , 0, com_verifone_TLVLite::ConstData("\xDF\x05", 2) }, // Transaction amount
 {   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
 {   12 , 0, com_verifone_TLVLite::ConstData("\xDF\x12", 2)  }, // Local transaction date and time
 {   13 , 0, com_verifone_TLVLite::ConstData("\xDF\x13", 2)  }, // Local transaction date and time
@@ -623,10 +961,13 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0320[] = {
 {   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
 {   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
 {   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
-{   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
+//{   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
 {   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   38 , 0, com_verifone_TLVLite::ConstData("\xDF\x38", 2)  },
 {   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
 {   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   49 , 0, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  },
+{   50 , 0, com_verifone_TLVLite::ConstData("\xDF\x50", 2)  },
 {   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
 {   60 , 1, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  },// Batch number
 {   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  } // INVOICE
@@ -663,11 +1004,18 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0330[] = {
 
 DL_MSG_PARAM CIBReqParams[] = {
     {0000, "0000000000000000", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	{200,  "7020058020C01204", _fields0200, (sizeof(_fields0200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{200,  "7824058020C0D204", _fields0200, (sizeof(_fields0200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},// 05082019 aelshal remove FIELD 2 PAN From Sale Message
 	{500,  "2020010000C00012", _fields0500, (sizeof(_fields0500)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{800,  "2020010000C00000", _fields0800, (sizeof(_fields0800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{400,  "3020058020C01204", _fields0400, (sizeof(_fields0400)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	{320,  "703C058028C00214", _fields0320, (sizeof(_fields0320)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{320,  "783C05800CC0C214", _fields0320, (sizeof(_fields0320)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{200,  "783C05800CC0C214", _fields0200_Void, (sizeof(_fields0200_Void)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal Void
+	{100,  "3020058020C00204", _fields0100_PreAuth, (sizeof(_fields0100_PreAuth)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal PreAuth
+	{200,  "3820058020C0D204", _fields0200_REFUND, (sizeof(_fields0200_REFUND)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal REFUND
+	{220,  "783C058004C0C204", _fields0220, (sizeof(_fields0220)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{220,  "783C058004C0C204", _fields0220_COMPLETION, (sizeof(_fields0220_COMPLETION)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{200,  "3020058020C01206", _fields0200_INSTALLMENT, (sizeof(_fields0200_INSTALLMENT)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{904,  "7000000008410000", _fields0904_DCC, (sizeof(_fields0904_DCC)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
     {0000, "0000000000000000", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
 
@@ -678,16 +1026,30 @@ DL_MSG_PARAM CIBRspParams[] = {
 	{810, "0000000000000000", _fields0810, (sizeof(_fields0810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{410, "0000000000000000", _fields0410, (sizeof(_fields0410)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{330,  "0000000000000000", _fields0330, (sizeof(_fields0330)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{210,  "0000000000000000", _fields0210_Void, (sizeof(_fields0210_Void)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal Void
+	{110,  "0000000000000000", _fields0110_PreAuth, (sizeof(_fields0110_PreAuth)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal PreAuth
+	{210,  "0000000000000000", _fields0210_REFUND, (sizeof(_fields0210_REFUND)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal REFUND
+	{230,  "0000000000000000", _fields0230, (sizeof(_fields0230)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{230,  "0000000000000000", _fields0230_COMPLETION, (sizeof(_fields0230_COMPLETION)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{210,  "0000000000000000", _fields0210_INSTALLMENT, (sizeof(_fields0210_INSTALLMENT)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{914,  "0000000000000000", _fields0914_DCC, (sizeof(_fields0914_DCC)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
     {0000, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
 
 
 static CIBBitmapDef CIB[] = {
-	{CIBMSGID_0200,        	  CIBReqParams + CIBMSGID_0200,        	  CIBRspParams + CIBMSGID_0200,        	   "0000000000000000", "000", false,  false},
-	{CIBMSGID_0500,        	  CIBReqParams + CIBMSGID_0500,        	  CIBRspParams + CIBMSGID_0500,        	   "0000000000000000", "000", false,  false},
-	{CIBMSGID_0800,        	  CIBReqParams + CIBMSGID_0800,        	  CIBRspParams + CIBMSGID_0800,        	   "0000000000000000", "000", false,  false},
-	{CIBMSGID_0400,        	  CIBReqParams + CIBMSGID_0400,        	  CIBRspParams + CIBMSGID_0400,        	   "0000000000000000", "000", false,  false},
-	{CIBMSGID_0320,        	  CIBReqParams + CIBMSGID_0320,        	  CIBRspParams + CIBMSGID_0320,        	   "0000000000000000", "000", false,  false}
+	{CIBMSGID_0200,        	  	CIBReqParams + CIBMSGID_0200,				CIBRspParams + CIBMSGID_0200,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0500,        	  	CIBReqParams + CIBMSGID_0500,        	  	CIBRspParams + CIBMSGID_0500,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0800,        	  	CIBReqParams + CIBMSGID_0800,        	  	CIBRspParams + CIBMSGID_0800,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0400,        	  	CIBReqParams + CIBMSGID_0400,        	  	CIBRspParams + CIBMSGID_0400,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0320,        	  	CIBReqParams + CIBMSGID_0320,        	  	CIBRspParams + CIBMSGID_0320,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0200_VOID,      	CIBReqParams + CIBMSGID_0200_VOID,        	CIBReqParams + CIBMSGID_0200_VOID,        "0000000000000000", "000", false,  false},//--aelshal Void
+	{CIBMSGID_0100_PREAUTH,   	CIBReqParams + CIBMSGID_0100_PREAUTH,   	CIBReqParams + CIBMSGID_0100_PREAUTH,     "0000000000000000", "000", false,  false},//--aelshal PreAuth
+	{CIBMSGID_0200_REFUND,    	CIBReqParams + CIBMSGID_0200_REFUND,    	CIBReqParams + CIBMSGID_0200_VOID,        "0000000000000000", "000", false,  false},//--aelshal REFUND
+	{CIBMSGID_0220,        	  	CIBReqParams + CIBMSGID_0220,        	  	CIBRspParams + CIBMSGID_0220,        	  "0000000000000000", "000", false,  false}, // advice
+	{CIBMSGID_0220_COMPLETTION,	CIBReqParams + CIBMSGID_0220_COMPLETTION,   CIBRspParams + CIBMSGID_0220_COMPLETTION, "0000000000000000", "000", false,  false}, // completeion
+	{CIBMSGID_0200_INSTALLMENT,	CIBReqParams + CIBMSGID_0200_INSTALLMENT,   CIBRspParams + CIBMSGID_0200_INSTALLMENT, "0000000000000000", "000", false,  false}, // INSTALLMENT
+	{CIBMSGID_0904_DCC,			CIBReqParams + CIBMSGID_0904_DCC,		    CIBRspParams + CIBMSGID_0904_DCC, 		  "0000000000000000", "000", false,  false} // DCC
 };
 
 bool Acquirer::SecInitialized=false;
@@ -877,12 +1239,21 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 		this->terminalConfigRequired=iConfigParam; //TERMINAL_CONFIG_REQUIRED = 1
 	}
 
-
+	strConfigParam.clear();
 	if ((configProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 		this->merchantName=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
+	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		this->merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_ADDRESS = "Nile Tower"
+
+	}
+		strConfigParam.clear();
+
 	strConfigParam.clear();
 
 
@@ -897,6 +1268,28 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 		this->spsParametersStatus=strConfigParam; //CONFIG_SPS_PARAMETERS_STATUS = "I"
 	}
 	strConfigParam.clear();
+
+	std::string masterKey1 ="", masterKey2 ="", masterKey3 ="";
+
+	if ((configProvider->get(config::CONFIG_ACQUIRER_MASTER_KEY1, masterKey1)==true) &&
+		(configProvider->get(config::CONFIG_ACQUIRER_MASTER_KEY2, masterKey2)==true) &&
+		(configProvider->get(config::CONFIG_ACQUIRER_MASTER_KEY3, masterKey3)==true) &&
+		  masterKey1 != "" && masterKey2 != "" && masterKey3 != "")
+	{
+		string masterKey = "";
+		masterKey = utility::util::generateMasterKey(masterKey1,masterKey2,masterKey3);
+		if(masterKey.size() > 0 ){
+			if(configProvider->set(config::CONFIG_ACQUIRER_MASTER_KEY, masterKey)){
+				generic::AlertMessageViewController::displayNotification("MK", "Success to set MK.");
+				configProvider->set(config::CONFIG_ACQUIRER_MASTER_KEY1, "");
+				configProvider->set(config::CONFIG_ACQUIRER_MASTER_KEY2, "");
+				configProvider->set(config::CONFIG_ACQUIRER_MASTER_KEY3, "");
+			}
+
+		}else{
+			generic::AlertMessageViewController::displayError("MK", "Failed to set MK.");
+		}
+	}
 
 	return SUCCESS;
 }
@@ -1159,7 +1552,21 @@ bool Acquirer::GetMerchantID(std::string& Value)
 	DBGF_TRACE("GetMerchantID TerminalID Success. MID:%s",Value.c_str());
     return result;
 }
+bool Acquirer::GetBatchNumber(long& Value)
+{
+    bool result = false;
 
+	Value = m_configParams.batchNumber;
+	result = true;
+    if(!result)
+    {
+        DBGF_TRACE("GetBatchNumber Failed");
+    	return result;
+    }
+
+	DBGF_TRACE("GetBatchNumber Success. BatchNumber:%l",Value);
+    return result;
+}
 Acquirer::Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& configParams):IAcquirer(factory)
 {
 	m_configParams = configParams;
@@ -1386,10 +1793,20 @@ int Acquirer::ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 
 	DBGF_TRACE("msg data initialize");
 	ptrAcqMsgData->Initialize();
+
+	//--aelshal
+		int txnType = common::UNDEFINED;
+
+		TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+		if(common::VOID==txnType)
+		   ptrAcqMsgData->setJournalReference(journal);
+	//
+
 	memset(RequestMessage, 0, sizeof(RequestMessage));
 	memset(ResponseMessage, 0, sizeof(ResponseMessage));
 
-	TxnDataContainer.SetDataLong(TAG_ACQ_M_STAN, Stan);
+	if(common::VOID!=txnType)
+		TxnDataContainer.SetDataLong(TAG_ACQ_M_STAN, Stan);
 
 	DBGF_TRACE("GetTransactionMsgID");
 	if ((result = GetTransactionMsgID(TxnDataContainer, MsgID)) != SUCCESS)
@@ -1426,7 +1843,7 @@ int Acquirer::ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 
 	if ((result = Host->PostMessage((char *) RequestMessage, ReqMsgSize, (char*) ResponseMessage, RespMsgSize, HostRspTimeout)) != SUCCESS)
 	    {
-	        if (result == HOST_COMM_SEND_ERROR)
+	       if (result == HOST_COMM_SEND_ERROR)
 	        {
 	            long txnInfo = 0L;
 	            TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
@@ -1440,6 +1857,11 @@ int Acquirer::ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 	        ProcessProtocolException(TxnDataContainer, result);
 	        ERROR_RETURN(result);
 	    }
+
+	/*std::ifstream file("./flash/RESPONSE.TXT", ios::in | ios::out | ios::binary);
+	file.read((char*)ResponseMessage,62);
+	file.close();
+    RespMsgSize = 62;*/
 
 		DBGF_TRACE("CIB ParseResponse");
 	    if ((result = ParseResponse(MsgID, ResponseMessage, RespMsgSize)) != SUCCESS)
@@ -1487,6 +1909,10 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 	}
 
 	int iRespCode = atoi(respIter->second.c_str());
+	TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_CODE, respIter->second);
+	if( respIter->second != "00" && respIter->second != "01")
+		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, respIter->second + " " + trResponse(respIter->second.c_str()));
+
 
 	if ((respIter = RespData.find(FIELD_55_TAG)) != RespData.end())
 	{
@@ -1497,7 +1923,8 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 
 	DBGF_TRACE("In AnalyseTransactionResponse with Msg Id:%d Resp Code:%d",MsgID,iRespCode);
 
-	if(MsgID == (CIBReqParams[CIBMSGID_0200].msgId))
+	if(MsgID == (CIBReqParams[CIBMSGID_0200].msgId) || MsgID == (CIBReqParams[CIBMSGID_0220_COMPLETTION].msgId)
+			|| MsgID == (CIBReqParams[CIBMSGID_0100_PREAUTH].msgId))
 	{
 		DBGF_TRACE("check MsgID == MSGID_200");
 		switch(iRespCode)
@@ -1714,11 +2141,11 @@ int Acquirer::ValidateField(int FieldId)
 		return SUCCESS;
 	}
 
-	if(reqIter->second != respIter->second)
+	/*if(reqIter->second != respIter->second)
 	{
-		DBGF_TRACE("Field %x req:<%s> != resp:<%s>", FieldId, respIter->second.c_str(), respIter->second.c_str());
+		DBGF_TRACE("Field %x req:<%s> != resp:<%s>", FieldId, reqIter->second.c_str(), respIter->second.c_str());
 		ERROR_RETURN(INVALID_RESPONSE_ERROR);
-	}
+	}*/
 
 	return SUCCESS;
 
@@ -1868,57 +2295,57 @@ int Acquirer::BuildMessage(CIBMessageID ID, DL_UINT8* MessageBuf, DL_UINT16& Mes
 	cIsoController::packMSG(TxnDataContainer);
 	*/
 	MessageParams MessageDef;
-	    CIBBitmapDef* BmpDef = NULL;
-	    int result = 0;
-	    DL_UINT16 HeaderSize = 0;
-	    bool EncryptionEnabled = false;
+	CIBBitmapDef* BmpDef = NULL;
+	int result = 0;
+	DL_UINT16 HeaderSize = 0;
+	bool EncryptionEnabled = false;
 
-	    if((MessageBuf == NULL) || (ptrMsgPacker == NULL) ||(ptrAcqMsgData == NULL))
-	    {
-	        DBGF_TRACE("Build Message Failure - NULL pointer");
-	        ERROR_RETURN(MSG_BUFFER_NULL_ERROR);
-	    }
+	if((MessageBuf == NULL) || (ptrMsgPacker == NULL) ||(ptrAcqMsgData == NULL))
+	{
+		DBGF_TRACE("Build Message Failure - NULL pointer");
+		ERROR_RETURN(MSG_BUFFER_NULL_ERROR);
+	}
 
-	    DBGF_TRACE("GetBitmapDef...");
-		if ((result = GetBitmapDef(ID, &BmpDef)) != SUCCESS)
-		{
-		    DBGF_TRACE("GetBitmapDef failed");
-			ERROR_RETURN(result);
-		}
-		// for purhcase BmpDef points to
-	// {MSGID_1200,              CIBReqParams + MSGID_1200,               CIBRspParams + MSGID_1200,               "0000000000000000", "000", true,  true },
+	DBGF_TRACE("GetBitmapDef...");
+	if ((result = GetBitmapDef(ID, &BmpDef)) != SUCCESS)
+	{
+		DBGF_TRACE("GetBitmapDef failed");
+		ERROR_RETURN(result);
+	}
+	// for purhcase BmpDef points to
+// {MSGID_1200,              CIBReqParams + MSGID_1200,               CIBRspParams + MSGID_1200,               "0000000000000000", "000", true,  true },
 
-	    std::string privacyLevel = "N";
-		privacyLevel = m_configParams.privacyLevel;
-	    if ("F" == privacyLevel)
-	    {
-	        EncryptionEnabled = true;
-	    }
+	std::string privacyLevel = "N";
+	privacyLevel = m_configParams.privacyLevel;
+	if ("F" == privacyLevel)
+	{
+		EncryptionEnabled = true;
+	}
 
-	    MessageDef.SecondaryBitmap = BmpDef->SecondaryBitmap;
-	    MessageDef.NMIC = BmpDef->NMIC;
-	    ptrAcqMsgData->setMessageParams(&MessageDef);
-	    EncryptionEnabled &= BmpDef->EncryptionEnabled;
+	MessageDef.SecondaryBitmap = BmpDef->SecondaryBitmap;
+	MessageDef.NMIC = BmpDef->NMIC;
+	ptrAcqMsgData->setMessageParams(&MessageDef);
+	EncryptionEnabled &= BmpDef->EncryptionEnabled;
 
-	    DBGF_TRACE("GetMessageHeader...");
-		if ((result = GetMessageHeader(MessageBuf, HeaderSize, EncryptionEnabled, TxnDataContainer)) != SUCCESS)
-		{
-		    DBGF_TRACE("GetMessageHeader failed");
-			ERROR_RETURN(result);
-		}
+	DBGF_TRACE("GetMessageHeader...");
+	if ((result = GetMessageHeader(MessageBuf, HeaderSize, EncryptionEnabled, TxnDataContainer)) != SUCCESS)
+	{
+		DBGF_TRACE("GetMessageHeader failed");
+		ERROR_RETURN(result);
+	}
 
-		DBGF_TRACE("Pack... msgId %d", BmpDef->ReqParams->msgId);
-		// for purchase reqParams will point on this
-		// {1200, "7234068120C59601", _fields1200, (sizeof(_fields1200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	    result = ptrMsgPacker->Pack(*BmpDef->ReqParams, &MessageBuf[HeaderSize], &MessageSize);
-		if( result != SUCCESS)
-		{
-		    DBGF_TRACE("Pack failed");
-	        MessageSize = 0;
-			ERROR_RETURN(result);
-		}
+	DBGF_TRACE("Pack... msgId %d", BmpDef->ReqParams->msgId);
+	// for purchase reqParams will point on this
+	// {1200, "7234068120C59601", _fields1200, (sizeof(_fields1200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	result = ptrMsgPacker->Pack(*BmpDef->ReqParams, &MessageBuf[HeaderSize], &MessageSize);
+	if( result != SUCCESS)
+	{
+		DBGF_TRACE("Pack failed");
+		MessageSize = 0;
+		ERROR_RETURN(result);
+	}
 
-		MessageSize += HeaderSize;
+	MessageSize += HeaderSize;
 
 
 
@@ -1996,8 +2423,28 @@ int Acquirer::GetMessageHeader(DL_UINT8*  /*[out]*/MessageHeader, DL_UINT16& /*[
     // Important: protocol is hardcoded temporary
     messageHeader += "60";
 
-    // Source address
-	fieldValue = m_configParams.nii;
+    int trxType = common::UNDEFINED;
+    TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,trxType);
+    if(trxType == common::DCC){
+    	IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+    	if(!configProvider)
+    	{
+    		DBGF_TRACE("Instance of configManager is not available");
+    		ERROR_RETURN(NULL);
+    	}
+
+    	std::string niiDCC= "";
+
+    	if ((configProvider->get(config::CONFIG_ACQUIRER_NII_DCC, niiDCC)==true))
+    	{
+    		fieldValue = niiDCC;
+    	}
+    }else{
+    	// Source address
+    		fieldValue = m_configParams.nii;
+    }
+
+
 
     strm.clear();
     strm << std::setw(4) << std::setfill('0') << std::right << fieldValue;
@@ -2080,6 +2527,21 @@ int Acquirer::GetTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer,
 	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 	switch(txnType)
 	{
+	case common::DCC :
+		ID = CIBMSGID_0904_DCC;
+		break;
+	case common::VOID :
+		ID = CIBMSGID_0200_VOID;
+		break;
+	case common::INSTALLMENT :
+			ID = CIBMSGID_0200_INSTALLMENT;
+			break;
+	case common::COMPLETION :
+			ID = CIBMSGID_0220_COMPLETTION;
+			break;
+	case common::PRE_AUTH :
+			ID = CIBMSGID_0100_PREAUTH;
+			break;
 		case common::PURCHASE:
 		case common::REFUND:
 		case common::CASH_OUT:
@@ -2147,13 +2609,7 @@ int Acquirer::ConnectAsync(GenericDataContainer& /*[out]*/TxnDataContainer)
 {
     DBGF_TRACE("ConnectAsync entry");
     int retVal = -1;
-    std::string media;
 
-    media = m_configParams.media;
-    InitConnectParams();
-
-    //Append with Media to get full path infosvc@comms.Config.db@com/con/SPS/media
-//	if((retVal = SPSHost->HostConnectAsync(ConnectionProfile+media)) != common::commSuccess)
     DBGF_TRACE("HostConnectAsync...");
     if ((retVal = Host->HostConnectAsync(m_configParams.strConnectionString)) != common::commSuccess)
     {
@@ -2178,11 +2634,116 @@ int Acquirer::ConnectWait(GenericDataContainer& /*[out]*/TxnDataContainer)
         ProcessProtocolException(TxnDataContainer, retVal);
         ERROR_RETURN(retVal);
     }
-
     DBGF_TRACE("ConnectWait done");
     return SUCCESS;
 }
 
+
+int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer){
+	int result = -1;
+
+	std::string media;
+	int txnType = common::UNDEFINED;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	if(txnType == common::DCC){
+		InitConnectParamsDCC(media);
+	}
+	else{
+		InitConnectParams();
+		media = m_configParams.media;
+	}
+
+	if(media.find("ETH") != std::string::npos){
+		if(txnType == common::DCC){
+			AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
+		}else{
+			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
+		}
+		generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+		result = ConnectAsync(TxnDataContainer);
+		result = ConnectWait(TxnDataContainer);
+		DBGF_TRACE("ConnectWait %d", result);
+		return result;
+	}else{
+
+		if(txnType == common::DCC){
+			AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
+		}else{
+			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
+		}
+		int selectedSIM =-1;
+		com_ErrorCodes com_errno;
+
+		for(int i = 0 ; i < 2;i++){
+			selectedSIM= COM_SIM_SLOT_CURRENT;
+			result = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
+			DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
+
+			generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+
+			ConnectAsync(TxnDataContainer);
+
+			DBGF_TRACE("Try to connect wait");
+			result = ConnectWait(TxnDataContainer);
+			DBGF_TRACE("ConnectWait %d", result);
+
+			if(result == common::commSuccess)
+			{
+				TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, "");
+				return result;
+			}
+
+			int retVal =-2 ,features = -2;
+			retVal = com_GetDevicePropertyInt(COM_PROP_SUPPORTED_FEATURES_1 ,&features,&com_errno);
+			if(retVal <0 ){
+				DBGF_TRACE("Failed to get Terminal Features");
+				return result;
+			}
+			if( features & COM_FEATURE1_DUAL_SIM){
+				if(selectedSIM == COM_SIM_SLOT_1){
+					generic::StatusVC::displayWaitingStatus("SWITCHING",tr(UI_STR_PLEASE_WAIT),"Switching from SIM 1 to SIM 2");
+
+					selectedSIM= COM_SIM_SLOT_2;
+					int res = -2;
+					res  = com_SetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,selectedSIM,&com_errno);
+					DBGF_TRACE("Switch from SIM 1 to 2=> %d, %d, res %d",selectedSIM,com_errno,res);
+					if(res <0)
+						return result;
+
+					if(txnType == common::DCC){
+						AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
+					}else{
+						AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
+					}
+
+				}
+				else if(selectedSIM == COM_SIM_SLOT_2){
+					generic::StatusVC::displayWaitingStatus("SWITCHING",tr(UI_STR_PLEASE_WAIT),"Switching from SIM 2 to SIM 1");
+					selectedSIM= COM_SIM_SLOT_1;
+					int res = -2;
+					res = com_SetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,selectedSIM,&com_errno);
+					DBGF_TRACE("Switch from SIM 2 to 1=> %d, %d, res %d",selectedSIM,com_errno,res);
+					if(res <0)
+						return result;
+					if(txnType == common::DCC){
+						AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
+					}else{
+						AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
+					}
+				}
+				else{
+					DBGF_TRACE("Select Failed");
+					return result;
+				}
+			}else{
+				DBGF_TRACE("Terminal Doesn't Support Dual SIM");
+				return result;
+			}
+
+		}
+		return result;
+	}
+}
 
 int Acquirer::Disconnect(void)
 {
@@ -2205,9 +2766,34 @@ void Acquirer::InitConnectParams()
 		Host->SetSSLStatus(false);
 	else
 	{
-		std::string sslEnabled;
+		/*std::string sslEnabled;
 		sslEnabled = m_configParams.sslEnabled;
-		Host->SetSSLStatus(std::atoi(sslEnabled.c_str()));
+		Host->SetSSLStatus(std::atoi(sslEnabled.c_str()));*/
+
+		if(m_configParams.media.find("SSL") != std::string::npos){
+			Host->SetSSLStatus(true);
+		}else{
+			Host->SetSSLStatus(false);
+		}
+	}
+}
+void Acquirer::InitConnectParamsDCC(std::string &media)
+{
+	media =AppComponents::getInstance()->getNetworkProfile()->GetCurrentMediaDCC();
+
+	if(media == MEDIA_DIAL)
+		Host->SetSSLStatus(false);
+	else
+	{
+		/*std::string sslEnabled;
+		sslEnabled = m_configParams.sslEnabled;
+		Host->SetSSLStatus(std::atoi(sslEnabled.c_str()));*/
+
+		if(m_configParams.media.find("SSL") != std::string::npos){
+			Host->SetSSLStatus(true);
+		}else{
+			Host->SetSSLStatus(false);
+		}
 	}
 }
 int Acquirer::ProcessLogon(GenericDataContainer& /*[in,out]*/TxnDataContainer)
@@ -2335,7 +2921,7 @@ int Acquirer::AnalyseGetWorkeyResponse(transaction::GenericDataContainer& /*[out
 
 		//Setting the Working Key
 		 ConfigManager* configManager = ConfigManager::getInstance();
-		 configManager->set(config::CONFIG_ACQUIRER_WORKING_KEYE, WorkingKey);
+		 configManager->set(config::CONFIG_ACQUIRER_WORKING_KEY, WorkingKey);
 
 		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
         TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
@@ -2417,55 +3003,29 @@ int Acquirer::ProcessSettlement(GenericDataContainer& /*[in,out]*/TxnDataContain
 	//--HSHM--190418--
 	this->FetchAcquirerConfig();
 
-//    if (!kiReady)
-//    {
-//        DBGF_WARN("Missing KI. Skip AutoLogon...");
-//    }
-//    else
-//    {
-//        DBGF_TRACE("ExecuteAutoLogon...");
-//        if ((result = ExecuteAutoLogon(TxnDataContainer)) != SUCCESS)
-//        {
-//            DBGF_TRACE("ExecuteAutoLogon failed with %d", result);
-//            ERROR_RETURN(result);
-//        }
-//        DBGF_TRACE("ExecuteAutoLogon done");
-//    }
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,SettlementType);
+
+	if((result = ProcessAdvices(TxnDataContainer)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	std::string TerminalBusinessDay;
+	std::string HostBusinessDay;
+
+	TerminalBusinessDay = m_configParams.terminalBusinessDate;
+
+	HostBusinessDay = m_configParams.hostBusinessDate;
+
+	if(TerminalBusinessDay != HostBusinessDay)
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::FORCED_SETTLEMENT);
+
 
 	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,SettlementType);
 
-//	//If The settlement Type is forced, Reversals and Advices should not be sent to the Host
-//	//because Host has already closed the current batch and started a new batch.
-//	if(SettlementType != common::FORCED_SETTLEMENT)
-//	{
-	//	if((result = ProcessAdvices(TxnDataContainer)) != SUCCESS)
-	//		ERROR_RETURN(result);
-
-		std::string TerminalBusinessDay;
-		std::string HostBusinessDay;
-
-		TerminalBusinessDay = m_configParams.terminalBusinessDate;
-
-		HostBusinessDay = m_configParams.hostBusinessDate;
-
-		if(TerminalBusinessDay != HostBusinessDay)
-			TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::FORCED_SETTLEMENT);
-//	}
-
-	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,SettlementType);
-
-//	if(SettlementType == common::FORCED_SETTLEMENT)
-	{
-//		journal::VFIJournal *m_journal;
-//		m_journal = (journal::VFIJournal *)getCustomer()->getJournal();
-//		result = m_journal->UpdateSecondaryBatch();
-		if((result != SUCCESS)/* && (result != BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/)
-			ERROR_RETURN(result);
-	}
 
 	if((result = ExecuteSettlement(TxnDataContainer)) != SUCCESS)
 		ERROR_RETURN(result);
-
+//Eman 12032019
+//	this->ProcessRKI(TxnDataContainer);
 
 	//--HSHM--190418-- only on settlement success commit config  to preserve the stan and batch for next settlement in case of failure
 	this->CommitAcquirerConfig();
@@ -2550,6 +3110,7 @@ int Acquirer::ExecuteSettlement(transaction::GenericDataContainer& /*[in,out]*/T
 
 	}
 
+	SaveSettelmentDateTime();
 	//UpdateConfigState();
 
 	//UpdateRKILogonState();
@@ -2558,6 +3119,30 @@ int Acquirer::ExecuteSettlement(transaction::GenericDataContainer& /*[in,out]*/T
 	return SUCCESS;
 }
 
+int Acquirer::SaveSettelmentDateTime()
+{
+	IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+	if(!configProvider)
+	{
+		DBGF_TRACE("Instance of configManager is not available");
+		ERROR_RETURN(ACQUIRER_CONFIG_ERROR);
+	}
+
+	std::string currentDateTime;
+	std::string currTime;
+	utility::getCurrentDateTime(utility::YYYYMMDD,currentDateTime);
+	utility::getCurrentDateTime(utility::HHMMSS, currTime);
+	currentDateTime=currentDateTime+currTime;
+
+	if (false==configProvider->set(config::CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE, currentDateTime))
+	{
+		LOGF_TRACE("Failed to set  CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE e: %s",currentDateTime.c_str());
+		ERROR_RETURN(ACQUIRER_CONFIG_ERROR);
+	}
+
+
+	return SUCCESS;
+}
 int Acquirer::SendSeconed500Message(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
 	 DBGF_TRACE("In ExecuteSettlement");
@@ -2677,7 +3262,8 @@ int Acquirer::AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in
 						TxnDataContainer.SetDataLong(TAG_TXN_SETTLEMENT_INFO, txnInfo);
 						TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
 
-					return SUCCESS;
+						result =  SUCCESS;
+						break;
 
 		default :
 					txnInfo |=  TXN_SETTLEMENT_INFO_REPEAT_SETTLEMENT;
@@ -2686,11 +3272,21 @@ int Acquirer::AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in
 					TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
 					TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
 
-					ERROR_RETURN(SETTELMENT_ERROR);
+					result = SETTELMENT_ERROR;
+					//ERROR_RETURN(SETTELMENT_ERROR);
 				    break;
 	}
 
-	return SUCCESS;
+	IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+	if( configProvider){
+		if ( configProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txnInfo)==false)
+		{
+			//CONFIG_MERCHANT_LAST_SETTLEMENT_INFO = 0
+			DBGF_TRACE("Failed to set CONFIG_MERCHANT_LAST_SETTLEMENT_INFO  lastSettlementInfo: %d", txnInfo);
+		}
+	}
+
+	return result;
 }
 int Acquirer::UpdateSettlementData(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
@@ -2712,7 +3308,7 @@ int Acquirer::UpdateSettlementData(transaction::GenericDataContainer& /*[in,out]
 
 
 }
-int Acquirer::ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer)
+int Acquirer::ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN)
 {
 
 	int result = -1;
@@ -2728,20 +3324,25 @@ int Acquirer::ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer
 	if(!reversalAvailable)
 		return SUCCESS;
 
+
+
 	// Update parent transaction with reversal content
 	parentTxnData = reversalTxnData;
 
 	long txnInfo = 0L;
 	if((result = ExecuteReversal(reversalTxnData)) != SUCCESS)
 	{
+		if(aUpdateCurrentTXN)
+		{
 		// Update current transaction with failure results
 		UpdateCurrentTransaction(TxnDataContainer, reversalTxnData);
-
+		}
 		reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
 		parentTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
 
 		// Update journal for parent transaction.
-		journal->Update(parentTxnData, journal::JOURNAL_DEFAULT);
+		//journal->Update(parentTxnData, journal::JOURNAL_DEFAULT); //--HSHM--241218--
+
 		ERROR_RETURN(result);
 	}
 //--HSHM--190418--
@@ -2797,6 +3398,7 @@ void Acquirer::UpdateCurrentTransaction(transaction::GenericDataContainer& /*[in
 
 int Acquirer::FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable)
 {
+	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "FETCH");
     int result = -1, totalCount = 0;
 
     reversalAvailable = false;
@@ -2804,13 +3406,16 @@ int Acquirer::FetchReversal(transaction::GenericDataContainer& /*[in,out]*/Rever
     result = journal->Query(TXN_INFO_REVERSAL | TXN_INFO_REPEAT_REVERSAL, ReversalTxnData, totalCount);
     if(result != SUCCESS)
     {
+    	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "FETCH FAILED");
         // Check for close tab also before returning from here...!
         ReversalTxnData.SetDataInt(TAG_TXN_JOURNAL_TYPE, journal::Open_Tab);
         result = journal->Query(TXN_INFO_REVERSAL | TXN_INFO_REPEAT_REVERSAL, ReversalTxnData, totalCount);
         if(result != SUCCESS)
         {
+        	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "QUERY FAILED");
             if((result == JOURNAL_NO_MATCHING_RECORD_FOUND) || (result == VFI_JOURNAL_BATCH_EMPTY_ERROR))
             {
+            	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "CLEAR");
                 ClearException();
                 return SUCCESS;
             }
@@ -2818,7 +3423,7 @@ int Acquirer::FetchReversal(transaction::GenericDataContainer& /*[in,out]*/Rever
             ERROR_RETURN(result);
         }
     }
-
+    //generic::AlertMessageViewController::displayNotification("Clear Reversal", "FETCH SUCCESS");
     reversalAvailable = true;
     return SUCCESS;
 }
@@ -2993,7 +3598,173 @@ void Acquirer::InitalizeCIBResponseCodeTable()
 
 int Acquirer::ProcessAdvices(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
+	int result = -1;
+	int totalAdvice = 0;
+
+	DBGF_TRACE("In ProcessAdvices");
+
+//    if((result = ProcessReversal(TxnDataContainer)) != SUCCESS)
+//        ERROR_RETURN(result);
+
+	totalAdvice = GetAdviceCount();
+	transaction::GenericDataContainer adviceTxnData;
+	journal::Position pos = First_Record;
+	while(totalAdvice--)
+	{
+		int totalCount = 0;
+		result = journal->Query(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE, adviceTxnData, totalCount,pos);
+		if(result != SUCCESS)
+		{
+			if((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/)
+			{
+				ClearException();
+				return SUCCESS;
+			}
+
+			ERROR_RETURN(result);
+		}
+
+		 if(pos == First_Record){
+			 pos = Next_Record;
+		 }
+		 /*bool adviceAvailable = false;
+
+		 if((result = FetchAdvice(adviceTxnData, adviceAvailable)) != SUCCESS)
+			 ERROR_RETURN(result);
+
+		 if(!adviceAvailable)
+			 return SUCCESS;
+*/
+         //--HSHM--190418-- need to check if the trx is reversed if yes skip
+		 long txnInfo = 0L;
+		 adviceTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+   	     if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL) ||(txnInfo & TXN_INFO_VOIDED))
+			   continue;
+
+   	     int trxType = common::UNDEFINED;
+   	     adviceTxnData.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
+   	     if(trxType == common::VOID)
+   	    	 continue;
+
+
+		 if((result = ExecuteAdvice(adviceTxnData)) != SUCCESS)
+		 {
+			 // Update current transaction with failure results
+			 UpdateCurrentTransaction(TxnDataContainer, adviceTxnData);
+			 ERROR_RETURN(result);
+		 }
+	}
+
 	return SUCCESS;
+}
+
+int Acquirer::GetAdviceCount()
+{
+    int totalAdviceCount = 0;
+    transaction::GenericDataContainer AdviceTxnData;
+
+    if(journal->GetTxnCount(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE, totalAdviceCount, AdviceTxnData) != SUCCESS)
+        return 0;
+
+    return totalAdviceCount;
+}
+int Acquirer::FetchAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable)
+{
+
+	int result = -1, totalCount = 0;
+
+	adviceAvailable = false;
+
+	result = journal->Query(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE, AdviceTxnData, totalCount);
+	if(result != SUCCESS)
+	{
+		if((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/)
+		{
+			ClearException();
+			return SUCCESS;
+		}
+
+		ERROR_RETURN(result);
+	}
+
+	adviceAvailable = true;
+	return SUCCESS;
+
+
+}
+
+int Acquirer::ExecuteAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData)
+{
+	int result = -1;
+	DL_UINT16 ReqMsgSize = 0, HeaderSize = 0;
+	int RespMsgSize = 0;
+	DL_UINT8 RequestMessage[1024] ={0};
+	DL_UINT8 ResponseMessage[1024] ={0};
+	std::string Header;
+	CIBBitmapDef* BmpDef = NULL;
+	long Stan = 0;
+
+	DBGF_TRACE("Advice available");
+	AdviceTxnData.GetDataLong(TAG_ACQ_M_STAN, Stan);
+	AdviceTxnData.SetDataLong(TAG_ACQ_M_INVOICE_NUM, Stan);
+	Stan =0;
+
+	//--HSHM--130518 should get the stan and increment it
+	if((result = GetStan(Stan)) != SUCCESS)
+		ERROR_RETURN(result);
+
+
+
+
+	//Increment STAN for next transaction
+	if((result = IncrementStan()) != SUCCESS)
+		ERROR_RETURN(result);
+
+	AdviceTxnData.SetDataLong(TAG_ACQ_M_STAN, Stan);
+	//---------------------------------------------------
+	ptrAcqMsgData->setTransactionDataContainer(&AdviceTxnData);
+
+	ptrAcqMsgData->setJournalReference(journal);
+
+	AdviceTxnData.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_IN_PROGRESS);
+
+
+	ptrAcqMsgData->Initialize();
+	memset(RequestMessage,0,sizeof(RequestMessage));
+	memset(ResponseMessage,0,sizeof(ResponseMessage));
+
+	long txnInfo = 0L;
+	AdviceTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+	CIBMessageID msgID = CIBMSGID_0220;
+	if ((result = BuildMessage(msgID, RequestMessage, ReqMsgSize, AdviceTxnData)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	if(ReqMsgSize <= 0)
+		ERROR_RETURN(MSG_PACK_ERROR);
+
+    // Make sure for repeat advice
+//    txnInfo &= ~TXN_INFO_ADVICE;
+//    txnInfo |= TXN_INFO_REPEAT_ADVICE;
+//    AdviceTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+//    journal->Update(AdviceTxnData, journal::JOURNAL_DEFAULT);
+
+	if((result = Host->PostMessage((char *)RequestMessage,ReqMsgSize, (char*) ResponseMessage, RespMsgSize, HostRspTimeout)) != SUCCESS)
+	{
+		ProcessProtocolException(AdviceTxnData, result);
+		ERROR_RETURN(result);
+	}
+
+	if ((result = ParseResponse(msgID, ResponseMessage, RespMsgSize)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	if((result = AnalyseTxnUploadResponse(AdviceTxnData)) != SUCCESS)
+		ERROR_RETURN(result);
+
+
+	DBGF_TRACE("In ExecuteAdvice: Success!!!");
+
+   return SUCCESS;
 }
 int Acquirer::ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
@@ -3016,7 +3787,7 @@ int Acquirer::ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/
          approvedTxnData.Reset();
          txnInfo = 0;
          bool adviceAvailable = false;
-         if((result = FetchApprovedTxn(approvedTxnData, adviceAvailable)) != SUCCESS)
+         if((result = FetchApprovedTxn(approvedTxnData, adviceAvailable,true)) != SUCCESS)
              ERROR_RETURN(result);
 
          if(!adviceAvailable)
@@ -3024,8 +3795,13 @@ int Acquirer::ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/
 
          //--HSHM--190418-- need to check if the trx is reversed if yes skip
          approvedTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-   	     if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL))
+   	     if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL) || (txnInfo & TXN_INFO_VOIDED))
 			   continue;
+
+   	     int trxType = common::UNDEFINED;
+   	     approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
+   	     if(trxType == common::VOID)
+   	    	 continue;
 
          if((result = ExecuteTxnUpload(approvedTxnData)) != SUCCESS)
          {
@@ -3051,7 +3827,7 @@ int Acquirer::GetApprovedTransactionCount()
         return 0;
     }
 
-    if(journal->GetTxnCount(TXN_INFO_HOST_APPROVED, totalTxnCount, TxnDataContainer) != SUCCESS) //--HSHM--190418-- should take reversal of approved transactions as well
+    if(journal->GetTxnCount(TXN_INFO_HOST_APPROVED | TXN_INFO_COMPLETED_OFFLINE, totalTxnCount, TxnDataContainer) != SUCCESS) //--HSHM--190418-- should take reversal of approved transactions as well
         return 0;
 
     return totalTxnCount;
@@ -3068,12 +3844,12 @@ int Acquirer::FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/Ad
 
     if(pos == First_Record)
     {
-    	result = journal->Query(TXN_INFO_HOST_APPROVED, AdviceTxnData, totalCount,pos);
+    	result = journal->Query(TXN_INFO_HOST_APPROVED  | TXN_INFO_COMPLETED_OFFLINE, AdviceTxnData, totalCount,pos);
     	pos = Next_Record;
     }
     else
     {
-    	result = journal->Query(TXN_INFO_HOST_APPROVED, AdviceTxnData, totalCount,pos);
+    	result = journal->Query(TXN_INFO_HOST_APPROVED  | TXN_INFO_COMPLETED_OFFLINE, AdviceTxnData, totalCount,pos);
     }
     if(result != SUCCESS)
     {
@@ -3232,4 +4008,861 @@ int Acquirer::ReverseLastTxn()
 
     return SUCCESS;
 
+}
+int Acquirer::ClearReversal()
+{
+//	generic::AlertMessageViewController::displayNotification("Clear Reversal", "START");
+	int result = -1;
+	transaction::GenericDataContainer parentTxnData(common::REVERSAL);
+	transaction::GenericDataContainer reversalTxnData(common::REVERSAL);
+
+	DBGF_TRACE("In ProcessReversal");
+
+	bool reversalAvailable = false;
+	if((result = FetchReversal(reversalTxnData, reversalAvailable)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "AFTER FETCH");
+	if(!reversalAvailable)
+		return CLEAR_REVERSAL_ERROR;
+
+
+
+	// Update parent transaction with reversal content
+	parentTxnData = reversalTxnData;
+
+	long txnInfo = 0L;
+
+	//--HSHM--190418--
+	reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+	parentTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+	map<std::string,std::string> searchContext;
+	searchContext[TAG_TXN_INFO]=lltostr(txnInfo);
+	long Templ=0L;
+	reversalTxnData.GetDataLong(TAG_ACQ_M_STAN, Templ);
+
+	searchContext[TAG_ACQ_M_STAN]=lltostr(Templ);
+	Templ=0L;
+	reversalTxnData.GetDataLong(TAG_ACQ_M_BATCH_NUMBER, Templ);
+
+	searchContext[TAG_ACQ_M_BATCH_NUMBER]=lltostr(Templ);
+
+	//if((result = journal->Update(parentTxnData, journal::JOURNAL_DEFAULT)) != SUCCESS)//--HSHM--190418-- it should be deleted
+
+	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "BEFORE DELETE");
+	if(SUCCESS!=(result= journal->DeleteTxn(searchContext,reversalTxnData)))
+		ERROR_RETURN(result);
+
+	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "AFTER DELETE");
+	return SUCCESS;
+
+}
+int Acquirer::FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber)
+{
+    int result = -1, totalCount = 0;
+    int txnStatus=0;
+
+    DBGF_TRACE("FetchTxnToVoid: aTxnNumber:%d",aTxnNumber);
+    if(aTxnNumber>=this->m_configParams.stan)
+    {
+
+        DBGF_TRACE(" aTxnNumber:%d >m_configParams.stan:%d",aTxnNumber,m_configParams.stan);
+    	ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+    }
+
+
+    std::map<std::string, std::string> txnReference;
+    txnReference[TAG_ACQ_M_BATCH_NUMBER] = utility::lltostr(this->m_configParams.batchNumber);
+    txnReference[TAG_ACQ_M_STAN] = utility::lltostr(aTxnNumber);
+    txnReference[TAG_TXN_TRN_STATUS]= utility::inttostr(common::APPROVED);
+
+
+	if((result = journal->GetTxn(txnReference, AdviceTxnData, totalCount))!=SUCCESS)
+	{
+
+        DBGF_TRACE(" getTxn failed result:%d ",result);
+	 ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+	}
+
+	DBGF_TRACE(" getTxn success result:%d totalCount:%d",result,totalCount);
+
+	if(totalCount>1)
+	{
+		DBGF_TRACE("more than record found!!!");
+		ERROR_RETURN(TXN_CANNOT_BE_VOIDED);
+
+	}
+	//-- must be approved
+
+
+	AdviceTxnData.GetDataInt(TAG_TXN_TRN_STATUS,txnStatus);
+	if(common::APPROVED!=txnStatus)
+	{
+
+		DBGF_TRACE("NBE_TXN_CANNOT_BE_VOIDED");
+		ERROR_RETURN(TXN_CANNOT_BE_VOIDED);
+	}
+	//
+	//--check if already voided
+	long txnInfo=0;
+	AdviceTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+	if(TXN_INFO_VOIDED&txnInfo)
+	{
+
+		DBGF_TRACE("NBE_TXN_ALREADY_VOIDED");
+		ERROR_RETURN(TXN_ALREADY_VOIDED);
+	}
+	//--Can be voided
+	if(txnInfo & TXN_INFO_REVERSAL)
+	{
+		DBGF_TRACE("NBE_TXN_CANNOT_BE_VOIDED");
+		ERROR_RETURN(TXN_CANNOT_BE_VOIDED);
+	}
+
+    int txnType = common::UNDEFINED;
+    AdviceTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+
+	if(txnType ==   common::VOID || txnType ==   common::PRE_AUTH)
+	{
+		DBGF_TRACE("NBE_TXN_CANNOT_BE_VOIDED");
+		ERROR_RETURN(TXN_CANNOT_BE_VOIDED);
+	}
+
+	DBGF_TRACE("FetchTxnToVoid end: success");
+    return SUCCESS;
+}
+int Acquirer::FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber)
+{
+    int result = -1, totalCount = 0;
+    int txnStatus=0;
+
+    DBGF_TRACE("FetchTxn: aTxnNumber:%d",aTxnNumber);
+    if(aTxnNumber>=this->m_configParams.stan)
+    {
+
+        DBGF_TRACE(" aTxnNumber:%d >m_configParams.stan:%d",aTxnNumber,m_configParams.stan);
+    	ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+    }
+
+
+    std::map<std::string, std::string> txnReference;
+    txnReference[TAG_ACQ_M_BATCH_NUMBER] = utility::lltostr(this->m_configParams.batchNumber);
+    txnReference[TAG_ACQ_M_STAN] = utility::lltostr(aTxnNumber);
+    txnReference[TAG_TXN_TRN_STATUS]= utility::inttostr(common::APPROVED);
+
+
+	if((result = journal->GetTxn(txnReference, AdviceTxnData, totalCount,Last_Record))!=SUCCESS)
+	{
+
+        DBGF_TRACE(" getTxn failed result:%d ",result);
+	 ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+	}
+
+	DBGF_TRACE(" getTxn success result:%d totalCount:%d",result,totalCount);
+
+	/*if(totalCount>1)
+	{
+		DBGF_TRACE("more than record found!!!");
+		ERROR_RETURN(TXN_CANNOT_BE_VOIDED);
+
+	}*/
+	//-- must be approved
+
+/*
+	AdviceTxnData.GetDataInt(TAG_TXN_TRN_STATUS,txnStatus);
+	if(common::APPROVED!=txnStatus)
+	{
+
+		DBGF_TRACE("QNB_TXN_CANNOT_BE_VOIDED");
+		ERROR_RETURN(QNB_TXN_CANNOT_BE_VOIDED);
+	}
+	//
+	//--check if already voided
+	long txnInfo=0;
+	AdviceTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+	if(TXN_INFO_VOIDED&txnInfo)
+	{
+
+		DBGF_TRACE("QNB_TXN_ALREADY_VOIDED");
+		ERROR_RETURN(QNB_TXN_ALREADY_VOIDED);
+	}
+	//--Can be voided
+	if(txnInfo & TXN_INFO_REVERSAL)
+	{
+		DBGF_TRACE("QNB_TXN_CANNOT_BE_VOIDED");
+		ERROR_RETURN(QNB_TXN_CANNOT_BE_VOIDED);
+	}
+
+    int txnType = common::UNDEFINED;
+    AdviceTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+
+	if(txnType ==   common::VOID)
+	{
+		DBGF_TRACE("QNB_TXN_CANNOT_BE_VOIDED");
+		ERROR_RETURN(QNB_TXN_CANNOT_BE_VOIDED);
+	}
+*/
+	DBGF_TRACE("FetchTxn end: success");
+    return SUCCESS;
+}
+int Acquirer::FetchReport(common::TransactionType type)
+{
+	DBGF_TRACE("FetchReport ");
+
+
+	transaction::GenericDataContainer tempDataContainer;
+
+	journal::VFIJournal* ljournal = (journal::VFIJournal*)AppComponents::getInstance()->getJournal();
+
+	int isSuccess = -1;
+	isSuccess = ljournal->GetFirstTxn(tempDataContainer);
+	if(isSuccess != SUCCESS){
+		generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
+
+		DBGF_TRACE("No Batch Exist ");
+		return  -1;
+	}
+
+	generic::StatusVC::displayWaitingStatus("Report",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+
+	this->FetchAcquirerConfig();
+
+	transaction::GenericDataContainer dataContainer;
+	dataContainer.SetDataInt(TAG_TXN_TRN_TYPE, type);
+	// Merchant stuff
+	dataContainer.SetDataString(TAG_ACQ_M_MID, m_configParams.cardAcceptorId);
+	dataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+	dataContainer.SetDataString(TAG_MER_ADDRESS, m_configParams.merchantAddress);
+
+	dataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
+	DBGF_TRACE("FetchReport BatchNum %d: ",m_configParams.batchNumber);
+
+	std::string strTID = AppComponents::getInstance()->getNetworkProfile()->GetTerminalID();
+	dataContainer.SetDataString(TAG_ACQ_M_TID, strTID);
+
+
+	dataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+
+	dataContainer.SetDataString(TAG_TXN_RECEIPT_FOOTER, "THANK YOU FOR USING CIB NETWORK");
+
+	//set transaction start time
+	time_t t = time(0);
+	struct tm *dateTime = ::localtime(&t);
+	dataContainer.SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
+
+	int result;
+	common::Amount amount;
+	journal::VFIIssuerTotals lGrandTotals;
+	journal::VFIIssuerTotals lGrandDCCTotals;
+	journal::VFIIssuerTotals lGeneralGrandTotals;
+	std::vector<journal::VFIIssuerTotals> issuerTotals;
+
+
+
+	if((result = ljournal->GetTotals(issuerTotals)) !=SUCCESS)
+	{
+		DBGF_TRACE("result: %d", result);
+		return false;
+	}
+
+	//Note: long long is collected in long, as there is an issue with DBGF_TRACE
+
+	lGrandTotals.SetIssuerLabel("Grand Totals");
+	lGrandDCCTotals.SetIssuerLabel("DCC Grand Totals");
+	lGeneralGrandTotals.SetIssuerLabel("General Grand Totals");
+	for(std::vector<journal::VFIIssuerTotals>::iterator it = issuerTotals.begin(); it != issuerTotals.end(); it++)
+	{
+		DBGF_TRACE("Issuer label: %s", it->GetIssuerLabel().c_str());
+
+		DBGF_TRACE("Sale count: %d", it->GetSaleCount());
+		lGrandTotals.SetSaleCount(lGrandTotals.GetSaleCount()+it->GetSaleCount());
+		lGrandDCCTotals.SetSaleCount(lGrandTotals.GetSaleCount()+it->GetSaleCount());
+		lGeneralGrandTotals.SetSaleCount(lGeneralGrandTotals.GetSaleCount()+it->GetSaleCount());
+
+		DBGF_TRACE("Sale DCC count: %d", it->GetSaleDCCCount());
+		lGrandTotals.SetSaleDCCCount(lGrandTotals.GetSaleDCCCount()+it->GetSaleDCCCount());
+		lGrandDCCTotals.SetSaleDCCCount(lGrandDCCTotals.GetSaleDCCCount()+it->GetSaleDCCCount());
+		lGeneralGrandTotals.SetSaleDCCCount(lGeneralGrandTotals.GetSaleDCCCount()+it->GetSaleDCCCount());
+
+		DBGF_TRACE("Offline Sale count: %d", it->GetOfflineCount());
+		lGrandTotals.SetOfflineCount(lGrandTotals.GetOfflineCount()+it->GetOfflineCount());
+		lGrandDCCTotals.SetOfflineCount(lGrandDCCTotals.GetOfflineCount()+it->GetOfflineCount());
+		lGeneralGrandTotals.SetOfflineCount(lGeneralGrandTotals.GetOfflineCount()+it->GetOfflineCount());
+
+		DBGF_TRACE("Offline SaleDCC count: %d", it->GetOfflineDCCCount());
+		lGrandTotals.SetOfflineDCCCount(lGrandTotals.GetOfflineDCCCount()+it->GetOfflineDCCCount());
+		lGrandDCCTotals.SetOfflineDCCCount(lGrandDCCTotals.GetOfflineDCCCount()+it->GetOfflineDCCCount());
+		lGeneralGrandTotals.SetOfflineDCCCount(lGeneralGrandTotals.GetOfflineDCCCount()+it->GetOfflineDCCCount());
+
+		DBGF_TRACE("Installment count: %d", it->GetInstallmentCount());
+		lGrandTotals.SetInstallmentCount(lGrandTotals.GetInstallmentCount()+it->GetInstallmentCount());
+		lGrandDCCTotals.SetInstallmentCount(lGrandDCCTotals.GetInstallmentCount()+it->GetInstallmentCount());
+		lGeneralGrandTotals.SetInstallmentCount(lGeneralGrandTotals.GetInstallmentCount()+it->GetInstallmentCount());
+
+		DBGF_TRACE("Tip count: %d", it->GetTipCount());
+		lGrandTotals.SetTipCount(lGrandTotals.GetTipCount()+it->GetTipCount());
+		lGrandDCCTotals.SetTipCount(lGrandDCCTotals.GetTipCount()+it->GetTipCount());
+		lGeneralGrandTotals.SetTipCount(lGeneralGrandTotals.GetTipCount()+it->GetTipCount());
+
+		DBGF_TRACE("Refund count: %d", it->GetRefundCount());
+		lGrandTotals.SetRefundCount(lGrandTotals.GetRefundCount()+it->GetRefundCount());
+		lGrandDCCTotals.SetRefundCount(lGrandDCCTotals.GetRefundCount()+it->GetRefundCount());
+		lGeneralGrandTotals.SetRefundCount(lGeneralGrandTotals.GetRefundCount()+it->GetRefundCount());
+
+		DBGF_TRACE("RefundDCC count: %d", it->GetRefundDCCCount());
+		lGrandTotals.SetRefundDCCCount(lGrandTotals.GetRefundDCCCount()+it->GetRefundDCCCount());
+		lGrandDCCTotals.SetRefundDCCCount(lGrandDCCTotals.GetRefundDCCCount()+it->GetRefundDCCCount());
+		lGeneralGrandTotals.SetRefundDCCCount(lGeneralGrandTotals.GetRefundDCCCount()+it->GetRefundDCCCount());
+
+		DBGF_TRACE("Cash count: %d", it->GetCashBackCount());
+		lGrandTotals.SetCashBackCount(lGrandTotals.GetCashBackCount()+it->GetCashBackCount());
+		lGrandDCCTotals.SetCashBackCount(lGrandDCCTotals.GetCashBackCount()+it->GetCashBackCount());
+		lGeneralGrandTotals.SetCashBackCount(lGeneralGrandTotals.GetCashBackCount()+it->GetCashBackCount());
+
+		DBGF_TRACE("Surcharge count: %d", it->GetSurchargeCount());
+		lGrandTotals.SetSurchargeCount(lGrandTotals.GetSurchargeCount()+it->GetSurchargeCount());
+		lGrandDCCTotals.SetSurchargeCount(lGrandDCCTotals.GetSurchargeCount()+it->GetSurchargeCount());
+		lGeneralGrandTotals.SetSurchargeCount(lGeneralGrandTotals.GetSurchargeCount()+it->GetSurchargeCount());
+
+		DBGF_TRACE("Void Sale count: %d", it->GetVoidSaleCount());
+		lGrandTotals.SetVoidSaleCount(lGrandTotals.GetVoidSaleCount()+it->GetVoidSaleCount());
+		lGrandDCCTotals.SetVoidSaleCount(lGrandDCCTotals.GetVoidSaleCount()+it->GetVoidSaleCount());
+		lGeneralGrandTotals.SetVoidSaleCount(lGeneralGrandTotals.GetVoidSaleCount()+it->GetVoidSaleCount());
+
+		DBGF_TRACE("Void Sale DCC count: %d", it->GetVoidSaleDCCCount());
+		lGrandTotals.SetVoidSaleDCCCount(lGrandTotals.GetVoidSaleDCCCount()+it->GetVoidSaleDCCCount());
+		lGrandDCCTotals.SetVoidSaleDCCCount(lGrandDCCTotals.GetVoidSaleDCCCount()+it->GetVoidSaleDCCCount());
+		lGeneralGrandTotals.SetVoidSaleDCCCount(lGeneralGrandTotals.GetVoidSaleDCCCount()+it->GetVoidSaleDCCCount());
+
+		DBGF_TRACE("Void Refund count: %d", it->GetVoidRefundCount());
+		lGrandTotals.SetVoidRefundCount(lGrandTotals.GetVoidRefundCount()+it->GetVoidRefundCount());
+		lGrandDCCTotals.SetVoidRefundCount(lGrandDCCTotals.GetVoidRefundCount()+it->GetVoidRefundCount());
+		lGeneralGrandTotals.SetVoidRefundCount(lGeneralGrandTotals.GetVoidRefundCount()+it->GetVoidRefundCount());
+
+		DBGF_TRACE("Void RefundDCC count: %d", it->GetVoidRefundDCCCount());
+		lGrandTotals.SetVoidRefundDCCCount(lGrandTotals.GetVoidRefundDCCCount()+it->GetVoidRefundDCCCount());
+		lGrandDCCTotals.SetVoidRefundDCCCount(lGrandDCCTotals.GetVoidRefundDCCCount()+it->GetVoidRefundDCCCount());
+		lGeneralGrandTotals.SetVoidRefundDCCCount(lGeneralGrandTotals.GetVoidRefundDCCCount()+it->GetVoidRefundDCCCount());
+
+		DBGF_TRACE("Void Offline count: %d", it->GetVoidOfflineCount());
+		lGrandTotals.SetVoidOfflineCount(lGrandTotals.GetVoidOfflineCount()+it->GetVoidOfflineCount());
+		lGrandDCCTotals.SetVoidOfflineCount(lGrandDCCTotals.GetVoidOfflineCount()+it->GetVoidOfflineCount());
+		lGeneralGrandTotals.SetVoidOfflineCount(lGeneralGrandTotals.GetVoidOfflineCount()+it->GetVoidOfflineCount());
+
+		DBGF_TRACE("Void OfflineDCC count: %d", it->GetVoidOfflineDCCCount());
+		lGrandTotals.SetVoidOfflineDCCCount(lGrandTotals.GetVoidOfflineDCCCount()+it->GetVoidOfflineDCCCount());
+		lGrandDCCTotals.SetVoidOfflineDCCCount(lGrandDCCTotals.GetVoidOfflineDCCCount()+it->GetVoidOfflineDCCCount());
+		lGeneralGrandTotals.SetVoidOfflineDCCCount(lGeneralGrandTotals.GetVoidOfflineDCCCount()+it->GetVoidOfflineDCCCount());
+
+		DBGF_TRACE("Void Installment count: %d", it->GetVoidInstallmentCount());
+		lGrandTotals.SetVoidInstallmentCount(lGrandTotals.GetVoidInstallmentCount()+it->GetVoidInstallmentCount());
+		lGrandDCCTotals.SetVoidInstallmentCount(lGrandDCCTotals.GetVoidInstallmentCount()+it->GetVoidInstallmentCount());
+		lGeneralGrandTotals.SetVoidInstallmentCount(lGeneralGrandTotals.GetVoidInstallmentCount()+it->GetVoidInstallmentCount());
+
+
+		amount = lGrandTotals.GetSaleAmount()+it->GetSaleAmount();
+		lGrandTotals.SetSaleAmount(amount);
+		amount = lGrandDCCTotals.GetSaleAmount()+it->GetSaleAmount();
+		lGrandDCCTotals.SetSaleAmount(amount);
+		amount = lGeneralGrandTotals.GetSaleAmount()+it->GetSaleAmount();
+		lGeneralGrandTotals.SetSaleAmount(amount);
+		DBGF_TRACE("Sale amount: %s", amount.GetValue().c_str());
+//////////////////
+		amount = lGrandTotals.GetSaleDCCAmount()+it->GetSaleDCCAmount();
+		lGrandTotals.SetSaleDCCAmount(amount);
+		amount = lGrandDCCTotals.GetSaleDCCAmount()+it->GetSaleDCCAmount();
+		lGrandDCCTotals.SetSaleDCCAmount(amount);
+		amount = lGeneralGrandTotals.GetSaleDCCAmount()+it->GetSaleDCCAmount();
+		lGeneralGrandTotals.SetSaleDCCAmount(amount);
+		DBGF_TRACE("Sale DCC amount: %s", amount.GetValue().c_str());
+//////////////////
+		amount = lGrandTotals.GetOfflineAmount()+it->GetOfflineAmount();
+		lGrandTotals.SetOfflineAmount(amount);
+		amount = lGrandDCCTotals.GetOfflineAmount()+it->GetOfflineAmount();
+		lGrandDCCTotals.SetOfflineAmount(amount);
+		amount = lGeneralGrandTotals.GetOfflineAmount()+it->GetOfflineAmount();
+		lGeneralGrandTotals.SetOfflineAmount(amount);
+		DBGF_TRACE("Offline amount: %s", amount.GetValue().c_str());
+/////////////////
+		amount = lGrandTotals.GetOfflineDCCAmount()+it->GetOfflineDCCAmount();
+		lGrandTotals.SetOfflineDCCAmount(amount);
+		amount = lGrandDCCTotals.GetOfflineDCCAmount()+it->GetOfflineDCCAmount();
+		lGrandDCCTotals.SetOfflineDCCAmount(amount);
+		amount = lGeneralGrandTotals.GetOfflineDCCAmount()+it->GetOfflineDCCAmount();
+		lGeneralGrandTotals.SetOfflineDCCAmount(amount);
+		DBGF_TRACE("OfflineDCC amount: %s", amount.GetValue().c_str());
+/////////////////
+		amount = lGrandTotals.GetInstallmentAmount()+it->GetInstallmentAmount();
+		lGrandTotals.SetInstallmentAmount(amount);
+		amount = lGrandDCCTotals.GetInstallmentAmount()+it->GetInstallmentAmount();
+		lGrandDCCTotals.SetInstallmentAmount(amount);
+		amount = lGeneralGrandTotals.GetInstallmentAmount()+it->GetInstallmentAmount();
+		lGeneralGrandTotals.SetInstallmentAmount(amount);
+		DBGF_TRACE("Instalmment amount: %s", amount.GetValue().c_str());
+////////////////////
+
+		amount = lGrandTotals.GetTipAmount()+it->GetTipAmount();
+		lGrandTotals.SetTipAmount(amount);
+		amount = lGrandDCCTotals.GetTipAmount()+it->GetTipAmount();
+		lGrandDCCTotals.SetTipAmount(amount);
+		amount = lGeneralGrandTotals.GetTipAmount()+it->GetTipAmount();
+		lGeneralGrandTotals.SetTipAmount(amount);
+		DBGF_TRACE("Tip amount: %s", amount.GetValue().c_str());
+////////////////
+		amount = lGrandTotals.GetRefundAmount()+it->GetRefundAmount();
+		lGrandTotals.SetRefundAmount(amount);
+		amount = lGrandDCCTotals.GetRefundAmount()+it->GetRefundAmount();
+		lGrandDCCTotals.SetRefundAmount(amount);
+		amount = lGeneralGrandTotals.GetRefundAmount()+it->GetRefundAmount();
+		lGeneralGrandTotals.SetRefundAmount(amount);
+		DBGF_TRACE("Refund amount: %s", amount.GetValue().c_str());
+////////////////
+
+		amount = lGrandTotals.GetRefundDCCAmount()+it->GetRefundDCCAmount();
+		lGrandTotals.SetRefundDCCAmount(amount);
+		amount = lGrandDCCTotals.GetRefundDCCAmount()+it->GetRefundDCCAmount();
+		lGrandDCCTotals.SetRefundDCCAmount(amount);
+		amount = lGeneralGrandTotals.GetRefundDCCAmount()+it->GetRefundDCCAmount();
+		lGeneralGrandTotals.SetRefundDCCAmount(amount);
+		DBGF_TRACE("RefundDCC amount: %s", amount.GetValue().c_str());
+////////////////
+		amount = lGrandTotals.GetCashBackAmount()+it->GetCashBackAmount();
+		lGrandTotals.SetCashBackAmount(amount);
+		amount = lGrandDCCTotals.GetCashBackAmount()+it->GetCashBackAmount();
+		lGrandDCCTotals.SetCashBackAmount(amount);
+		amount = lGeneralGrandTotals.GetCashBackAmount()+it->GetCashBackAmount();
+		lGeneralGrandTotals.SetCashBackAmount(amount);
+		DBGF_TRACE("CashBack amount: %s", amount.GetValue().c_str());
+////////////////
+		amount = lGrandTotals.GetSurchargeAmount()+it->GetSurchargeAmount();
+		lGrandTotals.SetSurchargeAmount(amount);
+		amount = lGrandDCCTotals.GetSurchargeAmount()+it->GetSurchargeAmount();
+		lGrandDCCTotals.SetSurchargeAmount(amount);
+		amount = lGeneralGrandTotals.GetSurchargeAmount()+it->GetSurchargeAmount();
+		lGeneralGrandTotals.SetSurchargeAmount(amount);
+		DBGF_TRACE("Surcharge amount: %s", amount.GetValue().c_str());
+///////////////
+		amount = lGrandTotals.GetVoidSaleAmount()+it->GetVoidSaleAmount();
+		lGrandTotals.SetVoidSaleAmount(amount);
+		amount = lGrandDCCTotals.GetVoidSaleAmount()+it->GetVoidSaleAmount();
+		lGrandDCCTotals.SetVoidSaleAmount(amount);
+		amount = lGeneralGrandTotals.GetVoidSaleAmount()+it->GetVoidSaleAmount();
+		lGeneralGrandTotals.SetVoidSaleAmount(amount);
+		DBGF_TRACE("VoidSale amount: %s", amount.GetValue().c_str());
+/////////////////
+		amount = lGrandTotals.GetVoidSaleDCCAmount()+it->GetVoidSaleDCCAmount();
+		lGrandTotals.SetVoidSaleDCCAmount(amount);
+		amount = lGrandDCCTotals.GetVoidSaleDCCAmount()+it->GetVoidSaleDCCAmount();
+		lGrandDCCTotals.SetVoidSaleDCCAmount(amount);
+		amount = lGeneralGrandTotals.GetVoidSaleDCCAmount()+it->GetVoidSaleDCCAmount();
+		lGeneralGrandTotals.SetVoidSaleDCCAmount(amount);
+		DBGF_TRACE("VoidSale DCC amount: %s", amount.GetValue().c_str());
+/////////////////
+		amount = lGrandTotals.GetVoidRefundAmount()+it->GetVoidRefundAmount();
+		lGrandTotals.SetVoidRefundAmount(amount);
+		amount = lGrandDCCTotals.GetVoidRefundAmount()+it->GetVoidRefundAmount();
+		lGrandDCCTotals.SetVoidRefundAmount(amount);
+		amount = lGeneralGrandTotals.GetVoidRefundAmount()+it->GetVoidRefundAmount();
+		lGeneralGrandTotals.SetVoidRefundAmount(amount);
+		DBGF_TRACE("VoidRefund amount: %s", amount.GetValue().c_str());
+/////////////////
+		amount = lGrandTotals.GetVoidRefundDCCAmount()+it->GetVoidRefundDCCAmount();
+		lGrandTotals.SetVoidRefundDCCAmount(amount);
+		amount = lGrandDCCTotals.GetVoidRefundDCCAmount()+it->GetVoidRefundDCCAmount();
+		lGrandDCCTotals.SetVoidRefundDCCAmount(amount);
+		amount = lGeneralGrandTotals.GetVoidRefundDCCAmount()+it->GetVoidRefundDCCAmount();
+		lGeneralGrandTotals.SetVoidRefundDCCAmount(amount);
+		DBGF_TRACE("VoidRefundDCC amount: %s", amount.GetValue().c_str());
+/////////////////
+		amount = lGrandTotals.GetVoidOfflineAmount()+it->GetVoidOfflineAmount();
+		lGrandTotals.SetVoidOfflineAmount(amount);
+		amount = lGrandDCCTotals.GetVoidOfflineAmount()+it->GetVoidOfflineAmount();
+		lGrandDCCTotals.SetVoidOfflineAmount(amount);
+		amount = lGeneralGrandTotals.GetVoidOfflineAmount()+it->GetVoidOfflineAmount();
+		lGeneralGrandTotals.SetVoidOfflineAmount(amount);
+		DBGF_TRACE("VoidOffline amount: %s", amount.GetValue().c_str());
+////////////////
+		amount = lGrandTotals.GetVoidOfflineDCCAmount()+it->GetVoidOfflineDCCAmount();
+		lGrandTotals.SetVoidOfflineDCCAmount(amount);
+		amount = lGrandDCCTotals.GetVoidOfflineDCCAmount()+it->GetVoidOfflineDCCAmount();
+		lGrandDCCTotals.SetVoidOfflineDCCAmount(amount);
+		amount = lGeneralGrandTotals.GetVoidOfflineDCCAmount()+it->GetVoidOfflineDCCAmount();
+		lGeneralGrandTotals.SetVoidOfflineDCCAmount(amount);
+		DBGF_TRACE("VoidOfflineDCC amount: %s", amount.GetValue().c_str());
+////////////////
+		amount = lGrandTotals.GetVoidInstallmentAmount()+it->GetVoidInstallmentAmount();
+		lGrandTotals.SetVoidInstallmentAmount(amount);
+		amount = lGrandDCCTotals.GetVoidInstallmentAmount()+it->GetVoidInstallmentAmount();
+		lGrandDCCTotals.SetVoidInstallmentAmount(amount);
+		amount = lGeneralGrandTotals.GetVoidInstallmentAmount()+it->GetVoidInstallmentAmount();
+		lGeneralGrandTotals.SetVoidInstallmentAmount(amount);
+		DBGF_TRACE("Void Installment amount: %s", amount.GetValue().c_str());
+
+	}
+
+	if(lGrandTotals.GetSaleCount() >0    || lGrandTotals.GetVoidSaleCount() >0    ||
+	   lGrandTotals.GetOfflineCount() >0 || lGrandTotals.GetVoidOfflineCount() >0 ||
+	   lGrandTotals.GetRefundCount() >0  || lGrandTotals.GetVoidRefundCount() >0   ||
+	   lGrandTotals.GetInstallmentCount() >0 || lGrandTotals.GetVoidInstallmentCount()){
+
+		issuerTotals.push_back(lGrandTotals);
+	}
+
+	if(lGrandDCCTotals.GetSaleDCCCount() >0    || lGrandDCCTotals.GetVoidSaleDCCCount() >0    ||
+	   lGrandDCCTotals.GetOfflineDCCCount() >0 || lGrandDCCTotals.GetVoidOfflineDCCCount() >0 ||
+	   lGrandDCCTotals.GetRefundDCCCount() >0 || lGrandDCCTotals.GetVoidRefundDCCCount() >0){
+		issuerTotals.push_back(lGrandDCCTotals);
+		issuerTotals.push_back(lGeneralGrandTotals);
+	}
+
+
+
+	if(type == common::SUMMRY_REPORT){
+		ReportReceipt receipt("SUMMRY_REPORT.html");
+		receipt.SetTransactionDataContainer(&dataContainer);
+		receipt.SetIssuersTotals(&issuerTotals);
+		receipt.execute();
+	}
+	else if(type == common::DETAILED_REPORT){
+		ReportReceipt receipt("DETAILED_REPORT.html");
+		receipt.SetTransactionDataContainer(&dataContainer);
+		receipt.SetIssuersTotals(&issuerTotals);
+		receipt.execute();
+	}
+
+	//generic::scrollableImageController rv("/mnt/flash/logs/share/r.png","");
+	//rv.execute();
+
+	DBGF_TRACE("FetchReport end: success");
+    return SUCCESS;
+}
+int Acquirer::FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool aFromStart)
+{
+    int result = -1, totalCount = 0;
+
+    adviceAvailable = false;
+
+    static journal::Position pos = First_Record;//--HSHM--220418 why???
+    if(aFromStart)
+    {
+    	pos=First_Record;
+    }
+
+    if(pos == First_Record)
+    {
+    	result = journal->Query(TXN_INFO_HOST_APPROVED | TXN_INFO_COMPLETED_OFFLINE, AdviceTxnData, totalCount,pos);
+    	pos = Next_Record;
+    }
+    else
+    {
+    	result = journal->Query(TXN_INFO_HOST_APPROVED | TXN_INFO_COMPLETED_OFFLINE, AdviceTxnData, totalCount,pos);
+    }
+    if(result != SUCCESS)
+    {
+        if((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/)
+        {
+            ClearException();
+            return SUCCESS;
+        }
+
+        ERROR_RETURN(result);
+    }
+
+
+    adviceAvailable = true;
+    return SUCCESS;
+}
+
+
+int Acquirer::GetExchangeRate(transaction::GenericDataContainer& TxnDataContainer){
+
+	TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::DCC);
+
+	DBGF_TRACE("Try to connect");
+	AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
+	int result = ConnectAsyncWait(TxnDataContainer);
+	if (result == HOST_COMM_CONNECT_ERROR) {
+		return HOST_COMM_CONNECT_ERROR;
+	}
+	result = ProcessFixco(TxnDataContainer);
+
+	Disconnect();
+
+	return result;
+}
+
+int Acquirer::ProcessFixco(GenericDataContainer& /*[in,out]*/TxnDataContainer)
+{
+	DBGF_TRACE("CIB ProcessFixco entry");
+
+	string M_ID="";
+	if(false == GetMerchantID(M_ID))
+	{
+		DBGF_TRACE("Get M_ID failed");
+		ERROR_RETURN(MERCHANT_CONFIG_ERROR);
+	}
+
+	TxnDataContainer.SetDataString(TAG_ACQ_M_MID, M_ID);
+
+	DL_UINT16 ReqMsgSize = 0;
+    int RespMsgSize = 0;
+
+	DL_UINT8 RequestMessage[MSG_SIZE] = { 0 };
+	DL_UINT8 ResponseMessage[MSG_SIZE] = { 0 };
+
+	int result = 0;
+	long Stan = 0;
+	CIBMessageID MsgID;
+
+    //--HSHM-- set batch number in TRX data container
+	TxnDataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
+
+	// As reversal will use only parent STAN, we have to increment here.
+	if ((result = GetStan(Stan)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	//Increment STAN for next transaction
+	if ((result = IncrementStan()) != SUCCESS)
+	    ERROR_RETURN(result);
+
+	//Processing Rerversal //???  // for recieve error txns
+    //if((result = ProcessReversal(TxnDataContainer)) != SUCCESS)
+      //  ERROR_RETURN(result);
+	//
+	TxnDataContainer.SetDataString(TAG_ACQ_M_RRN, std::to_string(Stan));
+
+	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE, common::HOST_COMM_IN_PROGRESS);
+	ptrAcqMsgData->setTransactionDataContainer(&TxnDataContainer);
+
+	DBGF_TRACE("msg data initialize");
+	ptrAcqMsgData->Initialize();
+
+	//--aelshal
+	int txnType = common::UNDEFINED;
+
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	if(common::VOID==txnType)
+	   ptrAcqMsgData->setJournalReference(journal);
+	//
+
+	memset(RequestMessage, 0, sizeof(RequestMessage));
+	memset(ResponseMessage, 0, sizeof(ResponseMessage));
+
+	if(common::VOID!=txnType)
+		TxnDataContainer.SetDataLong(TAG_ACQ_M_STAN, Stan);
+
+	DBGF_TRACE("GetTransactionMsgID");
+	if ((result = GetTransactionMsgID(TxnDataContainer, MsgID)) != SUCCESS)
+	{
+		DBGF_TRACE("Cant get msgId");
+	    ERROR_RETURN(result);
+	}
+	DBGF_TRACE("MsgID %d", MsgID);
+
+	DBGF_TRACE("CIB BuildMessage");
+	if ((result = BuildMessage(MsgID, RequestMessage, ReqMsgSize, TxnDataContainer)) != SUCCESS)
+	{
+	   DBGF_TRACE("Cant build a message");
+	   ERROR_RETURN(result);
+	}
+
+	DBGF_TRACE("FullMessageISO8583 - MessageSize %d  Message : %s", ReqMsgSize, (char*)RequestMessage);
+
+	DBGF_TRACE("msg size %d", ReqMsgSize);
+	if (ReqMsgSize <= 0)
+	   ERROR_RETURN(MSG_PACK_ERROR);
+
+
+
+
+	if ((result = Host->PostMessage((char *) RequestMessage, ReqMsgSize, (char*) ResponseMessage, RespMsgSize, HostRspTimeout)) != SUCCESS)
+	{
+		if (result == HOST_COMM_SEND_ERROR)
+		{
+			long txnInfo = 0L;
+			TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+			// Reset reversal flag
+			txnInfo &= ~TXN_INFO_REVERSAL;
+
+			TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+		}
+
+		ProcessProtocolException(TxnDataContainer, result);
+		ERROR_RETURN(result);
+	}
+
+
+	//generic::AlertMessageViewController::displayNotification("DCC", "message Sent");
+	DBGF_TRACE("CIB ParseResponse");
+	if ((result = ParseResponse(MsgID, ResponseMessage, RespMsgSize)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	//   DBGF_TRACE("AnalysePaymentResponse");
+
+   if ((result = AnalyseDCCResponse(TxnDataContainer)) != SUCCESS)
+   {
+	   DBGF_TRACE("CIB AnalyseDCCResponse failed ");
+	  // TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, "TRANSACTION DECLINED");
+	   //TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, "TRANSACTION DECLINED");
+	   ERROR_RETURN(result);
+   }
+
+   DBGF_TRACE("CIB ProcessPayment done");
+
+
+	return SUCCESS;
+}
+int Acquirer::AnalyseDCCResponse(GenericDataContainer& /*[out]*/TxnDataContainer)
+{
+	int result = 0;
+	std::map<int, std::string>::iterator respIter;
+
+/*	DBGF_TRACE("CIB AnalyseBaseResponse...");
+	if((result = AnalyseBaseResponse(TxnDataContainer)) != SUCCESS)
+	{
+		DBGF_TRACE("AnalyseBaseResponse failed");
+		ERROR_RETURN(result);
+	}
+*/
+
+	if(ptrAcqMsgData == NULL)
+	{
+		DBGF_TRACE("Oops. CIBAcquirer is null");
+		ERROR_RETURN(GET_RESPONSE_DATA_ERROR);
+	}
+
+	ptrAcqMsgData->GetRequestData(ReqData);
+	ptrAcqMsgData->GetResponseData(RespData);
+
+
+	// FIELD 39
+	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
+	{
+		DBGF_TRACE("ReqData.find(FIELD_39_TAG)");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	if( atoi(respIter->second.c_str()) != 0)
+	{
+		DBGF_TRACE("invlaid value for field 39");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	// END FIELD 39
+
+	// FIELD 44
+	if ((respIter = RespData.find(FIELD_44_TAG)) == RespData.end()){
+		DBGF_TRACE("RespData.find(FIELD_44_TAG)");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	if(respIter->second != "TRUE"){
+		DBGF_TRACE("INVALID RESPONSE");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	// END FIELD 44
+
+
+	std::string resMessage ="", margin="", exchRate ="", amt ="";
+
+	// resMessage
+	if ((respIter = RespData.find(FIELD_56_TAG)) == RespData.end())
+	{
+		DBGF_TRACE("RespData.find(FIELD_56_TAG)");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	resMessage = respIter->second;
+	// end resMessage
+
+	//margin
+	if ((respIter = RespData.find(FIELD_58_TAG)) == RespData.end())
+	{
+		DBGF_TRACE("RespData.find(FIELD_58_TAG)");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	margin = respIter->second;
+	//end margin
+
+	//exchRate
+	if ((respIter = RespData.find(FIELD_55_TAG)) == RespData.end())
+	{
+		DBGF_TRACE("RespData.find(FIELD_55_TAG)");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	exchRate = respIter->second;
+	//end exchRate
+
+	// dccAmt
+	if ((respIter = RespData.find(FIELD_5_TAG)) == RespData.end())
+	{
+		DBGF_TRACE("RespData.find(FIELD_05_TAG)");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	amt = respIter->second;
+	//end dccAmt
+
+	// CurrencyCode
+	if ((respIter = RespData.find(FIELD_50_TAG)) == RespData.end())
+	{
+		DBGF_TRACE("RespData.find(FIELD_50_TAG)");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	// end CurrencyCode
+
+	CurrInfo currInfo(respIter->second);
+	if(!currInfo.getCurrInfo()){
+		DBGF_TRACE("Field to get Currency Info");
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+
+	std::string issuerName ="";
+	TxnDataContainer.GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+	int exponent = 2;
+	exponent = (issuerName == "MASTERCARD") ? std::stoi(currInfo.masterDec) : std::stoi(currInfo.visaDec);
+
+	common::Amount dccAmount(std::stol(amt), currInfo.symbol,exponent);
+	//dccAmount.SetCurrencyExponent(exponent);
+	//dccAmount.SetCurrencySymbol(currInfo.symbol);
+	common::Amount txnAmount;
+	TxnDataContainer.GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmount);
+
+	result = SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
+	if(result == SUCCESS){
+		TxnDataContainer.SetDataString(TAG_TXN_DCC_DECIMAL, std::to_string(dccAmount.GetExponent()));
+		TxnDataContainer.SetDataString(TAG_TXN_DCC_EXCHANGE_RATE, exchRate);
+		TxnDataContainer.SetDataString(TAG_TXN_DCC_CONV_FEES, margin);
+		TxnDataContainer.SetDataString(TAG_TXN_DCC_CURR_SYMBOL, dccAmount.GetSymbol());
+		TxnDataContainer.SetDataString(TAG_TXN_DCC_CURRENCY_CODE, currInfo.code);
+		TxnDataContainer.SetDataInt(TAG_TXN_IS_DCC,  1);
+
+		TxnDataContainer.SetDataAmount(TAG_TXN_BASE_DCC_AMT,  dccAmount);
+		TxnDataContainer.SetDataAmount(TAG_TXN_TOTAL_DCC_AMT,  dccAmount);
+	}else{
+		TxnDataContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
+		return result;
+	}
+	return SUCCESS;
+}
+
+int Acquirer::SelectCurrency(const common::Amount& txnAmount, const common::Amount& dccAmount,const std::string& resMessage,std::string& margin, const std::string& exchRate ){
+	generic::SelectCurrencyViewController vc;
+	vc.setTitle(resMessage);
+
+	std::ostringstream oss;
+	oss << std::fixed <<  std::setprecision(2) << std::stod(margin);
+	margin = oss.str();
+	vc.addKeyValue("Exchange rate include", margin + "% Margin" );
+	vc.addKeyValue("Exch rate", exchRate);
+	vc.addKeyValue("1- ",dccAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+	vc.addKeyValue("2- ", txnAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+
+	//vc.setPositiveCaption(dccAmount.GetSymbol());
+	//vc.setNegativeCaption(txnAmount.GetSymbol());
+	vc.execute();
+	if(vc.getReturnType() == VC_EVT_RET_FORIGN){
+		return SUCCESS;
+	}
+	if(vc.getReturnType() == VC_EVT_RET_LOCAL){
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+	}
+	ERROR_RETURN(CANCEL_TXN);
 }

@@ -14,7 +14,8 @@
 /******************************************************************************/
 
 // gets the specified handler
-DL_ISO8583_MSG_HANDLER *ISO8583_DEFS_2003_GetHandler ( DL_ISO8583_MSG_FIELD_DEF* _ptrFieldDef );
+DL_ISO8583_MSG_HANDLER *ISO8583_DEFS_2003_GetHandler ( DL_ISO8583_MSG_FIELD_DEF* _ptrFieldDef ,bool isDCC = false);
+void setDCC(bool isDCC);
 
 /******************************************************************************/
 
@@ -24,7 +25,7 @@ static DL_ISO8583_FIELD_DEF _iso8583_2003_fields[] = {
 /*   2 */ {kDL_ISO8583_N  , 19,kDL_ISO8583_LLVAR  }, // Primary Account Number
 /*   3 */ {kDL_ISO8583_N ,  6,kDL_ISO8583_FIXED  }, // Transacrion type code//AN
 /*   4 */ {kDL_ISO8583_N  , 12,kDL_ISO8583_FIXED  }, // Amount, Txn//16
-/*   5 */ {kDL_ISO8583_N  , 16,kDL_ISO8583_FIXED  }, // Amount, Reconciliation
+/*   5 */ {kDL_ISO8583_N  , 12,kDL_ISO8583_FIXED   }, // Amount, Reconciliation
 /*   6 */ {kDL_ISO8583_N  , 16,kDL_ISO8583_FIXED  }, // Amount, Cardholder Billing
 /*   7 */ {kDL_ISO8583_N  , 10,kDL_ISO8583_FIXED  }, // Date and Time, Transmission
 /*   8 */ {kDL_ISO8583_N  , 12,kDL_ISO8583_FIXED  }, // Amount, Cardholder Billing Fee
@@ -68,8 +69,8 @@ static DL_ISO8583_FIELD_DEF _iso8583_2003_fields[] = {
 /*  46 */ {kDL_ISO8583_ANS,216,kDL_ISO8583_LLLVAR }, // Amounts, Fees
 /*  47 */ {kDL_ISO8583_ANS,999,kDL_ISO8583_LLLVAR }, // Additional Data - National
 /*  48 */ {kDL_ISO8583_ANS,999,kDL_ISO8583_LLLVAR }, // Additional Data - Private
-/*  49 */ {kDL_ISO8583_ANS,9999,kDL_ISO8583_LLLLVAR}, // Verification data
-/*  50 */ {kDL_ISO8583_ANSB,9999,kDL_ISO8583_LLLLVAR}, // Reserved for ISO
+/*  49 */ {kDL_ISO8583_N,3,kDL_ISO8583_FIXED}, // Verification data
+/*  50 */ {kDL_ISO8583_N,3,kDL_ISO8583_FIXED}, // Reserved for ISO
 /*  51 */ {kDL_ISO8583_ANSB,9999,kDL_ISO8583_LLLLVAR}, // Reserved for ISO
 /*  52 */ {kDL_ISO8583_B  ,  8,kDL_ISO8583_FIXED  }, // Personal Id Number (PIN) Data
 /*  53 */ {kDL_ISO8583_B  , 48,kDL_ISO8583_LLVAR  }, // Security Related Control Information

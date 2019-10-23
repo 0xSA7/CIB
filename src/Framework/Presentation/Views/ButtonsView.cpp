@@ -21,7 +21,8 @@ int MaxButtonsPerPageVX820[MAX_BUTTONS_STYLE] = {
         4, // LIMITED_LIST_STYLE                5, 6
         3, // PAGINATED_LIST_STYLE,             12, 13-14 (filtered)
         4, // PAGINATED_KEY_VALUE_BTTN_LIST     19
-        4  // FLAT_MENU_STYLE
+        4,  // FLAT_MENU_STYLE
+		4  //SCROLL_LIST_STYLE
 };
 }
 
@@ -38,7 +39,7 @@ ButtonsView::ButtonsView(const std::string &id)
 
 void ButtonsView::init() {
     facing = BaseView::getGlobalFacing();
-    style = generic::PAGINATED_LIST_STYLE;
+    style = generic::FLAT_MENU_STYLE;//PAGINATED_LIST_STYLE;
     pickHtml();
 
     useNewControlsProcessing = false;
@@ -156,6 +157,9 @@ void ButtonsView::pickHtml() {
     case FLAT_MENU_STYLE://=>SearchResultView h/cpp/html, and SearchView h/cpp/html for FlatMenuTop.html/BaseView
         htmlSourceFileName = ScrFlatMenuStyle;
         break;
+    case SCROLL_LIST_STYLE:
+    	htmlSourceFileName = ScrScrollListStyle;
+    	break;
     default:
         DBGF_TRACE("Wrong style specified %d", style);
         break;

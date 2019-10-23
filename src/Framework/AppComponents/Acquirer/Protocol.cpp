@@ -64,12 +64,47 @@ int Protocol::HostInit(void)
 	InitProtocolComErrorMap();      //Initialising Protocol COM error Mapping
 	return SUCCESS;
 }
+
 // To be Removed only for testing
 void test25concb(enum com_ConnectionEvent event, enum com_ConnectionType type, const void *data, void *priv, enum com_ErrorCodes com_errno){
 	(void) priv;
 	(void) data;
-
+	char pass[]="SEEgypt@2699";
 	DBGF_TRACE( "%s Got event! %d, %d, %d\n", __func__, event, type, com_errno);
+	switch(event)
+	{
+	case COM_EVENT_SSL_CONFIRM_POLICY_OVERRIDE:
+//		 com_SetPassword() with pwtype set to COM_PASSWORD_SSL_POLICY_ACCEPT and password "POLICY_ACCEPTED_INSECURE_NONPCICOMPLIANT_DANGEROUS"
+		com_errno=COM_ERR_NONE;
+				if(0!= com_SetPassword 	( COM_PASSWORD_SSL_POLICY_ACCEPT,
+						data,
+						"POLICY_ACCEPTED_INSECURE_NONPCICOMPLIANT_DANGEROUS",
+						&com_errno
+					))
+				{
+
+					DBGF_TRACE( "%s COM_EVENT_SSL_CONFIRM_POLICY_OVERRIDE:: com_SetPassword Failed! %d, %d, %d\n", __func__, event, type, com_errno);
+				}
+				else
+					DBGF_TRACE( "%s COM_EVENT_SSL_CONFIRM_POLICY_OVERRIDE:: com_SetPassword success! %d, %d, %d\n", __func__, event, type, com_errno);
+		break;
+	case COM_EVENT_SSL_PKEY_PASSWORD_REQUIRED:
+		com_errno=COM_ERR_NONE;
+		if(0!= com_SetPassword 	( COM_PASSWORD_SSL_PKEY,
+				data,
+				pass,
+				&com_errno
+			))
+		{
+
+			DBGF_TRACE( "%s COM_EVENT_SSL_PKEY_PASSWORD_REQUIRED:: com_SetPassword Failed! %d, %d, %d\n", __func__, event, type, com_errno);
+		}
+		else
+			DBGF_TRACE( "%s COM_EVENT_SSL_PKEY_PASSWORD_REQUIRED:: com_SetPassword success! %d, %d, %d\n", __func__, event, type, com_errno);
+		break;
+	default:
+		break;
+	}
 
 }
 int Protocol::HostConnectAsync(std::string /*[in]*/ConnectionProfile)
@@ -114,7 +149,7 @@ int Protocol::HostConnectAsync(std::string /*[in]*/ConnectionProfile)
     struct com_IPConfig com_config;
 	enum com_ErrorCodes com_errno;
 	memset(&com_config, 0x00, sizeof(com_config));
-	if (com_GetNetworkInfo(stPath, &com_config, &com_errno) == 0)
+	if (com_GetNetworkInfo(ConnectionProfile.c_str(), &com_config, &com_errno) == 0)
 	{
 		 DBGF_TRACE("local_ip = %s ",com_config.ip_addr);
 		 DBGF_TRACE("netmask = %s ",com_config.netmask);
@@ -139,7 +174,8 @@ int Protocol::HostConnectWait()
     uint64_t HostConnectStartTime_t = utility::SystemUtils::GetUTCInMillisecs();
 
     DBGF_TRACE("com_ConnectWait... handle %d", Handle);
-    if (com_ConnectWait(Handle, 3 * 60000, &errorCode) != COM_CONNECTION_STATUS_CONNECT)
+    com_WaitStatus waitstatus=com_ConnectWait(Handle, 5 * 60000, &errorCode) ;
+    if (waitstatus!= COM_CONNECTION_STATUS_CONNECT)
     {
         DBGF_TRACE("com_Connect Wait Error: [%d]", errorCode);
         ERROR_RETURN(HOST_COMM_CONNECT_ERROR);
@@ -223,7 +259,8 @@ int Protocol::HostConnect(std::string /*[in]*/ConnectionProfile)
 
     if ((SocketID) <= 0)
     {
-        DBGF_ERROR("com_Connect Error: %d", errorCode);ERROR_RETURN(HOST_COMM_SOCKET_ERROR);
+        DBGF_ERROR("com_Connect Error: %d", errorCode);
+        ERROR_RETURN(HOST_COMM_SOCKET_ERROR);
     }
 
     uint64_t HostConnectEndTime_t = utility::SystemUtils::GetUTCInMillisecs();
@@ -320,7 +357,7 @@ int Protocol::PostMessage(char */*[in]*/InMessage, int InMessageLen, char */*[ou
         retval = com_Receive(Handle, RecvBuffer, sizeof(RecvBuffer)-1, &errorCode);
         DBGF_TRACE("com_Receive returned %d %d", retval, errorCode);
 
-        if (errorCode != COM_ERR_NONE)
+        if ((errorCode != COM_ERR_NONE)||(retval ==0))
         {
             DBGF_ERROR("Receiving data failed. retval %d err %d", retval, errorCode);
             ERROR_RETURN(HOST_COMM_RECV_ERROR);
