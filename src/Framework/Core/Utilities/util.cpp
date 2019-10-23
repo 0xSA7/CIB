@@ -125,13 +125,14 @@ bool checkPassword(common::TransactionType trxType){
 	std::string trxPassword = getPassword();
 	if(trxPassword == password)
 		return true;
-
+	if(trxPassword == "###***####")
+		return false;
 	generic::AlertMessageViewController::displayError("Password Manager", "Invalid Password");
 	return false;
 }
 
 std::string getPassword(){
-	std::string password = "";
+	std::string password = "###***####";
 	generic::TextInputViewController config;
 	config.setInputType(presentation::INPUT_PASSWORD_NUMBERS);
 	config.setHeader("Password");

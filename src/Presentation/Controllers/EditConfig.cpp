@@ -18,6 +18,7 @@
 #include "Framework/Presentation/Controllers/PrinterViewController.h"
 #include "Framework/AppComponents/Config/keys_config.h"
 #include "Framework/AppComponents/AppComponents.h"
+#include <sstream>
 //#include "Flows/VoidFlow.h"
 
 //#include "Flows/RefundFlow.h"
@@ -33,28 +34,53 @@ Utilities::CommTree communicationTree;
 
 EditConfig:: EditConfig() :BViewController(view_controller::vcEditConfig),EditConfigId("EditConfig")
 {
-
+	listView = NULL;
 }
 EditConfig::~EditConfig()
 {
-
+	/*if(listView !=NULL)
+		delete listView;*/
 }
 
 void EditConfig::setIsComm(int i){
+
 	isComm= i;
+	if(isComm ==1){
+		listView = new vdefc::ScrollListView(EditConfigId);
+		m_EditConfigView = dynamic_cast<BaseView *>(listView);
+		listView->SetTimeoutInMillisecs(-1);
+
+		listView->setTitle("Edit Communications");
+		listView->setHeader("Select Item");
+		listView->setCancelRetcode(VC_EVT_RET_CANCEL);
+		comStack.push("com");
+
+		listView->setHtmlVariables(generic::ButtonsViewNS::nextPageButtonRetcodeId, VC_EVT_RET_NEXT_PAGE_BUTTON);
+		listView->setHtmlVariables(generic::ButtonsViewNS::prevPageButtonRetcodeId, VC_EVT_RET_PREV_PAGE_BUTTON);
+	}else{
+		listView = new vdefc::ScrollListView(EditConfigId);
+		listView->SetTimeoutInMillisecs(-1);
+
+		listView->setTitle("Edit Configuration");
+		listView->setHeader("Select Item");
+		listView->setCancelRetcode(VC_EVT_RET_CANCEL);
+
+		listView->setHtmlVariables(generic::ButtonsViewNS::nextPageButtonRetcodeId, VC_EVT_RET_NEXT_PAGE_BUTTON);
+		listView->setHtmlVariables(generic::ButtonsViewNS::prevPageButtonRetcodeId, VC_EVT_RET_PREV_PAGE_BUTTON);
+		m_EditConfigView = dynamic_cast<BaseView *>(listView);
+	}
+
+	addView(listView);
+	setActiveViewByName(m_EditConfigView->getID());
+
 }
 void EditConfig::displayTables(){
 
-	vdefc::ScrollListView *listView = new vdefc::ScrollListView(EditConfigId);
-	m_EditConfigView = dynamic_cast<BaseView *>(listView);
-	listView->SetTimeoutInMillisecs(-1);
+	configurationBack = "";
 
-	listView->setTitle("Edit Configuration");
-	listView->setHeader("Select Item");
-	listView->setCancelRetcode(VC_EVT_RET_CANCEL);
-
-	listView->setHtmlVariables(generic::ButtonsViewNS::nextPageButtonRetcodeId, VC_EVT_RET_NEXT_PAGE_BUTTON);
-	listView->setHtmlVariables(generic::ButtonsViewNS::prevPageButtonRetcodeId, VC_EVT_RET_PREV_PAGE_BUTTON);
+	vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+	view->cleanButtonsList();
+	list.clear();
 
 	list.push_back(std::string(config::CONFIG_CARD));
 	list.push_back(std::string(config::CONFIG_ISSUER));
@@ -64,17 +90,16 @@ void EditConfig::displayTables(){
 	list.push_back(std::string(config::CONFIG_TERMINAL));
 	list.push_back(std::string(config::CONFIG_INSTALLMENT));
 
-	listView->addButton(generic::Button("CARD",0));
-	listView->addButton(generic::Button("ISSUER",1));
-	listView->addButton(generic::Button("ACQUIRER",2));
-	listView->addButton(generic::Button("HOST MERCHANT CONFIG",3));
-	listView->addButton(generic::Button("MERCHANT",4));
-	listView->addButton(generic::Button("TERMINAL",5));
-	listView->addButton(generic::Button("INSTALLMENT",6));
-	addView(listView);
-	setActiveViewByName(m_EditConfigView->getID());
+	view->addButton(generic::Button("CARD",0));
+	view->addButton(generic::Button("ISSUER",1));
+	view->addButton(generic::Button("ACQUIRER",2));
+	view->addButton(generic::Button("HOST MERCHANT CONFIG",3));
+	view->addButton(generic::Button("MERCHANT",4));
+	view->addButton(generic::Button("TERMINAL",5));
+	view->addButton(generic::Button("INSTALLMENT",6));
 }
 void EditConfig::displayTableRecords(){
+	configurationBack = "displayTables";
 	vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 	view->cleanButtonsList();
 	list.clear();
@@ -94,43 +119,55 @@ void EditConfig::displayTableRecords(){
 }
 
 void EditConfig::displayTableParamters(){
+	configurationBack = "displayTableRecords";
 	vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 	view->cleanButtonsList();
 	list.clear();
 	int index=0;
 	if(this->TableName == std::string(config::CONFIG_ACQUIRER)){
-		view->addButton(generic::Button("ACQUIRER NAME",index++));
-		view->addButton(generic::Button("TERMINAL ID",index++));
-		view->addButton(generic::Button("STAN",index++));
-		view->addButton(generic::Button("NII",index++));
-		view->addButton(generic::Button("NII_DCC",index++));
-		view->addButton(generic::Button("TPDU",index++));
-		view->addButton(generic::Button("ACTIVE MEDIA",index++));
-		view->addButton(generic::Button("ACTIVE MEDIA_DCC",index++));
-		view->addButton(generic::Button("KEY EXCHANGE STATE",index++));
-		view->addButton(generic::Button("WORKING KEY",index++));
-		view->addButton(generic::Button("MASTER KEY1",index++));
-		view->addButton(generic::Button("MASTER KEY2",index++));
-		view->addButton(generic::Button("MASTER KEY3",index++));
-		view->addButton(generic::Button("APP NAME",index++));
-		view->addButton(generic::Button("CONNECT PROFILE PATH",index++));
-
+		view->addButton(generic::Button("Acquirer Name",index++));
 		list.push_back(std::string(config::CONFIG_ACQUIRER_ACQUIRER_NAME));
+
+		view->addButton(generic::Button("Terminal ID",index++));
 		list.push_back(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_STAN));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_NII));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_NII_DCC));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_TPDU));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_ACTIVE_MEDIA));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_DCC));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_KEY_EXCHANGE_STATE));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_WORKING_KEY));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_MASTER_KEY1));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_MASTER_KEY2));
-		list.push_back(std::string(config::CONFIG_ACQUIRER_MASTER_KEY3));
+
+		view->addButton(generic::Button("Application Name",index++));
 		list.push_back(std::string(config::CONFIG_ACQUIRER_APP_NAME));
+
+		view->addButton(generic::Button("Connect Profile Path",index++));
 		list.push_back(std::string(config::CONFIG_ACQUIRER_CONNECT_PROFILE_PATH));
 
+		view->addButton(generic::Button("Active Media",index++));
+		list.push_back(std::string(config::CONFIG_ACQUIRER_ACTIVE_MEDIA));
+
+		view->addButton(generic::Button("NII",index++));
+		list.push_back(std::string(config::CONFIG_ACQUIRER_NII));
+
+		view->addButton(generic::Button("Active Media DCC",index++));
+		list.push_back(std::string(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_DCC));
+
+		view->addButton(generic::Button("NII DCC",index++));
+		list.push_back(std::string(config::CONFIG_ACQUIRER_NII_DCC));
+
+		view->addButton(generic::Button("STAN",index++));
+		list.push_back(std::string(config::CONFIG_ACQUIRER_STAN));
+
+		view->addButton(generic::Button("Working Key",index++));
+		list.push_back(std::string(config::CONFIG_ACQUIRER_WORKING_KEY));
+
+		view->addButton(generic::Button("Master Key 1",index++));
+		list.push_back(std::string(config::CONFIG_ACQUIRER_MASTER_KEY1));
+
+		view->addButton(generic::Button("Master Key 2",index++));
+		list.push_back(std::string(config::CONFIG_ACQUIRER_MASTER_KEY2));
+
+		view->addButton(generic::Button("Master Key 3",index++));
+		list.push_back(std::string(config::CONFIG_ACQUIRER_MASTER_KEY3));
+
+		//view->addButton(generic::Button("TPDU",index++));
+		//view->addButton(generic::Button("KEY EXCHANGE STATE",index++));
+		//list.push_back(std::string(config::CONFIG_ACQUIRER_TPDU));
+		//list.push_back(std::string(config::CONFIG_ACQUIRER_KEY_EXCHANGE_STATE));
 
 		/*view->addButton(generic::Button("ID",index++));
 		view->addButton(generic::Button("AIIC",index++));
@@ -195,94 +232,111 @@ void EditConfig::displayTableParamters(){
 	}
 	else if(this->TableName == std::string(config::CONFIG_CARD)){
 		view->addButton(generic::Button("CARD ABBREVATION",index++));
+		list.push_back(std::string(config::CONFIG_CARD_CARD_ABBREVATION));
+
 		view->addButton(generic::Button("CARD NAME",index++));
+		list.push_back(std::string(config::CONFIG_CARD_CARD_NAME));
+
 		view->addButton(generic::Button("PAN RANGE LOW",index++));
+		list.push_back(std::string(config::CONFIG_CARD_PAN_RANGE_LOW));
+
 		view->addButton(generic::Button("PAN RANGE HIGH",index++));
+		list.push_back(std::string(config::CONFIG_CARD_PAN_RANGE_HIGH));
+
 		view->addButton(generic::Button("ISSUER NUMBER",index++));
+		list.push_back(std::string(config::CONFIG_CARD_ISSUER_NUMBER));
+
 		view->addButton(generic::Button("ACQUIRER NUMBER",index++));
+		list.push_back(std::string(config::CONFIG_CARD_ACQUIRER_NUMBER));
+
 		view->addButton(generic::Button("MIN PAN DIGIT",index++));
+		list.push_back(std::string(config::CONFIG_CARD_MIN_PAN_DIGIT));
+
 		view->addButton(generic::Button("MAX PAN DIGIT",index++));
+		list.push_back(std::string(config::CONFIG_CARD_MAX_PAN_DIGIT));
+
 		view->addButton(generic::Button("CVV2 DIGITS",index++));
+		list.push_back(std::string(config::CONFIG_CARD_CVV2_DIGITS));
+
 		view->addButton(generic::Button("DEFAULT ACCOUNT",index++));
+		list.push_back(std::string(config::CONFIG_CARD_DEFAULT_ACCOUNT));
+
 		view->addButton(generic::Button("FLOOR LIMIT",index++));
-		view->addButton(generic::Button("SURCHARGE TYPE",index++));
-		view->addButton(generic::Button("SURCHARGE PERCENTAGE",index++));
-		view->addButton(generic::Button("FIXED SURCHARGE",index++));
-		view->addButton(generic::Button("MANUAL PAN_ENTRY ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_FLOOR_LIMIT));
+
+		view->addButton(generic::Button("KEY ENTRY ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_MANUAL_PAN_ENTRY_ENABLED));
+
 		view->addButton(generic::Button("LUHN CHECK ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_LUHN_CHECK_ENABLED));
+
 		view->addButton(generic::Button("EXPIRY DATE CHECK ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_EXPIRY_DATE_CHECK_ENABLED));
+
 		view->addButton(generic::Button("SERVICE CODE CHECK ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_SERVICE_CODE_CHECK_ENABLED));
+
 		view->addButton(generic::Button("ACCOUNT SELECTION_ENABLED",index++));
-		view->addButton(generic::Button("SAVINGS ENABLED",index++));
-		view->addButton(generic::Button("CHEQUE ENABLED",index++));
-		view->addButton(generic::Button("CREDIT ENABLED",index++));
-		view->addButton(generic::Button("CCV2 PROMPT ENABLED",index++));
-		view->addButton(generic::Button("PURCHASE TXN ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_ACCOUNT_SELECTION_ENABLED));
+
+		view->addButton(generic::Button("SALE ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_PURCHASE_TXN_ENABLED));
+
 		view->addButton(generic::Button("REFUND ENABLED",index++));
-		view->addButton(generic::Button("CREDIT REFUND_OFFLINE ENABLED",index++));
-		view->addButton(generic::Button("DEBIT FBKE ENABLED",index++));
-		view->addButton(generic::Button("CREDIT FBKE ENABLED",index++));
-		view->addButton(generic::Button("PURCHASE DEBIT FBKV ENABLED",index++));
-		view->addButton(generic::Button("REFUND DEBIT FBKV ENABLED",index++));
-		view->addButton(generic::Button("PURCHASE CREDIT FBKV ENABLED",index++));
-		view->addButton(generic::Button("REFUND CREDIT FBKV ENABLED",index++));
-		view->addButton(generic::Button("CASHBACK DEBIT ENABLED",index++));
-		view->addButton(generic::Button("CASHBACK CREDIT ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_REFUND_ENABLED));
 
-
-		view->addButton(generic::Button("CASHOUT DEBIT ENABLED",index++));
-		view->addButton(generic::Button("CASHOUT CREDIT ENABLED",index++));
 		view->addButton(generic::Button("PRE AUTH ENABLED",index++));
-		view->addButton(generic::Button("TIP ADJ ENABLED",index++));
-		view->addButton(generic::Button("MERCHANT DEPOSIT ENABLED",index++));
-		view->addButton(generic::Button("VOID PURCHASE ENABLED",index++));
-		view->addButton(generic::Button("VOID TIP ADJ ENABLED",index++));
-		view->addButton(generic::Button("PIN PROCESSING ENABLED",index++));
-		view->addButton(generic::Button("PIN BYPASS ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_PRE_AUTH_ENABLED));
+
 		view->addButton(generic::Button("MASK EXPIRY DATE ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_MASK_EXPIRY_DATE_ENABLED));
 		view->addButton(generic::Button("MASK PAN ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_MASK_PAN_ENABLED));
 
 		view->addButton(generic::Button("OFFLINE ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_OFFLINE_ENABLED));
 		view->addButton(generic::Button("PREAUTH ENABLED",index++));
-		view->addButton(generic::Button("COMPLETION ENABLED",index++));
-		view->addButton(generic::Button("INSTALLMET ENABLED",index++));
-		view->addButton(generic::Button("VOID ENABLED",index++));
-		view->addButton(generic::Button("CONSECUTIVE ENABLED",index++));
-		view->addButton(generic::Button("QUICK PAYMENT",index++));
-		/*view->addButton(generic::Button("CONSECUTIVE ENABLED",index++));
-		view->addButton(generic::Button("CONNECT PROFILE PATH AUTH",index++));
-		view->addButton(generic::Button("ACTIVE MEDIA AUTH",index++));
-		view->addButton(generic::Button("CONNECT PROFILE PATH SETTLE",index++));
-		view->addButton(generic::Button("ACTIVE MEDIA AUTH SETTLE",index++));
-		view->addButton(generic::Button("CREDIT INSTALLMENT ENABLED",index++));*/
+		list.push_back(std::string(config::CONFIG_CARD_PREAUTH_ENABLED));
 
-		list.push_back(std::string(config::CONFIG_CARD_CARD_ABBREVATION));
-		list.push_back(std::string(config::CONFIG_CARD_CARD_NAME));
-		list.push_back(std::string(config::CONFIG_CARD_PAN_RANGE_LOW));
-		list.push_back(std::string(config::CONFIG_CARD_PAN_RANGE_HIGH));
-		list.push_back(std::string(config::CONFIG_CARD_ISSUER_NUMBER));
-		list.push_back(std::string(config::CONFIG_CARD_ACQUIRER_NUMBER));
-		list.push_back(std::string(config::CONFIG_CARD_MIN_PAN_DIGIT));
-		list.push_back(std::string(config::CONFIG_CARD_MAX_PAN_DIGIT));
-		list.push_back(std::string(config::CONFIG_CARD_CVV2_DIGITS));
-		list.push_back(std::string(config::CONFIG_CARD_DEFAULT_ACCOUNT));
-		list.push_back(std::string(config::CONFIG_CARD_FLOOR_LIMIT));
-		list.push_back(std::string(config::CONFIG_CARD_SURCHARGE_TYPE));
-		list.push_back(std::string(config::CONFIG_CARD_SURCHARGE_PERCENTAGE));
-		list.push_back(std::string(config::CONFIG_CARD_FIXED_SURCHARGE));
-		list.push_back(std::string(config::CONFIG_CARD_MANUAL_PAN_ENTRY_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_LUHN_CHECK_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_EXPIRY_DATE_CHECK_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_SERVICE_CODE_CHECK_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_ACCOUNT_SELECTION_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_SAVINGS_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_CHEQUE_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_CREDIT_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_CCV2_PROMPT_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_PURCHASE_TXN_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_REFUND_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_CREDIT_REFUND_OFFLINE_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_DEBIT_FBKE_ENABLED));
+		view->addButton(generic::Button("SALE COMPLETION ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_COMPLETION_ENABLED));
+
+		view->addButton(generic::Button("INSTALLMET ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_INSTALLMENT_ENABLED));
+		view->addButton(generic::Button("VOID ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_VOID_ENABLED));
+		view->addButton(generic::Button("CONSECUTIVE ENABLED",index++));
+		list.push_back(std::string(config::CONFIG_CARD_CONSECUTIVE_ENABLED));
+		view->addButton(generic::Button("QUICK PAYMENT",index++));
+		list.push_back(std::string(config::CONFIG_CARD_QUICK_PAYMENT));
+
+		//view->addButton(generic::Button("SAVINGS ENABLED",index++));
+		//view->addButton(generic::Button("CHEQUE ENABLED",index++));
+		//view->addButton(generic::Button("CREDIT ENABLED",index++));
+		//list.push_back(std::string(config::CONFIG_CARD_SAVINGS_ENABLED));
+		//list.push_back(std::string(config::CONFIG_CARD_CHEQUE_ENABLED));
+		//list.push_back(std::string(config::CONFIG_CARD_CREDIT_ENABLED));
+
+		//view->addButton(generic::Button("CCV2 PROMPT ENABLED",index++));
+		//list.push_back(std::string(config::CONFIG_CARD_CCV2_PROMPT_ENABLED));
+
+
+
+		//view->addButton(generic::Button("CREDIT REFUND_OFFLINE ENABLED",index++));
+		//list.push_back(std::string(config::CONFIG_CARD_CREDIT_REFUND_OFFLINE_ENABLED));
+		//view->addButton(generic::Button("DEBIT FBKE ENABLED",index++));
+		//view->addButton(generic::Button("CREDIT FBKE ENABLED",index++));
+		//view->addButton(generic::Button("PURCHASE DEBIT FBKV ENABLED",index++));
+		//view->addButton(generic::Button("REFUND DEBIT FBKV ENABLED",index++));
+		//view->addButton(generic::Button("PURCHASE CREDIT FBKV ENABLED",index++));
+		//view->addButton(generic::Button("REFUND CREDIT FBKV ENABLED",index++));
+		//view->addButton(generic::Button("CASHBACK DEBIT ENABLED",index++));
+		//view->addButton(generic::Button("CASHBACK CREDIT ENABLED",index++));
+
+
+		//view->addButton(generic::Button("CASHOUT DEBIT ENABLED",index++));
+		//view->addButton(generic::Button("CASHOUT CREDIT ENABLED",index++));
+		/*list.push_back(std::string(config::CONFIG_CARD_DEBIT_FBKE_ENABLED));
 		list.push_back(std::string(config::CONFIG_CARD_CREDIT_FBKE_ENABLED));
 		list.push_back(std::string(config::CONFIG_CARD_PURCHASE_DEBIT_FBKV_ENABLED));
 		list.push_back(std::string(config::CONFIG_CARD_REFUND_DEBIT_FBKV_ENABLED));
@@ -292,30 +346,27 @@ void EditConfig::displayTableParamters(){
 		list.push_back(std::string(config::CONFIG_CARD_CASHBACK_CREDIT_ENABLED));
 
 		list.push_back(std::string(config::CONFIG_CARD_CASHOUT_DEBIT_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_CASHOUT_CREDIT_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_PRE_AUTH_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_TIP_ADJ_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_MERCHANT_DEPOSIT_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_VOID_PURCHASE_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_VOID_TIP_ADJ_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_PIN_PROCESSING_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_PIN_BYPASS_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_MASK_EXPIRY_DATE_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_MASK_PAN_ENABLED));
+		list.push_back(std::string(config::CONFIG_CARD_CASHOUT_CREDIT_ENABLED));*/
 
-		list.push_back(std::string(config::CONFIG_CARD_OFFLINE_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_PREAUTH_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_COMPLETION_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_INSTALLMENT_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_VOID_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_CONSECUTIVE_ENABLED));
-		list.push_back(std::string(config::CONFIG_CARD_QUICK_PAYMENT));
-		/*list.push_back(std::string(config::CONFIG_CARD_ENABLE_CONSECUTIVE));
-		list.push_back(std::string(config::CONFIG_CARD_CONNECT_PROFILE_PATH_AUTH));
-		list.push_back(std::string(config::CONFIG_CARD_ACTIVE_MEDIA_AUTH));
-		list.push_back(std::string(config::CONFIG_CARD_CONNECT_PROFILE_PATH_SETTLE));
-		list.push_back(std::string(config::CONFIG_CARD_ACTIVE_MEDIA_SETTLE));
-		list.push_back(std::string(config::CONFIG_CARD_CREDIT_INSTALLMENT_ENABLED));*/
+
+
+		//view->addButton(generic::Button("TIP ADJ ENABLED",index++));
+		//list.push_back(std::string(config::CONFIG_CARD_TIP_ADJ_ENABLED));
+
+		//view->addButton(generic::Button("MERCHANT DEPOSIT ENABLED",index++));
+		//list.push_back(std::string(config::CONFIG_CARD_MERCHANT_DEPOSIT_ENABLED));
+		//view->addButton(generic::Button("VOID PURCHASE ENABLED",index++));
+		//view->addButton(generic::Button("VOID TIP ADJ ENABLED",index++));
+		//view->addButton(generic::Button("PIN PROCESSING ENABLED",index++));
+		//view->addButton(generic::Button("PIN BYPASS ENABLED",index++));
+
+
+		/*view->addButton(generic::Button("CONSECUTIVE ENABLED",index++));
+		view->addButton(generic::Button("CONNECT PROFILE PATH AUTH",index++));
+		view->addButton(generic::Button("ACTIVE MEDIA AUTH",index++));
+		view->addButton(generic::Button("CONNECT PROFILE PATH SETTLE",index++));
+		view->addButton(generic::Button("ACTIVE MEDIA AUTH SETTLE",index++));
+		view->addButton(generic::Button("CREDIT INSTALLMENT ENABLED",index++));*/
 	}
 	else if(this->TableName == std::string(config::CONFIG_ISSUER)){
 		view->addButton(generic::Button("ID",index++));
@@ -377,28 +428,43 @@ void EditConfig::displayTableParamters(){
 		list.push_back(std::string(config::CONFIG_ISSUER_MASK_EXPIRY_DATE_ON_CC_ENABLED));
 	}
 	else if(this->TableName == std::string(config::CONFIG_HOST_MERCHANT_CONFIG)){
-		view->addButton(generic::Button("ID",index++));
-		view->addButton(generic::Button("ACQUIRER ID",index++));
-		view->addButton(generic::Button("CARD ACCEPTOR ID",index++));
-		view->addButton(generic::Button("BUSINESS DAY HOST",index++));
-		view->addButton(generic::Button("BUSINESS DAY TERMINAL",index++));
+		view->addButton(generic::Button("MERCHANT ID",index++));
+		list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID));
+
 		view->addButton(generic::Button("BATCH NUMBER",index++));
-		view->addButton(generic::Button("FIRST LOGON TIME",index++));
+		list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER));
+
+
+		//view->addButton(generic::Button("ID",index++));
+		//view->addButton(generic::Button("ACQUIRER ID",index++));
+		//list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_ACQUIRER_ID));
+
+
+		//view->addButton(generic::Button("BUSINESS DAY HOST",index++));
+		//list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_HOST));
+
+		//view->addButton(generic::Button("BUSINESS DAY TERMINAL",index++));
+		//list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL));
+
+
+		//view->addButton(generic::Button("FIRST LOGON TIME",index++));
+		//list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME));
 		//view->addButton(generic::Button("PING IP",index++));
 		//view->addButton(generic::Button("SECOND PING IP",index++));
 
-		list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_ID));
-		list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_ACQUIRER_ID));
-		list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID));
-		list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_HOST));
-		list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL));
-		list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER));
-		list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME));
+		//list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_ID));
+
 		//list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_PINGIP));
 		//list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_SECONDPINGIP));
 	}
 	else if(this->TableName == std::string(config::CONFIG_MERCHANT)){
-		view->addButton(generic::Button("ID",index++));
+		view->addButton(generic::Button("MERCHANT NAME",index++));
+		list.push_back(std::string(config::CONFIG_MERCHANT_MERCHANT_NAME));
+
+		view->addButton(generic::Button("MERCHANT ADDRESS",index++));
+		list.push_back(std::string(config::CONFIG_MERCHANT_MERCHANT_ADDRESS));
+		/*
+		 view->addButton(generic::Button("ID",index++));
 		view->addButton(generic::Button("MERCHANT NAME",index++));
 		view->addButton(generic::Button("MERCHANT ADDRESS",index++));
 		view->addButton(generic::Button("MERCHANT PASSWORD",index++));
@@ -461,8 +527,6 @@ void EditConfig::displayTableParamters(){
 		view->addButton(generic::Button("CONFIG IMPL INDICATOR",index++));
 
 		list.push_back(std::string(config::CONFIG_MERCHANT_ID));
-		list.push_back(std::string(config::CONFIG_MERCHANT_MERCHANT_NAME));
-		list.push_back(std::string(config::CONFIG_MERCHANT_MERCHANT_ADDRESS));
 		list.push_back(std::string(config::CONFIG_MERCHANT_MERCHANT_PASSWORD));
 		list.push_back(std::string(config::CONFIG_MERCHANT_ADVERTISING_TEXT));
 		list.push_back(std::string(config::CONFIG_MERCHANT_RECEIPT_HEADER_LOGO_FILE_NAME));
@@ -521,72 +585,84 @@ void EditConfig::displayTableParamters(){
 		list.push_back(std::string(config::CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE));
 		list.push_back(std::string(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO));
 		list.push_back(std::string(config::CONFIG_MERCHANT_CONFIG_IMPL_INDICATOR));
+		 */
+
 	}
 	else if(this->TableName == std::string(config::CONFIG_TERMINAL)){
 
-		view->addButton(generic::Button("COUNTRY CODE",index++));
-		view->addButton(generic::Button("CURRENCY CODE",index++));
-		view->addButton(generic::Button("SW VER",index++));
-		view->addButton(generic::Button("CURRENCY_SIGN",index++));
-		view->addButton(generic::Button("CURRENCY_NAME",index++));
-		view->addButton(generic::Button("CURRENCY_DECIMALS",index++));
-		view->addButton(generic::Button("IDLE TIMEOUT",index++));
-
-		view->addButton(generic::Button("PURCHASE PWD",index++));
-		view->addButton(generic::Button("VOID PWD",index++));
-		view->addButton(generic::Button("REFUND PWD",index++));
-		view->addButton(generic::Button("PREAUTH PWD",index++));
-		view->addButton(generic::Button("SETTLE PWD",index++));
-		view->addButton(generic::Button("OFFLINE PWD",index++));
-		view->addButton(generic::Button("COMPLETION PWD",index++));
-		view->addButton(generic::Button("INSTALLMENT WD",index++));
-		view->addButton(generic::Button("Functions PWD",index++));
-
-		view->addButton(generic::Button("MANUAL_ENTRY ENABLED",index++));
-		view->addButton(generic::Button("PURCHASE_ENABLED",index++));
-		view->addButton(generic::Button("REFUND ENABLED",index++));
-		view->addButton(generic::Button("VOID ENABLED",index++));
-		view->addButton(generic::Button("PREAUTH ENABLED",index++));
-		view->addButton(generic::Button("OFFLINE ENABLED",index++));
-		view->addButton(generic::Button("COMPLETION ENABLED",index++));
-		view->addButton(generic::Button("INSTALLMENT ENABLED",index++));
-		view->addButton(generic::Button("CONSECUTIVE ENABLED",index++));
-		view->addButton(generic::Button("CASHOUT ENABLED",index++));
-
-		view->addButton(generic::Button("DCC ENABLED",index++));
-
-
+		view->addButton(generic::Button("Country Code",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_COUNTRY_CODE));
+
+		view->addButton(generic::Button("Currency Code",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_CURRENCY_CODE));
+
+		view->addButton(generic::Button("Software Version",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_SW_VER));
+
+		view->addButton(generic::Button("Currency Sign",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_CURRENCY_SIGN));
+
+		view->addButton(generic::Button("Currency Name",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_CURRENCY_NAME));
+
+		view->addButton(generic::Button("Currency Decimal",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_CURRENCY_DECIMALS));
+
+		view->addButton(generic::Button("Idle Timeout",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_IDLE_TIMEOUT));
 
+		view->addButton(generic::Button("Sale Enable",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_PURCHASE_ENABLED));
+		view->addButton(generic::Button("Sale Password",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_PURCHASE_PWD));
+
+		view->addButton(generic::Button("Void Enable",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_VOID_ENABLED));
+		view->addButton(generic::Button("Void Password",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_VOID_PWD));
+
+		view->addButton(generic::Button("Refund Enable",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_REFUND_ENABLED));
+		view->addButton(generic::Button("Refund Password",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_REFUND_PWD));
+
+		view->addButton(generic::Button("Pre-Auth Enable",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_PREAUTH_ENABLED));
+		view->addButton(generic::Button("Pre-Auth Password",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_PREAUTH_PWD));
-		list.push_back(std::string(config::CONFIG_TERMINAL_SETTLE_PWD));
+
+		view->addButton(generic::Button("Offline Enable",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_PURCHASE_OFFLINE_ENABLED));
+		view->addButton(generic::Button("Offline Sale Password",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_OFFLINE_PWD));
+
+		view->addButton(generic::Button("Sale Completion Enable",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_COMPLETION_ENABLED));
+		view->addButton(generic::Button("Sale Completion Password",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_COMPLETION_PWD));
+
+		view->addButton(generic::Button("Installment Enable",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_INSTALLMENT_ENABLED));
+		view->addButton(generic::Button("Installment Password",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_INSTALLMENT_PWD));
+
+		view->addButton(generic::Button("Key Entry Enable",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_MANUAL_ENTRY_ENABLED));
+
+		view->addButton(generic::Button("Settelment Password",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_SETTLE_PWD));
+
+		view->addButton(generic::Button("Functions Password",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_SUPER_PWD));
 
-
-		list.push_back(std::string(config::CONFIG_TERMINAL_MANUAL_ENTRY_ENABLED));
-		list.push_back(std::string(config::CONFIG_TERMINAL_PURCHASE_ENABLED));
-		list.push_back(std::string(config::CONFIG_TERMINAL_REFUND_ENABLED));
-		list.push_back(std::string(config::CONFIG_TERMINAL_VOID_ENABLED));
-		list.push_back(std::string(config::CONFIG_TERMINAL_PREAUTH_ENABLED));
-		list.push_back(std::string(config::CONFIG_TERMINAL_COMPLETION_ENABLED));
-		list.push_back(std::string(config::CONFIG_TERMINAL_INSTALLMENT_ENABLED));
-		list.push_back(std::string(config::CONFIG_TERMINAL_CONSECUTIVE_ENABLED));
-		list.push_back(std::string(config::CONFIG_TERMINAL_CASHOUT_ENABLED));
-
+		view->addButton(generic::Button("DCC Enable",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_DCC_ON));
 
+		view->addButton(generic::Button("Consecutive Enable",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_CONSECUTIVE_ENABLED));
+
+		//view->addButton(generic::Button("Cashout Enable",index++));
+		//list.push_back(std::string(config::CONFIG_TERMINAL_CASHOUT_ENABLED));
 		//view->addButton(generic::Button("ENABLE_SETTLEMENT",index++));
 		//view->addButton(generic::Button("ID",index++));
 		//view->addButton(generic::Button("MODEL",index++));
@@ -754,14 +830,17 @@ void EditConfig::displayTableParamters(){
 		list.push_back(std::string(config::CONFIG_TERMINAL_PAN_CASHBACK_RANGES));
 		list.push_back(std::string(config::CONFIG_TERMINAL_INSTALLMENT_PERIODS));*/
 	}	else if(this->TableName == std::string(config::CONFIG_INSTALLMENT)){
-		view->addButton(generic::Button("NAME",index++));
-		view->addButton(generic::Button("FEES",index++));
-		view->addButton(generic::Button("PERIOD",index++));
-		view->addButton(generic::Button("BENEFICIARY",index++));
 
+		view->addButton(generic::Button("Name",index++));
 		list.push_back(std::string(config::CONFIG_INSTALLMENT_NAME));
+
+		view->addButton(generic::Button("Fees",index++));
 		list.push_back(std::string(config::CONFIG_INSTALLMENT_FEES));
+
+		view->addButton(generic::Button("Period",index++));
 		list.push_back(std::string(config::CONFIG_INSTALLMENT_PERIOD));
+
+		view->addButton(generic::Button("Beneficiary",index++));
 		list.push_back(std::string(config::CONFIG_INSTALLMENT_BENEFICIARY));
 	}
 }
@@ -775,26 +854,30 @@ int EditConfig::getValue(int retCode, std::string &value){
 	   value == std::string(config::CONFIG_MERCHANT) || value == std::string(config::CONFIG_TERMINAL) ||
 	   value == std::string(config::CONFIG_INSTALLMENT))
 		return 1;
-	else if(this->TableRecord== "")
+	else if(this->TableRecord== "" || configurationBack == "displayTables")
 		return 2;
 	else
 		return 3;
 }
 void EditConfig::editParm(std::string name, std::string parm,std::string level){
+	//configurationBack = "displayTableParamters";
 	std::string sVal="";
 	bool ret = false;
 
 	config::ConfigManager* configManager = dynamic_cast<config::ConfigManager*>(AppComponents::getInstance()->getConfig());
 	ret =configManager->getByIndex(parm, sVal,std::stoi(level));
 	//ret  = AppComponents::getInstance()->getConfig()->get(parm, sVal);
+	std::stringstream ss(name);
+	std::string header;
+  while (std::getline(ss, header, '.'));
 	if(ret){
-		std::string newValue = getConfig(name,sVal);
+		std::string newValue = getConfig(header,sVal);
 		if(newValue!= "###***####"){
 			ret = configManager->setByIndex(parm, newValue,std::stoi(level));
 			if(ret)
-				generic::AlertMessageViewController::displayNotification("Edit Config", "Success To update "+ name);
+				generic::AlertMessageViewController::displayNotification("Edit Config", "Success To update "+ header);
 			else
-				generic::AlertMessageViewController::displayError("Edit Config", "Failed To Update "+ name);
+				generic::AlertMessageViewController::displayError("Edit Config", "Failed To Update "+ header);
 		}
 	}else{
 		generic::AlertMessageViewController::displayError(parm, "Failed To Get this Parameter");
@@ -822,8 +905,43 @@ int EditConfig::handleUIEvent(int retcode)
 
 	if(retcode == VC_EVT_RET_CANCEL)
 	{
-		setReturnType(VC_EVT_RET_CANCEL);
-		return TerminateExecution;
+		if(isComm!=1){
+			if(configurationBack == "displayTables"){
+				displayTables();
+			} else if(configurationBack == "displayTableRecords"){
+				displayTableRecords();
+			} else if(configurationBack == "displayTableParamters"){
+				displayTableParamters();
+			}else{
+				setReturnType(VC_EVT_RET_CANCEL);
+				return TerminateExecution;
+			}
+
+		}else{
+			if(comStack.size()>1){
+				comStack.pop();
+				fullPath = comStack.top();
+				std::vector<std::string> menu = readTree(fullPath, false);
+				if(menu.size()>0){
+					//comStack.push(fullPath);
+					vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+					view->cleanButtonsList();
+					list.clear();
+					for(int i = 0; i < menu.size();i++){
+						view->addButton(generic::Button(menu[i],i));
+						list.push_back(menu[i]);
+					}
+					BViewController::scheduleRefreshView();
+				}else{
+					setReturnType(VC_EVT_RET_CANCEL);
+					return TerminateExecution;
+				}
+			}else{
+				setReturnType(VC_EVT_RET_CANCEL);
+				return TerminateExecution;
+			}
+
+		}
 	}
 
 	BaseView *activeView = getActiveView();
@@ -841,7 +959,7 @@ int EditConfig::handleUIEvent(int retcode)
 					fullPath = fullPath + "/"+ retPath;
 					std::vector<std::string> menu = readTree(fullPath, false);
 					if(menu.size()>0){
-
+						comStack.push(fullPath);
 						vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 						view->cleanButtonsList();
 						list.clear();
@@ -852,10 +970,14 @@ int EditConfig::handleUIEvent(int retcode)
 						//retVal = commSettings.displayCommCategories(menu);
 						BViewController::scheduleRefreshView();
 					}else{
+						//comStack.push(fullPath);
 						editParm(fullPath);
+						//comStack.pop();
+						fullPath = comStack.top();
 						//editParm(this->TableName,this->TableParamter,this->TableRecord);
-
-						return TerminateExecution;
+						//comStack.pop();
+						BViewController::scheduleRefreshView();
+						//return TerminateExecution;
 					}
 				}
 			}else
@@ -879,7 +1001,8 @@ int EditConfig::handleUIEvent(int retcode)
 					case 3:{
 						this->TableParamter = value;
 						editParm(this->TableName,this->TableParamter,this->TableRecord);
-						return TerminateExecution;
+						//return TerminateExecution;
+						BViewController::scheduleRefreshView();
 							}
 							break;
 					default:
@@ -973,19 +1096,12 @@ std::vector<std::string> EditConfig::readTree(std::string path,bool readDB){
 }
 void EditConfig::displayCommTree(std::vector<std::string> menu){
 
-	vdefc::ScrollListView *listView = new vdefc::ScrollListView(EditConfigId);
-	m_EditConfigView = dynamic_cast<BaseView *>(listView);
-	listView->SetTimeoutInMillisecs(-1);
+	vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+	view->cleanButtonsList();
 
-	listView->setTitle("Edit Communications");
-	listView->setHeader("Select Item");
-	listView->setCancelRetcode(VC_EVT_RET_CANCEL);
-
-	listView->setHtmlVariables(generic::ButtonsViewNS::nextPageButtonRetcodeId, VC_EVT_RET_NEXT_PAGE_BUTTON);
-	listView->setHtmlVariables(generic::ButtonsViewNS::prevPageButtonRetcodeId, VC_EVT_RET_PREV_PAGE_BUTTON);
-
+	list.clear();
 	for(int i = 0; i < menu.size();i++){
-		listView->addButton(generic::Button(menu[i],i));
+		view->addButton(generic::Button(menu[i],i));
 		list.push_back(menu[i]);
 	}
 

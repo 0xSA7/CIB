@@ -254,6 +254,7 @@
 #define UI_STR_TRANSACTION_QUASICASH             "transaction_quasicash"
 #define UI_STR_RECEIPTFOOTER					"receipt_footer"//--HSHM--
 #define UI_STR_TRANSACTION_LOGON                "transaction_logon"
+#define UI_STR_TRANSACTION_PRINT                "transaction_print"
 #define UI_STR_TRANSACTION_RKI                  "transaction_rki"
 #define UI_STR_TRANSACTION_REFUND               "transaction_refund"
 #define UI_STR_TRANSACTION_INSTALMMENT          "transaction_instalment"

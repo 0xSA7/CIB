@@ -183,7 +183,7 @@ void PrinterViewController::execute()
 //    statusMsg.setHeader(tr(UI_STR_PLEASE_WAIT));
 //    statusMsg.setMessage(tr(UI_STR_PROCESSING_MESSAGE));
 //    statusMsg.executeAsMessage();
-	generic::StatusVC::displayWaitingStatus(tr(UI_STR_TRANSACTION_LOGON),
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_TRANSACTION_PRINT),
 			tr(UI_STR_PLEASE_WAIT),
 			tr(UI_STR_PROCESSING_MESSAGE));
     //-------------------------------

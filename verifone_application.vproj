@@ -1376,11 +1376,6 @@
                                     "source": "src\\Config\\CURRENCIESINFO.TXT",
                                     "destination": "flash",
                                     "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\RESPONSE.TXT",
-                                    "destination": "flash",
-                                    "permission": "755"
                                 }
                             ]
                         },

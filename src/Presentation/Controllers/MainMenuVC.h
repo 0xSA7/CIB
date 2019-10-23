@@ -11,6 +11,7 @@
 
 #include "Framework/Presentation/Controllers/BViewController.h"
 #include "Framework/Core/Shared/Common.h"
+#include "Framework/Presentation/Views/ScrollListView.h"
 class MainMenuVC : public BViewController
 {
 public:
@@ -27,6 +28,8 @@ private:
 	std::string getPassword();
 	const std::string MainMenuId;
 	BaseView *m_MainMenuView;
+	int backTrx;
+	vdefc::ScrollListView *listView;
 };
 
 

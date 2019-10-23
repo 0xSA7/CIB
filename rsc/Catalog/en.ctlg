@@ -55,6 +55,7 @@ update_only=Update Only
 transaction_type=Transaction Type
 transaction_purchase=Purchase
 transaction_logon=Logon
+transaction_print=Printing
 transaction_rki=Remote Key Initialisation
 transaction_refund=Refund
 transaction_preauth=Pre-Auth

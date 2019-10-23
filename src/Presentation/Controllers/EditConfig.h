@@ -13,6 +13,8 @@
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 #include "Framework/AppComponents/Config/ConfigSQLite/ConfigManager.h"
 #include "Framework/Core/Utilities/CommTree.h"
+#include "Framework/Presentation/Views/ScrollListView.h"
+#include <stack>
 class EditConfig : public BViewController
 {
 public:
@@ -48,6 +50,9 @@ private:
 	std::string TableParamter;
 //comm
 	std::string fullPath;
+	vdefc::ScrollListView *listView;
+	std::string configurationBack;
+	std::stack<std::string> comStack;
 };
 
 
