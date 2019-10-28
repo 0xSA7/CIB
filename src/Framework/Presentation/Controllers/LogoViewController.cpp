@@ -38,6 +38,7 @@ const int LogoViewController::OK = 4;
 const int LogoViewController::CLEAR = 5;
 const int LogoViewController::CANCEL = 6;
 const int LogoViewController::MENU = 7;
+const int LogoViewController::CONFIGURATION = 8;
 LogoViewController::LogoViewController() :
     BViewController(view_controller::vcIDIdle) {
 	mConfigProvider = AppComponents::getInstance()->getConfig();
@@ -57,6 +58,7 @@ void LogoViewController::init() {
     view->setPositiveButtonCaption(tr(UI_STR_BUTTON_OK)/* "OK"*/);
     view->setPositiveButtonRetcode(OK);
     view->setMenuButtonRetcode(MENU);
+    view->setConfigurationButtonRetcode(CONFIGURATION);
     view->setMenuButtonCaption(tr(UI_STR_BUTTON_MENU)/* "OK"*/);
     view->setNegativeButtonCaption(tr(UI_STR_BUTTON_CANCEL)/*"CANCEL"*/);
     view->setNegativeButtonRetcode(CANCEL);

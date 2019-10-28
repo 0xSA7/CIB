@@ -17,6 +17,29 @@
 
 namespace common
 {
+
+	enum AllowedServices{
+		SaleService =0,
+		PreAuthService,
+		CashService,
+		OfflineService,
+		RefundService,
+		AdjustService,
+		BalanceInquiryService,
+		VoidService,
+		CheckLRCService,
+		KeyedService,
+		MultiplierService,
+		ConsecutiveService,
+		LuhnCheckService,
+		ServiceCodeCheckService,
+		ExpiryDateCheckService,
+		PINService,
+		ReversalService,
+		FleetPaymentService,
+		InstallmentService,
+		MobilePruchService
+	};
     enum CommErrorCodes
     {
         commSuccess,           ///< Success in Communicating with Host

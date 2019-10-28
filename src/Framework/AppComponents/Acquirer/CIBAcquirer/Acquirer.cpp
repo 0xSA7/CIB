@@ -35,7 +35,7 @@
 #ifdef _VRXEVO
 #include <sys/time.h>
 #endif
-
+#include <sysinfo/sysinfo.h>
 //#include "Journal/VFI/VFIJournal.h"
 using namespace std;
 using namespace config;
@@ -1902,6 +1902,43 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 
 	short MsgID = atoi(respIter->second.c_str());
 
+
+	if((respIter= RespData.find(FIELD_12_TAG)) != ReqData.end())
+	{
+		//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
+		//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+
+		if(respIter->second.size()>0){
+			std::string dateTime = "";
+			char date[20];
+			memset(date, 0, sizeof(date));
+			vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,sizeof(date));
+			//if()
+			memcpy(date + 8, respIter->second.c_str(), 6);
+			vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+					date);
+		}
+	}
+	if((respIter= RespData.find(FIELD_13_TAG)) != ReqData.end())
+	{
+		//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
+		//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+
+		if(respIter->second.size()>0){
+			std::string dateTime = "";
+			char date[20];
+			memset(date, 0, sizeof(date));
+			vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,sizeof(date));
+			//if()
+			memcpy(date + 4, respIter->second.c_str(), 4);
+			vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+					date);
+		}
+	}
+	time_t t = time(0);
+	struct tm *dateTime = ::localtime(&t);
+	TxnDataContainer.SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
+
 	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
 	{
 		DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
@@ -2789,7 +2826,7 @@ void Acquirer::InitConnectParamsDCC(std::string &media)
 		sslEnabled = m_configParams.sslEnabled;
 		Host->SetSSLStatus(std::atoi(sslEnabled.c_str()));*/
 
-		if(m_configParams.media.find("SSL") != std::string::npos){
+		if(media.find("SSL") != std::string::npos){
 			Host->SetSSLStatus(true);
 		}else{
 			Host->SetSSLStatus(false);

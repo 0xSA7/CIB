@@ -29,6 +29,7 @@
 #endif
 #include "Framework\Core\Shared\FileIO.h"
 
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 
 #define SQLITE_BUSY_TIMEOUT_IN_MS 1000
 
@@ -749,6 +750,7 @@ bool ConfigManager::get(const std::string &key, std::map<std::string, std::strin
 
 bool ConfigManager::setByIndex(const std::string &key, const std::string& value,int index)
 {
+	//generic::AlertMessageViewController::displayNotification("Edit Config", "setByIndex "+ std::to_string(index));
     pthread_mutex_lock(&configMutex);
 	if(key.find("/")!= std::string::npos)
 	{
@@ -772,6 +774,7 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
     // Divide the key into table name and field name
     if(!getFieldAndTableNameFromKey(key, fieldName, tableName))
     {
+    	//generic::AlertMessageViewController::displayNotification("Edit Config", "getFieldAndTableNameFromKey ");
         DBGF_TRACE("Invalid Key [%s] ", key.c_str());
         pthread_mutex_unlock(&configMutex);
         return false;
@@ -779,6 +782,7 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
 
     if(!getTableNameValue(tableName,tableNameValue))
     {
+    	//generic::AlertMessageViewController::displayNotification("Edit Config", "getTableNameValue ");
         pthread_mutex_unlock(&configMutex);
         return false;
     }
@@ -789,6 +793,7 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
     // check field is available in the context
     if(!updateContextAndValidate(tableName, fieldName))
     {
+    	//generic::AlertMessageViewController::displayNotification("Edit Config", "updateContextAndValidate ");
         DBGF_TRACE("Get Failed %s ; Record is not selected", key.c_str());
         pthread_mutex_unlock(&configMutex);
         return false;
@@ -801,6 +806,7 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
     std::string updateQuery = formUpdateSqlQuery(tableNameValue, configTable, updateFieldList);
     if(updateQuery.empty())
     {
+    	//generic::AlertMessageViewController::displayNotification("Edit Config", "updateQuery.empty()");
         DBGF_TRACE("Update Query is empty [%s]", tableNameValue.c_str());
         pthread_mutex_unlock(&configMutex);
         return false;
@@ -811,7 +817,9 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
     int ret = 0;
     ret = sqlite3_exec(sqliteDb, updateQuery.c_str(), NULL, NULL, &errMsg);
     if( ret != SQLITE_OK ){
+    	//generic::AlertMessageViewController::displayNotification("Edit Config", "ret != SQLITE_OK");
         DBGF_TRACE("SQL error: [%d][%s]", ret, errMsg);
+        generic::AlertMessageViewController::displayError("Edit Config", std::to_string(ret) + " = errMsg ");
         sqlite3_free(errMsg);
         pthread_mutex_unlock(&configMutex);
         return false;
@@ -1745,14 +1753,14 @@ bool ConfigManager::InitializeConfigDatabase()
 	DBGF_TRACE("ConfigManager::initialize called");
 
 
-	/*if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_CONFIG.c_str()))
+	if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_CONFIG.c_str()))
 	{
 		DBGF_TRACE("Config DB is already initialized; No need to initialize again", DB_FILE_NAME_CONFIG.c_str());
 	    remove(configDbSchemafile.c_str());
 	    remove(configFileFormat.c_str());
 	    remove(configDataFile.c_str());
 		return true;
-	}*/
+	}
 
 	// Validate config db schema file
 	if(configDbSchemafile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDbSchemafile.c_str()))
@@ -1872,14 +1880,14 @@ bool ConfigManager::InitializeCommsDatabase()
     std::string commsDataFile = BASE_DIR + "comms_file_data.xml";
 	ConfigMgrInitialized = true;
 
-	if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_COMMS.c_str()))
+	/*if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_COMMS.c_str()))
 	{
 	    DBGF_TRACE("COMMS DB is already initialized; No need to initialize again", DB_FILE_NAME_COMMS.c_str());
 		remove(commsDbSchemaFile.c_str());
 		remove(commsDataFile.c_str());
 		remove(commsDataFile.c_str());
 	    return true;
-	}
+	}*/
     // Validate comms db schema file
 	if(commsDbSchemaFile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(commsDbSchemaFile.c_str()))
 	{

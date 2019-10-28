@@ -266,6 +266,7 @@
 	<column default="NA" name="CONSECUTIVE_ENABLED" type="TEXT"/>
 	<column default="NA" name="LAST_PAN" type="TEXT"/>
 	<column default="NA" name="DCC_ON" type="TEXT"/>
+	<column default="NA" name="GLOGBAL_SERVICES" type="TEXT"/>
   </table>
   <table create="true" name="TERMINAL_DEFINITION">
     <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
@@ -407,6 +408,7 @@
 	<column default="NA" name="INSTALLMENT_ENABLED" type="TEXT"/>
 	<column default="NA" name="CONSECUTIVE_ENABLED" type="TEXT"/>
 	<column default="NA" name="QUICK_PAYMENT" type="TEXT"/>
+	<column default="NA" name="GLOGBAL_SERVICES" type="TEXT"/>
   </table>
   <table create="true" name="CARD_DEFINITION">
     <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

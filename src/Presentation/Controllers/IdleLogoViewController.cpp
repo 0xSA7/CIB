@@ -93,6 +93,10 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		view->setIdleData();
 	IdleViewController::BViewController::scheduleRefreshView();
 	}
+	else if(viewRetunValue == LogoViewController::CONFIGURATION) {
+
+	IdleViewController::BViewController::scheduleRefreshView();
+	}
 	else {
 		view->setSIMData(AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM());
 		BViewController::scheduleRefreshView();

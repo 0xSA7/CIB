@@ -26,13 +26,14 @@ private:
 	bool GetTrxnNo();
 	bool processOffline(vfiafc::Void &txn);
 
-
+	bool PrepareFlowExecution();//--HSHM--071117--
+	bool PrepareCardFlowExecution();
 	std::string m_transactionNo;
 	vfiafc::Void* m_ptr_void;//--HSHM--200518--
 	bool mTransaction_result;//--HSHM--200518--
 	bool mCardResult;//--HSHM--200518--
 	bool mVendingResult;//--HSHM--200518--
-	int voidEnabled;
+	bool m_bOffline;
 };
 }//namespace RefPayApp
 #endif /* SRC_FLOWS_VOIDFLOW_H_ */

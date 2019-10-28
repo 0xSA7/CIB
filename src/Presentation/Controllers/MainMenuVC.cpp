@@ -153,11 +153,11 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::PURCHASE:
 				{
 					backTrx = common::UNDEFINED;
-					if(utility::util::checkPassword(common::PURCHASE)){
+				//	if(utility::util::checkPassword(common::PURCHASE)){
 						RefPayApp::RefPayAppIdleViewController vc;
 						vc.init(common::PURCHASE);
 						vc.execute();
-					}
+					//}
 
 					BViewController::scheduleRefreshView();
 					break;
@@ -166,13 +166,13 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::PURCHASE_OFFLINE:
 				{
 					backTrx = common::UNDEFINED;
-					if(utility::util::checkPassword(common::PURCHASE_OFFLINE)){
+				//	if(utility::util::checkPassword(common::PURCHASE_OFFLINE)){
 						bool bOffline = true;
 						PurchaseFlow purchaseFlow(bOffline);
 
 						if(purchaseFlow.ProcessOfflineAmount() == true)
 							purchaseFlow.execute();
-					}
+					//}
 					BViewController::scheduleRefreshView();
 					break;
 				}
@@ -180,53 +180,53 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::VOID:
 				{
 					backTrx = common::UNDEFINED;
-					if(utility::util::checkPassword(common::VOID)){
+					//if(utility::util::checkPassword(common::VOID)){
 						VoidFlow voidFlow ;
 						voidFlow.execute();
-					}
+					//}
 					BViewController::scheduleRefreshView();
 					break;
 				}
 			case common::PRE_AUTH:
 				{
 					backTrx = common::UNDEFINED;
-					if(utility::util::checkPassword(common::PRE_AUTH)){
+					//if(utility::util::checkPassword(common::PRE_AUTH)){
 						PreAuthFlow preAuthFlow ;
 						preAuthFlow.execute();
-					}
+					//}
 					BViewController::scheduleRefreshView();
 					break;
 				}
 			case common::REFUND:
 				{
 					backTrx = common::UNDEFINED;
-					if(utility::util::checkPassword(common::REFUND)){
+					//if(utility::util::checkPassword(common::REFUND)){
 						RefPayApp::RefPayAppIdleViewController vc;
 						vc.init(common::REFUND);
 						vc.execute();
-					}
+					//}
 					BViewController::scheduleRefreshView();
 					break;
 				}
 			case common::COMPLETION:
 				{
 					backTrx = common::UNDEFINED;
-					if(utility::util::checkPassword(common::COMPLETION)){
+					//if(utility::util::checkPassword(common::COMPLETION)){
 						RefPayApp::RefPayAppIdleViewController vc;
 						vc.init(common::COMPLETION);
 						vc.execute();
-					}
+					//}
 					BViewController::scheduleRefreshView();
 					break;
 				}
 			case common::INSTALLMENT:
 				{
 					backTrx = common::UNDEFINED;
-					if(utility::util::checkPassword(common::INSTALLMENT)){
+					//if(utility::util::checkPassword(common::INSTALLMENT)){
 						RefPayApp::RefPayAppIdleViewController vc;
 						vc.init(common::INSTALLMENT);
 						vc.execute();
-					}
+					//}
 					BViewController::scheduleRefreshView();
 					break;
 				}

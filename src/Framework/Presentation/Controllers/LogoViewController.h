@@ -35,6 +35,7 @@ public:
 	static const int CANCEL;
 	static const int CLEAR;
 	static const int MENU;
+	static const int CONFIGURATION;
 
 public:
 	/**

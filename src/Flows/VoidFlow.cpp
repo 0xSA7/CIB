@@ -48,13 +48,13 @@ VoidFlow::VoidFlow() : BaseFlow() {
 
 	}
 
-	strConfigParam.clear();
+/*	strConfigParam.clear();
 	if ((mConfigProvider->get(config::CONFIG_TERMINAL_VOID_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 	    voidEnabled=std::stoi(strConfigParam);
 
-	}
+	}*/
     params.name = "Void";
    // params.txnReceiptFooter=tr(UI_STR_RECEIPTFOOTER);
 
@@ -76,7 +76,12 @@ FlowReturn VoidFlow::execute() {
 	if(CheckSettelmentStatus()){
 			return FLOW_RET_FAIL;
 	}
-
+	if(false==PrepareFlowExecution())
+	{
+		DBGF_ERROR("Failed to start Purchase");
+		showError("Failed to start Purchase");
+		return FLOW_RET_FAIL;
+	}
 
 	if(!GetTrxnNo())
 		return FLOW_RET_CANCEL;
@@ -106,8 +111,14 @@ FlowReturn VoidFlow::execute() {
 		long txnInfo = 0;
 		m_FlowContainer.GetDataLong(TAG_TXN_PARENT_TRX_INFO, txnInfo);
 
+		if(false==PrepareCardFlowExecution())
+			{
+				DBGF_ERROR("Failed to start Purchase");
+				showError("Failed to start Purchase");
+				return FLOW_RET_FAIL;
+			}
 
-		if(voidEnabled == 2 || (txnInfo & TXN_INFO_COMPLETED_OFFLINE) ){
+		if(m_bOffline  || (txnInfo & TXN_INFO_COMPLETED_OFFLINE) ){
 			m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::VOID);
 			if(processOffline(*m_ptr_void))
 			{
@@ -244,5 +255,103 @@ bool VoidFlow::processOffline(vfiafc::Void &txn) {
 	}
 	return true;
 }
+bool VoidFlow::PrepareFlowExecution()//--HSHM--071117--
+{
+	//-- the goal is to check the flow allowance and get mandatory terminal configuration data to init the flow container
+	LOGF_TRACE("Begin : VoidFlow::PrepareFlowExecution");
+//-is flow allowed
+	/*std::string str;
+	unsigned char ch_hex=0;
+    str.clear();
+    std::string hexValue;
+    if ((mConfigProvider->get(config::CONFIG_TERMINAL_PURCHASE_ENABLED, str)==false) || (str == "NA"))
+    {
+    	LOGF_TRACE("Failed to get if purchase enabled");
+    	return false;
 
+    }
+    if((utility::bcd::ascii_to_hex(str.at(0),ch_hex)==false) || (ch_hex==0))
+    {
+    	LOGF_TRACE("Failed to get if purchase disabled");
+    	return false;
+    }*/
+//- check if password entry needed
+//- get terminal supported interfaces
+//- get flow supported interfaces
+//- set supported interfaces in the container
+//-
+
+
+	std::string allowedServices ="";
+
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), allowedServices);
+	char service='0';
+
+	if(allowedServices.size() >common::VoidService +1)
+		service = allowedServices[common::VoidService];
+
+	/*if(service ==2 || service == 4){
+		 params.type = common::PURCHASE_OFFLINE;
+		 m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE_OFFLINE);
+		 params.name = "Offline Sale";
+		 m_bOffline = true;
+	}*/
+
+	if(service =='3' || service == '4'){
+		if(!utility::util::checkPassword(common::VOID))
+			return false;
+	}
+return true;
+}
+
+bool VoidFlow::PrepareCardFlowExecution()//--HSHM--071117--
+{
+	LOGF_TRACE("Begin : VoidFlow::PrepareCardFlowExecution");
+
+
+	std::string allowedServices ="";
+
+	this->mConfigProvider->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
+
+	char cardService='0';
+
+	if(allowedServices.size() >common::VoidService +1)
+		cardService = allowedServices[common::VoidService];
+
+	if(cardService =='2' || cardService =='4'){
+
+		m_bOffline = true;
+	}
+
+	if(cardService =='3' || cardService == '4'){
+		if(!utility::util::checkPassword(common::VOID))
+			return false;
+	}
+
+	/*if(allowedServices.size() >common::ConsecutiveService +1)
+		cardService = allowedServices[common::ConsecutiveService];
+
+	std::string terminalAllowedServices ="";
+
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), terminalAllowedServices);
+	char service='0';
+	if(terminalAllowedServices.size() >common::ConsecutiveService +1)
+		service = terminalAllowedServices[common::ConsecutiveService];
+	if(service =='1' && cardService =='1')
+	{
+	string lastPan;
+	lastPan.clear();
+	 this->mConfigProvider->get(config::CONFIG_TERMINAL_LAST_PAN,lastPan);
+	 if(lastPan.compare(params.cardPAN)== 0)
+	 {
+		 //consecutive transaction
+		 DBGF_TRACE("Purchase failed, Consecutive Transaction");
+		showError("Consecutive Transaction");
+
+		return false;
+	 }
+	}
+*/
+return true;
+}
 } /* namespace vfiafc */

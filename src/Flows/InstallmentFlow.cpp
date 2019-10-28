@@ -61,14 +61,14 @@ InstallmentFlow::InstallmentFlow() : BaseFlow() {
 
     strConfigParam ="";
 
-	if ((mConfigProvider->get(config::CONFIG_TERMINAL_INSTALLMENT_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
+/*	if ((mConfigProvider->get(config::CONFIG_TERMINAL_INSTALLMENT_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		if (std::stoi(strConfigParam) == 2 ){
 			m_bOffline = true;
 		}
 
-	}
+	}*/
 }
 
 InstallmentFlow::~InstallmentFlow() {
@@ -84,6 +84,13 @@ FlowReturn InstallmentFlow::execute() {
 	if(CheckSettelmentStatus()){
 			return FLOW_RET_FAIL;
 		}
+
+	if(false==PrepareFlowExecution())
+	{
+		DBGF_ERROR("Failed to start Purchase");
+		showError("Failed to start Purchase");
+		return FLOW_RET_FAIL;
+	}
 
 	if(!GetInstallmentPlan())
 		return FLOW_RET_CANCEL;
@@ -147,29 +154,17 @@ FlowReturn InstallmentFlow::execute() {
 	presentCardVC.populate(params);
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
 
-
-	int TermConson =0;
-
-		int CardConOn = 0;
-
-		this->mConfigProvider->get(config::CONFIG_TERMINAL_CONSECUTIVE_ENABLED,TermConson);
-		this->mConfigProvider->get(config::CONFIG_CARD_CONSECUTIVE_ENABLED,CardConOn);
-		if(CardConOn & TermConson)
-		{
-		//LAST_PAN param
-		string lastPan;
-		lastPan.clear();
-		 this->mConfigProvider->get(config::CONFIG_TERMINAL_LAST_PAN,lastPan);
-		 if(lastPan.compare(params.cardPAN)== 0)
-		 {
-			 //consecutive transaction
-			 DBGF_TRACE("Purchase failed, Consecutive Transaction");
-			showError("Consecutive Transaction");
-
-			return FLOW_RET_FAIL;
-		 }
-
-		}
+	if(params.cardPAN.size() <=0){
+		DBGF_ERROR("Failed to process card");
+		showError("Enter Card TimeOut");
+		return FLOW_RET_FAIL;
+	}
+	if(false==PrepareCardFlowExecution())
+	{
+		DBGF_ERROR("Failed to start Purchase");
+		showError("Failed to start Purchase");
+		return FLOW_RET_FAIL;
+	}
 	DBGF_TRACE("continue card Processing");
 	//Do any additional amount entry scenarios
     // continue transaction
@@ -378,5 +373,106 @@ bool InstallmentFlow::GetInstallmentPlan() {
 	}
 	return bRet;
 }
+
+bool InstallmentFlow::PrepareFlowExecution()//--HSHM--071117--
+{
+	//-- the goal is to check the flow allowance and get mandatory terminal configuration data to init the flow container
+	LOGF_TRACE("Begin : InstallmentFlow::PrepareFlowExecution");
+//-is flow allowed
+	/*std::string str;
+	unsigned char ch_hex=0;
+    str.clear();
+    std::string hexValue;
+    if ((mConfigProvider->get(config::CONFIG_TERMINAL_PURCHASE_ENABLED, str)==false) || (str == "NA"))
+    {
+    	LOGF_TRACE("Failed to get if purchase enabled");
+    	return false;
+
+    }
+    if((utility::bcd::ascii_to_hex(str.at(0),ch_hex)==false) || (ch_hex==0))
+    {
+    	LOGF_TRACE("Failed to get if purchase disabled");
+    	return false;
+    }*/
+//- check if password entry needed
+//- get terminal supported interfaces
+//- get flow supported interfaces
+//- set supported interfaces in the container
+//-
+
+
+	std::string allowedServices ="";
+
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), allowedServices);
+	char service='0';
+
+	if(allowedServices.size() >common::InstallmentService +1)
+		service = allowedServices[common::InstallmentService];
+
+	/*if(service ==2 || service == 4){
+		 params.type = common::PURCHASE_OFFLINE;
+		 m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE_OFFLINE);
+		 params.name = "Offline Sale";
+		 m_bOffline = true;
+	}*/
+
+	if(service =='3' || service == '4'){
+		if(!utility::util::checkPassword(common::INSTALLMENT))
+			return false;
+	}
+return true;
+}
+
+bool InstallmentFlow::PrepareCardFlowExecution()//--HSHM--071117--
+{
+	LOGF_TRACE("Begin : InstallmentFlow::PrepareCardFlowExecution");
+
+
+	std::string allowedServices ="";
+
+	this->mConfigProvider->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
+
+	char cardService='0';
+
+	if(allowedServices.size() >common::InstallmentService +1)
+		cardService = allowedServices[common::InstallmentService];
+
+	if(cardService =='2' || cardService =='4'){
+
+		m_bOffline = true;
+	}
+
+	if(cardService =='3' || cardService == '4'){
+		if(!utility::util::checkPassword(common::INSTALLMENT))
+			return false;
+	}
+
+	if(allowedServices.size() >common::ConsecutiveService +1)
+		cardService = allowedServices[common::ConsecutiveService];
+
+	std::string terminalAllowedServices ="";
+
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), terminalAllowedServices);
+	char service='0';
+	if(terminalAllowedServices.size() >common::ConsecutiveService +1)
+		service = terminalAllowedServices[common::ConsecutiveService];
+	if(service =='1' && cardService =='1')
+	{
+	string lastPan;
+	lastPan.clear();
+	 this->mConfigProvider->get(config::CONFIG_TERMINAL_LAST_PAN,lastPan);
+	 if(lastPan.compare(params.cardPAN)== 0)
+	 {
+		 //consecutive transaction
+		 DBGF_TRACE("Purchase failed, Consecutive Transaction");
+		showError("Consecutive Transaction");
+
+		return false;
+	 }
+	}
+
+return true;
+}
+
 } /* namespace RefPayApp */
 #endif

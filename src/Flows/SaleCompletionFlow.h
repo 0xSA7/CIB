@@ -30,6 +30,8 @@ private:
 
 	bool GetBaseAmount();
 	bool processOffline(vfiafc::SaleCompletion &txn);
+	bool PrepareFlowExecution();//--HSHM--071117--
+	bool PrepareCardFlowExecution();
 
 	vfiafc::SaleCompletion* m_ptr_saleCompletion;//--HSHM--200518--
 	bool mTransaction_result;//--HSHM--200518--

@@ -34,6 +34,7 @@ private:
 	bool processTipAmount();
 	bool processOffline(vfiafc::Purchase &txn);
     bool PrepareFlowExecution();//--HSHM--071117--
+    bool PrepareCardFlowExecution();
     int retryError65(vfiafc::Purchase &txn);
 	bool allowedCashback;
 	bool allowedTips;

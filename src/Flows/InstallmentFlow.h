@@ -31,7 +31,8 @@ private:
 	bool GetBaseAmount();
 	bool GetInstallmentPlan();
 	bool processOffline(vfiafc::Installment &txn);
-
+	bool PrepareFlowExecution();//--HSHM--071117--
+	bool PrepareCardFlowExecution();
 	vfiafc::Installment* m_ptr_installment;//--HSHM--200518--
 	bool mTransaction_result;//--HSHM--200518--
 	bool mCardResult;//--HSHM--200518--

@@ -558,7 +558,7 @@ CardValidationResult CardValidator::ValidateCard(transaction::GenericDataContain
         }
     }
 
-
+/*
 	//aelshal Validate Transaction Support
 
 	int txnType = common::UNDEFINED;
@@ -594,7 +594,7 @@ CardValidationResult CardValidator::ValidateCard(transaction::GenericDataContain
 		DBGF_TRACE("Transaction not supported for this card");
 		ERROR_RETURN(CARD_VALIDATION_TRANSACTION_NOT_SUPPORTED);
 	}
-
+*/
     return /*CARD_SUCCESS*/CARD_VALIDATION_OK;
 }
 void CardValidator::SetCardType(transaction::GenericDataContainer *cardDataContainer)

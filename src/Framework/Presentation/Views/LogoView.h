@@ -112,6 +112,7 @@ class LogoView : public BaseView
 	void setPositiveButtonRetcode(int retcode);
 
 	void setMenuButtonRetcode(int retcode);
+	void setConfigurationButtonRetcode(int retcode);
     /**
      * This function set the html variable displaying the negative button text
      * @param[in] caption - string
@@ -208,6 +209,7 @@ private:
 	static const std::string VAR_POSITIVE_BUTTON_RETCODE;
 	static const std::string VAR_MENU_BUTTON_NAME;
 	static const std::string VAR_MENU_BUTTON_RETCODE;
+	static const std::string VAR_CONFIGURATION_BUTTON_RETCODE;
 	static const std::string VAR_NEGATIVE_BUTTON_NAME;
 	static const std::string VAR_NEGATIVE_BUTTON_RETCODE;
 	static const std::string VAR_BACK_BUTTON_RETCODE;

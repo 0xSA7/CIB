@@ -29,6 +29,8 @@ private:
     void doCommit();//--HSHM--200518--
 
 	bool GetBaseAmount();
+	bool PrepareFlowExecution();//--HSHM--071117--
+	bool PrepareCardFlowExecution();
 
 	vfiafc::PreAuth* m_ptr_preAuth;//--HSHM--200518--
 	bool mTransaction_result;//--HSHM--200518--

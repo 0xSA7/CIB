@@ -769,11 +769,11 @@ void FinancialTransactionReceipt::SetTransactionReceiptStatusTxt()
 		   (txnInfo&TXN_INFO_HOST_APPROVED)&&
 		   (HOST_APPROVED==lHostDec))
 		{
-			 ReceiptStatusTXT+= " "+tr(UI_STR_ONLINE);
+			 //ReceiptStatusTXT+= " "+tr(UI_STR_ONLINE);
 		}
 		else
 		{
-			ReceiptStatusTXT+= " "+tr(UI_STR_OFFLINE);
+			//ReceiptStatusTXT+= " "+tr(UI_STR_OFFLINE);
 		}
 	   Translation::setLocale(1);
 	   ReceiptStatusTXT+="\r\n";
@@ -787,11 +787,11 @@ void FinancialTransactionReceipt::SetTransactionReceiptStatusTxt()
 		   (txnInfo&TXN_INFO_HOST_DECLINED)&&
 		   (HOST_DECLINED==lHostDec))
 		{
-			 ReceiptStatusTXT+= " "+tr(UI_STR_ONLINE);
+			 //ReceiptStatusTXT+= " "+tr(UI_STR_ONLINE);
 		}
 		else
 		{
-			ReceiptStatusTXT+= " "+tr(UI_STR_OFFLINE);
+			//ReceiptStatusTXT+= " "+tr(UI_STR_OFFLINE);
 		}
 	   Translation::setLocale(1);
 	   ReceiptStatusTXT+="\r\n";

@@ -9,5 +9,5 @@ autolaunch=n
 [desktop]
 label=CIB
 icon=Images/ICON.png
-cmdline=../gdbserver
+cmdline=../CIB.exe
 envs=HOME=/home/usr1

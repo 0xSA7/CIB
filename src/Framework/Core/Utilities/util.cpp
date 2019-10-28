@@ -36,36 +36,44 @@ namespace utility
 namespace util
 {
 bool isTrxEnabled(common::TransactionType type){
-	bool isEnabled = false;
-	std::string sVal="";
+	std::string allowedServices ="";
+
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), allowedServices);
+	char service='0';
+
 	switch(type){
 	case common::PURCHASE:
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_PURCHASE_ENABLED), sVal);
+		if(allowedServices.size() >common::SaleService +1)
+			service = allowedServices[common::SaleService];
 		break;
 	case common::VOID:
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_VOID_ENABLED), sVal);
+		if(allowedServices.size() >common::VoidService +1)
+			service = allowedServices[common::VoidService];
 		break;
 	case common::REFUND:
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_REFUND_ENABLED), sVal);
+		if(allowedServices.size() >common::RefundService +1)
+			service = allowedServices[common::RefundService];
 		break;
 	case common::PRE_AUTH:
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_PREAUTH_ENABLED), sVal);
+		if(allowedServices.size() >common::PreAuthService +1)
+			service = allowedServices[common::PreAuthService];
 		break;
 	case common::PURCHASE_OFFLINE:
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_PURCHASE_OFFLINE_ENABLED), sVal);
+		if(allowedServices.size() >common::OfflineService +1)
+			service = allowedServices[common::OfflineService];
 		break;
 	case common::COMPLETION:
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_COMPLETION_ENABLED), sVal);
+		if(allowedServices.size() >common::PreAuthService +1)
+			service = allowedServices[common::PreAuthService];
 		break;
 	case common::INSTALLMENT:
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_INSTALLMENT_ENABLED), sVal);
+		if(allowedServices.size() >common::InstallmentService +1)
+			service = allowedServices[common::InstallmentService];
 		break;
 	default:
 		break;
 	}
-	if(sVal != "0")
-		isEnabled = true;
-	return isEnabled;
+	return (service != '0');
 }
 bool checkPassword(common::TransactionType trxType){
 	std::string password;

@@ -171,6 +171,8 @@ protected:
 
 			if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL) || (txnInfo & TXN_INFO_VOIDED))
 			   continue;
+			if(txnType == common::PRE_AUTH)
+				continue;
 
 			std::string receiptNum="",trxDateTime="",cardNum="",ExpDate="",TrxName="",amount="",ahuthCode="",RRN="";
 
