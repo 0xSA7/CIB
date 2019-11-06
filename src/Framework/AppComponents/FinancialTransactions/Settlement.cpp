@@ -62,7 +62,7 @@ bool Settlement::execute(int& extendedError) {
 	if(result == SUCCESS)
 	{
 
-		std::string message = "GP " + this->batchNumber + " ACCEPTED";
+		std::string message = "GB " + this->batchNumber + " ACCEPTED";
 
 		generic::AlertMessageViewController::displayNotification("Settlement", message);
 
@@ -108,6 +108,14 @@ bool Settlement::execute(int& extendedError) {
 bool Settlement::PrintSettlement(){
 	if(m_pTxnDC)
 		return PrintSettlement(m_pTxnDC);
+	return false;
+}
+bool Settlement::PrintSettlement(std::string MID, std::string BatchNumber){
+	if(m_pTxnDC){
+		m_pTxnDC->SetDataLong(TAG_ACQ_M_BATCH_NUMBER,std::stol(BatchNumber));
+		m_pTxnDC->SetDataString(TAG_ACQ_M_MID, MID);
+		return PrintSettlement(m_pTxnDC);
+	}
 	return false;
 }
 bool Settlement::PrintSettlement(transaction::GenericDataContainer *transactionDataParam)
@@ -404,8 +412,8 @@ int Settlement::CheckWorkingKey()
 
 
 
-	if(STATE_KEY_EXCHANGE_REQUIRED != acquirer->GetWorkingKeyState())
-		return SUCCESS;
+	//if(STATE_KEY_EXCHANGE_REQUIRED != acquirer->GetWorkingKeyState())
+		//return SUCCESS;
 
 	// Connect and process payment.
 	// TODO: Handle errors properly

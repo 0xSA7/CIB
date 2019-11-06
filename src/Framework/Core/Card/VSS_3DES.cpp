@@ -123,7 +123,7 @@ unsigned char PINinputCallback(void)
 }
 
 //===========================================================================================================
-int inGUIInputAction(int inOption, const char *szTitle, char *szAux, char *szResult, int inLength)
+int inGUIInputAction(int inOption, const char *szTitle, char *szAux, char *szResult, int inLength,int isDCC)
 {
 	int hasTouch;
 	int displayHeight;
@@ -164,7 +164,10 @@ int inGUIInputAction(int inOption, const char *szTitle, char *szAux, char *szRes
 
 		values.clear();
 		values["msgPIN"] = szTitle;
-		values["amount"] = szAux;
+		values["extra2"] = szAux;
+		if(isDCC == 1){
+			values["extra3"] = "Then Select Currency";
+		}
 		while ((inResult = uiInvokeURL(values, "EnterPin.html", &guiCallback, NULL)) == UI_ERR_PERMISSION){
 		    usleep(10000);
 		}
@@ -217,7 +220,7 @@ int inGUIInputAction(int inOption, const char *szTitle, char *szAux, char *szRes
 }
 
 // ====================================================================================================================
-unsigned char UIEnterPin(guiPinParam *pinParam)
+unsigned char UIEnterPin(guiPinParam *pinParam,int isDCC)
 {
   int inResult;
   UIParams values;
@@ -238,8 +241,9 @@ unsigned char UIEnterPin(guiPinParam *pinParam)
   uiSetPropertyInt(UI_PROP_TIMEOUT, (int) pinParam->lTimeoutMs);
 
 
+
   memset(pchPINResult, 0, sizeof(pchPINResult));
-  inResult=inGUIInputAction(0, ENTER_PIN_MESSAGE, amount, NULL, 0);
+  inResult=inGUIInputAction(0, ENTER_PIN_MESSAGE, amount, NULL, 0,isDCC);
   LOGF_TRACE("----------inGUIInputAction: %d",inResult);
   return inResult;
 }
@@ -247,7 +251,7 @@ unsigned char UIEnterPin(guiPinParam *pinParam)
 
 // ====================================================================================================================
 
-unsigned char ucInputPIN( unsigned char bypass,char* amount)
+unsigned char ucInputPIN( unsigned char bypass,char* amount,int isDCC)
 {
   unsigned char ucResult;
   unsigned long BypassKey = 0;
@@ -273,7 +277,7 @@ unsigned char ucInputPIN( unsigned char bypass,char* amount)
   pinParam.currency = "LE";
   pinParam.amount = amount;
 
-	ucResult = UIEnterPin(&pinParam);
+	ucResult = UIEnterPin(&pinParam,isDCC);
 	LOGF_TRACE("----------UIEnterPin returned: %d ===", ucResult);
 
     if(ucResult == EMV_CT_PIN_INPUT_BYPASS)
@@ -364,14 +368,14 @@ int load_working_key(int key_index, unsigned char *key)
 ;| COMMENTS   |
 ;|=========================================================================+
 */
-int get_enc_PIN (unsigned char *pan, unsigned char *encpin,char* amount)
+int get_enc_PIN (unsigned char *pan, unsigned char *encpin,char* amount,int isDCC)
 {
  unsigned char buffer[21];
  unsigned short us;
  int ret;
  memset(buffer,0,sizeof(buffer));
  memcpy(buffer, pan, 8);
- ret=ucInputPIN(1,amount);
+ ret=ucInputPIN(1,amount,isDCC);
 
  LOGF_TRACE("get_enc_PIN ucInputPIN ->ret:%d",ret);
  if(ret==EMV_CT_PIN_INPUT_OKAY)
@@ -592,7 +596,7 @@ int vss_load_3DES_keys(unsigned char *mKey, unsigned char *wKey)
 
 	return ret;
 }
-int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amount)
+int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amount,int isDCC)
 {
 	int ret;
 
@@ -619,7 +623,7 @@ int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amoun
 
 	vss_reinstall_3DES_script();
 	vss_load_3DES_keys(MasterKeyHex,WorkingKeyHex);
-	ret= get_enc_PIN(PAN,pinblock,amount);
+	ret= get_enc_PIN(PAN,pinblock,amount,isDCC);
 	LOGF_TRACE("PinBlock=%X%X%X%X%X%X%X%X", pinblock[0],pinblock[1],pinblock[2],pinblock[3],pinblock[4],pinblock[5],pinblock[6],pinblock[7]);
 	LOGF_TRACE("PAN=%s", pan);
 

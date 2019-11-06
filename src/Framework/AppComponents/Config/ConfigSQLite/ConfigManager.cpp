@@ -1746,70 +1746,69 @@ bool ConfigManager::InitializeOnsiteConfigDatabase()
 bool ConfigManager::InitializeConfigDatabase()
 {
 	std::string configDbSchemafile = BASE_DIR + "config_db_schema.xml";
-	std::string configFileFormat = BASE_DIR + "config_file_format.xml";
-	std::string configDataFile = BASE_DIR + "config_file_data.xml";
-	ConfigMgrInitialized = true;
+		std::string configFileFormat = BASE_DIR + "config_file_format.xml";
+		std::string configDataFile = BASE_DIR + "config_file_data.xml";
+		ConfigMgrInitialized = true;
 
-	DBGF_TRACE("ConfigManager::initialize called");
+		DBGF_TRACE("ConfigManager::initialize called");
 
+	//	if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_CONFIG.c_str()))
+	//	{
+	//		DBGF_TRACE("Config DB is already initialized; No need to initialize again", DB_FILE_NAME_CONFIG.c_str());
+	//	    remove(configDbSchemafile.c_str());
+	//	    remove(configFileFormat.c_str());
+	//	    remove(configDataFile.c_str());
+	//		return true;
+	//	}
 
-	if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_CONFIG.c_str()))
-	{
-		DBGF_TRACE("Config DB is already initialized; No need to initialize again", DB_FILE_NAME_CONFIG.c_str());
+		// Validate config db schema file
+		if(configDbSchemafile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDbSchemafile.c_str()))
+		{
+			DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is not available ", configDbSchemafile.c_str());
+			return true;
+		}
+		DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is  available ", configDbSchemafile.c_str());
+		// Validate config File format file
+		if(configFileFormat.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configFileFormat.c_str()))
+		{
+			DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is not available", configFileFormat.c_str());
+			return true;
+		}
+		DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is available", configFileFormat.c_str());
+
+		// Validate config data file
+		if(configDataFile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDataFile.c_str()))
+		{
+			DBGF_TRACE("ConfigManager::Initialize  Data file[%s] is not available", configDataFile.c_str());
+			return true;
+		}
+		DBGF_TRACE("ConfigManager::Initialize  Data file[%s] is available", configDataFile.c_str());
+
+		std::auto_ptr<ErrorInfo> error(new ErrorInfo());
+
+		disConnectToDatabase();
+		remove(DB_FILE_NAME_CONFIG.c_str());
+		DBGF_TRACE("ConfigManager::Initialize  try info_import for DB Schema file[%s] Data File format file[%s] Data file[%s]", configDbSchemafile.c_str(), configFileFormat.c_str(), configDataFile.c_str());
+		//--HSHM--300817-- for some reason the "info_import" fails
+		//--HSHM-- the case of incomplete import process should be considered as failure even if the DB file is created
+		ErrorCode rc = info_import(configFileFormat.c_str(), configDbSchemafile.c_str(), DB_FILE_NAME_CONFIG.c_str(), configDataFile.c_str(), error.get());
+		if(rc != INFO_E_OK)
+		{
+			DBGF_TRACE("ConfigManager::Initialize info_import failed[%d]", rc);
+			DBGF_TRACE("Error Info [%d] [%s] [%s] [%s]",error->errorCode,error->extendedMessage,error->location,error->shortMessage );
+			ConfigMgrInitialized = false;
+			remove(DB_FILE_NAME_CONFIG.c_str());
+			return false;
+		}
+		DBGF_TRACE("ConfigManager::Initialize info_import success[%d]", rc);
+
 	    remove(configDbSchemafile.c_str());
 	    remove(configFileFormat.c_str());
 	    remove(configDataFile.c_str());
-		return true;
-	}
+	    remove(DB_FILE_NAME_CONFIG_BKUP.c_str());
 
-	// Validate config db schema file
-	if(configDbSchemafile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDbSchemafile.c_str()))
-	{
-		DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is not available ", configDbSchemafile.c_str());
-		return true;
-	}
-	DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is  available ", configDbSchemafile.c_str());
-	// Validate config File format file
-	if(configFileFormat.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configFileFormat.c_str()))
-	{
-		DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is not available", configFileFormat.c_str());
-		return true;
-	}
-	DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is available", configFileFormat.c_str());
-
-	// Validate config data file
-	if(configDataFile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDataFile.c_str()))
-	{
-		DBGF_TRACE("ConfigManager::Initialize  Data file[%s] is not available", configDataFile.c_str());
-		return true;
-	}
-	DBGF_TRACE("ConfigManager::Initialize  Data file[%s] is available", configDataFile.c_str());
-
-	std::auto_ptr<ErrorInfo> error(new ErrorInfo());
-
-	disConnectToDatabase();
-	remove(DB_FILE_NAME_CONFIG.c_str());
-	DBGF_TRACE("ConfigManager::Initialize  try info_import for DB Schema file[%s] Data File format file[%s] Data file[%s]", configDbSchemafile.c_str(), configFileFormat.c_str(), configDataFile.c_str());
-	//--HSHM--300817-- for some reason the "info_import" fails
-	//--HSHM-- the case of incomplete import process should be considered as failure even if the DB file is created
-	ErrorCode rc = info_import(configFileFormat.c_str(), configDbSchemafile.c_str(), DB_FILE_NAME_CONFIG.c_str(), configDataFile.c_str(), error.get());
-	if(rc != INFO_E_OK)
-	{
-		DBGF_TRACE("ConfigManager::Initialize info_import failed[%d]", rc);
-		DBGF_TRACE("Error Info [%d] [%s] [%s] [%s]",error->errorCode,error->extendedMessage,error->location,error->shortMessage );
-		ConfigMgrInitialized = false;
-		remove(DB_FILE_NAME_CONFIG.c_str());
-		return false;
-	}
-	DBGF_TRACE("ConfigManager::Initialize info_import success[%d]", rc);
-
-    remove(configDbSchemafile.c_str());
-    remove(configFileFormat.c_str());
-    remove(configDataFile.c_str());
-    remove(DB_FILE_NAME_CONFIG_BKUP.c_str());
-
-	bool b = BinFile::Copy(DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
-	DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
+		bool b = BinFile::Copy(DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
+		DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
 
 	return true;
 }
@@ -1880,14 +1879,14 @@ bool ConfigManager::InitializeCommsDatabase()
     std::string commsDataFile = BASE_DIR + "comms_file_data.xml";
 	ConfigMgrInitialized = true;
 
-	/*if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_COMMS.c_str()))
-	{
-	    DBGF_TRACE("COMMS DB is already initialized; No need to initialize again", DB_FILE_NAME_COMMS.c_str());
-		remove(commsDbSchemaFile.c_str());
-		remove(commsDataFile.c_str());
-		remove(commsDataFile.c_str());
-	    return true;
-	}*/
+//	if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_COMMS.c_str()))
+//	{
+//	    DBGF_TRACE("COMMS DB is already initialized; No need to initialize again", DB_FILE_NAME_COMMS.c_str());
+//		remove(commsDbSchemaFile.c_str());
+//		remove(commsDataFile.c_str());
+//		remove(commsDataFile.c_str());
+//	    return true;
+//	}
     // Validate comms db schema file
 	if(commsDbSchemaFile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(commsDbSchemaFile.c_str()))
 	{

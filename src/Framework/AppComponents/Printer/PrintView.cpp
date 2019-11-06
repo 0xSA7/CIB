@@ -254,9 +254,19 @@ void PrinterView::SetDateTime(const std::string &strDate, const std::string &str
 	_vls[RFC_TIME_VAL] = strTime;
 }
 
+void PrinterView::SetCurrneySymbole(const std::string &strSymbol)
+{
+	_vls[RFC_CURRENCY_SYMBOL] = strSymbol;
+}
+
+void PrinterView::SetSoftwareVersion(const std::string &ver)
+{
+	_vls[RFC_SOFTWARE_VERSION] = ver;
+}
+
 void PrinterView::SetGPNumner(const std::string &sGPNumber)
 {
-	_vls[RFC_BATCH_GP_NUMBER] = "GP " + _vls[RFC_BATCH_NUM_VAL] + " ACCEPTED";
+	_vls[RFC_BATCH_GP_NUMBER] = "GB " + _vls[RFC_BATCH_NUM_VAL] + " ACCEPTED";
 }
 void PrinterView::SetCardNum(const std::string &strCardNum)
 {
@@ -482,7 +492,24 @@ void PrinterView::AddTrxDetails(std::string receiptNum,std::string trxDateTime,s
 	trxDetails.push_back(cardNum + " "+ strOut);
 	trxDetails.push_back(TrxName + " "+ ahuthCode + " "+ amount);
 	trxDetails.push_back("RRN: "+ RRN);
-	trxDetails.push_back("<br>");
+	trxDetails.push_back("<p align=\"center\">------------------------</p>");
+}
+
+
+
+void PrinterView::AddTrxDetails(const std::vector<std::string>& data){
+
+	for(int i = 0; i <data.size() ;i++){
+		trxDetails.push_back(data[i]);
+	}
+	trxDetails.push_back("<p align=\"center\">------------------------</p>");
+}
+
+void PrinterView::AddConfigService(std::string service,bool addPadding){
+
+	trxDetails.push_back(service);
+	if(addPadding)
+		trxDetails.push_back("<br>");
 }
 void PrinterView::AddssuersTotals(journal::VFIIssuerTotals  &aIssuerTotals)
 {
@@ -886,6 +913,7 @@ void PrinterView::InitDefVals(HTMLValues &vals)
 	vals[RFC_MRCH_NAME] = "";
 
 	vals[RFC_MRCH_CUST_COPY] = "";
+	vals[RFC_IS_DUPLICATE] = "";
 	vals[RFC_MRCH_CUST_COPY_HEIGHT] = HEIGHT_ZERO;
 	vals[RFC_MRCH_CUST_COPY_OVERFLOW] = OVFL_HIDDEN;
 
@@ -978,4 +1006,9 @@ void PrinterView::PrintPNGReceipt(std::string RcptName,std::string hmtl)
 		m_res = vfiprt::prtURL(_vls, hmtl);
 		DBGF_TRACE("vfiprt::prtURL return %d", m_res);
 	}
+}
+void PrinterView::SetDuplicate(bool isDuplicate)
+{
+	//ShowTag(true, RFC_MRCH_CUST_COPY_HEIGHT, RFC_MRCH_CUST_COPY_OVERFLOW);
+	_vls[RFC_IS_DUPLICATE] = isDuplicate ? "Duplicate" : "";
 }

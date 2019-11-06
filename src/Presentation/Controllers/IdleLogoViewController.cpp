@@ -36,8 +36,10 @@
 #include "Flows\ClearBatchFlow.h"
 //#include "Flows\KeyManager.h"
 //#include "Flows\TMSDownload.h"
+#include "Framework\AppComponents\Config\IConfigProvider.h"
 #include "RefPayAppApp.h"
 #include "MainMenuVC.h"
+#include "Framework\AppComponents\FinancialTransactions\ConfigurationReport.h"
 using namespace RefPayApp;
 namespace RefPayAppLogo {
 RefPayAppLogoViewController::RefPayAppLogoViewController() {
@@ -78,11 +80,11 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		view->setIdleData();
 	}
 	else if (viewRetunValue == LogoViewController::OK) {
-		if(utility::util::checkPassword(common::PURCHASE)){
+		//if(utility::util::checkPassword(common::PURCHASE)){
 			RefPayApp::RefPayAppIdleViewController vc;
 			vc.init(common::PURCHASE);
 			vc.execute();
-		}
+		//}
 		view->setIdleData();
 		BViewController::scheduleRefreshView();
 	}
@@ -95,6 +97,39 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 	}
 	else if(viewRetunValue == LogoViewController::CONFIGURATION) {
 
+		/*config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+		if(!configProvider)
+		{
+			DBGF_TRACE("Instance of configManager is not available");
+			ERROR_RETURN(NULL);
+		}*/
+		transaction::GenericDataContainer dataContainer;
+		/*std::string strConfigParam;
+		strConfigParam.clear();
+
+		if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			dataContainer.SetDataString(TAG_ACQ_M_MID, strConfigParam);
+		}
+
+		if ((configProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			dataContainer.SetDataString(TAG_MER_NAME, strConfigParam);
+		}
+		if ((configProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			dataContainer.SetDataString(TAG_MER_ADDRESS, strConfigParam);
+		}
+		if ((configProvider->get(config::CONFIG_ACQUIRER_TERMINAL_ID, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			dataContainer.SetDataString(TAG_ACQ_M_TID, strConfigParam);
+		}
+*/
+		dataContainer.SetDataString(TAG_TXN_RECEIPT_FOOTER, "PLEASE SIGN BELOW");
+
+		ConfigReport receipt("ConFigurationReport.html",&dataContainer);
+		receipt.SetTransactionDataContainer(&dataContainer);
+		receipt.execute();
 	IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else {

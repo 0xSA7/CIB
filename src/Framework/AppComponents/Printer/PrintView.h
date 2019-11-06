@@ -47,6 +47,8 @@ public:
 	void SetMerchantInfo(MerchantPrintInfo *pInfo);
 	void SetDateTime(const std::string &strDate, const std::string &strTime);
 
+	void SetCurrneySymbole(const std::string &strSymbol);
+	void SetSoftwareVersion(const std::string &ver);
 
 	void SetGPNumner(const std::string &sGPNumber);
 
@@ -100,12 +102,14 @@ public:
 	void AddssuersTotals(journal::VFIIssuerTotals&  aIssuerTotals);
 
 	void AddTrxDetails(std::string receiptNum,std::string trxDateTime,std::string cardNum,std::string ExpDate,std::string TrxName,std::string amount,std::string ahuthCode,std::string RRN);
-
+	void AddTrxDetails(const std::vector<std::string>& data);
+	void AddConfigService(std::string service,bool addPadding= false);
 	void AddTransactionItem(const std::string &strName, const std::string &strVal);
 	void AddEMVItem(const std::string &strName, const std::string &strVal);
 	void DeletAllTransactionItems() { _transactionItems.clear(); }
 	void PrintPNGReceipt(std::string RcptName,std::string html);
 	void SetReceiptPNGname(std::string RcptName){m_RcptPNG = RcptName;}
+	void SetDuplicate(bool isDuplicate);
 protected:
 	virtual void OnBeforePrint() {}
 	virtual void OnAfterPrint() {}

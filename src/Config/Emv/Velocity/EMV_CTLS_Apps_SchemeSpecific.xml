@@ -22,8 +22,8 @@
       <SecurityCapability_DF811F>08</SecurityCapability_DF811F>
       <CardDataInputCapability_DF8117>E0</CardDataInputCapability_DF8117>
       <FloorLimit_DF8123>000000000000</FloorLimit_DF8123>
-      <TransactionLimitNoOnDevice_DF8124>000009999999</TransactionLimitNoOnDevice_DF8124>
-      <TransactionLimitOnDevice_DF8125>000009999999</TransactionLimitOnDevice_DF8125>
+      <TransactionLimitNoOnDevice_DF8124>000050000000</TransactionLimitNoOnDevice_DF8124>
+      <TransactionLimitOnDevice_DF8125>000050000000</TransactionLimitOnDevice_DF8125>
       <CVMRequiredLimit_DF8126>000000030000</CVMRequiredLimit_DF8126>
       <ChipVersionNumber_9F09>0002000000000000000000000000000000000000</ChipVersionNumber_9F09>
       <MSRVersionNumber_9F6D>0001000000000000000000000000000000000000</MSRVersionNumber_9F6D>
@@ -81,8 +81,8 @@
       <SecurityCapability_DF811F>08</SecurityCapability_DF811F>
       <CardDataInputCapability_DF8117>E0</CardDataInputCapability_DF8117>
       <FloorLimit_DF8123>000000000000</FloorLimit_DF8123>
-      <TransactionLimitNoOnDevice_DF8124>000009999999</TransactionLimitNoOnDevice_DF8124>
-      <TransactionLimitOnDevice_DF8125>000009999999</TransactionLimitOnDevice_DF8125>
+      <TransactionLimitNoOnDevice_DF8124>000050000000</TransactionLimitNoOnDevice_DF8124>
+      <TransactionLimitOnDevice_DF8125>000050000000</TransactionLimitOnDevice_DF8125>
       <CVMRequiredLimit_DF8126>000000030000</CVMRequiredLimit_DF8126>
       <ChipVersionNumber_9F09>0002000000000000000000000000000000000000</ChipVersionNumber_9F09>
       <MSRVersionNumber_9F6D>0001000000000000000000000000000000000000</MSRVersionNumber_9F6D>
@@ -142,31 +142,31 @@
       <TecSupport_DFAB30>01</TecSupport_DFAB30>
       <AppFlowCap_DFAB31>0A00000000</AppFlowCap_DFAB31>
       <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-      <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-      <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+      <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+      <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682620</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>00</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682612000003</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>01</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682612</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>02</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682600</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>03</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
     </Visa>
   </Application>
@@ -194,31 +194,31 @@
       <TecSupport_DFAB30>01</TecSupport_DFAB30>
       <AppFlowCap_DFAB31>0A00000000</AppFlowCap_DFAB31>
       <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-      <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-      <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+      <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+      <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682620</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>00</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682612000003</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>01</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682612</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>02</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682600</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>03</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
     </Visa>
   </Application>
@@ -246,31 +246,31 @@
       <TecSupport_DFAB30>01</TecSupport_DFAB30>
       <AppFlowCap_DFAB31>0A00000000</AppFlowCap_DFAB31>
       <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-      <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-      <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+      <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+      <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682620</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>00</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682612000003</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>01</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682612</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>02</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682600</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>03</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
     </Visa>
   </Application>
@@ -298,31 +298,31 @@
       <TecSupport_DFAB30>01</TecSupport_DFAB30>
       <AppFlowCap_DFAB31>0A00000000</AppFlowCap_DFAB31>
       <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-      <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-      <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+      <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+      <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682620</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>00</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682612000003</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>01</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682612</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>02</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
       <VisaDRLParams_FFAB01>
         <AppProgramId_9F5A>3102682600</AppProgramId_9F5A>
         <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
-        <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
-        <ContactlessCVMRequiredLimit_DFAB42>000000045000</ContactlessCVMRequiredLimit_DFAB42>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
         <OnOffSwitch_DFAB49>03</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
     </Visa>
   </Application>

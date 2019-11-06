@@ -495,6 +495,7 @@
 #define UI_STR_PREAUTH_SELECT_HEADER            ""
 #define UI_STR_PREAUTH_SELECT_MESSAGE           "select_preauth"
 
+
 #define UI_PRESENT_CARD                         "present_card"
 
 #define UI_STR_ENTER_TO_CONTINUE         		"enter_to_continue"

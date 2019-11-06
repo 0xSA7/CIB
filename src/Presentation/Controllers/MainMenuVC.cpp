@@ -146,6 +146,9 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->addButton(generic::Button("SALE COMPLETION",common::COMPLETION));
 					if(utility::util::isTrxEnabled(common::INSTALLMENT))
 						view->addButton(generic::Button("Installment",common::INSTALLMENT));
+
+					view->addButton(generic::Button("GET WORKING KEY",common::RKI));
+
 					BViewController::scheduleRefreshView();
 					backTrx = common::UNDEFINED;
 					break;
@@ -271,17 +274,56 @@ int MainMenuVC::handleUIEvent(int retcode)
 						vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 						view->cleanButtonsList();
 
-						view->addButton(generic::Button("GET WORKING KEY",common::RKI));
+
 						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
 						view->addButton(generic::Button("CLEAR REVERSAL",common::CLEAR_REVERSAL));
 						view->addButton(generic::Button("TEL-DATE",common::COMMS_SETTINGS));
 						//view->addButton(generic::Button("Manage Keys",common::KEY_MANAGER));
 						//view->addButton(generic::Button("TMS DOWNLOAD",common::TMS_DOWNLOAD));
 						view->addButton(generic::Button("Edit Cofnig",common::EDIT_CONFIG));
+						//view->addButton(generic::Button("TMS Download",common::TMS_MENU));
 					}
 					BViewController::scheduleRefreshView();
 					break;
 				}
+			case common::TMS_MENU:
+			{
+				backTrx = common::UNDEFINED;
+				//if(utility::util::checkPassword(common::FUNCTIONS_MENU)){
+					vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+					view->cleanButtonsList();
+
+					view->addButton(generic::Button("CHECK FOR UPDATES",common::TMS_PART));
+					view->addButton(generic::Button("INITIALIZE",common::TMS_INIT));
+					view->addButton(generic::Button("FULL",common::TMS_FULL));
+				//}
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::TMS_PART:
+			{
+				// TMSDownloadFlow flow;
+				 //flow.Execute_PartialDld();
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::TMS_INIT:
+			{
+				 //TMSDownloadFlow flow;
+				 //flow.Process_FullParams();
+
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::TMS_FULL:
+			{
+				 //generic::AlertMessageViewController::displayNotification("TMS_FULL","TMS_FULL");
+				 //TMSDownloadFlow flow;
+				 //flow.Execute_FullDld();
+
+				BViewController::scheduleRefreshView();
+				break;
+			}
 			case common::COMMS_SETTINGS:
 				{
 					backTrx = common::UNDEFINED;
@@ -329,11 +371,10 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::CLEAR_BATCH:
 				{
 					backTrx = common::UNDEFINED;
-					BaseFlow *Flow = new ClearBatchFlow();
-					if(Flow)
-					{
-						Flow->execute();
-					}
+					ClearBatchFlow Flow;
+
+						Flow.execute();
+
 					BViewController::scheduleRefreshView();
 					break;
 				}
@@ -363,8 +404,8 @@ int MainMenuVC::handleUIEvent(int retcode)
 						DBGF_TRACE("Failed to copy Batch History");
 						generic::AlertMessageViewController::displayError("Batch History", "No Batch History");
 					}else{
-						generic::scrollableImageController rv("/mnt/flash/logs/share/BatchHistory.png","BatchHistory");
-						rv.execute();
+						//generic::scrollableImageController rv("/mnt/flash/logs/share/BatchHistory.png","BatchHistory");
+						//rv.execute();
 
 						PrinterViewController vc;
 						vc.PrintPNGReceipt("/mnt/flash/logs/share/BatchHistory.png","BatchHistory.html");

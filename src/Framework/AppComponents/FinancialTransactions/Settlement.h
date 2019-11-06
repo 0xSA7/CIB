@@ -17,6 +17,7 @@ public:
 
 	void GetTotals();
 	bool PrintSettlement();
+	bool PrintSettlement(std::string MID, std::string BatchNumber);
 	int CheckWorkingKey();
 private:
 	bool PrintSettlement(transaction::GenericDataContainer *transactionDataParam);//--HSHM--

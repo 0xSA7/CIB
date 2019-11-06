@@ -3511,7 +3511,8 @@ int VFIJournal::ComputeBatchSale(VFIBatchTotals &batchTotals)
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ");";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)
@@ -3672,7 +3673,8 @@ int VFIJournal::ComputeBatchVoidSale(VFIBatchTotals &batchTotals)
     sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE)  + ");";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT)  + ");";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)
         ERROR_RETURN(result);
@@ -3765,8 +3767,6 @@ int VFIJournal::ComputeHostDebit(VFIHostTotals &hostTotals)
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::CASH_OUT);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ");";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)
@@ -3817,9 +3817,7 @@ int VFIJournal::ComputeHostDebitReversal(VFIHostTotals &hostTotals)
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ");";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT) + ");";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)
         ERROR_RETURN(result);

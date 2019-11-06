@@ -129,6 +129,9 @@ PresentCardViewController::PresentCardViewController(vfiafc::TransactionParams &
 
 void PresentCardViewController::init()
 {
+   int txnType=0;
+	m_DataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+
     PresentCardView *view = new PresentCardView();
     view->setBackRetcode(VC_EVT_RET_INVALID);
     view->setCancelRetcode(VC_EVT_RET_CANCEL);
@@ -137,7 +140,10 @@ void PresentCardViewController::init()
     std::string str;
 	
 	common::Amount totalAmt = params.totalAmount;
-	view->setHeader(tr(UI_PRESENT_CARD));
+	if(txnType == common::PURCHASE)
+		view->setHeader(tr(UI_PRESENT_CARD));
+	else
+		view->setHeader("Insert CHIP or Swipe Card");
 	view->setMessage(totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
 	view->setTitle(params.name);
   
@@ -148,11 +154,11 @@ void PresentCardViewController::init()
     int option = 0;
 
 
- /*   m_DataContainer->GetDataInt(TAG_CARD_ENABLED_TECHNOLOGIES, option);
-    m_EnabledTechnologies = option;
-    m_MonitorTechnologies = m_EnabledTechnologies;*/
 
-   m_MonitorTechnologies =   card::ICard::MSR |card::ICard::CONTACT | card::ICard::CTLS | card::ICard::MANUAL ; //
+    if(txnType == common::PURCHASE)
+    	m_MonitorTechnologies =   card::ICard::MSR |card::ICard::CONTACT | card::ICard::CTLS | card::ICard::MANUAL ; //
+    else
+    	m_MonitorTechnologies =   card::ICard::MSR |card::ICard::CONTACT | card::ICard::MANUAL ; //
 
     setTechnologies(m_MonitorTechnologies);
     // make default timeout as 100
@@ -637,7 +643,7 @@ int PresentCardViewController::processMSR()
         int ret = 0;
         // Assuming service code check is done in validation with the knowledge of fallback
         m_MonitorTechnologies = card::ICard::CONTACT;
-        setPrompt(/*tr(UI_STR_INSERT_CARD)*/"my Insert Card");
+        setPrompt(/*tr(UI_STR_INSERT_CARD)*/"Please Insert Chip");
         if (restartCardMonitor() != CARD_SUCCESS)
         {
             ERROR_RETURN(TerminateExecution);

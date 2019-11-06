@@ -28,6 +28,7 @@
 //#include "PlatformSpecific/PlatformDependencyOwner.h"
 //#include "Screens_ViewControllers/Generic/ButtonsVC.h"
 //#include "Screens_ViewControllers/Views/BaseView.h"
+#include "Framework\AppComponents\AppComponents.h"//HSHM--071117--
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include "Framework/Presentation/UI/direct.h"
 #include "Framework/Core/Card/CardTags.h"
@@ -96,7 +97,7 @@ typedef struct {
   char           *currency;
 } guiPinParam;
 //===========================================================================================================
-int inGUIPINInputAction(const char *szTitle, char *szAux, char *szResult, int inLength)
+int inGUIPINInputAction(const char *szTitle, char *szAux, char *szResult, int inLength, int isDCC)
 {
 	int hasTouch;
 	int displayHeight;
@@ -117,6 +118,9 @@ int inGUIPINInputAction(const char *szTitle, char *szAux, char *szResult, int in
 		values["msgPIN"] = szTitle;
 		//values["amount"] = szAux;
 		values["extra2"] = szAux;
+		if(isDCC ==1){
+			values["extra3"] = "Then Select Currency";
+		}
 		while ((inResult = vfigui::uiInvokeURL(values, "EnterOffPin.html", &guiCallback, NULL)) == vfigui::UI_ERR_PERMISSION){
 
 
@@ -326,7 +330,7 @@ void vdEndTransaction(const char *szStatusMessage, unsigned char ucReader, int i
 	//cts_StopSelection();
 	EMV_CT_SmartPowerOff(ucReader);
 	if (EMV_CT_SmartDetect(0) == EMV_ADK_SMART_STATUS_OK){
-		generic::StatusVC::displayAlertStatus("Alert","Please Remove Card",generic::CHECK_ICON);
+		generic::StatusVC::displayAlertStatus("Alert","Please Remove Card",generic::EXCLAMATION_ICON);
 //		inGUIInputAction(DISPLAYMESSAGE, szStatusMessage, (char *)"Don't forget your card", NULL, 0);
 		do{
 			//sysBeepNormal(BEEPVOLUME);
@@ -349,7 +353,7 @@ void vdEndTransaction(const char *szStatusMessage, unsigned char ucReader, int i
 }
 
 // ====================================================================================================================
-unsigned char UIEnterPin(guiPinParam *pinParam)
+unsigned char UIEnterPin(guiPinParam *pinParam, int isDCC)
 {
   int inResult;
   //UIParams values;
@@ -386,7 +390,7 @@ unsigned char UIEnterPin(guiPinParam *pinParam)
    }
   memset(pchPINResult, 0, sizeof(pchPINResult));
 
-  inResult=inGUIPINInputAction(ENTER_PIN_MESSAGE, amount, NULL, 0);
+  inResult=inGUIPINInputAction(ENTER_PIN_MESSAGE, amount, NULL, 0,isDCC);
   LOGF_TRACE("----------inGUIInputAction: %d",inResult);
   return inResult;
 }
@@ -1079,9 +1083,85 @@ int EMVCTCardTransaction::ContinueCardTransaction()
             break;
 
         case EMV_ADK_APP_REQ_RISK_MAN:
+        {
             DBGF_TRACE("==> REENTRANCE RISK MANAGEMENT");
             // you may change parameters here, e.g. xEMVTransType or even AID data (see EMV_CT_SetAppliData(TEMP_UPDATE, NULL, (EMV_CT_APPLIDATA_TYPE*)&xAppliData) above)
             // do not forget to set the flags accordingly
+
+            int isDCC =0;
+            m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
+            if(isDCC ==1){
+            	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
+				if (acquirer == NULL) {
+					m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+				}else{
+					common::Amount txnAmount,dccAmount;
+					std::string resMessage ="",margin ="",exchRate="";
+					m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmount);
+					m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, dccAmount);
+
+					m_CardContainer->GetDataString(TAG_TXN_DCC_RES_MESSAGE, resMessage);
+					m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
+					m_CardContainer->GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, exchRate);
+
+					int result = -1;
+					result = acquirer->SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
+					if(result == SUCCESS){
+						m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
+						stringstream strm;
+						std::string bcdAmt;
+						strm << setfill('0') << setw(12) << dccAmount.GetValue();
+						utility::bcd::string_to_bcd(strm.str(), bcdAmt, 6);
+						memcpy((unsigned char*)m_xEMVTransType.TXN_Data.Amount, bcdAmt.c_str(), 6);  // amount
+						m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT;  //raise the flag
+
+
+
+						stringstream sstream;
+						std::string cCode;
+						std::string currencyCode = "";
+						m_CardContainer->GetDataString(TAG_TXN_DCC_CURRENCY_CODE, currencyCode);
+
+						sstream << setfill('0') << setw(4) <<currencyCode;
+						//utility::ascii2bin((unsigned char*)cCode.c_str(),(unsigned char*)sstream.str().c_str(),3);
+						utility::bcd::string_to_bcd(sstream.str(), cCode, 4);
+						memcpy((unsigned char*)m_xEMVTransType.TXN_Data.CurrencyTrans, cCode.c_str(), 2);  // Currency Code
+
+						unsigned char tlvBuffer[5];
+						memset(tlvBuffer,0,sizeof(tlvBuffer));
+
+						tlvBuffer[0]= 0x5F;
+						tlvBuffer[1]= 0x2A;
+						tlvBuffer[2]= 0x02;
+						tlvBuffer[3]= m_xEMVTransType.TXN_Data.CurrencyTrans[0];
+						tlvBuffer[4]= m_xEMVTransType.TXN_Data.CurrencyTrans[1];
+
+						EMV_CT_updateTxnTags(TAG_5F2A_TRANS_CURRENCY,tlvBuffer,sizeof(tlvBuffer));
+
+						m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT_CURRENCY;  //raise the flag
+
+						std::string decimal="",decimalBCD="";
+						m_CardContainer->GetDataString(TAG_TXN_DCC_DECIMAL, decimal);
+
+						m_xEMVTransType.TXN_Data.ExpTrans = std::stoi(decimal);
+						unsigned char tlvBuffer2[4];
+						memset(tlvBuffer2,0,sizeof(tlvBuffer2));
+
+						tlvBuffer2[0]= 0x5F;
+						tlvBuffer2[1]= 0x36;
+						tlvBuffer2[2]= 0x01;
+						tlvBuffer2[3]= m_xEMVTransType.TXN_Data.ExpTrans;
+
+						EMV_CT_updateTxnTags(TAG_5F36_TRANS_CURRENCY_EXP,tlvBuffer2,sizeof(tlvBuffer2));
+
+						m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_CUREXPONENT;  //raise the flag
+
+					}else{
+						m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+					}
+				}
+            }
+        }
             break;
         /**
          * Re-Entrant Points
@@ -2346,62 +2426,12 @@ bool EMVCTCardTransaction::SetupContinueCTData()
     std::string bcdAmt;
     common::Amount autheriseAmt;
 
-    int isDCC=0;
-	m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
-	if(isDCC == 1){
-		m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, autheriseAmt);
-
-		stringstream sstream;
-		std::string cCode;
-		std::string currencyCode = "";
-		m_CardContainer->GetDataString(TAG_TXN_DCC_CURRENCY_CODE, currencyCode);
-
-		sstream << setfill('0') << setw(4) <<currencyCode;
-		//utility::ascii2bin((unsigned char*)cCode.c_str(),(unsigned char*)sstream.str().c_str(),3);
-		utility::bcd::string_to_bcd(sstream.str(), cCode, 4);
-		memcpy((unsigned char*)m_xEMVTransType.TXN_Data.CurrencyTrans, cCode.c_str(), 2);  // Currency Code
-
-	//	m_xEMVTransType.TXN_Data.CurrencyTrans[0] = 0x09;
-		//m_xEMVTransType.TXN_Data.CurrencyTrans[1] = 0x78;
-
-		unsigned char tlvBuffer[5];
-		memset(tlvBuffer,0,sizeof(tlvBuffer));
-
-		tlvBuffer[0]= 0x5F;
-		tlvBuffer[1]= 0x2A;
-		tlvBuffer[2]= 0x02;
-		tlvBuffer[3]= m_xEMVTransType.TXN_Data.CurrencyTrans[0];
-		tlvBuffer[4]= m_xEMVTransType.TXN_Data.CurrencyTrans[1];
-
-		EMV_CT_updateTxnTags(TAG_5F2A_TRANS_CURRENCY,tlvBuffer,sizeof(tlvBuffer));
-
-		m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT_CURRENCY;  //raise the flag
-
-
-		std::string decimal="",decimalBCD="";
-		m_CardContainer->GetDataString(TAG_TXN_DCC_DECIMAL, decimal);
-		/*sstream.str(string());
-		sstream << setfill('0') << setw(2) <<decimal;
-
-		utility::bcd::string_to_bcd(sstream.str(), decimalBCD, 2);
-		memcpy((unsigned char*)m_xEMVTransType.TXN_Data.ExpTrans, decimalBCD.c_str(), 1);  // Currency Code
-*/
-		m_xEMVTransType.TXN_Data.ExpTrans = std::stoi(decimal);
-		unsigned char tlvBuffer2[4];
-		memset(tlvBuffer2,0,sizeof(tlvBuffer2));
-
-		tlvBuffer2[0]= 0x5F;
-		tlvBuffer2[1]= 0x36;
-		tlvBuffer2[2]= 0x01;
-		tlvBuffer2[3]= m_xEMVTransType.TXN_Data.ExpTrans;
-
-		EMV_CT_updateTxnTags(TAG_5F36_TRANS_CURRENCY_EXP,tlvBuffer2,sizeof(tlvBuffer2));
-
-		m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_CUREXPONENT;  //raise the flag
-
-	}else{
+  //  int isDCC=0;
+//	m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
+	//if(isDCC == 1){
+		//}else{
 		m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, autheriseAmt);
-	}
+	//}
 
     strm << setfill('0') << setw(12) << autheriseAmt.GetValue();
     utility::bcd::string_to_bcd(strm.str(), bcdAmt, 6);
@@ -2637,9 +2667,16 @@ int EMVCTCardTransaction::GetOfflinePin()
 
 	common::Amount totalAmt;
 	m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, totalAmt);
-	pinParam.amount = (char *)totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str();
+	char amount[20];
+	memset(amount,0,sizeof(amount));
+	strcpy(amount,(char *)totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str());
+	pinParam.amount = amount;
 
-    unsigned char ucResult = UIEnterPin(&pinParam);
+	int isDCC =0;
+	m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
+
+
+    unsigned char ucResult = UIEnterPin(&pinParam,isDCC);
        LOGF_TRACE("----------UIEnterPin returned: %d ===", ucResult);
     EMV_ADK_INFO info;
     if(/*info*/ucResult == EMV_CT_PIN_INPUT_BYPASS)
@@ -2710,144 +2747,19 @@ int EMVCTCardTransaction::GetOnlinePin()
     txnInfo |= TXN_INFO_CVM_ONLINE_PIN;
     m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
 	//TODO shouldn't use ADK-SEC
-//
-//    if (m_PinParams == 0)
-//    {
-//        DBGF_TRACE("PIN Param is null");
-//        ERROR_RETURN(CARD_INTERNAL_ERROR);
-//    }
-//
-//	com_verifone_seccmd::PINParams_v2 pinPara;
-//	std::string PinMsg, AmtMsg, AddMsg;
-//    std::string txnName;
-//    long apiTimeout = 60000;
-//    int result;
-//    uint8_t errCode, cmdTimeout = 0x30;
-//
-//    std::memset(&pinPara, 0x00, sizeof(pinPara));
-//    common::Amount totalAmt;
-//    m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, totalAmt);
-//    m_CardContainer->GetDataString(TAG_TXN_TRN_NAME, txnName);
-//
-//    AmtMsg = totalAmt.GetFormattedValue();
-//
-//	PinMsg = tr(UI_STR_PIN_ENTRY_HEADER);
-//    if(m_PinParams->PinBypassEnabled)
-//    {
-//		AddMsg = tr(UI_STR_PIN_ENTER_FOR_SIGNATURE);
-//    }
-//
-//	pinPara.AmountText = (unsigned char*)AmtMsg.c_str();
-//	pinPara.PINMessageText = (unsigned char*)PinMsg.c_str();
-//	pinPara.AddScreenText2 = (unsigned char*)AddMsg.c_str();
-//
-//    pinPara.pPinTextHtmlPath = (u_char*)"I:4/WWW/Vx675/EnterPin.html";
-//    pinPara.AddScreenText = (unsigned char*)txnName.c_str();
-//
-//    pinPara.PinEntryType = m_PinParams->PinBypassEnabled ?  2 : 0 ;
-//    pinPara.MinPINLength = m_PinParams->MinPINLength;
-//    pinPara.MaxPINLength = m_PinParams->MaxPINLength;
-//    apiTimeout = m_PinParams->PinEntryTimeout * 1000;
-//    //Magic numbers - Hard coded pin cancel
-//    pinPara.PinCancel = 0;
-//
-//    DBGF_TRACE("Sec_EnterAndHoldPIN...");
-//    result = com_verifone_seccmd::Sec_EnterAndHoldPIN(m_PinParams->HostId,
-//            &pinPara, m_PinParams->EHPFlags, &errCode, apiTimeout);
-//    DBGF_TRACE("Sec_EnterAndHoldPIN res %d err %d", result, errCode);
-//
-//    if ((result == 0) && (errCode == RESP_CODE_SUCCESS))
-//    {
-//        DBGF_TRACE("PIN entered");
-//        m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
-//    }
-//    else if ((result == 0) && (errCode == RESP_CODE_PIN_BYPASS))
-//    {
-//        DBGF_TRACE("PIN bypassed");
-//        m_xEMVTransType.TxnSteps[2] |= MS_PIN_BYPASS;
-//        m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
-//        m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_BYPASSED);
-//    }
-//    else if (errCode == RESP_CODE_TIMEOUT)
-//    {
-//        DBGF_TRACE("timed out");
-//        uint8_t l_errCode=0;
-//
-//		 DBGF_TRACE("Sec_CancelPIN  ret:%d errCode:%d",com_verifone_seccmd::Sec_CancelPIN 	(m_PinParams->HostId,&l_errCode),l_errCode);
-//        ERROR_RETURN (CARD_PIN_ENTRY_TIME_OUT);
-//    }
-//    else if (errCode == RESP_CODE_INVAL)
-//    {
-//
-//        DBGF_TRACE("PIN is invalid");
-//        uint8_t l_errCode=0;
-//
-//		 DBGF_TRACE("Sec_CancelPIN  ret:%d errCode:%d",com_verifone_seccmd::Sec_CancelPIN 	(m_PinParams->HostId,&l_errCode),l_errCode);
-//        ERROR_RETURN (CARD_INVALID_PIN_LENGTH);
-//    }
-//    else
-//    {
-//    	DBGF_TRACE("PIN canceled");
-//    	uint8_t l_errCode=0;
-//
-//		 DBGF_TRACE("Sec_CancelPIN  ret:%d errCode:%d",com_verifone_seccmd::Sec_CancelPIN 	(m_PinParams->HostId,&l_errCode),l_errCode);
-//
-//
-//
-//        ERROR_RETURN (CARD_PIN_ENTRY_CANCEL);
-//    }
-
-    //--HSHM--100917-- ADK-EMV pin entry no longer supported so we have to try GUI PIN entry
-    // This works only for V/OS
-//    guiPinParam pinParam;
-
-
-//   unsigned long BypassKey = 27;
-//    pinParam.ucPinAlgo = EMV_PIN;
-//	pinParam.ucAutoEnter = 0;
-//	pinParam.ucClearAll = 0;
-//	pinParam.ulEchoChar = '*';
-//	pinParam.ulBypassKey = BypassKey;
-//	pinParam.lTimeoutMs = GENERALTIMEOUT * 1000;
-//	pinParam.callback = PINinputCallback;
-//	pinParam.currency = "$";
-//	pinParam.amount = "$110.1";
-//    unsigned char ucResult = UIEnterPin(&pinParam);
-//       LOGF_TRACE("----------UIEnterPin returned: %d ===", ucResult);
-//    EMV_ADK_INFO info;
-//    if(/*info*/ucResult == EMV_CT_PIN_INPUT_BYPASS)
-//    {
-//        m_xEMVTransType.TxnSteps[2] |= MS_PIN_BYPASS;
-//        m_xEMVTransType.Info_Included_Data[0] |= INPUT_OFL_TXN_STEPS;    //raise the flag
-//        m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_BYPASSED);
-//        return CARD_SUCCESS;
-//    }
-////    else if(info == EMV_CT_PIN_INPUT_USER_BKSPC_KEY) // Only for Verix kernel; Not for velocity
-////    {
-////        return CARD_BACKSPC_PRESSED;
-////    }
-//    else if (/*info*/ ucResult== EMV_CT_PIN_INPUT_TIMEOUT)
-//    {
-//        ERROR_RETURN(CARD_PIN_ENTRY_TIME_OUT);
-//    }
-//    else if ( /*info*/ucResult == EMV_CT_PIN_INPUT_OTHER_ERR)
-//    {
-//    	ERROR_RETURN(CARD_INVALID_PIN_LENGTH);
-//    }
-//    else if (/*info*/ucResult != EMV_CT_PIN_INPUT_OKAY)
-//    {
-//        ERROR_RETURN(CARD_PIN_ENTRY_CANCEL);
-//    }
 
 	common::Amount totalAmt;
 	m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, totalAmt);
 
 
+	int isDCC=0;
+	m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
+
     memset(m_PinResult, 0x00, sizeof(m_PinResult));
     string strPinBlock;
     string strPAN;//="5413330089010442";
     m_CardContainer->GetDataString(TAG_CARD_PAN, strPAN);
-    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock,(char *)totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str());
+    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock,(char *)totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str(),isDCC);
 
     if(/*info*/ucResult == EMV_CT_PIN_INPUT_BYPASS)
        {

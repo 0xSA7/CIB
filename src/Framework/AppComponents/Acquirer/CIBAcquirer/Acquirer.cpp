@@ -1280,14 +1280,14 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 		masterKey = utility::util::generateMasterKey(masterKey1,masterKey2,masterKey3);
 		if(masterKey.size() > 0 ){
 			if(configProvider->set(config::CONFIG_ACQUIRER_MASTER_KEY, masterKey)){
-				generic::AlertMessageViewController::displayNotification("MK", "Success to set MK.");
+				//generic::AlertMessageViewController::displayNotification("MK", "Success to set MK.");
 				configProvider->set(config::CONFIG_ACQUIRER_MASTER_KEY1, "");
 				configProvider->set(config::CONFIG_ACQUIRER_MASTER_KEY2, "");
 				configProvider->set(config::CONFIG_ACQUIRER_MASTER_KEY3, "");
 			}
 
 		}else{
-			generic::AlertMessageViewController::displayError("MK", "Failed to set MK.");
+			//generic::AlertMessageViewController::displayError("MK", "Failed to set MK.");
 		}
 	}
 
@@ -1902,42 +1902,49 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 
 	short MsgID = atoi(respIter->second.c_str());
 
+	int txnType=0;
 
-	if((respIter= RespData.find(FIELD_12_TAG)) != ReqData.end())
-	{
-		//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
-		//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,txnType);
 
-		if(respIter->second.size()>0){
-			std::string dateTime = "";
-			char date[20];
-			memset(date, 0, sizeof(date));
-			vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,sizeof(date));
-			//if()
-			memcpy(date + 8, respIter->second.c_str(), 6);
-			vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
-					date);
-		}
+
+	if(txnType == common::PURCHASE){
+		if((respIter= RespData.find(FIELD_12_TAG)) != ReqData.end())
+			{
+				//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
+				//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+
+				if(respIter->second.size()>0){
+					std::string dateTime = "";
+					char date[20];
+					memset(date, 0, sizeof(date));
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,sizeof(date));
+					//if()
+					memcpy(date + 8, respIter->second.c_str(), 6);
+					vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+							date);
+				}
+			}
+			if((respIter= RespData.find(FIELD_13_TAG)) != ReqData.end())
+			{
+				//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
+				//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+
+				if(respIter->second.size()>0){
+					std::string dateTime = "";
+					char date[20];
+					memset(date, 0, sizeof(date));
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,sizeof(date));
+					//if()
+					memcpy(date + 4, respIter->second.c_str(), 4);
+					vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+							date);
+				}
+			}
+			time_t t = time(0);
+			struct tm *dateTime = ::localtime(&t);
+			TxnDataContainer.SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
+
 	}
-	if((respIter= RespData.find(FIELD_13_TAG)) != ReqData.end())
-	{
-		//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
-		//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
-
-		if(respIter->second.size()>0){
-			std::string dateTime = "";
-			char date[20];
-			memset(date, 0, sizeof(date));
-			vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,sizeof(date));
-			//if()
-			memcpy(date + 4, respIter->second.c_str(), 4);
-			vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
-					date);
-		}
-	}
-	time_t t = time(0);
-	struct tm *dateTime = ::localtime(&t);
-	TxnDataContainer.SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
 
 	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
 	{
@@ -3525,7 +3532,9 @@ int Acquirer::ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/Rev
     ReversalTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
     journal->Update(ReversalTxnData,journal::JOURNAL_DEFAULT);
 
-    generic::AlertMessageViewController::displayNotification("Reversal", "Reversing Last Transaction");
+    //generic::AlertMessageViewController::displayStatus("Reversal", "Reversing Last Transaction");
+
+    generic::StatusVC::displayWaitingStatus("Reversal",tr(UI_STR_PLEASE_WAIT),"Reversing Last Transaction");
 
     if((result = Host->PostMessage((char *)RequestMessage,ReqMsgSize, (char*) ResponseMessage,RespMsgSize, HostRspTimeout)) != SUCCESS)
     {
@@ -3633,90 +3642,82 @@ void Acquirer::InitalizeCIBResponseCodeTable()
 
 }
 
-int Acquirer::ProcessAdvices(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
-{
+int Acquirer::ProcessAdvices(
+		transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) {
 	int result = -1;
+	std::string TerminalBusinessDay;
+	std::string HostBusinessDay;
+	bool isTrickleFeed = false;
 	int totalAdvice = 0;
 
 	DBGF_TRACE("In ProcessAdvices");
 
-//    if((result = ProcessReversal(TxnDataContainer)) != SUCCESS)
-//        ERROR_RETURN(result);
+	if ((result = ProcessReversal(TxnDataContainer)) != SUCCESS)
+		ERROR_RETURN(result);
 
-	totalAdvice = GetAdviceCount();
-	transaction::GenericDataContainer adviceTxnData;
-	journal::Position pos = First_Record;
-	while(totalAdvice--)
-	{
-		int totalCount = 0;
-		result = journal->Query(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE, adviceTxnData, totalCount,pos);
-		if(result != SUCCESS)
-		{
-			if((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/)
-			{
-				ClearException();
-				return SUCCESS;
-			}
+	//After the reversal Upload Need to check if Host has sent a change in business day. If yes, Need to stop the advice upload
+	TerminalBusinessDay = m_configParams.terminalBusinessDate;
 
+	HostBusinessDay = m_configParams.hostBusinessDate;
+
+	if (TerminalBusinessDay != HostBusinessDay)
+		return SUCCESS;
+
+	TxnDataContainer.GetDataBool(TAG_ACQ_TRICKLE_FEED, isTrickleFeed);
+
+	if (!GetAdviceCount(totalAdvice))
+		ERROR_RETURN(SETTELMENT_ERROR);
+
+	DBGF_TRACE("In ProcessAdvices isTrickleFeed:%d totalAdvice:%d",
+			isTrickleFeed, totalAdvice);
+
+	while (totalAdvice--) {
+		transaction::GenericDataContainer adviceTxnData;
+
+		bool adviceAvailable = false;
+		if ((result = FetchAdvice(adviceTxnData, adviceAvailable)) != SUCCESS)
+			ERROR_RETURN(result);
+
+		if (!adviceAvailable)
+			return SUCCESS;
+
+		if ((result = ExecuteAdvice(adviceTxnData)) != SUCCESS) {
+			// Update current transaction with failure results
+			UpdateCurrentTransaction(TxnDataContainer, adviceTxnData);
 			ERROR_RETURN(result);
 		}
+		HostBusinessDay = m_configParams.hostBusinessDate;
 
-		 if(pos == First_Record){
-			 pos = Next_Record;
-		 }
-		 /*bool adviceAvailable = false;
-
-		 if((result = FetchAdvice(adviceTxnData, adviceAvailable)) != SUCCESS)
-			 ERROR_RETURN(result);
-
-		 if(!adviceAvailable)
-			 return SUCCESS;
-*/
-         //--HSHM--190418-- need to check if the trx is reversed if yes skip
-		 long txnInfo = 0L;
-		 adviceTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-   	     if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL) ||(txnInfo & TXN_INFO_VOIDED))
-			   continue;
-
-   	     int trxType = common::UNDEFINED;
-   	     adviceTxnData.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
-   	     if(trxType == common::VOID)
-   	    	 continue;
-
-
-		 if((result = ExecuteAdvice(adviceTxnData)) != SUCCESS)
-		 {
-			 // Update current transaction with failure results
-			 UpdateCurrentTransaction(TxnDataContainer, adviceTxnData);
-			 ERROR_RETURN(result);
-		 }
+		//If there is a business day change after an advice upload, stop further advice uploads.
+		if (TerminalBusinessDay != HostBusinessDay)
+			return SUCCESS;
 	}
-
 	return SUCCESS;
 }
 
-int Acquirer::GetAdviceCount()
-{
-    int totalAdviceCount = 0;
-    transaction::GenericDataContainer AdviceTxnData;
+int Acquirer::GetAdviceCount(int &nTotalCount) {
+	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
 
-    if(journal->GetTxnCount(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE, totalAdviceCount, AdviceTxnData) != SUCCESS)
-        return 0;
+	transaction::GenericDataContainer txnDummy;
+	nTotalCount = 0;
 
-    return totalAdviceCount;
+	if (journal->GetTxnCount(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE,
+			nTotalCount, txnDummy) != SUCCESS)
+		return false;
+
+	return true;
 }
-int Acquirer::FetchAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable)
-{
-
+int Acquirer::FetchAdvice(
+		transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData,
+		bool &adviceAvailable) {
 	int result = -1, totalCount = 0;
 
 	adviceAvailable = false;
 
-	result = journal->Query(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE, AdviceTxnData, totalCount);
-	if(result != SUCCESS)
-	{
-		if((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/)
-		{
+	result = journal->Query(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE,
+			AdviceTxnData, totalCount);
+	if (result != SUCCESS) {
+		if ((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/) {
 			ClearException();
 			return SUCCESS;
 		}
@@ -3726,8 +3727,6 @@ int Acquirer::FetchAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceT
 
 	adviceAvailable = true;
 	return SUCCESS;
-
-
 }
 
 int Acquirer::ExecuteAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData)
@@ -3795,13 +3794,103 @@ int Acquirer::ExecuteAdvice(transaction::GenericDataContainer& /*[in,out]*/Advic
 	if ((result = ParseResponse(msgID, ResponseMessage, RespMsgSize)) != SUCCESS)
 		ERROR_RETURN(result);
 
-	if((result = AnalyseTxnUploadResponse(AdviceTxnData)) != SUCCESS)
+	if((result = AnalyseAdviceResponse(AdviceTxnData)) != SUCCESS)
 		ERROR_RETURN(result);
 
 
 	DBGF_TRACE("In ExecuteAdvice: Success!!!");
 
    return SUCCESS;
+}
+int Acquirer::AnalyseAdviceResponse(
+		transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) {
+	int result = SUCCESS;
+	long txnInfo = 0;
+	std::map<int, std::string>::iterator respIter;
+
+	if ((result = AnalyseBaseResponse(TxnDataContainer)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	if ((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
+		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+
+	int iRespCode = atoi(respIter->second.c_str());
+
+	TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+	switch (iRespCode) {
+	case 0:
+//        case 302:
+		//
+		txnInfo &= ~(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE);
+		txnInfo |= (TXN_INFO_HOST_APPROVED);//consider online but we still need to know it was originally made offline for reprint and reports totals
+		TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE, common::HOST_COMM_COMPLETE);
+		journal->Update(TxnDataContainer, journal::JOURNAL_DEFAULT);
+		break;
+
+//        case 960:
+//                    // host logon required
+	default:
+		txnInfo &= ~TXN_INFO_ADVICE;
+		txnInfo |= TXN_INFO_REPEAT_ADVICE;
+		TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+		TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::DECLINED);
+		result = ADVICE_DECLINED;
+		break;
+
+	}
+
+//	UpdateConfigState();
+//
+//	UpdateRKILogonState();
+
+	int txnStatus = common::UNKNOWN;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_STATUS, txnStatus);
+
+	//For Successful transaction, Update host business date
+//	if(txnStatus != common::DECLINED)
+//	{
+//		std::string HostBusinessDate, TerminalBusinessDate;
+//		HostBusinessDate = m_configParams.hostBusinessDate;
+//
+//		// Check if Field 60 is present in the Transaction Response. If present update system date, time and Host Business Day
+//		if ((respIter = RespData.find(FIELD_60_TAG)) != RespData.end())
+//		{
+//			if ((result = UpdateTerminalTime(respIter->second)) != SUCCESS)
+//					ERROR_RETURN(result);
+//
+//			GetField60BusinessDate(respIter->second,HostBusinessDate);
+//
+//			m_configParams.hostBusinessDate = HostBusinessDate;
+//	    }
+//		// Else if Field 18 is present in the Transaction Response, Host Business Day
+//		else if((respIter = RespData.find(FIELD_18_TAG)) != RespData.end())
+//		{
+//			HostBusinessDate = respIter->second;
+//			m_configParams.hostBusinessDate = HostBusinessDate;
+//		}
+//
+//		TerminalBusinessDate = m_configParams.terminalBusinessDate;
+//
+//		DBGF_TRACE("Terminal Business Day:%s HostBusiness Day:%s",TerminalBusinessDate.c_str(), HostBusinessDate.c_str());
+//		if(HostBusinessDate != TerminalBusinessDate)
+//		{
+//			int batchNumber = 0;
+//			batchNumber = m_configParams.batchNumber;
+//			batchNumber++;
+//            TxnDataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, batchNumber);
+//            TxnDataContainer.SetDataString(TAG_ACQ_HOST_BUSINESS_DAY, HostBusinessDate);
+//			DBGF_TRACE("Setting CONFIG_MERCHANT_SETTLEMENT_STATE to common::FORCED_SETTLEMENT");
+//			m_configParams.settlementState = common::FORCED_SETTLEMENT;
+//		}
+//	}
+
+
+
+	return result;
 }
 int Acquirer::ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
@@ -3811,20 +3900,21 @@ int Acquirer::ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/
 	bool isTrickleFeed = false;
 	int TotalApprvoedTxns = 0;
 
-    DBGF_TRACE("In ProcessAdvices");
+    DBGF_TRACE("In ProcessBatchUpload");
 
 
 	TotalApprvoedTxns = GetApprovedTransactionCount();
 
-	DBGF_TRACE("In ProcessAdvices totalAdvice:%d",TotalApprvoedTxns);
+	DBGF_TRACE("In ProcessBatchUpload totalAdvice:%d",TotalApprvoedTxns);
     long txnInfo = 0;
     transaction::GenericDataContainer approvedTxnData;//moved outside the loop
+    bool formFirst= true;
  	while(TotalApprvoedTxns--)
     {
          approvedTxnData.Reset();
          txnInfo = 0;
          bool adviceAvailable = false;
-         if((result = FetchApprovedTxn(approvedTxnData, adviceAvailable,true)) != SUCCESS)
+         if((result = FetchApprovedTxn(approvedTxnData, adviceAvailable,formFirst)) != SUCCESS)
              ERROR_RETURN(result);
 
          if(!adviceAvailable)
@@ -3837,7 +3927,7 @@ int Acquirer::ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/
 
    	     int trxType = common::UNDEFINED;
    	     approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
-   	     if(trxType == common::VOID)
+   	     if(trxType == common::VOID || trxType == common::PRE_AUTH)
    	    	 continue;
 
          if((result = ExecuteTxnUpload(approvedTxnData)) != SUCCESS)
@@ -4160,7 +4250,7 @@ int Acquirer::FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/Advi
     int txnType = common::UNDEFINED;
     AdviceTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
-	if(txnType ==   common::VOID || txnType ==   common::PRE_AUTH)
+	if(txnType ==   common::VOID || txnType ==   common::PRE_AUTH || txnType ==   common::COMPLETION || txnType ==   common::REFUND)
 	{
 		DBGF_TRACE("NBE_TXN_CANNOT_BE_VOIDED");
 		ERROR_RETURN(TXN_CANNOT_BE_VOIDED);
@@ -4279,7 +4369,18 @@ int Acquirer::FetchReport(common::TransactionType type)
 	dataContainer.SetDataString(TAG_ACQ_M_TID, strTID);
 
 
-	dataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+	//dataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+	IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+	if(!configProvider)
+	{
+		DBGF_TRACE("Instance of configManager is not available");
+		ERROR_RETURN(NULL);
+	}
+	std::string strConfigParam ="";
+	if ((configProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			dataContainer.SetDataString(TAG_MER_ADDRESS, strConfigParam);
+		}
 
 	dataContainer.SetDataString(TAG_TXN_RECEIPT_FOOTER, "THANK YOU FOR USING CIB NETWORK");
 
@@ -4574,7 +4675,7 @@ int Acquirer::FetchReport(common::TransactionType type)
 	DBGF_TRACE("FetchReport end: success");
     return SUCCESS;
 }
-int Acquirer::FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool aFromStart)
+int Acquirer::FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool &aFromStart)
 {
     int result = -1, totalCount = 0;
 
@@ -4584,6 +4685,7 @@ int Acquirer::FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/Ad
     if(aFromStart)
     {
     	pos=First_Record;
+    	aFromStart= false;
     }
 
     if(pos == First_Record)
@@ -4862,8 +4964,10 @@ int Acquirer::AnalyseDCCResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 	common::Amount txnAmount;
 	TxnDataContainer.GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmount);
 
-	result = SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
-	if(result == SUCCESS){
+//	result = SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
+	//if(result == SUCCESS){
+
+		TxnDataContainer.SetDataString(TAG_TXN_DCC_RES_MESSAGE, resMessage);
 		TxnDataContainer.SetDataString(TAG_TXN_DCC_DECIMAL, std::to_string(dccAmount.GetExponent()));
 		TxnDataContainer.SetDataString(TAG_TXN_DCC_EXCHANGE_RATE, exchRate);
 		TxnDataContainer.SetDataString(TAG_TXN_DCC_CONV_FEES, margin);
@@ -4873,10 +4977,10 @@ int Acquirer::AnalyseDCCResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 
 		TxnDataContainer.SetDataAmount(TAG_TXN_BASE_DCC_AMT,  dccAmount);
 		TxnDataContainer.SetDataAmount(TAG_TXN_TOTAL_DCC_AMT,  dccAmount);
-	}else{
+	/*}else{
 		TxnDataContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
 		return result;
-	}
+	}*/
 	return SUCCESS;
 }
 

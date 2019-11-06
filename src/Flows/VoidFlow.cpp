@@ -27,9 +27,13 @@ VoidFlow::VoidFlow() : BaseFlow() {
 	params.name = "Void";
 	m_ptr_void=NULL;
 	mTransaction_result=false;//--HSHM--200518--
+	m_bOffline= false;
 	mCardResult=false;//--HSHM--200518--
-	mVendingResult=false;//--HSHM--200518--
-
+#ifndef SEE_UX
+	mVendingResult=true;//--HSHM--200518--
+#else
+	mVendingResult=false;
+#endif
 
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,params.type);//--HSHM--071117--use container
 
@@ -113,12 +117,12 @@ FlowReturn VoidFlow::execute() {
 
 		if(false==PrepareCardFlowExecution())
 			{
-				DBGF_ERROR("Failed to start Purchase");
-				showError("Failed to start Purchase");
+				DBGF_ERROR("Failed to start VOID");
+				showError("Failed to start VOID");
 				return FLOW_RET_FAIL;
 			}
 
-		if(m_bOffline  || (txnInfo & TXN_INFO_COMPLETED_OFFLINE) ){
+		if (m_bOffline || (txnInfo & TXN_INFO_COMPLETED_OFFLINE) ){
 			m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::VOID);
 			if(processOffline(*m_ptr_void))
 			{
@@ -210,11 +214,22 @@ void VoidFlow::doCommit()//--HSHM--200518--
 
 }
 bool VoidFlow::GetTrxnNo() {
+
+	long Stan = 0;
+	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+	if (acquirer == NULL) {
+		DBGF_TRACE("Acquirer is not setup");
+		return false;
+	}
+	acquirer->GetStan(Stan);
+
+	m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::VOID);
 	TransactionNoEntryViewController TrxIDvc;
 
 	TrxIDvc.setTitle(params.name);
 	TrxIDvc.setHeader("Transaction Number");
 	TrxIDvc.setMessage("Enter Transaction Number");
+	TrxIDvc.setTransactionNo(Stan-1);
 	TrxIDvc.execute();
 
 	bool bRet = false;
@@ -287,7 +302,7 @@ bool VoidFlow::PrepareFlowExecution()//--HSHM--071117--
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), allowedServices);
 	char service='0';
 
-	if(allowedServices.size() >common::VoidService +1)
+	if(allowedServices.size() >common::VoidService)
 		service = allowedServices[common::VoidService];
 
 	/*if(service ==2 || service == 4){
@@ -315,8 +330,11 @@ bool VoidFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	char cardService='0';
 
-	if(allowedServices.size() >common::VoidService +1)
+	if(allowedServices.size() >common::VoidService)
 		cardService = allowedServices[common::VoidService];
+
+	if(cardService == '0')
+		return false;
 
 	if(cardService =='2' || cardService =='4'){
 

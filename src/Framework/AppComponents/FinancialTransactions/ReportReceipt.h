@@ -18,6 +18,8 @@
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\AppComponents\Card\MerchantTags.h"
+#include <sstream>
+#include <iomanip>
 class ReportReceipt : public FinancialTransactionReceipt
 {
 public:
@@ -142,7 +144,36 @@ protected:
     			}
     	}
     }
+    void GetEntryModeStr(card::ICard::CardEntryMode nMode, std::string &str)
+    {
+    	switch(nMode)
+    	{
+    	case card::ICard::MANUAL:
+    	{
+    		int manualEntryType;
 
+    		str ="Manual";
+    	}
+    		break;
+    	case card::ICard::MSR:
+    		str = tr2(UI_STR_CARD_EM_SWIPE);
+    		break;
+    	case card::ICard::CONTACT:
+    		str = tr2(UI_STR_CARD_EM_CONTACT);
+    		break;
+    	case card::ICard::CTLS:
+    		str = tr2(UI_STR_CARD_EM_CTLS);
+    		break;
+    	case card::ICard::POS_MSR:
+    		str = tr2(UI_STR_CARD_EM_POS_MSR);
+    		break;
+    	case card::ICard::POS_MANUAL:
+    		str = tr2(UI_STR_CARD_EM_POS_MANUAL);
+    		break;
+    	default:
+    		str = "";
+    	}
+    }
     void BuildTrxDetials(){
     	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
     	int TotalApprvoedTxns = 0;
@@ -151,6 +182,9 @@ protected:
     	int result =0;
     	transaction::GenericDataContainer approvedTxnData;//moved outside the loop
     	bool startfromFirst=true;
+
+    	bool printHeaders = true;
+    	std::vector<std::string> data;
     	while(TotalApprvoedTxns--)
     	{
 			approvedTxnData.Reset();
@@ -174,46 +208,84 @@ protected:
 			if(txnType == common::PRE_AUTH)
 				continue;
 
-			std::string receiptNum="",trxDateTime="",cardNum="",ExpDate="",TrxName="",amount="",ahuthCode="",RRN="";
+			if(printHeaders){
+				data.push_back("RCPT#   TRANS   AUTH");
+				data.push_back("ACCT NO/EXPIR DATE     CARD TYPE");
+				data.push_back("VISA SPEC   TRACE");
+				data.push_back("TRANS DATE   TRANS TIME");
+				data.push_back("TOTAL");
+				_view->AddTrxDetails(data);
+				printHeaders = false;
+			}
+			data.clear();
 
+			// RCPT# & TRACE
 			long stan = 0;
+			std::string Trace ="";
 			approvedTxnData.GetDataLong(TAG_ACQ_M_STAN,stan);
-			receiptNum = std::to_string(stan);
+			stringstream str;
+			//str <<std::setw(6) << std::fill("0") <<std::right << stan ;
+			str<< std::setw(6) << std::setfill('0') << std::right << stan;
+			Trace = str.str();
+
+			//TRANS
+			std::string TrxName ="";
+			approvedTxnData.GetDataString(TAG_TXN_TRN_NAME,TrxName);
+
+			//AUTH
+			std::string authCode="";
+			approvedTxnData.GetDataString(TAG_ACQ_M_AUTH_CODE,authCode);
+
+
+
+			//ACCT NO & EXP Date
+			std::string cardNum= "",ExpDate ="";
+			approvedTxnData.GetDataString(TAG_CARD_PAN,cardNum);
+			cardNum.replace(6,6,"******");
+			approvedTxnData.GetDataString(TAG_CARD_EXPIRY_DATE,ExpDate);
+			ExpDate.replace(0,4,"****");
+
+			//Card Type
+			std::string issuerName ="";
+			approvedTxnData.GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+
+			//Visa SPec
+			int nCardEntryMode = 0;
+			std::string entryType ="";
+			approvedTxnData.GetDataInt(TAG_CARD_ENTRY_MODE, nCardEntryMode);
+			GetEntryModeStr((card::ICard::CardEntryMode)nCardEntryMode, entryType);
+
+			//Date & Time
 			tm dateTime = {0};
 			approvedTxnData.GetDateTime(TAG_TXN_DATE_TIME, dateTime);
 			std::string mdate="",mtime="";
 			FormatDateTime(&dateTime,mdate,mtime);
-			trxDateTime= mdate +" " +mtime;
 
-    		 approvedTxnData.GetDataString(TAG_CARD_PAN,cardNum);
-    		 approvedTxnData.GetDataString(TAG_CARD_EXPIRY_DATE,ExpDate);
-    		 approvedTxnData.GetDataString(TAG_TXN_TRN_NAME,TrxName);
+			//Total
+			common::Amount totalAmt;
+			approvedTxnData.GetDataAmount(TAG_TXN_TOTAL_AMT,totalAmt);
+			std::string amount = "";
+			amount = totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL);
+			int isDCC = 0;
+			approvedTxnData.GetDataInt(TAG_TXN_IS_DCC,isDCC);
+			if (isDCC ==1){
+				common::Amount totalAmtDCC;
+				std::string symbol="", decimal ="";
+				approvedTxnData.GetDataString(TAG_TXN_DCC_CURR_SYMBOL,symbol);
+				approvedTxnData.GetDataString(TAG_TXN_DCC_DECIMAL,decimal);
 
-    		 common::Amount totalAmt;
-    		 approvedTxnData.GetDataAmount(TAG_TXN_TOTAL_AMT,totalAmt);
+				approvedTxnData.GetDataAmount(TAG_TXN_TOTAL_DCC_AMT,totalAmtDCC);
+				totalAmtDCC.SetSymbol(symbol);
+				totalAmtDCC.SetExponent(std::stoi(decimal));
+				amount = amount + "   " + totalAmtDCC.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL);
+			}
+			data.push_back(Trace + "   " + TrxName +"   "+ authCode);
+			data.push_back(cardNum + "/" + ExpDate +"   "+ issuerName);
+			data.push_back(entryType + "   " + Trace);
+			data.push_back(mdate + "   " + mtime);
+			data.push_back(amount);
 
-    		// long value = std::stol(totalAmt.GetValue())/100.0;
-    		 amount = totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL);//  totalAmt.GetCurrencySymbol() + " " +std::to_string(value);
-
-
-    		 int isDCC = 0;
-			 approvedTxnData.GetDataInt(TAG_TXN_IS_DCC,isDCC);
-			 if (isDCC ==1){
-				 common::Amount totalAmtDCC;
-				 std::string symbol="", decimal ="";
-				 approvedTxnData.GetDataString(TAG_TXN_DCC_CURR_SYMBOL,symbol);
-				 approvedTxnData.GetDataString(TAG_TXN_DCC_DECIMAL,decimal);
-
-				 approvedTxnData.GetDataAmount(TAG_TXN_TOTAL_DCC_AMT,totalAmtDCC);
-				 totalAmtDCC.SetSymbol(symbol);
-				 totalAmtDCC.SetExponent(std::stoi(decimal));
-				 amount= amount + " " + totalAmtDCC.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL);
-			 }
-
-    		 approvedTxnData.GetDataString(TAG_ACQ_M_AUTH_CODE,ahuthCode);
-    		 approvedTxnData.GetDataString(TAG_ACQ_M_RRN,RRN);
-
-    		 _view->AddTrxDetails(receiptNum,trxDateTime,cardNum,ExpDate,TrxName,amount,ahuthCode,RRN);
+    	    _view->AddTrxDetails(data);
     	}
     }
 

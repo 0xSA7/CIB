@@ -762,6 +762,9 @@
 	<field name="GLOGBAL_SERVICES" type="TEXT">
       <xattr name="path" value="GLOGBAL_SERVICES"/>
     </field>
+	<field name="MCC" type="TEXT">
+      <xattr name="path" value="MCC"/>
+    </field>
   </record_type>
   <record_type name="TERMINAL_DEFINITION">
     <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
@@ -1169,6 +1172,9 @@
     </field>
 	<field name="GLOGBAL_SERVICES" type="TEXT">
       <xattr name="path" value="GLOGBAL_SERVICES"/>
+    </field>
+	<field name="CARD_DEF" type="TEXT">
+      <xattr name="path" value="CARD_DEF"/>
     </field>
   </record_type>
   <record_type name="CARD_DEFINITION">

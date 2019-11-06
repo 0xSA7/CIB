@@ -321,7 +321,7 @@ void Void::initFields()
 						//{TAG_TXN_HOST_DECISION,BaseJournal::Integer},
 						// Acquirer related tags
 						{TAG_ACQ_M_STAN,TAG_ACQ_M_PARENT_STAN,journal::BaseJournal::Long},//according to the documentation we should use the same STAN of the original transaction
-						{TAG_ACQ_M_STAN,TAG_ACQ_M_STAN,journal::BaseJournal::Long},//according to the documentation we should use the same STAN of the original transaction
+						{TAG_ACQ_M_STAN,TAG_ACQ_M_STAN/*TAG_ACQ_M_INVOICE_NUM*/,journal::BaseJournal::Long},//according to the documentation we should use the same STAN of the original transaction
 						{TAG_TXN_INFO,TAG_TXN_PARENT_TRX_INFO,journal::BaseJournal::Long}, //aelshal
 						{TAG_ACQ_M_MID,TAG_ACQ_M_MID,journal::BaseJournal::Text},
 						{TAG_ACQ_M_TID,TAG_ACQ_M_TID, journal::BaseJournal::Text},

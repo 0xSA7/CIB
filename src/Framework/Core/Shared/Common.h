@@ -174,6 +174,10 @@ namespace common
 		TERMINAL_SETUP,
 		COMMS_SETTINGS,
 		EDIT_CONFIG,
+		TMS_MENU,
+		TMS_PART,
+		TMS_INIT,
+		TMS_FULL,
 		SETTELMENT_TRAILER,
 		// Should be at last
 

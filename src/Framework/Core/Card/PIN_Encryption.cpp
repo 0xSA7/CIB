@@ -40,7 +40,7 @@ int hCrypto = -1;
 int iRetVal=-1;
 
 
-extern int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amount);
+extern int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amount,int isDCC);
 #ifdef _VRXEVO
 
 
@@ -78,7 +78,7 @@ void revoke_crypto()
 #endif
 
 
-int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK,char* amount)
+int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK,char* amount,int isDCC)
 {
 	unsigned char pinblock[100], pan[20];
 	int iRetVal = 0;
@@ -96,7 +96,7 @@ int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK,c
 
 		case vss_encrypt_master_session:
 
-			iRetVal = vss_encrypt_pin_3DES(/*pan*/(unsigned char*)PAN.c_str(), pinblock,amount);
+			iRetVal = vss_encrypt_pin_3DES(/*pan*/(unsigned char*)PAN.c_str(), pinblock,amount, isDCC);
 			break;
 	}
 

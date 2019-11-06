@@ -46,6 +46,7 @@ void FinancialTransactionReceipt::Reset()
 	_bDisableTxnResultDisplay = false;
 	_bDisableReceiptTypeBanner = false;
 	_bDisplayProgress = true;
+	_bIsDuplicateCopy = false;
 }
 
 void FinancialTransactionReceipt::SetCashTotal(std::string strAmt) 
@@ -242,8 +243,15 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
     			    	_view->SetCustomerDisclaimer1("");
 						_view->SetCustomerDisclaimer2("******* THANK YOU *******");
     			    }else{
-    			    	_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER1));
-						_view->SetCustomerDisclaimer2(tr2(UI_STR_CUSTOMER_DISCLAIMER2));
+
+    			    	 if(_bIsMerchantCopy){
+    			    		 _view->SetCustomerDisclaimer1("");
+							_view->SetCustomerDisclaimer2("******* THANK YOU *******");
+    			    	 }else{
+    			    		 _view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER1));
+    			    		 _view->SetCustomerDisclaimer2(tr2(UI_STR_CUSTOMER_DISCLAIMER2));
+    			    	 }
+
     			    }
     		}else if(txnType == common::INSTALLMENT){
 				_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT));
@@ -255,6 +263,10 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
     		}
 
     	}
+
+
+
+	_view->SetDuplicate(_bIsDuplicateCopy);
 
 }
 void FinancialTransactionReceipt::BuildTransactionDetails()
@@ -540,16 +552,16 @@ bool FinancialTransactionReceipt::GetMaskedCardNum(transaction::GenericDataConta
 	}
 
 	std::string strMask;
-	if(_bIsMerchantCopy)
-	{
+	//if(_bIsMerchantCopy)
+	//{
 		tagStat = pTxnDataCtr->GetDataString(TAG_TXN_MASK_FORMAT_MERCH_COPY, strMask);
 		if(tagStat != transaction::TAG_FOUND)
 		{
 			LOGF_ERROR("GetMaskedCardNum()::TAG_TXN_MASK_FORMAT_MERCH_COPY not found");
 			return false;
 		}
-	}
-	else
+//	}
+/*	else
 	{
 		tagStat = pTxnDataCtr->GetDataString(TAG_TXN_MASK_FORMAT_CUST_COPY, strMask);
 		if(tagStat != transaction::TAG_FOUND)
@@ -557,7 +569,7 @@ bool FinancialTransactionReceipt::GetMaskedCardNum(transaction::GenericDataConta
 			LOGF_ERROR("GetMaskedCardNum()::TAG_TXN_MASK_FORMAT_CUST_COPY not found");
 			return false;
 		}
-	}
+	}*/
 
 	if(strMask.length() < 2)
 	{

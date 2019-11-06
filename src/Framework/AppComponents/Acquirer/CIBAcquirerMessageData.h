@@ -151,7 +151,7 @@ struct ProcessingCode{
 
 static ProcessingCode PROC_CODE[] = {
     {common::PURCHASE,                 "00xx00"},
-    {common::PRE_AUTH,                 "00xx00"},
+    {common::PRE_AUTH,                 "xx0000"},
     {common::COMPLETION,               "00xx00"},
     {common::CANCELLATION,             "00xx00"},
     {common::CASH_OUT,                 "01xx00"},

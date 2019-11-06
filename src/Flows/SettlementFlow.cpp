@@ -36,6 +36,43 @@ FlowReturn SettlementFlow::execute() {
 		return FLOW_RET_CANCEL;
 
 
+
+	common::Amount purchases, refunds, terminalTotals;
+	vfiafc::Transaction p(params);
+	p.GetTotals(purchases, refunds, terminalTotals);
+
+	if(std::stol(terminalTotals.GetValue()) ==0)
+	{
+		std::string message = "GB " + strm.str() + " ACCEPTED";
+		generic::AlertMessageViewController::displayNotification("Settlement", message);
+
+		DBGF_TRACE("Settl success. Deleting JOURNAL");
+
+			string M_ID="";
+			if(false == acquirer->GetMerchantID(M_ID))
+			{
+				DBGF_TRACE("Get M_ID failed");
+				return FLOW_RET_CANCEL;
+			}
+
+		s.PrintSettlement(M_ID,strm.str() );
+
+
+		if(p.DeleteJrn() != SUCCESS){
+			return FLOW_RET_CANCEL;
+		}
+		if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, "00000000000000"))
+		{
+			LOGF_TRACE("Failed to set  Batch open time: %s","00000000000000");
+		}
+		//	showSuccessMessage();
+
+		int WrkeyResult = s.CheckWorkingKey();
+		return FLOW_RET_OK;
+	}
+
+
+
 	long txnInfo = 0L;
 	txnInfo |=  TXN_SETTLEMENT_INFO_REPEAT_SETTLEMENT;
 	if ( mConfigProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txnInfo)==false)
@@ -83,10 +120,7 @@ bool SettlementFlow::confirmTxn(vfiafc::Transaction &txn)
 		generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
 		return false;
 	}
-	common::Amount purchases, refunds, terminalTotals;
-	txn.GetTotals(purchases, refunds, terminalTotals);
-
-	generic::AlertYesNoViewController vc;
+		generic::AlertYesNoViewController vc;
 	vc.setTitle("Settelment");
 	vc.setHeader("Confirmation");
 	vc.setMessage("Proceed ?");

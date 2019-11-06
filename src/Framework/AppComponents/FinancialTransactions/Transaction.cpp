@@ -154,7 +154,7 @@ bool Transaction::PrintDuplicate(transaction::GenericDataContainer *transactionD
 	transaction::GenericDataContainer *transactionData = transactionDataParam;
 	int isDCC = 0;
 	transactionData->GetDataInt(TAG_TXN_IS_DCC,isDCC);
-	std::string resFile ="DUPLICATE.html";
+	std::string resFile ="TRX_RCPT.html";
 	if(isDCC == 1){
 		std::string symbol ="", decimal ="2";
 		transactionData->GetDataString(TAG_TXN_DCC_DECIMAL,decimal);
@@ -170,11 +170,12 @@ bool Transaction::PrintDuplicate(transaction::GenericDataContainer *transactionD
 		transactionData->SetDataAmount(TAG_TXN_BASE_DCC_AMT,dccBase);
 		transactionData->SetDataAmount(TAG_TXN_TOTAL_DCC_AMT,dccTotal);
 
-		resFile = "DUPLICATE_DCC.html";
+		resFile = "TRX_RCPT_DCC.html";
 	}
 	FinancialTransactionReceipt receiptMerchantCopy(resFile);
 	receiptMerchantCopy.SetTransactionDataContainer(transactionData);
 	receiptMerchantCopy.SetCustomerCopy(false);
+	receiptMerchantCopy.SetDuplicate(true);
 	//receiptMerchantCopy.getCustomerPhone();
 	receiptMerchantCopy.execute();
 //	receiptMerchantCopy.PrintReceiptToPNG();
@@ -198,6 +199,7 @@ bool Transaction::PrintMerchantCopy(transaction::GenericDataContainer *transacti
 	FinancialTransactionReceipt receiptMerchantCopy(resFile);
 	receiptMerchantCopy.SetTransactionDataContainer(transactionData);
 	receiptMerchantCopy.SetCustomerCopy(false);
+	receiptMerchantCopy.SetDuplicate(false);
 	receiptMerchantCopy.execute();
 
 	return true;
@@ -224,6 +226,7 @@ bool Transaction::PrintCustomerCopy(transaction::GenericDataContainer *transacti
 		FinancialTransactionReceipt receiptCustomerCopy(resFile);
 		receiptCustomerCopy.SetTransactionDataContainer(transactionData);
 		receiptCustomerCopy.SetCustomerCopy(true);
+		receiptCustomerCopy.SetDuplicate(false);
 		receiptCustomerCopy.execute();
 	}
 

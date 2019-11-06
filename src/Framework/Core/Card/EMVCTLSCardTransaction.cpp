@@ -1612,7 +1612,7 @@ int EMVCTLSCardTransaction::GetOnlinePin()
     string strPinBlock;
     string strPAN;//="5413330089010442";
     m_CardContainer->GetDataString(TAG_CARD_PAN, strPAN);
-    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock,(char *)totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str());
+    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock,(char *)totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str(),0);
 
     if(/*info*/ucResult == EMV_CT_PIN_INPUT_BYPASS)
        {

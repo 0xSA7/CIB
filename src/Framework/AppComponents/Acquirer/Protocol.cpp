@@ -20,6 +20,9 @@
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Core\Utilities\SystemUtils.h"
 #include <fstream>
+#include "Framework\Presentation\Controllers\StatusVC.h"
+#include "Framework\Presentation\UI\Translation.h"
+#include "Framework\Presentation\UI\UIDefines.h"
 using namespace std;
 
 
@@ -102,6 +105,50 @@ void test25concb(enum com_ConnectionEvent event, enum com_ConnectionType type, c
 		else
 			DBGF_TRACE( "%s COM_EVENT_SSL_PKEY_PASSWORD_REQUIRED:: com_SetPassword success! %d, %d, %d\n", __func__, event, type, com_errno);
 		break;
+	case COM_EVENT_CONNECTION_ESTABLISHED :
+	{
+		int port =0;
+		com_errno=COM_ERR_NONE;
+		com_GetProfilePropertyInt(data,type,COM_PROFILE_PROP_INT_PORT,&port,&com_errno);
+
+		DBGF_TRACE( "%s COM_EVENT_CONNECTION_ESTABLISHED :: data %s", __func__, data);
+
+		DBGF_TRACE( "%s COM_EVENT_CONNECTION_ESTABLISHED :: port %d, %d, %d,%d\n", __func__, port, event, type, com_errno);
+
+		char* ip = NULL;
+		char **ipPtr = &ip;
+		com_errno=COM_ERR_NONE;
+		com_GetProfilePropertyString(data,type,COM_PROFILE_PROP_STRING_IPADDRESS,(const char**)ipPtr,&com_errno);
+		DBGF_TRACE( "%s COM_EVENT_CONNECTION_ESTABLISHED :: ip %s, %d, %d,%d\n", __func__, *ipPtr, event, type, com_errno);
+
+		std::string ipPort(*ipPtr);
+		ipPort.append(":").append(std::to_string(port));
+		generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),ipPort);
+		break;
+	}
+	/*case COM_EVENT_CONNECTION_NEXT :
+	{
+
+		DBGF_TRACE( "%s COM_EVENT_CONNECTION_NEXT :: data %s", __func__, data);
+
+		int port =0;
+		com_errno=COM_ERR_NONE;
+		com_GetProfilePropertyInt(data,type,COM_PROFILE_PROP_INT_PORT,&port,&com_errno);
+
+
+		DBGF_TRACE( "%s COM_EVENT_CONNECTION_NEXT :: port %d, %d, %d,%d\n", __func__, port, event, type, com_errno);
+
+		char* ip = NULL;
+		char **ipPtr = &ip;
+		com_errno=COM_ERR_NONE;
+		com_GetProfilePropertyString(data,type,COM_PROFILE_PROP_STRING_IPADDRESS,(const char**)ipPtr,&com_errno);
+		DBGF_TRACE( "%s COM_EVENT_CONNECTION_NEXT :: ip %s, %d, %d,%d\n", __func__, *ipPtr, event, type, com_errno);
+
+		std::string ipPort(*ipPtr);
+		ipPort.append(":").append(std::to_string(port));
+		generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),ipPort);
+	}
+		break;*/
 	default:
 		break;
 	}
@@ -149,7 +196,7 @@ int Protocol::HostConnectAsync(std::string /*[in]*/ConnectionProfile)
     struct com_IPConfig com_config;
 	enum com_ErrorCodes com_errno;
 	memset(&com_config, 0x00, sizeof(com_config));
-	if (com_GetNetworkInfo(ConnectionProfile.c_str(), &com_config, &com_errno) == 0)
+	com_GetNetworkInfo(ConnectionProfile.c_str(), &com_config, &com_errno);
 	{
 		 DBGF_TRACE("local_ip = %s ",com_config.ip_addr);
 		 DBGF_TRACE("netmask = %s ",com_config.netmask);
@@ -157,6 +204,7 @@ int Protocol::HostConnectAsync(std::string /*[in]*/ConnectionProfile)
 		 DBGF_TRACE("dns1 = %s ",com_config.dns1);
 		 DBGF_TRACE("dns2 = %s ",com_config.dns2);
 		 DBGF_TRACE("mac = %s ",com_config.mac);
+		 DBGF_TRACE("com_errno = %d ",com_errno);
 	}
 
     return SUCCESS;

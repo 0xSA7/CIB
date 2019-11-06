@@ -24,7 +24,7 @@
     <AIP_CVM_NotSupported>00</AIP_CVM_NotSupported>
     <POS_EntryMode>05</POS_EntryMode>
     <AdditionalVersionNumbers>01010202FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF</AdditionalVersionNumbers>
-    <AppFlowCap>3F1F170000</AppFlowCap>
+    <AppFlowCap>3F1F170500</AppFlowCap>
     <AdditionalTagsTRM></AdditionalTagsTRM>
     <AdditionalTagsCRD></AdditionalTagsCRD>
     <MandatoryTaglistCRD>00579F08</MandatoryTaglistCRD>
@@ -64,7 +64,7 @@
     <AIP_CVM_NotSupported>00</AIP_CVM_NotSupported>
     <POS_EntryMode>05</POS_EntryMode>
     <AdditionalVersionNumbers>01010202FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF</AdditionalVersionNumbers>
-    <AppFlowCap>3F1F170000</AppFlowCap>
+    <AppFlowCap>3F1F170500</AppFlowCap>
     <AdditionalTagsTRM></AdditionalTagsTRM>
     <AdditionalTagsCRD></AdditionalTagsCRD>
     <MandatoryTaglistCRD>00579F08</MandatoryTaglistCRD>
@@ -159,4 +159,45 @@
     <CustomerCVM>00</CustomerCVM>
     <ChksumParams>2105000000</ChksumParams>
     <ChksumASCII_EMVCO>01250C9C</ChksumASCII_EMVCO>
-    <MasterAID></MasterAID></Application></ApplicationData>
+    <MasterAID></MasterAID></Application>
+  <Application AID="A000000025">
+    <VerNum>0001</VerNum>
+    <AppName>AMEX</AppName>
+    <ASI>01</ASI>
+    <BrKey>5999</BrKey>
+    <TermIdent>3132333435363738</TermIdent>
+    <FloorLimit>00000000</FloorLimit>
+    <SecurityLimit>00000000</SecurityLimit>
+    <BelowLimitTerminalCapabilities>E008C8</BelowLimitTerminalCapabilities>
+    <Threshold>000001F4</Threshold>
+    <TargetPercentage>00</TargetPercentage>
+    <MaxTargetPercentage>00</MaxTargetPercentage>
+	<TAC_Denial>0000000000</TAC_Denial>
+    <TAC_Online>0000000000</TAC_Online>
+    <TAC_Default>0000000000</TAC_Default>
+    <EMV_Application>01</EMV_Application>
+    <DefaultTDOL>9F02065F2A029A039C0195059F3704</DefaultTDOL>
+    <DefaultDDOL>9F3704</DefaultDDOL>
+    <MerchIdent>202020202020202020202020202020</MerchIdent>
+    <CDA_Processing>00</CDA_Processing>
+    <AC_BeforeAfter>00</AC_BeforeAfter>
+    <AIP_CVM_NotSupported>00</AIP_CVM_NotSupported>
+    <POS_EntryMode>05</POS_EntryMode>
+    <AdditionalVersionNumbers>01010002FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF</AdditionalVersionNumbers>
+    <AppFlowCap>3F1F170000</AppFlowCap>
+    <AdditionalTagsTRM>9F530152</AdditionalTagsTRM>
+    <AdditionalTagsCRD></AdditionalTagsCRD>
+    <MandatoryTaglistCRD></MandatoryTaglistCRD>
+    <AppTermCap>E0B8C8</AppTermCap>
+    <CountryCodeTerm>0818</CountryCodeTerm>
+    <AppTermAddCap>6000801001</AppTermAddCap>
+     <AppTerminalType>22</AppTerminalType>
+    <AID_Prio></AID_Prio>
+    <FallbackMIDs>000000</FallbackMIDs>
+    <SpecialTRX>2120110000000000</SpecialTRX>
+    <FallbackHandling>00</FallbackHandling>
+    <CustomerCVM>00</CustomerCVM>
+    <ChksumParams>2105000000</ChksumParams>
+    <ChksumASCII_EMVCO>01250C9C</ChksumASCII_EMVCO>
+    <MasterAID></MasterAID>
+  </Application></ApplicationData>

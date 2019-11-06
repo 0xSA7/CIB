@@ -32,8 +32,11 @@ SaleCompletionFlow::SaleCompletionFlow() : BaseFlow() {
 	m_ptr_saleCompletion=NULL;
 	mTransaction_result=false;//--HSHM--200518--
 	mCardResult=false;//--HSHM--200518--
-	mVendingResult=false;//--HSHM--200518--
-
+#ifndef SEE_UX
+	mVendingResult=true;//--HSHM--200518--
+#else
+	mVendingResult=false;
+#endif
 	std::string strConfigParam;
 	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
@@ -135,7 +138,7 @@ FlowReturn SaleCompletionFlow::execute() {
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
 
 	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
-
+	m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
 	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
 	if (cardEntryMode != card::ICard::CTLS){
@@ -169,6 +172,12 @@ FlowReturn SaleCompletionFlow::execute() {
 
 	DBGF_TRACE("Initiating Sale Completion");
 
+
+	std::string strAuthCode;
+	if(!processAuthCode(strAuthCode))
+		return FLOW_RET_FAIL;
+
+	m_FlowContainer.SetDataString(TAG_ACQ_M_AUTH_CODE, strAuthCode);
 	m_ptr_saleCompletion=new vfiafc::SaleCompletion(params,&m_FlowContainer);////--HSHM--200518--
 	if(true == m_bOffline)
 		{
@@ -350,7 +359,7 @@ bool SaleCompletionFlow::PrepareFlowExecution()//--HSHM--071117--
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), allowedServices);
 	char service='0';
 
-	if(allowedServices.size() >common::PreAuthService +1)
+	if(allowedServices.size() >common::PreAuthService)
 		service = allowedServices[common::PreAuthService];
 
 	/*if(service ==2 || service == 4){
@@ -378,7 +387,7 @@ bool SaleCompletionFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	char cardService='0';
 
-	if(allowedServices.size() >common::PreAuthService +1)
+	if(allowedServices.size() >common::PreAuthService)
 		cardService = allowedServices[common::PreAuthService];
 
 	if(cardService =='2' || cardService =='4'){
@@ -391,14 +400,14 @@ bool SaleCompletionFlow::PrepareCardFlowExecution()//--HSHM--071117--
 			return false;
 	}
 
-	if(allowedServices.size() >common::ConsecutiveService +1)
+	if(allowedServices.size() >common::ConsecutiveService)
 		cardService = allowedServices[common::ConsecutiveService];
 
 	std::string terminalAllowedServices ="";
 
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), terminalAllowedServices);
 	char service='0';
-	if(terminalAllowedServices.size() >common::ConsecutiveService +1)
+	if(terminalAllowedServices.size() >common::ConsecutiveService)
 		service = terminalAllowedServices[common::ConsecutiveService];
 	if(service =='1' && cardService =='1')
 	{

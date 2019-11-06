@@ -21,7 +21,7 @@ public:
 	std::string GetSIMSignal();
 
 	bool Ping();
-	bool ApplyCurrentProfile();
+	std::string ApplyCurrentProfile();
 	bool ApplyDCCProfile();
 	std::string ApplyTMSProfile();
 	void SetCurrentMedia(const char *Media);

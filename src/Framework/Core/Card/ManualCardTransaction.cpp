@@ -87,7 +87,7 @@ int ManualCardTransaction::GetEXPFromUser()
 {
     generic::TextInputViewController l_EXPInputView;
 	l_EXPInputView.setTitle(tr(UI_STR_CARD_EXPIRY_ENTRY_HEADER));
-	l_EXPInputView.setHeader(tr(UI_STR_CARD_EXPIRY_ENTRY_HEADER));
+	l_EXPInputView.setHeader(tr(UI_STR_CARD_EXPIRY_ENTRY_HEADER) + "MM/YY");
 	//l_EXPInputView.setMessage(tr(UI_STR_CARD_EXPIRY_ENTRY_HEADER));
 	l_EXPInputView.setInputType(presentation::INPUT_NUMBERS);
 	l_EXPInputView.setInputMaxlength(5);

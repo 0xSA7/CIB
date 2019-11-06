@@ -5,7 +5,8 @@
 
 #include "Framework\AppComponents\FinancialTransactions\UploadAdvice.h"
 #include "Framework\Presentation\Controllers\AlertYesNoViewController.h"
-
+#include "Framework\AppComponents\Config\IConfigProvider.h"//--HSHM--071117--
+#include "Framework/AppComponents/Config/keys_config.h"
 namespace RefPayApp {
 
 ClearBatchFlow::ClearBatchFlow()  : BaseFlow() {
@@ -34,6 +35,12 @@ FlowReturn ClearBatchFlow::execute() {
 
 	showSuccessMessage();
 
+	long lConfigParam = 0L ;
+
+	config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+	if( configProvider){
+		configProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, lConfigParam);
+	}
 	return FLOW_RET_OK;
 }
 

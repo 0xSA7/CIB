@@ -340,7 +340,7 @@
             "sdk": "$VDEROOT/SDKs/vos2/adk-sdk-vos2-4.6.6-662",
             "eos": "",
             "toolchain": "gcc-linaro-arm-linux-gnueabihf-4.7-2013.03",
-            "signMethod": "SECURE",
+            "signMethod": "TEST",
             "CCFLAGS": [
                 "-g",
                 "-O0",
@@ -561,8 +561,8 @@
             "binariesDir": "out/bin/vos2-r",
             "distribDir": "out/dist/vos2-r",
             "objectsDir": "out/obj/vos2-r",
-            "adk": "$VDEROOT/ADKs/default",
-            "sdk": "$VDEROOT/SDKs/vos2/default",
+            "adk": "$VDEROOT/ADKs/adk-full-ext-4.6.6-662",
+            "sdk": "$VDEROOT/SDKs/vos2/adk-sdk-vos2-4.6.6-662",
             "eos": "",
             "toolchain": "gcc-linaro-arm-linux-gnueabihf-4.7-2013.03",
             "signMethod": "SECURE",
@@ -571,6 +571,7 @@
                 "-std=c++11"
             ],
             "buildCommands": {
+                "preBuild": [],
                 "postBuild": [
                     {
                         "command": "$VDEROOT\\scripts\\bin\\paxctl.exe -c $BINARIES_PATH\\$EXECUTABLE"
@@ -581,8 +582,7 @@
                     {
                         "command": "$VDEROOT\\vde --app-package --config-name=vos2-release --sign"
                     }
-                ],
-                "preBuild": []
+                ]
             },
             "defines": [
                 {
@@ -597,6 +597,9 @@
                 },
                 {
                     "name": "VFI_PLATFORM_VOS"
+                },
+                {
+                    "name": "_EXCEPTION_LOGGING"
                 },
                 {
                     "name": "LIB_CONFIG"
@@ -621,6 +624,21 @@
                 },
                 {
                     "name": "OLD_CONFIG_INTERFACE"
+                },
+                {
+                    "name": "TLV_UTIL_IMPORT"
+                },
+                {
+                    "name": "VFI_IPC_DLL_IMPORT"
+                },
+                {
+                    "name": "VFI_COM_DLL_IMPORT"
+                },
+                {
+                    "name": "VFI_GUIPRT_IMPORT"
+                },
+                {
+                    "name": "VFI_SYSINFO_DLL_IMPORT"
                 }
             ],
             "includePaths": [
@@ -643,16 +661,16 @@
                     "path": "$ADK/usr/local/include"
                 },
                 {
-                    "path": "$ADK/vos2/include"
+                    "path": "$ADK/include"
                 },
                 {
-                    "path": "$ADK/vos2/include/emv"
+                    "path": "$ADK/include/emv"
                 },
                 {
-                    "path": "$ADK/vos2/usr/include"
+                    "path": "$ADK/usr/include"
                 },
                 {
-                    "path": "$ADK/vos2/usr/local/include"
+                    "path": "$ADK/usr/local/include"
                 }
             ],
             "libPaths": [
@@ -755,16 +773,16 @@
                     "name": "libcurl.so"
                 },
                 {
+                    "name": "libEmvSerialise.a"
+                },
+                {
+                    "name": "libnettle.so"
+                },
+                {
                     "name": "libjsproc.so"
                 },
                 {
-                    "name": "libsvc_zontalk.so"
-                },
-                {
                     "name": "libsvc_tms.so"
-                },
-                {
-                    "name": "libEmvSerialise.a"
                 },
                 {
                     "name": "libEMV_CTLS_Link.so"
@@ -774,8 +792,8 @@
                 }
             ],
             "environment": [],
-            "gdb": "",
-            "gdbInit": "",
+            "gdb": "windows\\vos2\\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\\bin",
+            "gdbInit": ".gdbinit",
             "sourcePaths": [],
             "LDFLAGS": []
         },
@@ -1316,7 +1334,7 @@
                             "name": "CIB",
                             "control": {
                                 "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
-                                "start": "CIB.exe"
+                                "start": "gdbserver"
                             },
                             "content": [
                                 {
@@ -1402,20 +1420,6 @@
                                     "permission": "0755"
                                 }
                             ]
-                        },
-                        {
-                            "name": "dl.CIB_fonts",
-                            "control": {
-                                "control": "Package: CIB_fonts\nUser: usr1\nGroup: share\nVersion: 4.0.0\nType: userfont\n",
-                                "start": ""
-                            },
-                            "content": [
-                                {
-                                    "source": "rsc\\Fonts\\Vos\\*",
-                                    "destination": "",
-                                    "permission": "0755"
-                                }
-                            ]
                         }
                     ]
                 }
@@ -1473,18 +1477,43 @@
                                     "source": "src\\Config\\Vos\\manifest.mft",
                                     "destination": "www",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "rsc\\Print\\Vrx",
+                                    "destination": "www\\print",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\*.pem",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\DCCLOCALBINS.TXT",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\CURRENCIESINFO.TXT",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "$SDK\\usr\\lib\\libnettle.*",
+                                    "destination": "lib",
+                                    "permission": "755"
                                 }
                             ]
                         },
                         {
                             "name": "CIB_RSC",
                             "control": {
-                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
-                                "start": "CIB.exe"
+                                "control": "Package: resources\nUser: usr1\nVersion: 4.0.0\nGroup: system\n",
+                                "start": ""
                             },
                             "content": [],
                             "terminalResources": [
-                                "V240m"
+                                "V200t"
                             ]
                         },
                         {

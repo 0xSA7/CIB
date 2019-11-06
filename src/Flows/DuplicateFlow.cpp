@@ -27,9 +27,11 @@ DuplicateFlow::DuplicateFlow() : BaseFlow() {
 	m_ptr_duplicate=NULL;
 	mTransaction_result=false;//--HSHM--200518--
 	mCardResult=false;//--HSHM--200518--
-	mVendingResult=false;//--HSHM--200518--
-
-
+#ifndef SEE_UX
+	mVendingResult=true;//--HSHM--200518--
+#else
+	mVendingResult=false;
+#endif
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,params.type);//--HSHM--071117--use container
 
     std::string strConfigParam;
@@ -125,8 +127,15 @@ void DuplicateFlow::doCommit()//--HSHM--200518--
 bool DuplicateFlow::GetTrxnNo() {
 	TransactionNoEntryViewController TrxIDvc;
 
+	long Stan = 0;
+	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+	if (acquirer == NULL) {
+		DBGF_TRACE("Acquirer is not setup");
+		return false;
+	}
+	acquirer->GetStan(Stan);
 	TrxIDvc.setTitle(params.name);
-
+	TrxIDvc.setTransactionNo(Stan-1);
 	TrxIDvc.execute();
 
 	bool bRet = false;

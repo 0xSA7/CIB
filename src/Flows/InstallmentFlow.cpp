@@ -35,7 +35,11 @@ InstallmentFlow::InstallmentFlow() : BaseFlow() {
 	m_ptr_installment=NULL;
 	mTransaction_result=false;//--HSHM--200518--
 	mCardResult=false;//--HSHM--200518--
-	mVendingResult=false;//--HSHM--200518--
+#ifndef SEE_UX
+	mVendingResult=true;//--HSHM--200518--
+#else
+	mVendingResult=false;
+#endif
 
 	std::string strConfigParam;
 	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
@@ -161,8 +165,8 @@ FlowReturn InstallmentFlow::execute() {
 	}
 	if(false==PrepareCardFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Purchase");
-		showError("Failed to start Purchase");
+		DBGF_ERROR("Failed to start Installment");
+		showError("Failed to start Installment");
 		return FLOW_RET_FAIL;
 	}
 	DBGF_TRACE("continue card Processing");
@@ -406,7 +410,7 @@ bool InstallmentFlow::PrepareFlowExecution()//--HSHM--071117--
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), allowedServices);
 	char service='0';
 
-	if(allowedServices.size() >common::InstallmentService +1)
+	if(allowedServices.size() >common::InstallmentService)
 		service = allowedServices[common::InstallmentService];
 
 	/*if(service ==2 || service == 4){
@@ -434,9 +438,11 @@ bool InstallmentFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	char cardService='0';
 
-	if(allowedServices.size() >common::InstallmentService +1)
+	if(allowedServices.size() >common::InstallmentService)
 		cardService = allowedServices[common::InstallmentService];
 
+	if(cardService == '0')
+		return false;
 	if(cardService =='2' || cardService =='4'){
 
 		m_bOffline = true;
@@ -447,14 +453,14 @@ bool InstallmentFlow::PrepareCardFlowExecution()//--HSHM--071117--
 			return false;
 	}
 
-	if(allowedServices.size() >common::ConsecutiveService +1)
+	if(allowedServices.size() >common::ConsecutiveService)
 		cardService = allowedServices[common::ConsecutiveService];
 
 	std::string terminalAllowedServices ="";
 
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), terminalAllowedServices);
 	char service='0';
-	if(terminalAllowedServices.size() >common::ConsecutiveService +1)
+	if(terminalAllowedServices.size() >common::ConsecutiveService)
 		service = terminalAllowedServices[common::ConsecutiveService];
 	if(service =='1' && cardService =='1')
 	{

@@ -28,7 +28,7 @@
 #include <emv/EMV_CT_Interface.h>
 #include "PIN_Encryption.h"
 
-
+#include "Framework\AppComponents\AppComponents.h"//HSHM--071117--
 
 #include <log/liblog.h>
 #include <stdio.h>
@@ -297,7 +297,11 @@ int MsrCardTransaction::GetOnlinePin()
 	string strPinBlock;
     string strPAN;//="5413330089010442";
     m_CardContainer->GetDataString(TAG_CARD_PAN, strPAN);
-    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock,(char *)totalAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str());
+
+    int isDCC=0;
+	m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
+
+    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock,(char *)totalAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str(),isDCC);
 
     if(/*info*/ucResult == EMV_CT_PIN_INPUT_BYPASS)
        {
@@ -346,6 +350,28 @@ int MsrCardTransaction::ContinueCardTransaction()
         DBGF_TRACE("Online PIN Entry failed");
         ERROR_RETURN(result);
     }
+
+    IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
+	if (acquirer == NULL) {
+		m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+	}else{
+		common::Amount txnAmount,dccAmount;
+		std::string resMessage ="",margin ="",exchRate="";
+		m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmount);
+		m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, dccAmount);
+
+		m_CardContainer->GetDataString(TAG_TXN_DCC_RES_MESSAGE, resMessage);
+		m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
+		m_CardContainer->GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, exchRate);
+
+		int result = -1;
+		result = acquirer->SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
+		if(result == SUCCESS){
+			m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
+		}else{
+			m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+		}
+	}
     return CARD_SUCCESS;
 }
 

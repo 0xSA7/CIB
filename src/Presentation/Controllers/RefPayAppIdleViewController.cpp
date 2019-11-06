@@ -87,7 +87,8 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 				installmentFlow.setBaseAmount(amount);
 				installmentFlow.execute();
 			}
-			IdleViewController::BViewController::scheduleRefreshView();
+			return  TerminateExecution;
+			//IdleViewController::BViewController::scheduleRefreshView();
 		}
 		IdleViewController::BViewController::scheduleRefreshView();
 	}

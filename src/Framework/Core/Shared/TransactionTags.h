@@ -88,6 +88,8 @@
 #define TAG_TXN_DCC_DECIMAL						"\x1E\x48"
 
 #define TAG_TXN_IS_QPS							"\x1E\x49"
-#define TAG_TXN_IS_RETRY						"\x1E\x50"
+#define TAG_TXN_IS_RETRY						"\x1E\x4A"
 
+
+#define TAG_TXN_DCC_RES_MESSAGE					"\x1E\x4B"
 #endif /* TAGS_TXN_H_ */

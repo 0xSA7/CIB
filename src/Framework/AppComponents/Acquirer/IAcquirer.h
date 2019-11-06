@@ -106,13 +106,15 @@ class IAcquirer
         virtual int FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable)=0;
         virtual int FetchReport(common::TransactionType type){return -1;};
         virtual int GetApprovedTransactionCount() = 0;
-    	virtual int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool aFromStart=false)=0;
+    	virtual int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable)=0;
+    	virtual int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool &aFromStart)=0;
         //--HSHM--190418-- fetch configuration from config.db
         virtual void FetchAcquirerConfig(){}
         //--HSHM--190418-- Commit configuration to config.db
         virtual void CommitAcquirerConfig(){}
 
         virtual int GetExchangeRate(transaction::GenericDataContainer& TxnDataContainer) =0 ;
+        virtual int SelectCurrency(const common::Amount& txnAmount, const common::Amount& dccAmount,const std::string& resMessage,std::string& margin, const std::string& exchRate )=0;
     protected:
         IMessagePackerFactory *getMessagePackerFactory() { return messagePackerFactory ; }
         IConfigProcessor *configProcessor;

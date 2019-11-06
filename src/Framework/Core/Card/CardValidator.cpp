@@ -150,6 +150,159 @@ CardValidationResult CardValidator::Validate(card::ICard *card)
 //
 //    return result;
 //}
+void Free_Pattern_List(char **Patterns)
+{
+	int i=0;
+	while(Patterns[i] != NULL)
+	{
+		free((char*)Patterns[i]);
+		Patterns[i] = NULL;//--HSHM--030716-- //--HSHM--241216-- memleak
+		i++;
+	}
+}
+short CRD_MNGR_analyzePattern(char** accept ,char* pattern)
+{
+
+	char *tok = NULL;
+
+	short i=0;
+	char delim[] = {',','\0'};
+	char *string;
+
+
+	//Tests
+	if (pattern == NULL)
+		return -1;
+	if (accept == NULL)
+		return -1;
+
+	tok = strtok(pattern,delim);
+
+	while (tok && i < 64-1)
+	{
+
+		if ( (accept[i] = strdup(tok)) == NULL)
+		{
+
+			return -2;
+		}
+
+		tok = strtok(NULL,delim);
+		i++;
+	}//while
+
+	/*if (memLoc)
+	{
+		strcpy(memLoc,accept[i-1]);
+		free ((char *)accept [i-1]);
+		accept [i-1] = NULL;
+	}else*/
+	//{
+		accept [i] = NULL;
+	//}
+	return SUCCESS;
+
+
+}//CRD_MNGR_analyzePattern
+
+short CRD_MNGR_isInPatternList(char** PatternList,const char* PAN)
+{
+	char* tok = NULL;
+	short i = 0;
+	char delim[]={'-','\0'};
+	short prefixlen;
+
+	while (PatternList[i])
+	{
+		tok = strchr(PatternList[i],'-');
+
+		if (tok != NULL) //Range Delim
+		{
+			long lRangeStart,lRangeEnd,lPrefix;
+
+			char PANprefix[25+1];
+
+			(*tok) = '\0';
+
+			prefixlen = strlen(PatternList[i]);
+			lRangeStart = atol(PatternList[i]);
+			lRangeEnd = atol(tok+1);
+
+			strncpy(PANprefix,PAN,prefixlen);
+			PANprefix[prefixlen] = '\0';
+
+			lPrefix = atol(PANprefix);
+
+			if (lRangeStart <= 0 || lRangeEnd <=0 || lPrefix <= 0)
+				return -1;
+
+			if (lPrefix >= lRangeStart && lPrefix <= lRangeEnd )
+				return 1;
+			else
+			{
+				i++;
+				continue;
+			}
+		}
+		//PIN Delim
+		prefixlen = strlen(PatternList[i]);
+
+		if (strncmp(PatternList[i],PAN,prefixlen) == 0)
+		{
+			return 1;
+		}
+		i++;
+	}
+	return 0;
+}//CRD_MNGR_isInPatternList
+bool CardValidator::ComparePattern(const std::string & reference, const std::string & dbValue)
+{
+
+	char pattern[128+1]={'\0'};
+	char* PatternList[10+1]={NULL};
+	int retVal = -1;
+	retVal = CRD_MNGR_analyzePattern(PatternList,(char* )dbValue.c_str()) ;
+
+	if (retVal < SUCCESS)
+	{
+		Free_Pattern_List(PatternList);
+		return false;
+	}//if
+
+	retVal = CRD_MNGR_isInPatternList(PatternList,reference.c_str());
+	if (retVal < 0)
+	{
+		Free_Pattern_List(PatternList);
+		return retVal;
+	}
+
+	if (1 == retVal )
+	{
+		/*check Pan length*/
+
+		Free_Pattern_List(PatternList);
+		return true;
+	}
+	else//--HSHM--241216--
+	{
+
+		Free_Pattern_List(PatternList);
+	}
+
+	return false;
+}
+	/*size_t min = reference.length() > dbValue.length() ? dbValue.length() : reference.length();
+    int ret = reference.compare(0, min, dbValue);
+    DBGF_TRACE("PAN [%s] DB Val [%s] [%d][%d]", reference.c_str(), dbValue.c_str(), min, ret);
+    if(ret >= 0)
+    {
+        return true;//CARD_VALIDATION_OK;
+    }
+
+    return false;//CARD_VALIDATION_PAN_OUT_OF_RANGE;
+*/
+
+
 //--HSHM--050917-- used for compare
 /*CardValidationResult*/ bool CardValidator::ComparePanLow(const std::string & reference, const std::string & dbValue)
 {
@@ -324,11 +477,11 @@ CardValidationResult CardValidator::ValidateCardNumber(const std::string & pan, 
     std::map<std::string, std::string> searchContext;
     std::map<std::string, config::compare> pred;
 
-    pred[config::CONFIG_CARD_PAN_RANGE_LOW] = &CardValidator::ComparePanLow;
-    pred[config::CONFIG_CARD_PAN_RANGE_HIGH] = &CardValidator::ComparePanHigh;
+    pred[config::CONFIG_CARD_CARD_DEF] = &CardValidator::ComparePattern;
+    //pred[config::CONFIG_CARD_PAN_RANGE_HIGH] = &CardValidator::ComparePanHigh;
 
-    searchContext[config::CONFIG_CARD_PAN_RANGE_LOW] = pan;
-    searchContext[config::CONFIG_CARD_PAN_RANGE_HIGH] = pan;
+    searchContext[config::CONFIG_CARD_CARD_DEF] = pan;
+    //searchContext[config::CONFIG_CARD_PAN_RANGE_HIGH] = pan;
     bool result = m_ConfigManager->loadConfig(configId, searchContext, pred);
     DBGF_TRACE("LoadConfig result %d", result);
     if (!result)
@@ -512,41 +665,69 @@ CardValidationResult CardValidator::ValidateCard(transaction::GenericDataContain
     // Set Merchant pan mask digits and customer pan mask digits
     UpdateMaskPANDigit(*dataContainer);
 
-    // Validate luhn
-    bool luhnCheck = true;
-    m_ConfigManager->get(config::CONFIG_CARD_LUHN_CHECK_ENABLED, luhnCheck);
-    if (luhnCheck && !ValidateLuhn(cardNumber))
-    {
-        DBGF_TRACE("card number [%s]; LUHN check failed", cardNumber.c_str());
-        ERROR_RETURN(/*CARD_BAD_LUHN*/CARD_VALIDATION_LUHN_FAILED);
+
+  /*  LuhnCheckService,
+    		ServiceCodeCheckService,
+    		ExpiryDateCheckService,
+			if(allowedServices.size() >common::SaleService +1)
+						service = allowedServices[common::SaleService];*/
+
+
+    std::string cardServices ="";
+    m_ConfigManager->get(config::CONFIG_CARD_GLOBAL_SERVICES, cardServices);
+
+	// Validate luhn
+    if(cardServices.size() >common::LuhnCheckService){
+		if(cardServices[common::LuhnCheckService] == '1'){
+
+			//bool luhnCheck = true;
+			//m_ConfigManager->get(config::CONFIG_CARD_LUHN_CHECK_ENABLED, luhnCheck);
+			if (!ValidateLuhn(cardNumber))
+			{
+				DBGF_TRACE("card number [%s]; LUHN check failed", cardNumber.c_str());
+				ERROR_RETURN(/*CARD_BAD_LUHN*/CARD_VALIDATION_LUHN_FAILED);
+			}
+		}
     }
+
+
 
     // Validate the expiry date
-    bool expiryCheck = true;
-    m_ConfigManager->get(config::CONFIG_CARD_EXPIRY_DATE_CHECK_ENABLED, expiryCheck);
+    if(cardServices.size() >common::ExpiryDateCheckService){
+		if(cardServices[common::ExpiryDateCheckService] == '1'){
+			//bool expiryCheck = true;
+			//m_ConfigManager->get(config::CONFIG_CARD_EXPIRY_DATE_CHECK_ENABLED, expiryCheck);
 
-    /*int validateDateResult*/ ret= ValidateExpiryDate(expiryDate);
+			/*int validateDateResult*/ ret= ValidateExpiryDate(expiryDate);
 
-    if (expiryCheck && /*validateDateResult*/ret != /*CARD_SUCCESS*/CARD_VALIDATION_OK)
-    {
-    	DBGF_TRACE("Validate Exp Date [%s];", expiryDate.c_str());
-    	ERROR_RETURN(/*validateDateResult*/ret);
-    }
+			if (/*expiryCheck &&*/ /*validateDateResult*/ret != /*CARD_SUCCESS*/CARD_VALIDATION_OK)
+			{
+				DBGF_TRACE("Validate Exp Date [%s];", expiryDate.c_str());
+				ERROR_RETURN(/*validateDateResult*/ret);
+			}
+		}
+	}
+
 
     // check the service code
-    bool serviceCodeCheck = true;
-    m_ConfigManager->get(config::CONFIG_CARD_SERVICE_CODE_CHECK_ENABLED, serviceCodeCheck);
-    if ((cardEntryMode == card::ICard::MSR) && serviceCodeCheck && (validationOption & VALIDATE_SERVICE_CODE))
-    {
-        std::string serviceCode;
-        dataContainer->GetDataString(TAG_CARD_SERVICE_CODE, serviceCode);
-        if ((serviceCode.at(0) & card::ICard::crInternationalInterchangeWithChip) ||
-                (serviceCode.at(0) & card::ICard::crNationalInterchangeExceptBilateralWithChip))
-        {
-            DBGF_TRACE("Service Code Check failed [%d] [%d]", serviceCode[0], serviceCode[1]);
-            return /*CARD_PROCESS_AS_CHIP*/CARD_VALIDATION_PROCESS_AS_CHIP;
-        }
-    }
+    if(cardServices.size() >common::ServiceCodeCheckService){
+   		if(cardServices[common::ServiceCodeCheckService] == '1'){
+			//bool serviceCodeCheck = true;
+			//m_ConfigManager->get(config::CONFIG_CARD_SERVICE_CODE_CHECK_ENABLED, serviceCodeCheck);
+			if ((cardEntryMode == card::ICard::MSR)  && (validationOption & VALIDATE_SERVICE_CODE))
+			{
+				std::string serviceCode;
+				dataContainer->GetDataString(TAG_CARD_SERVICE_CODE, serviceCode);
+				if ((serviceCode.at(0) & card::ICard::crInternationalInterchangeWithChip) ||
+						(serviceCode.at(0) & card::ICard::crNationalInterchangeExceptBilateralWithChip))
+				{
+					DBGF_TRACE("Service Code Check failed [%d] [%d]", serviceCode[0], serviceCode[1]);
+					return /*CARD_PROCESS_AS_CHIP*/CARD_VALIDATION_PROCESS_AS_CHIP;
+				}
+			}
+   		}
+   	}
+
 
     if ((cardEntryMode == card::ICard::CONTACT) || (cardEntryMode == card::ICard::CTLS))
     {

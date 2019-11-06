@@ -11,7 +11,7 @@
 
 
 
-int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock);
+int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,int isDCC);
 
 
 

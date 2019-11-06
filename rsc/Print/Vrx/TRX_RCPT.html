@@ -78,31 +78,10 @@
                 <td align="left">
                     <p><?var term_id_val?></p>
                 </td-->
-            </tr>
-            
-            <tr>
-              <td colspan="2">
-              <div style="<?var userid_overflow?>;">
-              <table  border="0"
-                  cellpadding="0"
-                  cellspacing="0"
-                  style="width: 100%;">
-                <tr>
-                    <td align="left">
-                        <p>USER ID</p>
-                    </td>
-                    <td align="right">
-                        <p><?var user_id_val?></p>
-                    </td>
-                </tr>  
-              </table>
-              </div>
-              </td> 
-            </tr>
-            
+            </tr>                       
             <tr>
                 <td align="left">
-                    <p>BAT.NO: <?var batch_num_val?></p>
+                    <p>BATCH.NO: <?var batch_num_val?></p>
                 <!--/td>
                 <td align="left">
                     <p><?var batch_num_val?></p>
@@ -111,33 +90,12 @@
             
             <tr-->
                 <td align="left">
-                    <p>REC.NO: <?var stan_inv_val?></p>
+                    <p>RECIEPT: <?var stan_inv_val?></p>
                 <!--/td>
                 <td align="left">
                     <p><?var stan_inv_val?></p>
                 </td-->
             </tr>
-            
-            <tr>
-              <td colspan="2">
-              <div style="<?var serverid_overflow?>;">
-              <table  border="0"
-                  cellpadding="0"
-                  cellspacing="0"
-                  style="width: 100%;">
-                <tr>
-                    <td align="left">
-                        <p>SERVER ID</p>
-                    </td>
-                    <td align="right">
-                        <p><?var server_id_val?></p>
-                    </td>
-                </tr>  
-              </table>
-              </div>
-              </td> 
-            </tr>            
-            
         </table>          
         </div>        
         </td>
@@ -159,37 +117,13 @@
             <tr>
                 <td><div class="space_b_rows"></div></td>
             </tr>  
-            <tr>
-                <td align="center" >
-                    <div class="h2_black"><?var trans_type?></div>
-                </td>        
-            </tr>     
+               
         </table>          
         </div>
         </td>
         </tr>
         <!--END [trans type]-->     
-        <!--START [transaction result1]--> 
-        <tr>
-            <td>
-            <div class="h7_black" style="<?var trans_res1_overflow?>;">
-            <table  border="0"
-                cellpadding="0"
-                cellspacing="0"
-                style="width: 100%;">
-                <tr>
-                    <td><div class="space_b_rows"></div></td>
-                </tr>  
-                <tr>
-                    <td align="center">
-                        <p><?var trans_res1?></p>
-                    </td>
-                </tr>
-            </table>
-            </div>
-            </td> 
-        </tr>
-        <!--END [transaction result1]-->
+        
 		<!--START [card number] --> 		
 		<tr>
 			<td align="left">
@@ -214,7 +148,12 @@
 								<td align="right">
 								  <p>EXP:<?var card_exp?></p>
 								</td>
-							</tr>  
+							</tr>
+				<tr>
+                <td colspan="2" align="left">
+                    <h3><?var trans_type?></h3>
+                </td>        
+            </tr>  							
 						</table>
 				</div>
             </td> 
@@ -377,11 +316,11 @@
 							cellspacing="0"
 							style="width: 100%;"> 
 							<tr>
-								<td align="left">
-								  <p><?var auth_code_lbl?></p>
+								<td align="left">								
+								  <div class="h2_black"><?var auth_code_lbl?></div>
 								</td>
 								<td align="right">
-								  <p><?var auth_code_val?></p>
+								  <div class="h2_black"><?var auth_code_val?></div>
 								</td>
 							</tr>  
 						</table>
@@ -389,7 +328,26 @@
             </td> 
 		</tr>
 		<!--END [Auth code] -->
-		<!--START [entrymode] --> 		
+		
+		<!--START [DATE TIME]-->     
+        <tr>
+          <td>
+            <table border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;"> 
+                <td align="left">
+                    <p>DATE: <?var date_val?></p>
+                </td>
+                <td align="right">
+                    <p>TIME: <?var time_val?></p>
+                </td>
+            </table>  
+          </td> 
+        </tr>
+        <!--END [DATE TIME]-->     
+    
+	<!--START [entrymode] --> 		
 		<tr>
 			<td>
 				<div class="="h5_black" style="<?var entry_mode_overflow?>;">
@@ -407,24 +365,7 @@
             </td> 
 		</tr>
 		<!--END [entrymode] -->
-		<!--START [DATE TIME]-->     
-        <tr>
-          <td>
-            <table border="0"
-                cellpadding="0"
-                cellspacing="0"
-                style="width: 100%;"> 
-                <td align="left">
-                    <div class="h3_black;strong;"><?var date_val?></div>
-                </td>
-                <td align="right">
-                    <div class="h3_black;strong;"><?var time_val?></div>
-                </td>
-            </table>  
-          </td> 
-        </tr>
-        <!--END [DATE TIME]-->     
-    
+		
         <!--START [transaction details] --> 
         <tr>
             <td>
@@ -479,6 +420,28 @@
             </td> 
 		</tr>
 		<!--END [cardholder name] -->
+		
+		<!--START [transaction result1]--> 
+        <tr>
+            <td>
+            <div class="h7_black" style="<?var trans_res1_overflow?>;">
+            <table  border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;">
+                <tr>
+                    <td><div class="space_b_rows"></div></td>
+                </tr>  
+                <tr>
+                    <td align="center">
+                        <p><?var trans_res1?></p>
+                    </td>
+                </tr>
+            </table>
+            </div>
+            </td> 
+        </tr>
+        <!--END [transaction result1]-->
 		
 		<!--START [installment] --> 		
 		<tr>
@@ -737,7 +700,11 @@
                     <div class="h2_black" style="text-align: center;"><?var mrch_cust_copy?></div>
                 </td>
             </tr>
-     
+     <tr>
+                <td align="center">
+                    <div class="h2_black" style="text-align: center;"><?var is_duplicate ?></div>
+                </td>
+            </tr>
             </table>
             </div>
             </td> 

@@ -22,6 +22,9 @@ public:
 
     virtual CardValidationResult Validate(card::ICard *card);
 
+    static bool ComparePattern(const std::string & reference, const std::string & dbValue);
+
+
     static bool ComparePanLow(const std::string & reference, const std::string & dbValue);
     static bool ComparePanHigh(const std::string & reference, const std::string & dbValue);
     static bool CompareAidPartial(const std::string & reference, const std::string & dbValue);

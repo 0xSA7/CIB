@@ -315,7 +315,7 @@ class Acquirer: public IAcquirer
     int UpdateSettlementData(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
 
     int SaveSettelmentDateTime();
-    int GetAdviceCount();
+    int GetAdviceCount(int &nTotalCount);
     int FetchAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable);
     int ExecuteAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData);
     //Eid 02052018
@@ -325,8 +325,9 @@ class Acquirer: public IAcquirer
     int ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int GetApprovedTransactionCount();
     int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable);
-    int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool aFromStart);
+    int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool &aFromStart);
     int AnalyseTxnUploadResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int AnalyseAdviceResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ExecuteTxnUpload(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData);
     int SendSeconed500Message(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ReverseLastTxn();

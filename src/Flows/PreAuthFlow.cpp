@@ -32,7 +32,11 @@ PreAuthFlow::PreAuthFlow() : BaseFlow() {
 	m_ptr_preAuth=NULL;
 	mTransaction_result=false;//--HSHM--200518--
 	mCardResult=false;//--HSHM--200518--
-	mVendingResult=false;//--HSHM--200518--
+#ifndef SEE_UX
+	mVendingResult=true;//--HSHM--200518--
+#else
+	mVendingResult=false;
+#endif
 
 
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PRE_AUTH);//--HSHM--071117--use container
@@ -83,6 +87,14 @@ FlowReturn PreAuthFlow::execute() {
 
 	presentCardVC.populate(params);
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
+
+
+	if(false==PrepareCardFlowExecution())
+	{
+		DBGF_ERROR("Failed to start PREAUTH");
+		showError("Failed to start PREAUTH");
+		return FLOW_RET_FAIL;
+	}
 
 	DBGF_TRACE("continue card Processing");
 	//Do any additional amount entry scenarios
@@ -236,7 +248,7 @@ bool PreAuthFlow::PrepareFlowExecution()//--HSHM--071117--
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), allowedServices);
 	char service='0';
 
-	if(allowedServices.size() >common::PreAuthService +1)
+	if(allowedServices.size() >common::PreAuthService)
 		service = allowedServices[common::PreAuthService];
 
 	/*if(service ==2 || service == 4){
@@ -264,9 +276,11 @@ bool PreAuthFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	char cardService='0';
 
-	if(allowedServices.size() >common::PreAuthService +1)
+	if(allowedServices.size() >common::PreAuthService)
 		cardService = allowedServices[common::PreAuthService];
 
+	if(cardService == '0')
+		return false;
 	/*if(cardService =='2' || cardService =='4'){
 
 		m_bOffline = true;
@@ -277,14 +291,14 @@ bool PreAuthFlow::PrepareCardFlowExecution()//--HSHM--071117--
 			return false;
 	}
 
-	if(allowedServices.size() >common::ConsecutiveService +1)
+	if(allowedServices.size() >common::ConsecutiveService)
 		cardService = allowedServices[common::ConsecutiveService];
 
 	std::string terminalAllowedServices ="";
 
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), terminalAllowedServices);
 	char service='0';
-	if(terminalAllowedServices.size() >common::ConsecutiveService +1)
+	if(terminalAllowedServices.size() >common::ConsecutiveService)
 		service = terminalAllowedServices[common::ConsecutiveService];
 	if(service =='1' && cardService =='1')
 	{

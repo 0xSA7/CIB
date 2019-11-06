@@ -32,7 +32,7 @@ option_yes=Yes
 
 card_header=CARD
 please_remove_card=Please Remove Card
-present_card=Present Card
+present_card=Use Contactless
 remove_insert_card=Remove Card and Reinsert
 remove_swipe_card=Remove Card and Swipe
 swipe_card=Swipe Card
@@ -325,7 +325,7 @@ not_on_card=Not on Card
 
 enter_voucher=Voucher
 enter_transaction_password=Transaction Password
-enter_auth_id=Auth ID
+enter_auth_id=Auth NO
 
 select_preauth=Select Pre-Auth
 
@@ -426,12 +426,12 @@ get_completion=Completion
 get_cancellation=Cancellation
 gen_enter_time=Time
 gen_enter_time_placeholder=HHMMSS
-gen_enter_auth_id=Auth ID
+gen_enter_auth_id=Auth NO
 gen_amount=Amount
 gen_time=Time
 gen_date=Date
 gen_stan=STAN
-gen_auth_id=Auth ID
+gen_auth_id=Auth NO
 gen_trans=Trans
 gen_pan=PAN
 gen_cancel=Cancel

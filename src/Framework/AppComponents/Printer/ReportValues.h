@@ -117,6 +117,11 @@ private:
 #define RFC_DATE_VAL						"date_val"
 #define RFC_TIME_VAL						"time_val"
 
+
+#define RFC_SOFTWARE_VERSION				"soft_ver"
+#define RFC_CURRENCY_SYMBOL					"curr_sym"
+
+
 #define RFC_BATCH_GP_NUMBER					"batch_GP_ACCEPTED"
 
 #define RFC_CARDNUM_VAL						"card_num"//--HSHM--
@@ -239,7 +244,7 @@ private:
 
 
 
-
+#define RFC_IS_DUPLICATE					"is_duplicate"
 
 
 

@@ -32,8 +32,11 @@ RefundFlow::RefundFlow() : BaseFlow() {
 	m_ptr_refund=NULL;
 	mTransaction_result=false;//--HSHM--200518--
 	mCardResult=false;//--HSHM--200518--
-	mVendingResult=false;//--HSHM--200518--
-
+#ifndef SEE_UX
+	mVendingResult=true;//--HSHM--200518--
+#else
+	mVendingResult=false;
+#endif
 	std::string strConfigParam;
 	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
@@ -132,14 +135,15 @@ FlowReturn RefundFlow::execute() {
 	}
 	if(false==PrepareCardFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Purchase");
-		showError("Failed to start Purchase");
+		DBGF_ERROR("Failed to start REFUND");
+		showError("Failed to start REFUND");
 		return FLOW_RET_FAIL;
 	}
 
 	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
 
 	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+	m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
 
 	if (cardEntryMode != card::ICard::CTLS){
 		//check for dcc
@@ -301,15 +305,15 @@ bool RefundFlow::GetBaseAmount() {
 
 bool RefundFlow::processOffline(vfiafc::Refund &txn) {
 
-	std::string strAuthCode;
-//	if(!processAuthCode(strAuthCode))
-	//	return false;
+	std::string strAuthCode="";
+	//if(!processAuthCode(strAuthCode))
+		//return false;
 
 	showProgress();
 
 	DBGF_TRACE("processOffline");
 
-	if(!txn.registerOffline("")) {
+	if(!txn.registerOffline(strAuthCode)) {
 		DBGF_TRACE("ContinueOffline failed");
 		return false;
 	}
@@ -349,7 +353,7 @@ bool RefundFlow::PrepareFlowExecution()//--HSHM--071117--
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), allowedServices);
 	char service='0';
 
-	if(allowedServices.size() >common::RefundService +1)
+	if(allowedServices.size() >common::RefundService)
 		service = allowedServices[common::RefundService];
 
 	/*if(service ==2 || service == 4){
@@ -377,8 +381,11 @@ bool RefundFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	char cardService='0';
 
-	if(allowedServices.size() >common::RefundService +1)
+	if(allowedServices.size() >common::RefundService)
 		cardService = allowedServices[common::RefundService];
+
+	if(cardService == '0')
+		return false;
 
 	if(cardService =='2' || cardService =='4'){
 
@@ -390,14 +397,14 @@ bool RefundFlow::PrepareCardFlowExecution()//--HSHM--071117--
 			return false;
 	}
 
-	if(allowedServices.size() >common::ConsecutiveService +1)
+	if(allowedServices.size() >common::ConsecutiveService)
 		cardService = allowedServices[common::ConsecutiveService];
 
 	std::string terminalAllowedServices ="";
 
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), terminalAllowedServices);
 	char service='0';
-	if(terminalAllowedServices.size() >common::ConsecutiveService +1)
+	if(terminalAllowedServices.size() >common::ConsecutiveService)
 		service = terminalAllowedServices[common::ConsecutiveService];
 	if(service =='1' && cardService =='1')
 	{

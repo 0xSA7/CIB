@@ -486,7 +486,7 @@ std::string NetworkProfile::ApplyTMSProfile()
 
 	return (ConnectionProfilePath+mCurrentMedia);
 }
-bool NetworkProfile::ApplyCurrentProfile()
+std::string NetworkProfile::ApplyCurrentProfile()
 {
 	std::string current_media = GetCurrentMedia();
 
@@ -499,7 +499,7 @@ bool NetworkProfile::ApplyCurrentProfile()
 	std::string strConnectionString = GetConnectionString();
 	AppComponents::getInstance()->getCIBAcquirer()->SetConnectionString(strConnectionString);
 
-	return true;
+	return strConnectionString;
 }
 bool NetworkProfile::ApplyDCCProfile()
 {

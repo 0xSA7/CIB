@@ -491,7 +491,7 @@ int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode)
 			m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
 			if (txnType == common::PRE_AUTH){
-				SProcCode.replace(Pos,2,"10");
+				SProcCode.replace(Pos,2,"30");
 				return SUCCESS;
 			}
 			else if (txnType == common::INSTALLMENT){
@@ -555,6 +555,12 @@ void CIBAcquirerMessageData::GetField2Value(DL_UINT16  /*[in]*/msgId, /*[out]*/s
 			fieldLength = fieldValue.length();
 			RequestData[FIELD_2_TAG] = fieldValue;
 		}
+		else if (msgId == 320 || msgId == 220){
+			m_dataContainer->GetDataString(TAG_CARD_PAN, fieldValue);
+			fieldLength = fieldValue.length();
+			RequestData[FIELD_2_TAG] = fieldValue;
+		}
+
 	}
 }
 
@@ -592,6 +598,15 @@ void CIBAcquirerMessageData::GetField4Value(DL_UINT16  /*[in]*/msgId, /*[out]*/s
 	}else{
 		m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
 	}
+
+/*	std::string issuerName="";
+	m_dataContainer->GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+	if(issuerName == "AMEX"){
+		unsigned long long lamt =0;
+		txnAmt.GetValue(lamt);
+		lamt *=10;
+		txnAmt.SetValue(std::to_string(lamt));
+	}*/
 
 	if((!txnAmt.GetValue().empty()) && (txnType != common::CANCELLATION))
 		strm << setfill('0') << setw(12) << std::right << txnAmt.GetValue();
@@ -956,7 +971,13 @@ void CIBAcquirerMessageData::GetField25Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
         return;
     }*/
 
-    fieldValue = "00";
+
+	int txnType = common::UNDEFINED;
+	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	if(txnType == common::PRE_AUTH)
+		fieldValue = "06";
+	else
+		fieldValue = "00";
     fieldLength = fieldValue.length();
     RequestData[FIELD_25_TAG] = fieldValue;
 
@@ -1071,8 +1092,9 @@ void CIBAcquirerMessageData::GetField38Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
     fieldValue = "";
     fieldLength = 0;
 
-    if((transaction::TAG_FOUND == m_dataContainer->GetDataString(TAG_ACQ_M_AUTH_CODE, fieldValue)) && (fieldValue.length() > 0))
+    //if((/*transaction::TAG_FOUND == */m_dataContainer->GetDataString(TAG_ACQ_M_AUTH_CODE, fieldValue)) /*&& (fieldValue.length() > 0)*/)
     {
+    	m_dataContainer->GetDataString(TAG_ACQ_M_AUTH_CODE, fieldValue);
     	stringstream strm;
     	strm << std::setw(6) << std::setfill('0') << std::right << fieldValue.c_str();
 
@@ -1464,8 +1486,10 @@ int CIBAcquirerMessageData::DeserializeSchemeAdditionalTags(transaction::Generic
 std::vector<std::string> CIBAcquirerMessageData::InitializeTagListCtls(transaction::GenericDataContainer & txnData)
 {
     unsigned char mandateTagArray[] = {
-                                        "\x9F\x02\x9F\x03\x82\x9F\x36\x9F\x26\x9F\x27\x9F\x34\x9F\x1E"
-                                        "\x9F\x09\x9F\x33\x9F\x1A\x95\x5F\x2A\x9A\x9F\x37\x9C\x9F\x10\x9F\x35\x84\x9F\x6E\x5F\x34"
+                                       // "\x9F\x02\x9F\x03\x82\x9F\x36\x9F\x26\x9F\x27\x9F\x34\x9F\x1E"
+                                        //"\x9F\x09\x9F\x33\x9F\x1A\x95\x5F\x2A\x9A\x9F\x37\x9C\x9F\x10\x9F\x35\x84\x9F\x6E\x5F\x34"
+										"\x5F\x2A\x82\x84\x95\x9A\x9C\x9F\x02\x9F\x03\x9F\x09\x9F\x10\x9F\x1A\x9F\x26\x9F\x27"
+										"\x9F\x33\x9F\x34\x9F\x35\x9F\x36\x9F\x37\x9F\x6E\x9F\x1E\x5F\x34"
                                       };
 
     std::string addMandateTagArrayHex;
@@ -1501,33 +1525,50 @@ std::vector<std::string> CIBAcquirerMessageData::InitializeTagListCtls(transacti
 
 std::vector<std::string> CIBAcquirerMessageData::InitializeMandateTagList(transaction::GenericDataContainer & txnData)
 {
-	 std::vector<std::string> tagList2 = std::vector<std::string> ();
+	std::vector<std::string> tagList2 = std::vector<std::string> ();
+	tagList2.push_back(TAG_CARD_5F2A_TRANS_CURRENCY);
+	tagList2.push_back(TAG_CARD_82_AIP);
+	tagList2.push_back(TAG_CARD_84_DEDICATED_FILE_NAME);
+	tagList2.push_back(TAG_CARD_95_TVR);
+	tagList2.push_back(TAG_CARD_9A_DATE);
+	tagList2.push_back(TAG_CARD_9C_TRANS_TYPE);
 	tagList2.push_back(TAG_CARD_9F02_TXN_AMOUNT);
 	tagList2.push_back(TAG_CARD_9F03_TXN_ADD_AMOUNT);
-	tagList2.push_back(TAG_CARD_9F36_ATC);
+	tagList2.push_back(TAG_CARD_9F09_VERSION_NUMBER);
+	tagList2.push_back(TAG_CARD_9F10_ISS_APPL_DATA);
+	tagList2.push_back(TAG_CARD_9F1A_TERM_COUNTRY_CODE);
 	tagList2.push_back(TAG_CARD_9F26_CRYPTOGRAM);
 	tagList2.push_back(TAG_CARD_9F27_CID);
+	tagList2.push_back(TAG_CARD_9F33_TERM_CAPABILITY);
 	tagList2.push_back(TAG_CARD_9F34_CVM_RES);
+	tagList2.push_back(TAG_CARD_9F35_TERM_TYPE);
+	tagList2.push_back(TAG_CARD_9F36_ATC);
+	tagList2.push_back(TAG_CARD_9F37_RANDOM_NUMBER);
+	tagList2.push_back(TAG_CARD_9F41_TRANS_COUNT);
+	tagList2.push_back(TAG_CARD_9F53_MER_CATECORY_CODE);
+
 	tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
+	tagList2.push_back(TAG_CARD_5F34_PAN_SEQ_NO);
 	//tagList2.push_back(TAG_CARD_9F0D_IAC_DEFAULT);
 	//tagList2.push_back(TAG_CARD_9F0E_IAC_DENIAL);
 	//tagList2.push_back(TAG_CARD_9F0F_IAC_ONLINE);
-	tagList2.push_back(TAG_CARD_9F09_VERSION_NUMBER);
-	tagList2.push_back(TAG_CARD_9F33_TERM_CAPABILITY);
-	tagList2.push_back(TAG_CARD_9F1A_TERM_COUNTRY_CODE);
-	tagList2.push_back(TAG_CARD_9F35_TERM_TYPE);
-	tagList2.push_back(TAG_CARD_95_TVR);
-	tagList2.push_back(TAG_CARD_5F2A_TRANS_CURRENCY);
-	tagList2.push_back(TAG_CARD_9F37_RANDOM_NUMBER);
-	//tagList2.push_back(TAG_CARD_9F06_AID);
-	tagList2.push_back(TAG_CARD_9F41_TRANS_COUNT);
-	tagList2.push_back(TAG_CARD_9F53_MER_CATECORY_CODE);
-	tagList2.push_back(TAG_CARD_9A_DATE);
-	tagList2.push_back(TAG_CARD_9C_TRANS_TYPE);
-	tagList2.push_back(TAG_CARD_82_AIP);
-	tagList2.push_back(TAG_CARD_84_DEDICATED_FILE_NAME);
-	tagList2.push_back(TAG_CARD_5F34_PAN_SEQ_NO);
 
+
+
+
+
+
+
+	//tagList2.push_back(TAG_CARD_9F06_AID);
+
+
+
+
+
+
+	/*
+
+	  */
 
 	std::string addMandateTagArrayHex;
 	if (txnData.GetDataBinary(TAG_CARD_SCHEME_ADD_TAG, addMandateTagArrayHex) == transaction::TAG_FOUND)
@@ -1612,7 +1653,7 @@ void CIBAcquirerMessageData::GetField55Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 
     long txnInfo = 0;
     txnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-	if ((txnInfo & TXN_INFO_EARLY_EMV) /*|| (txnInfo & TXN_INFO_CTLS_MSD)*/)
+	if ((txnInfo & TXN_INFO_EARLY_EMV) || (txnInfo & TXN_INFO_CTLS_MSD))
 	{
 	    return;
 	}
@@ -1682,7 +1723,7 @@ void CIBAcquirerMessageData::GetField55Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
         //Optional Tags
         tagList.clear();
 #endif
-        tagList.push_back("\x9F\x10");
+      //  tagList.push_back("\x9F\x10");
        // tagList.push_back("\x8A"); //aelshal remove this
 
         // Enable 84 tag only for EPAL transaction - ADKRA-3316
@@ -2117,8 +2158,9 @@ void CIBAcquirerMessageData::GetField62Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	long stan = 0;
 	stringstream strm;
 
-	//int txnType = 0;
 
+	int type = common::UNDEFINED;
+	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, type);
 	if (msgId == 220)
 	{
 		if(m_dataContainer->GetDataLong(TAG_ACQ_M_INVOICE_NUM,stan)==transaction::TAG_FOUND)

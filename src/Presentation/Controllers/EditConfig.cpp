@@ -668,6 +668,12 @@ void EditConfig::displayTableParamters(){
 		view->addButton(generic::Button("Globale Services",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES));
 
+		view->addButton(generic::Button("MCC",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_MCC));
+
+		view->addButton(generic::Button("Auto Settlement",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_AUTO_SETTLE_TIME));
+
 		//view->addButton(generic::Button("Cashout Enable",index++));
 		//list.push_back(std::string(config::CONFIG_TERMINAL_CASHOUT_ENABLED));
 		//view->addButton(generic::Button("ENABLE_SETTLEMENT",index++));

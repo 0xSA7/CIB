@@ -28,6 +28,7 @@ public:
 	void SetCurrencyTotal(std::string strAmt);
 	void InsertSignLine();
 	void SetCustomerCopy(bool bSet) { _bIsMerchantCopy = !bSet; }
+	void SetDuplicate(bool bSet) { _bIsDuplicateCopy = bSet; }
 	bool IsReceiptPrinted();
 
 protected:
@@ -61,7 +62,7 @@ protected:
 	bool _bDisableTxnResultDisplay;
 	bool _bDisableReceiptTypeBanner;
 	bool _bDisplayProgress;
-
+	bool _bIsDuplicateCopy;
 	void GetEntryModeStr(card::ICard::CardEntryMode nMode, std::string &str);
 	void GetManualEntryTypeStr(card::ICard::_ManualEntryType nType, std::string &str);
 	void GetAccountTypeStr(common::AccountType accType, std::string &str);
