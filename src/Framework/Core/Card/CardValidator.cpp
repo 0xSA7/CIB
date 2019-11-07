@@ -676,6 +676,20 @@ CardValidationResult CardValidator::ValidateCard(transaction::GenericDataContain
     std::string cardServices ="";
     m_ConfigManager->get(config::CONFIG_CARD_GLOBAL_SERVICES, cardServices);
 
+	if(cardEntryMode==card::ICard::MANUAL){
+		if(cardServices.size() >common::KeyedService){
+			if(cardServices[common::KeyedService] == '0'){
+
+
+					DBGF_TRACE("card number [%s]; KEYED check failed", cardNumber.c_str());
+					ERROR_RETURN(/*CARD_BAD_LUHN*/CARD_VALIDATION_LUHN_FAILED);
+
+			}
+		 }
+	}
+
+
+
 	// Validate luhn
     if(cardServices.size() >common::LuhnCheckService){
 		if(cardServices[common::LuhnCheckService] == '1'){

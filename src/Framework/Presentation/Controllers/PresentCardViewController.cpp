@@ -492,6 +492,20 @@ PresentCardViewController::~PresentCardViewController()
 
 int PresentCardViewController::processManual()
 {
+	std::string terminalGlobalServices="";
+	mConfigProvider->get(config::CONFIG_TERMINAL_GLOBAL_SERVICES, terminalGlobalServices);
+
+	if(terminalGlobalServices.size() >common::KeyedService){
+		if(terminalGlobalServices[common::KeyedService] == '0'){
+			generic::AlertMessageViewController::displayError("Keyed","Manual Keyed is not supported");
+			ERROR_RETURN(TerminateExecution);
+		}
+		/*if(terminalGlobalServices[common::KeyedService] == '3' || terminalGlobalServices[common::KeyedService] == '4'){
+			generic::AlertMessageViewController::displayError("Keyed","Manual Keyed is not supported");
+			ERROR_RETURN(TerminateExecution);
+		}*/
+	}
+
 	if (m_Card != NULL)
 	    {
 	    clearCard();
@@ -523,9 +537,9 @@ int PresentCardViewController::processManual()
            ERROR_RETURN(TerminateExecution);
        }
 
-     int lCardValidationOptions=0;
+  /*   int lCardValidationOptions=0;
         m_DataContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
-        std::string str;
+      /*  std::string str;
 	   if (mConfigProvider->get(config::CONFIG_CARD_LUHN_CHECK_ENABLED, str) && str == "0")
 	   {
 		   lCardValidationOptions&= (~VALIDATE_LUHN);
@@ -553,7 +567,7 @@ int PresentCardViewController::processManual()
 		   lCardValidationOptions|= VALIDATE_SERVICE_CODE;
 	   }
 	   m_DataContainer->SetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
-
+*/
        card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
        if (validationRes != card::CARD_VALIDATION_OK)
           {

@@ -712,7 +712,7 @@
 </key>
 <key>
 <node_name>ssl_own_cert</node_name>
-<value>./flash/CIBPOSCERT.PEM</value>
+<value>./flash/CIB_CA_CERT.PEM</value>
 </key>
 <key>
 <node_name>ssl_own_pkey</node_name>
@@ -759,7 +759,7 @@
 </key>
 <key>
 <node_name>ssl_own_cert</node_name>
-<value>./flash/CIBPOSCERT.PEM</value>
+<value>./flash/CIB_CA_CERT.PEM</value>
 </key>
 <key>
 <node_name>ssl_own_pkey</node_name>

@@ -534,9 +534,6 @@
                     "name": "libjsproc.so"
                 },
                 {
-                    "name": "libsvc_tms.so"
-                },
-                {
                     "name": "libEmvSerialise.a"
                 },
                 {
@@ -544,6 +541,12 @@
                 },
                 {
                     "name": "libEMV_CT_Link.so"
+                },
+                {
+                    "name": "libsvc_zontalk.so"
+                },
+                {
+                    "name": "libsvc_tms.so"
                 }
             ],
             "environment": [],
@@ -782,13 +785,16 @@
                     "name": "libjsproc.so"
                 },
                 {
-                    "name": "libsvc_tms.so"
-                },
-                {
                     "name": "libEMV_CTLS_Link.so"
                 },
                 {
                     "name": "libEMV_CT_Link.so"
+                },
+                {
+                    "name": "libsvc_zontalk.so"
+                },
+                {
+                    "name": "libsvc_tms.so"
                 }
             ],
             "environment": [],
@@ -1333,7 +1339,7 @@
                         {
                             "name": "CIB",
                             "control": {
-                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: users\n",
                                 "start": "gdbserver"
                             },
                             "content": [
@@ -1354,7 +1360,7 @@
                                 },
                                 {
                                     "source": "src\\Config\\*.xml",
-                                    "destination": "",
+                                    "destination": "flash",
                                     "permission": "755"
                                 },
                                 {
@@ -1460,7 +1466,7 @@
                                 },
                                 {
                                     "source": "src\\Config\\*.xml",
-                                    "destination": "",
+                                    "destination": "flash",
                                     "permission": "755"
                                 },
                                 {

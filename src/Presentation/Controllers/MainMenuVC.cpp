@@ -132,8 +132,8 @@ int MainMenuVC::handleUIEvent(int retcode)
 					vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 					view->cleanButtonsList();
 
-					if(utility::util::isTrxEnabled(common::PURCHASE))
-						view->addButton(generic::Button("SALE",common::PURCHASE));
+					//if(utility::util::isTrxEnabled(common::PURCHASE))
+						//view->addButton(generic::Button("SALE",common::PURCHASE));
 					if(utility::util::isTrxEnabled(common::VOID))
 						view->addButton(generic::Button("VOID",common::VOID));
 					if(utility::util::isTrxEnabled(common::REFUND))
@@ -153,7 +153,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 					backTrx = common::UNDEFINED;
 					break;
 				}
-			case common::PURCHASE:
+/*			case common::PURCHASE:
 				{
 					backTrx = common::UNDEFINED;
 				//	if(utility::util::checkPassword(common::PURCHASE)){
@@ -164,7 +164,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 					BViewController::scheduleRefreshView();
 					break;
-				}
+				}*/
 
 			case common::PURCHASE_OFFLINE:
 				{

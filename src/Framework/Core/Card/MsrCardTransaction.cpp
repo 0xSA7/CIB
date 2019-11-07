@@ -355,21 +355,25 @@ int MsrCardTransaction::ContinueCardTransaction()
 	if (acquirer == NULL) {
 		m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
 	}else{
-		common::Amount txnAmount,dccAmount;
-		std::string resMessage ="",margin ="",exchRate="";
-		m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmount);
-		m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, dccAmount);
 
-		m_CardContainer->GetDataString(TAG_TXN_DCC_RES_MESSAGE, resMessage);
-		m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
-		m_CardContainer->GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, exchRate);
+		int isDCC =0;
+		m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
+		if(isDCC == 1){
+			common::Amount txnAmount,dccAmount;
+			std::string resMessage ="",margin ="",exchRate="";
+			m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmount);
+			m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, dccAmount);
 
-		int result = -1;
-		result = acquirer->SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
-		if(result == SUCCESS){
+			m_CardContainer->GetDataString(TAG_TXN_DCC_RES_MESSAGE, resMessage);
 			m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
-		}else{
-			m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+			m_CardContainer->GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, exchRate);
+			int result = -1;
+			result = acquirer->SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
+			if(result == SUCCESS){
+				m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
+			}else{
+				m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+			}
 		}
 	}
     return CARD_SUCCESS;

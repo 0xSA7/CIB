@@ -671,6 +671,9 @@ void EditConfig::displayTableParamters(){
 		view->addButton(generic::Button("MCC",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_MCC));
 
+		view->addButton(generic::Button("Keyed Password",index++));
+		list.push_back(std::string(config::CONFIG_TERMINAL_MANUAL_PWD));
+
 		view->addButton(generic::Button("Auto Settlement",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_AUTO_SETTLE_TIME));
 

@@ -69,9 +69,11 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 
 			common::TransactionType type = IdleViewController::getTrxType();
 			if(type == common::PURCHASE){
-				PurchaseFlow purchaseFlow;
-				purchaseFlow.setBaseAmount(amount);
-				purchaseFlow.execute();
+				if(utility::util::isTrxEnabled(common::PURCHASE)){
+					PurchaseFlow purchaseFlow;
+					purchaseFlow.setBaseAmount(amount);
+					purchaseFlow.execute();
+				}
 			}else if(type == common::REFUND){
 				RefundFlow refundFlow ;
 				refundFlow.setBaseAmount(amount);

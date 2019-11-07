@@ -14,7 +14,7 @@
 #include "Framework\AppComponents\MessagePacker\DefaultMessagePackerFactory.h"
 #include "Framework\AppComponents\Journal\BaseJournal.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
-
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include <log/liblog.h>
 #include <com/libcom.h>
 #include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
@@ -89,7 +89,13 @@ void Application::initAppComponents() {
 			appComponents->registerCIBAcquirer(Acquirer::getInstance(new DefaultMessagePackerFactory(), params));
 		}
 	
-	appComponents->getNetworkProfile()->ApplyCurrentProfile();
+	//platform::PlatformDependencyOwner::getStub().sleep(20000);
+
+	//std::string conn = appComponents->getNetworkProfile()->ApplyCurrentProfile();
+	//transaction::GenericDataContainer TxnDataContainer;
+
+	//generic::AlertMessageViewController::displayNotification("Con", conn);
+	//appComponents->getCIBAcquirer()->ConnectAsyncWait(TxnDataContainer);
 
 }
 
@@ -99,7 +105,7 @@ void Application::initADK()
 	js::jsSetHttpProxy("http://localhost:12345");
 
 	DBGF_TRACE("Application: initComDaemon...");
-	initComDaemon(2);
+	initComDaemon(4);
 
 	DBGF_TRACE("Application: initEMV...");
 	initEMV();
@@ -118,7 +124,7 @@ bool Application::initComDaemon(int retries)
 	com_ErrorCodes errorCode = COM_ERR_NONE;
 	do
 	{
-		int ret = 0;//com_Init(&errorCode);
+		int ret = com_Init(&errorCode);
 		LOGF_ERROR("Application::initComDaemon - com_Init returned %d, and errorCode = %d", ret, errorCode);
 
 		int supportedCommsInterfaces = 0;

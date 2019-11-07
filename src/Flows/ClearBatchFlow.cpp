@@ -40,6 +40,7 @@ FlowReturn ClearBatchFlow::execute() {
 	config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
 	if( configProvider){
 		configProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, lConfigParam);
+		mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, "00000000000000");
 	}
 	return FLOW_RET_OK;
 }

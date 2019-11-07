@@ -54,7 +54,7 @@ pthread_mutex_t ConfigManager::configMutex = PTHREAD_RECURSIVE_MUTEX_INITIALIZER
 pthread_mutex_t ConfigManager::configMutex = PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP;
 #endif
 
-static std::string BASE_DIR="";
+static std::string BASE_DIR="./flash/";
 
 int upper(char c)
 {
@@ -81,8 +81,10 @@ ConfigManager * ConfigManager::getInstance()
         configManager = new ConfigManager;
         configManager->initialize();
     }
-
+  //  configManager-> disConnectToDatabase();
+   // configManager->connectToDatabase();
     pthread_mutex_unlock(&configMutex);
+
     return configManager;
 }
 
@@ -1787,7 +1789,9 @@ bool ConfigManager::InitializeConfigDatabase()
 		std::auto_ptr<ErrorInfo> error(new ErrorInfo());
 
 		disConnectToDatabase();
+		//platform::PlatformDependencyOwner::getStub().sleep(100);
 		remove(DB_FILE_NAME_CONFIG.c_str());
+		//platform::PlatformDependencyOwner::getStub().sleep(100);
 		DBGF_TRACE("ConfigManager::Initialize  try info_import for DB Schema file[%s] Data File format file[%s] Data file[%s]", configDbSchemafile.c_str(), configFileFormat.c_str(), configDataFile.c_str());
 		//--HSHM--300817-- for some reason the "info_import" fails
 		//--HSHM-- the case of incomplete import process should be considered as failure even if the DB file is created
@@ -1802,10 +1806,15 @@ bool ConfigManager::InitializeConfigDatabase()
 		}
 		DBGF_TRACE("ConfigManager::Initialize info_import success[%d]", rc);
 
+		//platform::PlatformDependencyOwner::getStub().sleep(100);
 	    remove(configDbSchemafile.c_str());
+	    //platform::PlatformDependencyOwner::getStub().sleep(100);
 	    remove(configFileFormat.c_str());
+	    //platform::PlatformDependencyOwner::getStub().sleep(100);
 	    remove(configDataFile.c_str());
+	    //platform::PlatformDependencyOwner::getStub().sleep(100);
 	    remove(DB_FILE_NAME_CONFIG_BKUP.c_str());
+	    //platform::PlatformDependencyOwner::getStub().sleep(100);
 
 		bool b = BinFile::Copy(DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
 		DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
@@ -1913,7 +1922,9 @@ bool ConfigManager::InitializeCommsDatabase()
 
 	std::auto_ptr<ErrorInfo> error(new ErrorInfo());
 
+	//platform::PlatformDependencyOwner::getStub().sleep(100);
 	remove(DB_FILE_NAME_COMMS.c_str());
+	//platform::PlatformDependencyOwner::getStub().sleep(100);
 	int rc = info_import(commsFileFormat.c_str(), commsDbSchemaFile.c_str(), DB_FILE_NAME_COMMS.c_str(), commsDataFile.c_str(), error.get());
 	if(rc != INFO_E_OK)
 	{
@@ -1924,9 +1935,14 @@ bool ConfigManager::InitializeCommsDatabase()
 	DBGF_TRACE("comms::Initialize info_import success[%d]", rc);
 
 	remove(commsDbSchemaFile.c_str());
+	//platform::PlatformDependencyOwner::getStub().sleep(100);
 	remove(commsDataFile.c_str());
+	//platform::PlatformDependencyOwner::getStub().sleep(100);
 	remove(commsDataFile.c_str());
+
+	//platform::PlatformDependencyOwner::getStub().sleep(100);
 	remove(DB_FILE_NAME_COMMS_BKUP.c_str());
+	//platform::PlatformDependencyOwner::getStub().sleep(100);
 
 	bool b = BinFile::Copy(DB_FILE_NAME_COMMS.c_str(), DB_FILE_NAME_COMMS_BKUP.c_str());
 	DBGF_TRACE("ConfigManager::Comms Backup Created[%d] %s=>%s", b, DB_FILE_NAME_COMMS.c_str(), DB_FILE_NAME_COMMS_BKUP.c_str());

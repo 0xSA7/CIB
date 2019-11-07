@@ -765,6 +765,9 @@
 	<field name="MCC" type="TEXT">
       <xattr name="path" value="MCC"/>
     </field>
+	<field name="MANUAL_PWD" type="TEXT">
+      <xattr name="path" value="MANUAL_PWD"/>
+    </field>
   </record_type>
   <record_type name="TERMINAL_DEFINITION">
     <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

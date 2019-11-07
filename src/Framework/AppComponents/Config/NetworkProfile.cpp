@@ -424,7 +424,7 @@ std::string NetworkProfile::GetConnectionString(int dcc)
 			DBGF_TRACE("Failed to Get Operator Name, %d, %d", res,com_errno);
 			DBGF_TRACE("Setting Operator Undefined");
 			memset(mOperator,0,sizeof(mOperator));
-			strcpy(mOperator,"Undefined");
+			strcpy(mOperator,"VODAFONE");
 		}else{
 			DBGF_TRACE("Operator is %s", mOperator);
 		}

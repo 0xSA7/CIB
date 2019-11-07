@@ -157,6 +157,7 @@ extern const char* const CONFIG_TERMINAL_INSTALLMENT_ENABLED;
 extern const char* const CONFIG_TERMINAL_CONSECUTIVE_ENABLED;
 extern const char* const CONFIG_TERMINAL_GLOBAL_SERVICES;
 extern const char* const CONFIG_TERMINAL_MCC;
+extern const char* const CONFIG_TERMINAL_MANUAL_PWD;
 extern const char* const CONFIG_TERMINAL_LAST_PAN;
 extern const char* const CONFIG_TERMINAL_DCC_ON;
 extern const char* const CONFIG_TERMINAL_VOID_ENABLED;
