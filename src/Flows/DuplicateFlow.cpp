@@ -48,6 +48,13 @@ DuplicateFlow::DuplicateFlow() : BaseFlow() {
 	    params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
     params.name = "Duplicate";
     //params.txnReceiptFooter=tr(UI_STR_RECEIPTFOOTER);
 

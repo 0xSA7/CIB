@@ -1,0 +1,113 @@
+/*
+ * ReportReceipttReceipt.h
+ *
+ *  Created on: Nov 10, 2018
+ *      Author: Hisham Zaher
+ */
+
+#ifndef SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_NOBATCH_H_
+#define SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_NOBATCH_H_
+
+
+#include <string>
+#include "Framework\AppComponents\FinancialTransactions\FinancialTransactionReceipt.h"
+#include "Framework\Core\Card\Card.h"
+#include "Framework\Core\Card\CardTags.h"
+#include "Framework\Core\Shared\Common.h"
+#include "Framework\AppComponents\Config\IConfigProvider.h"//--HSHM--071117--
+#include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
+#include "Framework\AppComponents\AppComponents.h"
+#include "Framework\AppComponents\Card\MerchantTags.h"
+#include <vector>
+class NoBatch : public FinancialTransactionReceipt
+{
+	std::string currencySymbol;
+
+public:
+	NoBatch(std::string aHTMLFile): FinancialTransactionReceipt(aHTMLFile){
+		currencySymbol ="LE";
+
+	};
+
+	NoBatch(std::string aHTMLFile,transaction::GenericDataContainer *pTDC): FinancialTransactionReceipt(aHTMLFile){
+
+		config::IConfigProvider* mConfigProvider = AppComponents::getInstance()->getConfig();
+		std::string strConfigParam ="";
+		if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			pTDC->SetDataString(TAG_MER_NAME,strConfigParam);
+		}
+		strConfigParam.clear();
+		if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			pTDC->SetDataString(TAG_MER_ADDRESS,strConfigParam);
+
+		}
+		if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			pTDC->SetDataString(TAG_MER_CITY,strConfigParam);
+
+		}
+		strConfigParam ="";
+		if ((mConfigProvider->get(config::CONFIG_ACQUIRER_TERMINAL_ID, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			pTDC->SetDataString(TAG_ACQ_M_TID,strConfigParam);
+		}
+
+		strConfigParam ="";
+		if ((mConfigProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			pTDC->SetDataString(TAG_ACQ_M_MID,strConfigParam);
+		}
+
+		strConfigParam ="";
+		if ((mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			currencySymbol = strConfigParam;
+		}
+	};
+    virtual ~NoBatch(){};
+
+protected:
+
+
+	bool ConstructReport(){
+			if(m_pTxnDataCtr == NULL)
+				return false;
+
+			if(!CreateNewReport())
+				return false;
+
+			if(!OnBeforeBuild())
+				return false;
+
+		//Generate report
+			BuildHeader();
+
+			BuildMerchantDetails();
+
+			time_t t = time(0);
+			struct tm *dateTime = ::localtime(&t);
+			FormatDateTime(dateTime);
+			//always set the date & time field
+			_view->SetDateTime(m_strDate, m_strTime);
+			//_view->SetCurrneySymbole(currencySymbol);
+			//_view->SetSoftwareVersion("7.17.11.19");
+
+
+			BuildFooter();
+
+			if(!OnAfterBuild())
+				return false;
+
+			return true;
+
+	};
+private:
+
+};
+
+
+
+
+#endif /* SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_REPORTRECEIPT_H_ */

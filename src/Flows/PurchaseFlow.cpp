@@ -70,7 +70,13 @@ PurchaseFlow::PurchaseFlow(bool bOffline) : BaseFlow(), allowedCashback(false), 
 	    params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
 
+		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
    // params.txnReceiptFooter=tr(UI_STR_RECEIPTFOOTER);
     m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, params.name);//--HSHM--071117--use container
 }
@@ -86,6 +92,10 @@ PurchaseFlow::~PurchaseFlow() {
 
 FlowReturn PurchaseFlow::execute() {
 
+
+	m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
+	m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
+
 	if(CheckSettelmentStatus()){
 		return FLOW_RET_FAIL;
 	}
@@ -94,8 +104,13 @@ FlowReturn PurchaseFlow::execute() {
 	//--HSHM--071117-- add check if the flow is allowed and get terminal configuration
 	if(false==PrepareFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Purchase");
-		showError("Failed to start Purchase");
+		if( params.type == common::PURCHASE){
+			DBGF_ERROR("Failed to start SALE");
+			showError("Failed to start SALE");
+		}else{
+			DBGF_ERROR("Failed to start OFFLINE SALE");
+			showError("Failed to start OFFLINE SALE");
+		}
 		return FLOW_RET_FAIL;
 	}
 
@@ -160,6 +175,7 @@ FlowReturn PurchaseFlow::execute() {
 	//	std::string totalAmt = params.totalAmount.GetValue();
 	DBGF_TRACE("Total Amount %s", params.totalAmount.GetValue().c_str());
 
+
      // continue transaction
 	presentCardVC.updateParams(params);
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
@@ -187,6 +203,13 @@ FlowReturn PurchaseFlow::execute() {
 			}
 		}
 	}
+
+	/*if(params.type == common::PURCHASE_OFFLINE){
+		long txnInfo = 0;
+		m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+		txnInfo |= TXN_INFO_COMPLETED_OFFLINE;
+		m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+	}*/
 
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
@@ -434,12 +457,27 @@ bool PurchaseFlow::ProcessOfflineAmount() {
 				unsigned long long offlineAmount = offlineAmt;
 				DBGF_TRACE("offlineAmount [%s]", offlineAmt.GetValue().c_str());
 
-				if (offlineAmount > 0) {
+				std::string strConfigParam="";
+				unsigned long long minAmount=0;
+				if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MINAMT, strConfigParam)==true) ){
+					minAmount = std::stoull(strConfigParam);
+				}
+				if (offlineAmount >= minAmount) {
 					params.baseAmount = offlineAmount;
 					params.totalAmount = offlineAmount;
+					DBGF_TRACE("Total Amount [%s]", params.totalAmount.GetValue().c_str());
+
+
+					m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
+					m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
+					success = true;
+				}else{
+					common::Amount amt(strConfigParam);
+
+					generic::AlertMessageViewController::displayError("Invalid Amount", "Amount must be greater than "+ amt.GetFormattedValue());
+					success = false;
 				}
-				DBGF_TRACE("Total Amount [%s]", params.totalAmount.GetValue().c_str());
-				success = true;
+
 			}
 			break;
 		default:

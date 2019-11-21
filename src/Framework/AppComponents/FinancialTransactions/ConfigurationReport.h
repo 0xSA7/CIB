@@ -5,8 +5,8 @@
  *      Author: Hisham Zaher
  */
 
-#ifndef SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_REPORTRECEIPT_H_
-#define SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_REPORTRECEIPT_H_
+#ifndef SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_CONFIGREPORTT_H_
+#define SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_CONFIGREPORTT_H_
 
 
 #include <string>
@@ -50,7 +50,11 @@ public:
 			pTDC->SetDataString(TAG_MER_ADDRESS,strConfigParam);
 
 		}
+		if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			pTDC->SetDataString(TAG_MER_CITY,strConfigParam);
 
+		}
 		strConfigParam ="";
 		if ((mConfigProvider->get(config::CONFIG_ACQUIRER_TERMINAL_ID, strConfigParam)==true) && (strConfigParam != "NA"))
 		{
@@ -392,7 +396,7 @@ protected:
 			//always set the date & time field
 			_view->SetDateTime(m_strDate, m_strTime);
 			_view->SetCurrneySymbole(currencySymbol);
-			_view->SetSoftwareVersion("7.28.10.19");
+			_view->SetSoftwareVersion("7.17.11.19");
 
 			BuildTrxDetials();
 

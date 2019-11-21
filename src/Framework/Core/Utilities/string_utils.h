@@ -16,6 +16,7 @@ namespace utility
 
 enum Format
 {
+	YYYYMMDDHHMMSS,
     YYYYMMDDHHMM,
     YYYYMMDD,
     MMDD,

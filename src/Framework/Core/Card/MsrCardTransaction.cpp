@@ -291,8 +291,12 @@ int MsrCardTransaction::GetOnlinePin()
 
 	//EID comment , all magnetic should be online PIN
 	if(!(txnInfo & TXN_INFO_CVM_ONLINE_PIN))//TODO should be set according to the service code
+	{
+		//ahmed
+		txnInfo |= (TXN_INFO_CVM_SIGNATURE);
+		m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
 		return CARD_SUCCESS;
-
+	}
 
 	string strPinBlock;
     string strPAN;//="5413330089010442";

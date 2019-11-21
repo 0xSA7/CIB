@@ -312,6 +312,10 @@ void Void::initFields()
 						//{TAG_TXN_PARENT_TXN_TYPE, BaseJournal::Integer);
 						//{TAG_TXN_RESULT, BaseJournal::Integer},
 						//{TAG_TXN_ERROR_CODE, BaseJournal::Integer},
+
+						{TAG_TXN_FIELD_12,TAG_TXN_FIELD_12, journal::BaseJournal::Text},
+						{TAG_TXN_FIELD_13,TAG_TXN_FIELD_13, journal::BaseJournal::Text},
+
 						{TAG_TXN_RECEIPT_HEADER,TAG_TXN_RECEIPT_HEADER, journal::BaseJournal::Text},
 						{TAG_TXN_RECEIPT_FOOTER,TAG_TXN_RECEIPT_FOOTER, journal::BaseJournal::Text},
 						{TAG_TXN_PIN_STATUS,TAG_TXN_PIN_STATUS,journal::BaseJournal::Character},
@@ -340,6 +344,7 @@ void Void::initFields()
 						//Merchant tags
 						{TAG_MER_NAME,TAG_MER_NAME,journal::BaseJournal::Text},
 						{TAG_MER_ADDRESS,TAG_MER_ADDRESS,journal::BaseJournal::Text},
+						{TAG_MER_CITY,TAG_MER_CITY,journal::BaseJournal::Text},
 						// Card related tags
 						{TAG_CARD_PAN,TAG_CARD_PAN,journal::BaseJournal::Text},
 						{TAG_CARD_LABEL,TAG_CARD_LABEL,journal::BaseJournal::Text},
@@ -349,7 +354,7 @@ void Void::initFields()
 						{TAG_CARD_ENTRY_MODE,TAG_CARD_ENTRY_MODE,journal::BaseJournal::Integer},
 						{TAG_CARD_SERVICE_CODE,TAG_CARD_SERVICE_CODE,journal::BaseJournal::Binary},
 						{TAG_CARD_CARDACCOUNT_TYPE,TAG_CARD_CARDACCOUNT_TYPE,journal::BaseJournal::Character},
-						{TAG_CARD_CARD_TYPE,TAG_CARD_CARD_TYPE,journal::BaseJournal::Integer},
+						//{TAG_CARD_CARD_TYPE,TAG_CARD_CARD_TYPE,journal::BaseJournal::Integer},
 						{TAG_CARD_EXPIRY_DATE,TAG_CARD_EXPIRY_DATE,journal::BaseJournal::Text},
 						{TAG_CARD_CARDHOLDER_NAME,TAG_CARD_CARDHOLDER_NAME,journal::BaseJournal::Text},
 						{TAG_CARD_5A_PAN,TAG_CARD_5A_PAN,journal::BaseJournal::Binary},
@@ -469,6 +474,16 @@ bool Void::PrepareVoidTxn()
 	}
 
 		initFields();
+
+		/*int isDCC = 0;
+		m_pTxnDC->GetDataInt(TAG_TXN_IS_DCC,isDCC);
+		if(isDCC == 1){
+			common::Amount dccAmount;
+		}
+
+		TAG_TXN_TOTAL_DCC_AMT*/
+
+		m_pTxnDC->SetDataInt(TAG_TXN_IS_VOID,1);
 //
 //	for(std::map<std::string,std::pair<std::string,int> >::iterator Itr_VoidFields = m_VoidFields.begin();
 //			Itr_VoidFields!=m_VoidFields.end();
@@ -931,6 +946,7 @@ bool Void::registerOffline() {
 	m_ParentTxnDc.GetDataLong(TAG_TXN_INFO, txnInfo);
 
 	txnInfo |=  TXN_INFO_VOIDED;
+	txnInfo &= ~TXN_INFO_ADVICE;// ahmed
 	m_ParentTxnDc.SetDataLong(TAG_TXN_INFO,txnInfo);
 
 	DBGF_TRACE("updating the parent transaction to be voided--------------------------start--------------------------");
@@ -941,7 +957,7 @@ bool Void::registerOffline() {
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
 	txnInfo= 0;
 	m_pTxnDC->GetDataLong(TAG_TXN_INFO, txnInfo);
-	txnInfo |= (TXN_INFO_COMPLETED_OFFLINE | TXN_INFO_ADVICE | /*TXN_INFO_CVM_SIGNATURE |*/ TXN_INFO_EFB_APPROVED);
+	txnInfo |= (TXN_INFO_COMPLETED_OFFLINE /*| TXN_INFO_ADVICE*/ | /*TXN_INFO_CVM_SIGNATURE |*/ TXN_INFO_EFB_APPROVED);
 	m_pTxnDC->SetDataLong(TAG_TXN_INFO, txnInfo);
 
 

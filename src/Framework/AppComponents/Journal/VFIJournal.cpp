@@ -793,6 +793,10 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 {TAG_TXN_HOST_DECISION,BaseJournal::Integer},
 
 
+//for Void
+{TAG_TXN_FIELD_12, BaseJournal::Text},
+{TAG_TXN_FIELD_13, BaseJournal::Text},
+
 //DCC
 {TAG_TXN_IS_DCC, BaseJournal::Integer},
 {TAG_TXN_DCC_EXCHANGE_RATE, BaseJournal::Text},
@@ -823,7 +827,7 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 //Merchant tags
 {TAG_MER_NAME, BaseJournal::Text},
 {TAG_MER_ADDRESS, BaseJournal::Text},
-
+{TAG_MER_CITY, BaseJournal::Text},
 // Card related tags
 {TAG_CARD_PAN, BaseJournal::Text},
 {TAG_CARD_LABEL, BaseJournal::Text},
@@ -833,7 +837,7 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 {TAG_CARD_ENTRY_MODE, BaseJournal::Integer},
 {TAG_CARD_SERVICE_CODE, BaseJournal::Binary},
 {TAG_CARD_CARDACCOUNT_TYPE, BaseJournal::Character},
-{TAG_CARD_CARD_TYPE, BaseJournal::Integer},
+//{TAG_CARD_CARD_TYPE, BaseJournal::Integer},
 {TAG_CARD_EXPIRY_DATE, BaseJournal::Text},
 {TAG_CARD_CARDHOLDER_NAME, BaseJournal::Text},
 {TAG_CARD_5A_PAN, BaseJournal::Binary},
@@ -1932,8 +1936,9 @@ int VFIJournal::ComputeIssuerVoidSale(std::vector<VFIIssuerTotals> &issuerTotals
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_IS_DCC, 2);
 	sqlQuery += " AND \"" + data + "\" IS NOT 1";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE) + ")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE) ;
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
     sqlQuery += " GROUP BY \"" + data + "\";";
 
@@ -2035,8 +2040,9 @@ int VFIJournal::ComputeIssuerVoidSaleDCC(std::vector<VFIIssuerTotals> &issuerTot
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_IS_DCC, 2);
 	sqlQuery += " AND \"" + data + "\" IS NOT 0";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE) + ")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE) ;
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
     sqlQuery += " GROUP BY \"" + data + "\";";
 
@@ -3038,8 +3044,9 @@ int VFIJournal::ComputeDebitIssuerVoidSale(std::vector<VFIIssuerTotals> &issuerT
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_IS_DCC, 2);
 	sqlQuery += " AND \"" + data + "\" IS NOT 1";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE) + ")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE) ;
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
     sqlQuery += " GROUP BY \"" + data + "\";";
 
@@ -3140,8 +3147,9 @@ int VFIJournal::ComputeDebitIssuerVoidSaleDCC(std::vector<VFIIssuerTotals> &issu
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_IS_DCC, 2);
 	sqlQuery += " AND \"" + data + "\" IS NOT 0";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE) + ")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE) ;
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
     sqlQuery += " GROUP BY \"" + data + "\";";
 
@@ -3674,6 +3682,7 @@ int VFIJournal::ComputeBatchVoidSale(VFIBatchTotals &batchTotals)
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT)  + ");";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)
@@ -3817,6 +3826,7 @@ int VFIJournal::ComputeHostDebitReversal(VFIHostTotals &hostTotals)
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT) + ");";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)

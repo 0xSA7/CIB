@@ -393,7 +393,12 @@ void PrinterViewController::UpdateFields()
 			std::string MerchAddress;
 			if( m_pTxnDataCtr->GetDataString(TAG_MER_ADDRESS, MerchAddress) == transaction::TAG_FOUND)
 			{
-				MerchName+="\n"+MerchAddress;
+				std::string MerchCity ="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, MerchCity);
+				//if( m_pTxnDataCtr->GetDataString(TAG_MER_CITY, MerchCity) == transaction::TAG_FOUND)
+				{
+					MerchName+="\n"+MerchAddress+"\n"+MerchCity;
+				}
 			}
 			_merchantPrintInfo._strName = MerchName;
 		}

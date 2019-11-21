@@ -4,7 +4,7 @@
 #pragma once
 
 #include <string>
-
+#include "Framework\Core\Shared\Common.h"
 #define MEDIA_ETHERNET "ETH"
 #define MEDIA_GPRS "GPRS"
 #define MEDIA_WIFI "WIFI"
@@ -15,19 +15,19 @@ public:
 	NetworkProfile(void);
 	~NetworkProfile(void);
 
-	std::string GetConnectionString(int dcc =0);
+	std::string GetConnectionString(common::ActiveMediaModes Mode);
 
 	std::string GetCurrentSIM();
 	std::string GetSIMSignal();
 
 	bool Ping();
 	std::string ApplyCurrentProfile();
-	bool ApplyDCCProfile();
-	std::string ApplyTMSProfile();
+	std::string ApplyProfile(common::ActiveMediaModes Mode);
 	void SetCurrentMedia(const char *Media);
 	std::string GetCurrentMedia();
 
-	std::string GetCurrentMediaDCC();
+	std::string GetCurrentMediaDynamic(common::ActiveMediaModes Mode);
+
 
 	void SetTerminalID(const char *TID);
 	std::string GetTerminalID();
@@ -65,7 +65,7 @@ public:
 
 	void SetSSLEnabled(const char *SSL);
 	void SetSSLEnabled(bool SSL);
-	std::string GetSSLEnabled();
+
 
 	void SetDHCPEnabled(const char *DHCP);
 	std::string GetDHCPEnabled();

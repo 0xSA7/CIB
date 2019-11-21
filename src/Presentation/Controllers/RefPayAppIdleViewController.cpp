@@ -22,6 +22,9 @@
 #include "Framework\Presentation\Controllers\OutOfBoxViewController.h"
 #include "Framework\Presentation\Controllers\FlatMenuVC.h"
 #include "Framework\Presentation\Controllers\CommsSettingsViewController.h"
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
+#include "Framework\AppComponents\Config\iConfigProvider.h"
+#include "Framework\AppComponents\Config\keys_config.h"
 #include "Framework\Core\Shared\Common.h"
 #include "Flows\PurchaseFlow.h"
 #include "Flows\RefundFlow.h"
@@ -50,6 +53,7 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 //	DBGF_TRACE("handleUIEvent: viewRetunValue %d", viewRetunValue);
 	presentation::IdleView *view = dynamic_cast<presentation::IdleView *>(getActiveView());
 	unsigned long long amount = 0;
+	unsigned long long minAmount = 0;
 
 	RefPayAppApp *pApp = dynamic_cast<RefPayAppApp *>(getApplication());
 	//FlowFactory *pFlowFactory = pApp->getFlowFactory();
@@ -65,8 +69,15 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 	}
 	else if(viewRetunValue == IdleViewController::OK) {
 		amount = IdleViewController::getAmount();
-		if (amount > 0) {
 
+		std::string strConfigParam;
+
+		strConfigParam.clear();
+		if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MINAMT, strConfigParam)==true) )
+		{
+			minAmount = std::stoull(strConfigParam);
+		}
+		if (amount >= minAmount) {
 			common::TransactionType type = IdleViewController::getTrxType();
 			if(type == common::PURCHASE){
 				if(utility::util::isTrxEnabled(common::PURCHASE)){
@@ -74,7 +85,14 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 					purchaseFlow.setBaseAmount(amount);
 					purchaseFlow.execute();
 				}
-			}else if(type == common::REFUND){
+			}else if(type == common::PURCHASE_OFFLINE){
+				bool bOffline = true;
+				PurchaseFlow purchaseFlow(bOffline);
+
+				purchaseFlow.setBaseAmount(amount);
+				purchaseFlow.execute();
+			}
+			else if(type == common::REFUND){
 				RefundFlow refundFlow ;
 				refundFlow.setBaseAmount(amount);
 				refundFlow.execute();
@@ -92,6 +110,12 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 			return  TerminateExecution;
 			//IdleViewController::BViewController::scheduleRefreshView();
 		}
+		else{
+				common::Amount amt(strConfigParam);
+
+				generic::AlertMessageViewController::displayError("Invalid Amount", "Amount must be greater than "+ amt.GetFormattedValue());
+				return  TerminateExecution;
+			}
 		IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else if(viewRetunValue ==IdleViewController::CANCEL){

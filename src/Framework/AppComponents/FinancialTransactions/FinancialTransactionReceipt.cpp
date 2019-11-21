@@ -373,6 +373,8 @@ void FinancialTransactionReceipt::SearchTransactionTags()
 	{
 		_view->AddTransactionItem(tr2(UI_STR_ONLINEPIN_ENTERED), "");
 	}
+	/*ahme*/
+
 //////////////////////////////////////////////////////////////////////////
 //REFERENCE
 
@@ -653,9 +655,9 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
     int isDCC = 0;
     m_pTxnDataCtr->GetDataInt(TAG_TXN_IS_DCC, isDCC);
 
-
+	std::string rate="",fees="",symbol="";
     if(isDCC == 1){
-    	std::string rate="",fees="",symbol="";
+
     	m_pTxnDataCtr->GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, rate);
     	m_pTxnDataCtr->GetDataString(TAG_TXN_DCC_CONV_FEES, fees);
     	m_pTxnDataCtr->GetDataString(TAG_TXN_DCC_CURR_SYMBOL, symbol);
@@ -663,8 +665,11 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
     	_view->SetDCC1(rate,fees,symbol);
     }
 
-    if(isDCC == 1)
+    if(isDCC == 1){
     	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_BASE_DCC_AMT, baseAmt);
+    	//baseAmt.SetCurrencySymbol(symbol);
+    	baseAmt.SetSymbol(symbol);
+    }
     else
     	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_BASE_AMT, baseAmt);
 	if(tagStat == transaction::TAG_FOUND)
@@ -749,8 +754,17 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 			if(((lTransInfo & TXN_INFO_CVM_SIGNATURE)) && _bIsMerchantCopy)
 			{
 				//_view->ShowSignLine();//use signcap line for capture signature and manual signature
-
+				//ahmed
 				_view->ShowSignCapLine();
+			}else if(_bIsMerchantCopy){
+				int cardEntryMode = 0;
+				m_pTxnDataCtr->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+
+				int txntype = common::UNDEFINED;
+				m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_TYPE, txntype);
+				if( (cardEntryMode == card::ICard::MANUAL) &&  (txnType != common::VOID && txnType != common::REFUND )){
+					_view->ShowSignCapLine();
+				}
 			}
 
 			/*if(lTransInfo & TXN_INFO_TIP_ADJUST_ALLOWED)

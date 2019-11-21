@@ -28,9 +28,9 @@
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include "Framework\Presentation\Controllers\SelectCurrencyViewController.h"
 #include "Framework\AppComponents\FinancialTransactions\ReportReceipt.h"
+#include "Framework\AppComponents\FinancialTransactions\NoBatch.h"
 #include "Framework\AppComponents\FinancialTransactions\Transaction.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
-
 #include <fstream>
 #ifdef _VRXEVO
 #include <sys/time.h>
@@ -1007,14 +1007,14 @@ DL_MSG_PARAM CIBReqParams[] = {
 	{200,  "7824058020C0D204", _fields0200, (sizeof(_fields0200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},// 05082019 aelshal remove FIELD 2 PAN From Sale Message
 	{500,  "2020010000C00012", _fields0500, (sizeof(_fields0500)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{800,  "2020010000C00000", _fields0800, (sizeof(_fields0800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	{400,  "3020058020C01204", _fields0400, (sizeof(_fields0400)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{400,  "7024058020C01204", _fields0400, (sizeof(_fields0400)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{320,  "783C05800CC0C214", _fields0320, (sizeof(_fields0320)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{200,  "783C05800CC0C214", _fields0200_Void, (sizeof(_fields0200_Void)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal Void
-	{100,  "3020058020C00204", _fields0100_PreAuth, (sizeof(_fields0100_PreAuth)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal PreAuth
-	{200,  "3820058020C0D204", _fields0200_REFUND, (sizeof(_fields0200_REFUND)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal REFUND
+	{100,  "7024058020C00204", _fields0100_PreAuth, (sizeof(_fields0100_PreAuth)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal PreAuth
+	{200,  "7824058020C0D204", _fields0200_REFUND, (sizeof(_fields0200_REFUND)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal REFUND
 	{220,  "783C058004C0C204", _fields0220, (sizeof(_fields0220)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{220,  "783C058004C0C204", _fields0220_COMPLETION, (sizeof(_fields0220_COMPLETION)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	{200,  "3020058020C01206", _fields0200_INSTALLMENT, (sizeof(_fields0200_INSTALLMENT)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{200,  "7024058020C01206", _fields0200_INSTALLMENT, (sizeof(_fields0200_INSTALLMENT)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{904,  "7000000008410000", _fields0904_DCC, (sizeof(_fields0904_DCC)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
     {0000, "0000000000000000", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
@@ -1072,6 +1072,11 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 	std::string strConfigParam;
 	int iConfigParam=0;
 	long lConfigParam=0L;
+
+
+
+
+
 	strConfigParam.clear();
 	if ((configProvider->get(config::CONFIG_ACQUIRER_CONNECT_PROFILE_PATH, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
@@ -1093,20 +1098,13 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 		this->firstLogonTime=strConfigParam;//CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME = ""
 	}
 	strConfigParam.clear();
-	if ((configProvider->get(config::CONFIG_ACQUIRER_SSL_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
-	{
-		this->sslEnabled=strConfigParam; //CONFIG_ACQUIRER_SSL_ENABLED = "1";
-	}
+
 	strConfigParam.clear();
 	if ((configProvider->get(config::CONFIG_ACQUIRER_ACTIVE_MEDIA, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 		this->media=strConfigParam; //CONFIG_ACQUIRER_ACTIVE_MEDIA = "";
 	}
 	strConfigParam.clear();
-	if ((configProvider->get(config::CONFIG_ACQUIRER_RKI_STATE, iConfigParam)==true))
-	{
-		this->rkiState=iConfigParam; //CONFIG_ACQUIRER_RKI_STATE = 1
-	}
 
 	if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER, lConfigParam)==true))
 	{
@@ -1144,18 +1142,6 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 	}
 	strConfigParam.clear();
 
-	if ((configProvider->get(config::CONFIG_TERMINAL_PRIVACY_LEVEL, strConfigParam)==true) && (strConfigParam != "NA"))
-	{
-		this->privacyLevel=strConfigParam; //CONFIG_TERMINAL_PRIVACY_LEVEL = "F"
-	}
-	strConfigParam.clear();
-
-
-	if ((configProvider->get(config::CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT, iConfigParam)==true))
-	{
-		this->trickelFeedLimit=iConfigParam; //CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT = 1
-	}
-
 	if ((configProvider->get(config::CONFIG_ACQUIRER_KEY_EXCHANGE_STATE, iConfigParam)==true))
 	{
 		this->keyExchangeState=iConfigParam; //CONFIG_ACQUIRER_KEY_EXCHANGE_STATE = 7
@@ -1189,13 +1175,6 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 	{
 		this->lastAutoSettleDate=strConfigParam; //CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE = ""
 	}
-	strConfigParam.clear();
-
-
-	if ((configProvider->get(config::CONFIG_TERMINAL_FAILED_SETTLEMENT_RETRY_COUNT, iConfigParam)==true))
-	{
-		this->failedSettlementRetryCount=iConfigParam; //FAILED_SETTLEMENT_RETRY_COUNT
-	}
 
 	if ((configProvider->get(config::CONFIG_MERCHANT_SETTLEMENT_STATE, iConfigParam)==true))
 	{
@@ -1215,10 +1194,6 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 
 
 
-	if ((configProvider->get(config::CONFIG_TERMINAL_CONFIG_UPDATE_TYPE, strConfigParam)==true) && (strConfigParam != "NA"))
-	{
-		this->configUpdateType=strConfigParam; // CONFIG_TERMINAL_CONFIG_UPDATE_TYPE = "0"
-	}
 	strConfigParam.clear();
 
 
@@ -1228,16 +1203,6 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 		this->configImplIndicator=iConfigParam; //CONFIG_IMPL_INDICATOR = 0
 	}
 
-
-	if ((configProvider->get(config::CONFIG_TERMINAL_CONFIG_UPDATE_STATE, iConfigParam)==true))
-	{
-		this->configUpdateState=iConfigParam; // CONFIG_UPDATE_STATE = 0
-	}
-
-	if ((configProvider->get(config::CONFIG_TERMINAL_CONFIG_REQUIRED, iConfigParam)==true))
-	{
-		this->terminalConfigRequired=iConfigParam; //TERMINAL_CONFIG_REQUIRED = 1
-	}
 
 	strConfigParam.clear();
 	if ((configProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
@@ -1252,8 +1217,13 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 		this->merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_ADDRESS = "Nile Tower"
 
 	}
-		strConfigParam.clear();
+	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true))
+	{
 
+		this->merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_ADDRESS = "Nile Tower"
+
+	}
 	strConfigParam.clear();
 
 
@@ -1261,12 +1231,12 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 	{
 		this->terminalID=strConfigParam;//CONFIG_ACQUIRER_TERMINAL_ID
 	}
-	strConfigParam.clear();
+/*	strConfigParam.clear();
 
 	if ((configProvider->get(config::CONFIG_SPS_PARAMETERS_STATUS, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 		this->spsParametersStatus=strConfigParam; //CONFIG_SPS_PARAMETERS_STATUS = "I"
-	}
+	}*/
 	strConfigParam.clear();
 
 	std::string masterKey1 ="", masterKey2 ="", masterKey3 ="";
@@ -1673,7 +1643,7 @@ Acquirer::Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& c
 	    DBGF_TRACE("  terminalConfigRequired: %d", m_configParams.terminalConfigRequired);
 	    DBGF_TRACE("  merchantName: %s", m_configParams.merchantName.c_str());
 	    DBGF_TRACE("  terminalID: %s", m_configParams.terminalID.c_str());
-	    DBGF_TRACE("  spsParametersStatus: %s", m_configParams.spsParametersStatus.c_str());
+	 //   DBGF_TRACE("  spsParametersStatus: %s", m_configParams.spsParametersStatus.c_str());
 }
 int Acquirer::InitializeSEC(void)
 {
@@ -1905,6 +1875,22 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 	int txnType=0;
 
 	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,txnType);
+
+
+
+	if((respIter= RespData.find(FIELD_12_TAG)) != ReqData.end())
+	{
+		if(respIter->second.length()>0){
+			TxnDataContainer.SetDataString(TAG_TXN_FIELD_12,respIter->second);
+		}
+	}
+
+	if((respIter= RespData.find(FIELD_13_TAG)) != ReqData.end())
+		{
+			if(respIter->second.length()>0){
+				TxnDataContainer.SetDataString(TAG_TXN_FIELD_13,respIter->second);
+			}
+		}
 
 
 	if(txnType == common::PURCHASE){
@@ -2683,26 +2669,14 @@ int Acquirer::ConnectWait(GenericDataContainer& /*[out]*/TxnDataContainer)
 }
 
 
-int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer){
+int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer,common::ActiveMediaModes atciveMode){
 	int result = -1;
 
 	std::string media;
-	int txnType = common::UNDEFINED;
-	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
-	if(txnType == common::DCC){
-		InitConnectParamsDCC(media);
-	}
-	else{
-		InitConnectParams();
-		media = m_configParams.media;
-	}
+	InitConnectParamsDynamic(media,atciveMode);
 
 	if(media.find("ETH") != std::string::npos){
-		if(txnType == common::DCC){
-			AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
-		}else{
-			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
-		}
+		AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
 		generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 		result = ConnectAsync(TxnDataContainer);
 		result = ConnectWait(TxnDataContainer);
@@ -2710,11 +2684,7 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer){
 		return result;
 	}else{
 
-		if(txnType == common::DCC){
-			AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
-		}else{
-			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
-		}
+		AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
 		int selectedSIM =-1;
 		com_ErrorCodes com_errno;
 
@@ -2754,11 +2724,7 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer){
 					if(res <0)
 						return result;
 
-					if(txnType == common::DCC){
-						AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
-					}else{
-						AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
-					}
+					AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
 
 				}
 				else if(selectedSIM == COM_SIM_SLOT_2){
@@ -2769,11 +2735,8 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer){
 					DBGF_TRACE("Switch from SIM 2 to 1=> %d, %d, res %d",selectedSIM,com_errno,res);
 					if(res <0)
 						return result;
-					if(txnType == common::DCC){
-						AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
-					}else{
-						AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
-					}
+
+					AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
 				}
 				else{
 					DBGF_TRACE("Select Failed");
@@ -2788,7 +2751,6 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer){
 		return result;
 	}
 }
-
 int Acquirer::Disconnect(void)
 {
 	int retVal;
@@ -2821,9 +2783,9 @@ void Acquirer::InitConnectParams()
 		}
 	}
 }
-void Acquirer::InitConnectParamsDCC(std::string &media)
+void Acquirer::InitConnectParamsDynamic(std::string &media,common::ActiveMediaModes Mode)
 {
-	media =AppComponents::getInstance()->getNetworkProfile()->GetCurrentMediaDCC();
+	media =AppComponents::getInstance()->getNetworkProfile()->GetCurrentMediaDynamic(Mode);
 
 	if(media == MEDIA_DIAL)
 		Host->SetSSLStatus(false);
@@ -3670,22 +3632,50 @@ int Acquirer::ProcessAdvices(
 
 	DBGF_TRACE("In ProcessAdvices isTrickleFeed:%d totalAdvice:%d",
 			isTrickleFeed, totalAdvice);
-
+	int total = totalAdvice;
+	journal::Position pos = First_Record;
+	//bool maintainTotal =false;
 	while (totalAdvice--) {
 		transaction::GenericDataContainer adviceTxnData;
 
 		bool adviceAvailable = false;
-		if ((result = FetchAdvice(adviceTxnData, adviceAvailable)) != SUCCESS)
-			ERROR_RETURN(result);
+		//if(!maintainTotal){
+			if ((result = FetchAdvice(adviceTxnData, adviceAvailable)) != SUCCESS)
+				ERROR_RETURN(result);
+		//}else{
+		//	if ((result = FetchAdvice(adviceTxnData, adviceAvailable,total, pos)) != SUCCESS)
+			//				ERROR_RETURN(result);
+		//}
+			if(pos == First_Record)
+				pos = Next_Record;
+
 
 		if (!adviceAvailable)
 			return SUCCESS;
 
+	//	total++;
+
+
+		int txnType = common::UNDEFINED, parentTxnType = common::UNDEFINED;
+		adviceTxnData.GetDataInt(TAG_TXN_TRN_TYPE,txnType);
+	//	if(txnType == common::REFUND || txnType == common::REFUND){
+			long txnInfo= 0;
+			adviceTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+			if( ( (txnInfo & TXN_INFO_VOIDED) && (txnInfo & TXN_INFO_COMPLETED_OFFLINE) ) || txnType == common::VOID){
+				 txnInfo &= ~TXN_INFO_ADVICE ;
+				 txnInfo &= ~TXN_INFO_REPEAT_ADVICE ;
+
+				adviceTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+			//	maintainTotal = true;
+				continue;
+			}
+		//}
 		if ((result = ExecuteAdvice(adviceTxnData)) != SUCCESS) {
 			// Update current transaction with failure results
 			UpdateCurrentTransaction(TxnDataContainer, adviceTxnData);
 			ERROR_RETURN(result);
 		}
+
 		HostBusinessDay = m_configParams.hostBusinessDate;
 
 		//If there is a business day change after an advice upload, stop further advice uploads.
@@ -3695,6 +3685,33 @@ int Acquirer::ProcessAdvices(
 	return SUCCESS;
 }
 
+
+int Acquirer::FetchAdvice(
+		transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData,
+		bool &adviceAvailable) {
+	int result = -1, totalCount = 0;
+	long txnInfo= 0;
+
+	txnInfo = TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE;
+	//txnInfo &= ~TXN_INFO_VOIDED;
+
+
+	adviceAvailable = false;
+
+	result = journal->Query(txnInfo/*TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE*/,
+			AdviceTxnData, totalCount);
+	if (result != SUCCESS) {
+		if ((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/) {
+			ClearException();
+			return SUCCESS;
+		}
+
+		ERROR_RETURN(result);
+	}
+
+	adviceAvailable = true;
+	return SUCCESS;
+}
 int Acquirer::GetAdviceCount(int &nTotalCount) {
 	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
 
@@ -3707,15 +3724,18 @@ int Acquirer::GetAdviceCount(int &nTotalCount) {
 
 	return true;
 }
+
+
 int Acquirer::FetchAdvice(
 		transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData,
-		bool &adviceAvailable) {
-	int result = -1, totalCount = 0;
+		bool &adviceAvailable, int totalCount, journal::Position pos) {
+	int result = -1;
+
 
 	adviceAvailable = false;
 
 	result = journal->Query(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE,
-			AdviceTxnData, totalCount);
+			AdviceTxnData, totalCount,pos);
 	if (result != SUCCESS) {
 		if ((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/) {
 			ClearException();
@@ -3922,7 +3942,7 @@ int Acquirer::ProcessBatchUpload(transaction::GenericDataContainer& /*[in,out]*/
 
          //--HSHM--190418-- need to check if the trx is reversed if yes skip
          approvedTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-   	     if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL) || (txnInfo & TXN_INFO_VOIDED))
+   	     if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL) || (txnInfo & TXN_INFO_VOIDED) /*|| (txnInfo & TXN_INFO_COMPLETED_OFFLINE)*/)
 			   continue;
 
    	     int trxType = common::UNDEFINED;
@@ -4250,7 +4270,7 @@ int Acquirer::FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/Advi
     int txnType = common::UNDEFINED;
     AdviceTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
-	if(txnType ==   common::VOID || txnType ==   common::PRE_AUTH || txnType ==   common::COMPLETION || txnType ==   common::REFUND)
+	if(txnType ==   common::VOID || txnType ==   common::PRE_AUTH /*|| txnType ==   common::COMPLETION*/ /*|| txnType ==   common::REFUND*/)
 	{
 		DBGF_TRACE("NBE_TXN_CANNOT_BE_VOIDED");
 		ERROR_RETURN(TXN_CANNOT_BE_VOIDED);
@@ -4348,6 +4368,10 @@ int Acquirer::FetchReport(common::TransactionType type)
 		generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
 
 		DBGF_TRACE("No Batch Exist ");
+
+		NoBatch receipt("NoBatch.html",&tempDataContainer);
+		receipt.SetTransactionDataContainer(&tempDataContainer);
+		receipt.execute();
 		return  -1;
 	}
 
@@ -4361,6 +4385,7 @@ int Acquirer::FetchReport(common::TransactionType type)
 	dataContainer.SetDataString(TAG_ACQ_M_MID, m_configParams.cardAcceptorId);
 	dataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
 	dataContainer.SetDataString(TAG_MER_ADDRESS, m_configParams.merchantAddress);
+	dataContainer.SetDataString(TAG_MER_CITY, m_configParams.merchantCity);
 
 	dataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
 	DBGF_TRACE("FetchReport BatchNum %d: ",m_configParams.batchNumber);
@@ -4381,7 +4406,11 @@ int Acquirer::FetchReport(common::TransactionType type)
 		{
 			dataContainer.SetDataString(TAG_MER_ADDRESS, strConfigParam);
 		}
-
+	 strConfigParam ="";
+	if ((configProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			dataContainer.SetDataString(TAG_MER_CITY, strConfigParam);
+		}
 	dataContainer.SetDataString(TAG_TXN_RECEIPT_FOOTER, "THANK YOU FOR USING CIB NETWORK");
 
 	//set transaction start time
@@ -4719,8 +4748,8 @@ int Acquirer::GetExchangeRate(transaction::GenericDataContainer& TxnDataContaine
 	TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::DCC);
 
 	DBGF_TRACE("Try to connect");
-	AppComponents::getInstance()->getNetworkProfile()->ApplyDCCProfile();
-	int result = ConnectAsyncWait(TxnDataContainer);
+	AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::DCC);
+	int result = ConnectAsyncWait(TxnDataContainer,common::ActiveMediaModes::DCC);
 	if (result == HOST_COMM_CONNECT_ERROR) {
 		return HOST_COMM_CONNECT_ERROR;
 	}

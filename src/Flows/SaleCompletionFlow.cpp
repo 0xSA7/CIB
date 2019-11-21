@@ -52,6 +52,13 @@ SaleCompletionFlow::SaleCompletionFlow() : BaseFlow() {
 
 	}
 
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::COMPLETION);//--HSHM--071117--use container
 
 
@@ -60,7 +67,7 @@ SaleCompletionFlow::SaleCompletionFlow() : BaseFlow() {
     m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_SALE_COMPLETION));//--HSHM--071117--use container
 
     strConfigParam ="";
-
+    m_bOffline=true;
 	/*if ((mConfigProvider->get(config::CONFIG_TERMINAL_COMPLETION_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
@@ -81,14 +88,17 @@ SaleCompletionFlow::~SaleCompletionFlow() {
 
 FlowReturn SaleCompletionFlow::execute() {
 
+	m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
+	m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
+
 	if(CheckSettelmentStatus()){
 			return FLOW_RET_FAIL;
 		}
 
 	if(false==PrepareFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Purchase");
-		showError("Failed to start Purchase");
+		DBGF_ERROR("Failed to start Sale Completion");
+		showError("Failed to start Sale Completion");
 		return FLOW_RET_FAIL;
 	}
 
@@ -127,8 +137,8 @@ FlowReturn SaleCompletionFlow::execute() {
 	}
 	if(false==PrepareCardFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Purchase");
-		showError("Failed to start Purchase");
+		DBGF_ERROR("Failed to start Sale Completion");
+		showError("Failed to start Sale Completion");
 		return FLOW_RET_FAIL;
 	}
 	DBGF_TRACE("continue card Processing");
@@ -311,9 +321,9 @@ bool SaleCompletionFlow::GetBaseAmount() {
 
 bool SaleCompletionFlow::processOffline(vfiafc::SaleCompletion &txn) {
 
-	std::string strAuthCode;
-//	if(!processAuthCode(strAuthCode))
-	//	return false;
+	/*std::string strAuthCode;
+	if(!processAuthCode(strAuthCode))
+		return false;*/
 
 	showProgress();
 

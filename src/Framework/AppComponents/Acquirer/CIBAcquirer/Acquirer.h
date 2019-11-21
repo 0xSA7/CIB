@@ -27,7 +27,7 @@
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework\AppComponents\Journal\IJournal.h"
 #include "Framework\AppComponents\Acquirer\CIBAcquirerMessageData.h"
-
+#include "Framework\Core\Shared\Common.h"
 #include <sec/libseccmd.h>
 #include <fstream>
 #define MSG_SIZE				1024
@@ -41,6 +41,8 @@ namespace _MessagePacker
 	class ISO8583MessagePacker ;
 }
 using namespace transaction;
+
+
 enum CIBMessageID
 {
     CIBMSGID_UNDEFINED = 0,
@@ -111,7 +113,7 @@ public:
 		terminalConfigRequired = 1;
 		merchantName = "Dr Max Payne";
 		terminalID = "";
-		spsParametersStatus = "I";
+		//spsParametersStatus = "I";
 	}
 
 	AcquirerConfigParams& operator=(const AcquirerConfigParams& other) // copy assignment
@@ -148,7 +150,7 @@ public:
 			terminalConfigRequired = other.terminalConfigRequired;
 			merchantName = other.merchantName;
 			terminalID = other.terminalID;
-			spsParametersStatus = other.spsParametersStatus;
+			//spsParametersStatus = other.spsParametersStatus;
 
 
 	    }
@@ -192,6 +194,7 @@ public:
 	int terminalConfigRequired; //TERMINAL_CONFIG_REQUIRED = 1
 	std::string merchantName; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 	std::string merchantAddress; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+	std::string merchantCity;
 	std::string terminalID;
 	std::string spsParametersStatus; //CONFIG_SPS_PARAMETERS_STATUS = "I"
 	std::string strConnectionString;
@@ -238,7 +241,7 @@ class Acquirer: public IAcquirer
 	int Connect(GenericDataContainer& /*[in,out]*/TxnDataContainer);
 	int ConnectAsync(GenericDataContainer& /*[out]*/TxnDataContainer);
 	int ConnectWait(GenericDataContainer& /*[out]*/TxnDataContainer);
-	int ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer);
+	int ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer,common::ActiveMediaModes mode = common::ActiveMediaModes::AUTH);
 	int Disconnect(void);
     int ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ProcessSettlement(GenericDataContainer& /*[in,out]*/TxnDataContainer);
@@ -288,7 +291,7 @@ class Acquirer: public IAcquirer
     int GetBitmapDef(CIBMessageID /*[in]*/ ID, CIBBitmapDef **BmpDef );
     int GetMessageHeader(DL_UINT8*  /*[out]*/MessageHeader, DL_UINT16& /*[out]*/ HeaderLength, bool EncryptionEnabled, GenericDataContainer& /*[in,out]*/TxnDataContainer);
     void InitConnectParams();
-    void InitConnectParamsDCC(std::string &media);
+    void InitConnectParamsDynamic(std::string &media,common::ActiveMediaModes Mode);
     int InitializeSEC(void);
     int GetTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer, CIBMessageID &ID);
     int BuildMessage(CIBMessageID MsgID, DL_UINT8* MessageBuf, DL_UINT16& MessageSize, GenericDataContainer& /*[in,out]*/TxnDataContainer);
@@ -317,6 +320,8 @@ class Acquirer: public IAcquirer
     int SaveSettelmentDateTime();
     int GetAdviceCount(int &nTotalCount);
     int FetchAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable);
+    int FetchAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable, int totalCount, journal::Position pos);
+
     int ExecuteAdvice(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData);
     //Eid 02052018
     int ExecuteGetWorkingKey(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);

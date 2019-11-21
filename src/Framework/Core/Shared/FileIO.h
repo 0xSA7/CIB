@@ -3,7 +3,8 @@
 #pragma once
 #include <stdio.h>
 
-
+namespace FOLEIO
+{
 class BinFile
 {
 public:
@@ -39,3 +40,5 @@ public:
 	int WriteLine(const char *szLine);
 	int ReadLine(char *szLine, int len);
 };
+
+}

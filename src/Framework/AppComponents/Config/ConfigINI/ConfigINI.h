@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Framework\AppComponents\Config\IConfigProvider.h"
+#include "../IConfigProvider.h"
 
 #include <set>
 using std::map;
@@ -38,7 +38,7 @@ public:
 class ConfigINI : public config::IConfigProvider
 {
 public:
-	ConfigINI(const char *szFileName);
+	ConfigINI(const char *szFileName,bool SaveToStrMap = false);
 	~ConfigINI();
 
 public:
@@ -47,8 +47,9 @@ public:
     bool get(const std::string &key, bool & value);
     bool get(const std::string &key, int & value);
     bool get(const std::string &key, long & value) { return get(key, (int &)value); }
-    bool get(const std::string &key, std::map<std::string, std::string> & value)  { return false; }  //  not impl
+    //bool get(const std::string &key, std::map<std::string, std::string> & value)  { return false; }  //  not impl
     bool get(const std::string &key, std::string & value, int & len) { return false; } //not impl
+    bool get(const std::string& SecName ,std::map<std::string,std::string>& Section);
     /**
      * @brief Set the value against the key at the config store
      * @param[in] key path to requested key
@@ -100,5 +101,7 @@ protected:
 	INISection *m_pCurrentSection;
 
 	std::string m_strFileName;
+private:
+	bool SaveToStrMap;
 };
 

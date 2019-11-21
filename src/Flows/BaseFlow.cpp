@@ -59,6 +59,7 @@ namespace RefPayApp {
 		generic::TextInputViewController authCodeVC;
 
 		authCodeVC.setHeader("Auth ID");
+		//authCodeVC.setInputType(presentation::INPUT_NUMBERS);
 		authCodeVC.execute();
 		if(authCodeVC.getReturnType() == VC_EVT_RET_YES)
 		{
@@ -88,6 +89,21 @@ namespace RefPayApp {
 		return false;
 	}
 bool BaseFlow::CheckSettelmentStatus(){
+
+	std::string strConfigParam;
+	strConfigParam.clear();
+	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)==true))
+	{
+		if(strConfigParam == "1"){
+//			RefPayApp::TMSDownloadFlow flow;
+//			flow.ApplyConfigtoDB();
+			generic::AlertMessageViewController::displayDetailedWarning("TMS", "Check For Update First.","need to update parapmeters");
+			return true;
+		}
+	}
+
+
+
 //check
 	long lConfigParam = 0L ;
 	if ((this->mConfigProvider->get( config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, lConfigParam)==true)){
@@ -187,7 +203,7 @@ bool BaseFlow::CheckSettelmentStatus(){
 		if(ll_currentDateTime>=ll_SettlDateTime)
 		{
 
-			generic::AlertMessageViewController::displayDetailedWarning("Settlement Failed", "The transaction cannot be completed","terminal need to complete settlement.");
+			generic::AlertMessageViewController::displayDetailedWarning("Auto Settlement", "The transaction cannot be completed","Close Batch First");
 			return true;
 		}
 		else
@@ -195,7 +211,7 @@ bool BaseFlow::CheckSettelmentStatus(){
 
 	}
 	else{
-		generic::AlertMessageViewController::displayDetailedWarning("Settlement Failed", "The transaction cannot be completed","terminal need to complete settlement.");
+		generic::AlertMessageViewController::displayDetailedWarning("Auto Settlement", "The transaction cannot be completed","Close Batch First");
 		return true;
 	}
    //return false;

@@ -37,6 +37,14 @@ int getCurrentDateTime(Format format, std::string &CurrentDateTime)
 	
 	switch(format)
 	{
+		case YYYYMMDDHHMMSS:
+			OutStream << std::setw(4) << std::setfill('0') << std::right << dateTime->tm_year + 1900;
+			OutStream << std::setw(2) << std::setfill('0') << std::right << dateTime->tm_mon + 1;
+			OutStream << std::setw(2) << std::setfill('0') << std::right << dateTime->tm_mday;
+			OutStream << std::setw(2) << std::setfill('0') << std::right << dateTime->tm_hour;
+			OutStream << std::setw(2) << std::setfill('0') << std::right << dateTime->tm_min;
+			OutStream << std::setw(2) << std::setfill('0') << std::right << dateTime->tm_sec;
+			break;
 	    case YYYYMMDDHHMM:
 	        OutStream << std::setw(4) << std::setfill('0') << std::right << dateTime->tm_year + 1900;
 	        OutStream << std::setw(2) << std::setfill('0') << std::right << dateTime->tm_mon + 1;

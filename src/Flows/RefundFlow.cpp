@@ -52,6 +52,13 @@ RefundFlow::RefundFlow() : BaseFlow() {
 
 	}
 
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::REFUND);//--HSHM--071117--use container
 
     params.name = "Refund";
@@ -69,6 +76,7 @@ RefundFlow::RefundFlow() : BaseFlow() {
 		}
 
 	}*/
+    m_bOffline =false;
 }
 
 RefundFlow::~RefundFlow() {
@@ -81,14 +89,16 @@ RefundFlow::~RefundFlow() {
 
 FlowReturn RefundFlow::execute() {
 
+	m_FlowContainer.SetDataLong(TAG_TXN_INFO,  0L);
+
 	if(CheckSettelmentStatus()){
 			return FLOW_RET_FAIL;
 		}
 
 	if(false==PrepareFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Purchase");
-		showError("Failed to start Purchase");
+		DBGF_ERROR("Failed to start Refund");
+		showError("Failed to start Refund");
 		return FLOW_RET_FAIL;
 	}
 
@@ -140,12 +150,14 @@ FlowReturn RefundFlow::execute() {
 		return FLOW_RET_FAIL;
 	}
 
-	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
+	//int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
 
-	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+	//m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+
+
 	m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
 
-	if (cardEntryMode != card::ICard::CTLS){
+	/*if (cardEntryMode != card::ICard::CTLS){
 		//check for dcc
 		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 
@@ -160,7 +172,7 @@ FlowReturn RefundFlow::execute() {
 				return FLOW_RET_CANCEL;
 			}
 		}
-	}
+	}*/
 
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)

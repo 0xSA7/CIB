@@ -40,8 +40,8 @@
   #include "platforminfo_api.h"
   #include <msr/msr.h>
 #endif
-
-
+#include "Framework\AppComponents\Config\IConfigProvider.h"
+#include "Flows\TMSDownload.h"
 namespace vfiafc {
 
 //error code for emv init
@@ -87,6 +87,25 @@ void Application::initAppComponents() {
 			AcquirerConfigParams params;
 			params.FetchAcquirerConfigParams();//--HSHM--190418--
 			appComponents->registerCIBAcquirer(Acquirer::getInstance(new DefaultMessagePackerFactory(), params));
+
+
+			config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+			if(configProvider)
+			{
+				std::string strConfigParam;
+				strConfigParam.clear();
+				if ((configProvider->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)==true))
+				{
+					//strConfigParam = "1";
+				   if(strConfigParam == "1"){
+					   RefPayApp::TMSDownloadFlow flow;
+					   flow.ApplyConfigtoDB();
+				   }
+				}
+			}
+
+
+
 		}
 	
 	//platform::PlatformDependencyOwner::getStub().sleep(20000);

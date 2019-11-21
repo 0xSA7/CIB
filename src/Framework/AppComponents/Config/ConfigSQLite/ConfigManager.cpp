@@ -81,10 +81,8 @@ ConfigManager * ConfigManager::getInstance()
         configManager = new ConfigManager;
         configManager->initialize();
     }
-  //  configManager-> disConnectToDatabase();
-   // configManager->connectToDatabase();
-    pthread_mutex_unlock(&configMutex);
 
+    pthread_mutex_unlock(&configMutex);
     return configManager;
 }
 
@@ -396,13 +394,13 @@ std::string ConfigManager::formSelectSqlQuery(std::string tableName, std::map<st
                                                 std::map<std::string, compare> predMap)
 {
     std::string commandList = "";
-
+    bool isWhereAdded = false;
     // rowid column is implicitly created by sqlite for a table; this value will be assigned by DB whe there is an entry
-    std::string query = "select rowid,* from " + tableName;
+    std::string query;// = "select rowid,* from " + tableName;
 
     if(!searchContext.empty())
     {
-        bool isWhereAdded = false;
+
 
         for(std::map<std::string, std::string>::iterator it = searchContext.begin(); it != searchContext.end(); it++)
         {
@@ -439,8 +437,16 @@ std::string ConfigManager::formSelectSqlQuery(std::string tableName, std::map<st
                 query += " " + fieldNameUpper + " = '" + it->second +"'" ;
         }
     }
-    query += commandList + ";";
 
+    if(isWhereAdded)
+    {
+    	query ="select rowid,* from " + tableName + query;
+    }
+    else
+    {
+    	query = "select rowid,* from " + tableName+" ORDER BY ID"+ query ;
+    }
+    query += commandList + ";";
     return query;
 }
 
@@ -658,6 +664,8 @@ bool ConfigManager::get(const std::string &key, std::string & value)
 				value = val;
 				free(val);
 			}
+		}else{
+			 DBGF_TRACE("get failed handle = %p, key=%s", handle,key.c_str());
 		}
 		pthread_mutex_unlock(&configMutex);
 		return true;
@@ -819,9 +827,7 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
     int ret = 0;
     ret = sqlite3_exec(sqliteDb, updateQuery.c_str(), NULL, NULL, &errMsg);
     if( ret != SQLITE_OK ){
-    	//generic::AlertMessageViewController::displayNotification("Edit Config", "ret != SQLITE_OK");
         DBGF_TRACE("SQL error: [%d][%s]", ret, errMsg);
-        generic::AlertMessageViewController::displayError("Edit Config", std::to_string(ret) + " = errMsg ");
         sqlite3_free(errMsg);
         pthread_mutex_unlock(&configMutex);
         return false;
@@ -1816,8 +1822,8 @@ bool ConfigManager::InitializeConfigDatabase()
 	    remove(DB_FILE_NAME_CONFIG_BKUP.c_str());
 	    //platform::PlatformDependencyOwner::getStub().sleep(100);
 
-		bool b = BinFile::Copy(DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
-		DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
+	bool b = FOLEIO::BinFile::Copy(DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
+	DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
 
 	return true;
 }
@@ -1944,7 +1950,7 @@ bool ConfigManager::InitializeCommsDatabase()
 	remove(DB_FILE_NAME_COMMS_BKUP.c_str());
 	//platform::PlatformDependencyOwner::getStub().sleep(100);
 
-	bool b = BinFile::Copy(DB_FILE_NAME_COMMS.c_str(), DB_FILE_NAME_COMMS_BKUP.c_str());
+	bool b = FOLEIO::BinFile::Copy(DB_FILE_NAME_COMMS.c_str(), DB_FILE_NAME_COMMS_BKUP.c_str());
 	DBGF_TRACE("ConfigManager::Comms Backup Created[%d] %s=>%s", b, DB_FILE_NAME_COMMS.c_str(), DB_FILE_NAME_COMMS_BKUP.c_str());
 
 //	traceCommDB();
@@ -1972,11 +1978,11 @@ bool ConfigManager::restore()
 
 	remove(DB_FILE_NAME_CONFIG.c_str());
 
-	bool bOK = BinFile::Copy(DB_FILE_NAME_CONFIG_BKUP.c_str(), DB_FILE_NAME_CONFIG.c_str());
+	bool bOK = FOLEIO::BinFile::Copy(DB_FILE_NAME_CONFIG_BKUP.c_str(), DB_FILE_NAME_CONFIG.c_str());
 
 	remove(DB_FILE_NAME_COMMS.c_str());
 
-	bOK = bOK && BinFile::Copy(DB_FILE_NAME_COMMS_BKUP.c_str(), DB_FILE_NAME_COMMS.c_str());
+	bOK = bOK && FOLEIO::BinFile::Copy(DB_FILE_NAME_COMMS_BKUP.c_str(), DB_FILE_NAME_COMMS.c_str());
 	if(!bOK)
 		return false;
 
@@ -1996,6 +2002,37 @@ bool ConfigManager::restore()
 
 bool ConfigManager::exportDB(std::string fileName)
 {
+
+	std::string configDbSchemafile = BASE_DIR + "config_db_schema.xml";
+	std::string configFileFormat = BASE_DIR + "config_file_format.xml";
+	std::string configDataFile = BASE_DIR + "config_file_data.xml";
+	std::auto_ptr<ErrorInfo> error(new ErrorInfo());
+	ErrorCode rc = info_export(configFileFormat.c_str(), configDbSchemafile.c_str(), DB_FILE_NAME_CONFIG.c_str(), configDataFile.c_str(), error.get());
+	if(rc != INFO_E_OK)
+	{
+		DBGF_TRACE("ConfigManager::exportDB info_export failed[%d]", rc);
+		DBGF_TRACE("Error Info [%d] [%s] [%s] [%s]",error->errorCode,error->extendedMessage,error->location,error->shortMessage );
+		ConfigMgrInitialized = false;
+		remove(DB_FILE_NAME_CONFIG.c_str());
+		return false;
+	}
+
+	DBGF_TRACE("ConfigManager::exportDB CONFIG Success", rc);
+
+
+	std::string commsDbSchemaFile = BASE_DIR + "comms_db_schema.xml";
+	std::string commsFileFormat = BASE_DIR + "comms_file_format.xml";
+	std::string commsDataFile = BASE_DIR + "comms_file_data.xml";
+
+	rc = info_export(commsFileFormat.c_str(), commsDbSchemaFile.c_str(), DB_FILE_NAME_COMMS.c_str(), commsDataFile.c_str(), error.get());
+	if(rc != INFO_E_OK)
+	{
+		DBGF_TRACE("cooms::exportDB info_export failed[%d] [%d] [%s] [%s] [%s]", rc,error->errorCode,error->extendedMessage,error->location,error->shortMessage);
+		ConfigMgrInitialized = false;
+		return false;
+	}
+
+	DBGF_TRACE("ConfigManager::exportDB COMMS Success", rc);
     return true;
 }
 
@@ -2138,7 +2175,7 @@ bool ConfigManager::getConfigRecordCount(std::string tableName, int & recordCoun
     }
 
     // get all the title form the table
-    std::string sqlRecordTitlesQuery = "SELECT " + fieldName + " FROM " + tableNameValue + ";";
+    std::string sqlRecordTitlesQuery = "SELECT " + fieldName + " FROM " + tableNameValue + " ORDER BY rowid;";
 
     if ((rc = sqlite3_prepare(sqliteDb, sqlRecordTitlesQuery.c_str(), -1, &stmt, NULL)) != SQLITE_OK)
     {
@@ -2247,6 +2284,32 @@ bool ConfigManager::AddConfig(const std::string &configId, const std::string &ke
     return true;
 }
 
+bool ConfigManager::AddNewConfig(const std::string TableName, const std::string ColumnName)
+{
+    pthread_mutex_lock(&configMutex);
+
+    int ret=0;
+    char * errMsg = NULL;
+    std::string sql;
+
+    //ALTER TABLE table_name
+    //ADD column_name data_type column_constraint;
+
+    sql=(char *)"ALTER TABLE "+TableName+" ADD COLUMN  "+ ColumnName +" TEXT DEFAULT 'NA';";
+
+    ret = sqlite3_exec(sqliteDb, sql.c_str(), NULL, NULL, &errMsg);
+    if( ret != SQLITE_OK ){
+        DBGF_TRACE("SQL error: [%d][%s]", ret, errMsg);
+        DBGF_TRACE("InsertIntoTable FAILS [%s]", sql.c_str());
+        sqlite3_free(errMsg);
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+    pthread_mutex_unlock(&configMutex);
+
+    return true;
+}
 bool ConfigManager::UpdateConfig(const std::string &configId,const std::string &keyId,const std::string &values)
 {
     pthread_mutex_lock(&configMutex);

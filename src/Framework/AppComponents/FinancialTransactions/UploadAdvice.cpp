@@ -25,7 +25,7 @@ UploadAdvice::~UploadAdvice() {
 
 bool UploadAdvice::execute(int& extendedError) {
  
-    IAcquirer* acquirer = AppComponents::getInstance()->getAcquirer();
+    IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
 
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_TYPE, common::UPLOAD_ADVICE);

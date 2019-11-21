@@ -4,11 +4,17 @@
 #include <string.h>
 #include <iostream>
 #include <fstream>
-
+#include <sys/sendfile.h>  // sendfile
+#include <sys/stat.h>      // fstat
+#include <sys/types.h>     // fstat
+#include <fcntl.h>
+#include <unistd.h>
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 //BinFile class implementation
 
+namespace FOLEIO
+{
 BinFile::BinFile()
 {
 	m_pFile = NULL;
@@ -71,21 +77,38 @@ int BinFile::Write(const void *data, int NumBytesToWrite)
 	return ret;
 }
 
-bool BinFile::Copy(const char *Source, const char *Target)
+bool BinFile::Copy(const char *src, const char *dst)
 {
-	long lSrcSize = GetSize(Source);
+//	long lSrcSize = GetSize(Source);
+//
+//	std::ifstream source(Source, std::ios::binary);
+//	std::ofstream dest(Target, std::ios::binary);
+//
+//	dest << source.rdbuf();
+//
+//	source.close();
+//	dest.close();
+//
+//	long lDestSize = GetSize(Target);
+//
+//	return (lSrcSize == lDestSize);
 
-	std::ifstream source(Source, std::ios::binary);
-	std::ofstream dest(Target, std::ios::binary);
 
-	dest << source.rdbuf();
+	int source = open(src, O_RDONLY, 0);
+	int dest = open(dst, O_WRONLY | O_CREAT |O_EXCL | O_TRUNC, 0755);
 
-	source.close();
-	dest.close();
 
-	long lDestSize = GetSize(Target);
+	// struct required, rationale: function stat() exists also
+	struct stat stat_source;
+	fstat(source, &stat_source);
 
-	return (lSrcSize == lDestSize);
+	int rc = sendfile(dest, source, 0, stat_source.st_size);
+
+	close(source);
+	close(dest);
+
+	return (rc != -1);
+
 }
 
 long BinFile::GetSize(const char *FileName)
@@ -150,6 +173,8 @@ int TextFile::ReadLine(char *szLine, int lenP)
 	szLine[l] = 0;
 
 	return l;
+}
+
 }
 
 

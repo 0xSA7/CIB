@@ -17,6 +17,12 @@
 
 namespace common
 {
+	enum class ActiveMediaModes{
+		AUTH= 0,
+		DCC,
+		TMS,
+		TMSAPP,
+	};
 
 	enum AllowedServices{
 		SaleService =0,
@@ -178,6 +184,13 @@ namespace common
 		TMS_PART,
 		TMS_INIT,
 		TMS_FULL,
+		EDIT_DATETIME,
+		EDIT_YEAR,
+		EDIT_MONTH,
+		EDIT_DAY,
+		EDIT_HOUR,
+		EDIT_MINUTE,
+		PASSWORD_REPORT,
 		SETTELMENT_TRAILER,
 		// Should be at last
 

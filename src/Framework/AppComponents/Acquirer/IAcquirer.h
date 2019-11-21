@@ -14,7 +14,7 @@
 #include "AcquirerTags.h"
 #include "Framework\AppComponents\MessagePacker\IMessagePackerFactory.h"
 #include "Framework\AppComponents\Config\IConfigProcessor.h"
-
+#include "Framework\Core\Shared\Common.h"
 #ifndef SUCCESS
 #define    SUCCESS    0x00000000
 #endif
@@ -78,7 +78,7 @@ class IAcquirer
         virtual int Connect(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ConnectAsync(transaction::GenericDataContainer& /*[out]*/TxnDataContainer) = 0;
         virtual int ConnectWait(transaction::GenericDataContainer& /*[out]*/TxnDataContainer) = 0;
-        virtual int ConnectAsyncWait(transaction::GenericDataContainer& /*[out]*/TxnDataContainer) = 0;
+        virtual int ConnectAsyncWait(transaction::GenericDataContainer& /*[out]*/TxnDataContainer,common::ActiveMediaModes mode=common::ActiveMediaModes::AUTH) = 0;
         virtual int Disconnect(void) = 0;
         virtual bool GetMerchantID(std::string& Value) = 0;
         virtual bool GetTerminalID(std::string& Value) = 0;

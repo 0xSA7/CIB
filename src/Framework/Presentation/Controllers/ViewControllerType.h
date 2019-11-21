@@ -94,7 +94,8 @@ namespace view_controller
 		vcIDKeybordTestVC,
 		vcMainMenuVC,
 		vcTransactionIDVC,
-		vcEditConfig
+		vcEditConfig,
+		vcEditConfigList
 	};
 
 #else

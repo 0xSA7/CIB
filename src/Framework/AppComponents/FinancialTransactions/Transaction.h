@@ -51,7 +51,7 @@ public:
 
 			// Card details
 			accountType     = other.accountType;
-			cardType        = other.cardType;
+			//cardType        = other.cardType;
 			cardEntryMode   = other.cardEntryMode;
 			cardPAN         = other.cardPAN;
 			cardExpiryDate  = other.cardExpiryDate;
@@ -77,6 +77,7 @@ public:
 	int merchantId; //TAG_MER_NUMBER
 	std::string merchantName; //TAG_MER_NAME //NOT USED IN Acquirer
 	std::string merchantAddress; //TAG_MER_ADDRESS //NOT USED IN Acquirer
+	std::string merchantCity; //TAG_MER_ADDRESS //NOT USED IN Acquirer
 	std::string businessDay; // TAG_ACQ_HOST_BUSINESS_DAY //This could be hardcoded to "0000" (xml value is this)
 	int batchNumber; //TAG_ACQ_M_BATCH_NUMBER // Is this incremental?
 	uint64_t txnNumber; //TODO should be separated from the STAN
@@ -97,7 +98,7 @@ public:
 
 	// Card details
 	common::AccountType accountType; //TAG_TXN_ACCOUNT_TYPE
-	common::CardType cardType; //TAG_CARD_CARD_TYPE
+	//common::CardType cardType; //TAG_CARD_CARD_TYPE
 	card::ICard::CardEntryMode cardEntryMode; //TAG_CARD_ENTRY_MODE
 	std::string cardPAN; //TAG_CARD_PAN // If Manual
 	std::string cardExpiryDate; //TAG_CARD_EXPIRY_DATE //What is the date format?

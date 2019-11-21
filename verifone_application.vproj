@@ -570,7 +570,7 @@
             "toolchain": "gcc-linaro-arm-linux-gnueabihf-4.7-2013.03",
             "signMethod": "SECURE",
             "CCFLAGS": [
-                "-O3",
+                "-O0",
                 "-std=c++11"
             ],
             "buildCommands": {
@@ -1339,7 +1339,7 @@
                         {
                             "name": "CIB",
                             "control": {
-                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: users\n",
+                                "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
                                 "start": "gdbserver"
                             },
                             "content": [
@@ -1356,11 +1356,6 @@
                                 {
                                     "source": "bundle\\Debug\\syslog.conf",
                                     "destination": "",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\*.xml",
-                                    "destination": "flash",
                                     "permission": "755"
                                 },
                                 {
@@ -1397,6 +1392,16 @@
                                     "source": "src\\Config\\CURRENCIESINFO.TXT",
                                     "destination": "flash",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\cnf_dictionary.ini",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\*.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
                                 }
                             ]
                         },
@@ -1408,8 +1413,6 @@
                             },
                             "content": [],
                             "terminalResources": [
-                                "V240m",
-                                "E285",
                                 "V200t"
                             ]
                         },
@@ -1465,11 +1468,6 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\*.xml",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
                                     "source": "src\\Config\\Emv\\Common\\*.xml",
                                     "destination": "flash",
                                     "permission": "755"
@@ -1507,6 +1505,11 @@
                                 {
                                     "source": "$SDK\\usr\\lib\\libnettle.*",
                                     "destination": "lib",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\cnf_dictionary.ini",
+                                    "destination": "flash",
                                     "permission": "755"
                                 }
                             ]

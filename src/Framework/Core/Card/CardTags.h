@@ -32,7 +32,7 @@
 #define TAG_CARD_CONTACT_FLOOR_LIMIT    "\x2E\x1B"
 #define TAG_CARD_SCHEME_ADD_TAG         "\x2E\x1C"
 #define TAG_CARD_ISSUER_NAME            "\x2E\x1D"
-#define TAG_CARD_CARD_TYPE              "\x2E\x1F"
+//#define TAG_CARD_CARD_TYPE              "\x2E\x1F"
 #define TAG_CARD_SCHEME_ADD_TLV         "\x2E\x20"
 #define TAG_CARD_95_1ST_GEN_TVR         "\x2E\x21"
 #define TAG_CARD_95_2ND_GEN_TVR         "\x2E\x22"

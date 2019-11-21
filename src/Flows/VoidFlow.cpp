@@ -51,7 +51,13 @@ VoidFlow::VoidFlow() : BaseFlow() {
 	    params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
 
+		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
 /*	strConfigParam.clear();
 	if ((mConfigProvider->get(config::CONFIG_TERMINAL_VOID_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
@@ -82,8 +88,8 @@ FlowReturn VoidFlow::execute() {
 	}
 	if(false==PrepareFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Purchase");
-		showError("Failed to start Purchase");
+		DBGF_ERROR("Failed to start Void");
+		showError("Failed to start Void");
 		return FLOW_RET_FAIL;
 	}
 

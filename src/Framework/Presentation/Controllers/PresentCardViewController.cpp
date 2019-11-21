@@ -212,7 +212,7 @@ void PresentCardViewController::init()
         unsigned long long totalAmount=0LL;
         totalAmt.GetValue(totalAmount);
         std::string ctlsTxnLimitstr="";
-        mConfigProvider->get(config::CONFIG_EMV_TERM_CONFIG_CTLS_LIMIT,ctlsTxnLimitstr);
+        mConfigProvider->get(config::CONFIG_TERMINAL_CTLS_LIMIT,ctlsTxnLimitstr);
 
         utility::strtoull((const char *)ctlsTxnLimitstr.c_str(), &ctlsTxnLimit, 10);
         //ctlsTxnLimit = std::stoull(ctlsTxnLimitstr);
@@ -614,35 +614,13 @@ int PresentCardViewController::processMSR()
     }
 
      int lCardValidationOptions=0;
-         m_DataContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
-         std::string str;
- 	   if (mConfigProvider->get(config::CONFIG_CARD_LUHN_CHECK_ENABLED, str) && str == "0")
- 	   {
- 		   lCardValidationOptions&= (~VALIDATE_LUHN);
- 	   }
- 	   else
- 	   {
- 		   lCardValidationOptions|= VALIDATE_LUHN;
- 	   }
- 	   str.clear();
- 	   if (mConfigProvider->get(config::CONFIG_CARD_EXPIRY_DATE_CHECK_ENABLED, str) && str == "0")
- 	   {
- 		   lCardValidationOptions&= (~VALIDATE_EXPIRY_DATE);
- 	   }
- 	   else
- 	   {
- 		   lCardValidationOptions|= VALIDATE_EXPIRY_DATE;
- 	   }
- 	   str.clear();
- 	   if (mConfigProvider->get(config::CONFIG_CARD_SERVICE_CODE_CHECK_ENABLED, str) && str == "0")
- 	   {
- 		   lCardValidationOptions&= (~VALIDATE_SERVICE_CODE);
- 	   }
- 	   else
- 	   {
- 		   lCardValidationOptions|= VALIDATE_SERVICE_CODE;
- 	   }
- 	   m_DataContainer->SetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
+     m_DataContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
+
+	 lCardValidationOptions|= VALIDATE_LUHN;
+	 lCardValidationOptions|= VALIDATE_EXPIRY_DATE;
+	 lCardValidationOptions|= VALIDATE_SERVICE_CODE;
+
+ 	 m_DataContainer->SetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
 
     card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
 
@@ -756,29 +734,15 @@ int PresentCardViewController::processMSR_FallBack()
         ERROR_RETURN(TerminateExecution);
     }
     int lCardValidationOptions=0L;
-         m_DataContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
-         std::string str;
- 	   if (mConfigProvider->get(config::CONFIG_CARD_LUHN_CHECK_ENABLED, str) && str == "0")
- 	   {
- 		   lCardValidationOptions&= (~VALIDATE_LUHN);
- 	   }
- 	   else
- 	   {
- 		   lCardValidationOptions|= VALIDATE_LUHN;
- 	   }
- 	   str.clear();
- 	   if (mConfigProvider->get(config::CONFIG_CARD_EXPIRY_DATE_CHECK_ENABLED, str) && str == "0")
- 	   {
- 		   lCardValidationOptions&= (~VALIDATE_EXPIRY_DATE);
- 	   }
- 	   else
- 	   {
- 		   lCardValidationOptions|= VALIDATE_EXPIRY_DATE;
- 	   }
+	 m_DataContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
 
- 	   lCardValidationOptions&= (~VALIDATE_SERVICE_CODE);
+	lCardValidationOptions|= VALIDATE_LUHN;
+	lCardValidationOptions&= (~VALIDATE_EXPIRY_DATE);
+	lCardValidationOptions|= VALIDATE_EXPIRY_DATE;
 
- 	   m_DataContainer->SetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
+	lCardValidationOptions&= (~VALIDATE_SERVICE_CODE);
+
+	m_DataContainer->SetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
 
     card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
 
@@ -862,35 +826,15 @@ int PresentCardViewController::processEMVContact()
     	}
     }
 
-     int lCardValidationOptions=0;
+	int lCardValidationOptions=0;
 	m_DataContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION,lCardValidationOptions);
-	std::string str;
-	if (mConfigProvider->get(config::CONFIG_CARD_LUHN_CHECK_ENABLED, str) && str == "0")
-	{
-	lCardValidationOptions&= (~VALIDATE_LUHN);
-	}
-	else
-	{
+
 	lCardValidationOptions|= VALIDATE_LUHN;
-	}
-	str.clear();
-	if (mConfigProvider->get(config::CONFIG_CARD_EXPIRY_DATE_CHECK_ENABLED, str) && str == "0")
-	{
-	lCardValidationOptions&= (~VALIDATE_EXPIRY_DATE);
-	}
-	else
-	{
+
 	lCardValidationOptions|= VALIDATE_EXPIRY_DATE;
-	}
-	str.clear();
-	if (mConfigProvider->get(config::CONFIG_CARD_SERVICE_CODE_CHECK_ENABLED, str) && str == "0")
-	{
-	lCardValidationOptions&= (~VALIDATE_SERVICE_CODE);
-	}
-	else
-	{
+
 	lCardValidationOptions|= VALIDATE_SERVICE_CODE;
-	}
+
 	m_DataContainer->SetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
 
     card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
@@ -956,33 +900,9 @@ int PresentCardViewController::processEMVContactless()
 //***add card validation
     int lCardValidationOptions=0;
 	m_DataContainer->GetDataInt(TAG_CARD_VALIDATION_OPTION,lCardValidationOptions);
-	std::string str;
-	if (mConfigProvider->get(config::CONFIG_CARD_LUHN_CHECK_ENABLED, str) && str == "0")
-	{
-	lCardValidationOptions&= (~VALIDATE_LUHN);
-	}
-	else
-	{
 	lCardValidationOptions|= VALIDATE_LUHN;
-	}
-	str.clear();
-	if (mConfigProvider->get(config::CONFIG_CARD_EXPIRY_DATE_CHECK_ENABLED, str) && str == "0")
-	{
-	lCardValidationOptions&= (~VALIDATE_EXPIRY_DATE);
-	}
-	else
-	{
 	lCardValidationOptions|= VALIDATE_EXPIRY_DATE;
-	}
-	str.clear();
-	if (mConfigProvider->get(config::CONFIG_CARD_SERVICE_CODE_CHECK_ENABLED, str) && str == "0")
-	{
-	lCardValidationOptions&= (~VALIDATE_SERVICE_CODE);
-	}
-	else
-	{
 	lCardValidationOptions|= VALIDATE_SERVICE_CODE;
-	}
 	m_DataContainer->SetDataInt(TAG_CARD_VALIDATION_OPTION, lCardValidationOptions);
 
    card::CardValidationResult validationRes = cardValidator->Validate(m_Card);
@@ -1357,7 +1277,7 @@ void PresentCardViewController::populate(vfiafc::TransactionParams &params)
     }
 
     params.accountType = common::DEFAULT;
-    params.cardType = common::CREDIT_CARD;
+    //params.cardType = common::CREDIT_CARD;
     params.cardEntryMode = m_Card->getCardKind();
     dataContainer->GetDataString(TAG_CARD_PAN, params.cardPAN);
     DBGF_TRACE("PAN %s", params.cardPAN.c_str());

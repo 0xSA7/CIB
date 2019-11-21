@@ -699,40 +699,49 @@ void CIBAcquirerMessageData::GetField11Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 
 void CIBAcquirerMessageData::GetField12Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
 {
-	std::ostringstream stream;
-	fieldValue.clear();
 
-	DBGF_TRACE("GetField12Value");
-	struct tm txndateTime = {0};
+	int isVoid =0;
+	m_dataContainer->GetDataInt(TAG_TXN_IS_VOID,isVoid);		// Local transaction date and time
+	if(isVoid == 1){
+		m_dataContainer->GetDataString(TAG_TXN_FIELD_12,fieldValue);		// Local transaction date and time
+	}else{
+		std::ostringstream stream;
+			fieldValue.clear();
 
-	DBGF_TRACE("Initial txndateTime yyyy-mm-dd %d-%d-%d hh:MM:ss %d:%d:%d",
-	            txndateTime.tm_year,
-	            txndateTime.tm_mon,
-	            txndateTime.tm_mday,
-	            txndateTime.tm_hour,
-	            txndateTime.tm_min,
-	            txndateTime.tm_sec);
+			DBGF_TRACE("GetField12Value");
+			struct tm txndateTime = {0};
 
-	m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME,txndateTime);		// Local transaction date and time
+			DBGF_TRACE("Initial txndateTime yyyy-mm-dd %d-%d-%d hh:MM:ss %d:%d:%d",
+			            txndateTime.tm_year,
+			            txndateTime.tm_mon,
+			            txndateTime.tm_mday,
+			            txndateTime.tm_hour,
+			            txndateTime.tm_min,
+			            txndateTime.tm_sec);
 
-    DBGF_TRACE("Received txndateTime yyyy-mm-dd %d-%d-%d hh:MM:ss %d:%d:%d",
-                txndateTime.tm_year,
-                txndateTime.tm_mon,
-                txndateTime.tm_mday,
-                txndateTime.tm_hour,
-                txndateTime.tm_min,
-                txndateTime.tm_sec);
+			m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME,txndateTime);		// Local transaction date and time
 
-	//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_year%100;
-	//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mon + 1;
-	//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mday;
-	stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_hour;
-	stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_min;
-	stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_sec;
+		    DBGF_TRACE("Received txndateTime yyyy-mm-dd %d-%d-%d hh:MM:ss %d:%d:%d",
+		                txndateTime.tm_year,
+		                txndateTime.tm_mon,
+		                txndateTime.tm_mday,
+		                txndateTime.tm_hour,
+		                txndateTime.tm_min,
+		                txndateTime.tm_sec);
+
+			//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_year%100;
+			//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mon + 1;
+			//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mday;
+			stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_hour;
+			stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_min;
+			stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_sec;
+
+			DBGF_TRACE("formated with sstream %s", stream.str().c_str());
+		//	DBGF_TRACE("use hardcoded 155959 for now");
+			fieldValue = stream.str();
+
+	}
 	
-	DBGF_TRACE("formated with sstream %s", stream.str().c_str());
-//	DBGF_TRACE("use hardcoded 155959 for now");
-	fieldValue = stream.str();
 	fieldLength = fieldValue.length();
 
 	RequestData[FIELD_12_TAG] = fieldValue;
@@ -742,25 +751,32 @@ void CIBAcquirerMessageData::GetField12Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 }
 void CIBAcquirerMessageData::GetField13Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
 {
-	std::ostringstream stream;
-	fieldValue.clear();
+	int isVoid =0;
+		m_dataContainer->GetDataInt(TAG_TXN_IS_VOID,isVoid);		// Local transaction date and time
+		if(isVoid == 1){
+			m_dataContainer->GetDataString(TAG_TXN_FIELD_13,fieldValue);		// Local transaction date and time
+		}else{
+			std::ostringstream stream;
+				fieldValue.clear();
 
-	DBGF_TRACE("GetField13Value");
-	struct tm txndateTime = {0};
-
-
-	m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME,txndateTime);		// Local transaction date and time
-
-
-	stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mon + 1;
-	stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mday;
-	//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_year%100;
+				DBGF_TRACE("GetField13Value");
+				struct tm txndateTime = {0};
 
 
-	DBGF_TRACE("formated with sstream %s", stream.str().c_str());
+				m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME,txndateTime);		// Local transaction date and time
 
-	fieldValue = stream.str();
-	fieldLength = fieldValue.length();
+
+				stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mon + 1;
+				stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mday;
+				//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_year%100;
+
+
+				DBGF_TRACE("formated with sstream %s", stream.str().c_str());
+
+				fieldValue = stream.str();
+
+		}
+		fieldLength = fieldValue.length();
 
 	RequestData[FIELD_13_TAG] = fieldValue;
 
@@ -777,7 +793,7 @@ void CIBAcquirerMessageData::GetField14Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	int type = common::UNDEFINED ;
 
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, type);
-	if( (cardEntryMode == card::ICard::MANUAL && type == common::PURCHASE)  || (type != common::PURCHASE))
+	if( (cardEntryMode == card::ICard::MANUAL/* && type == common::PURCHASE*/)  || (type != common::PURCHASE) || msgId == 320)
 	{
 		m_dataContainer->GetDataString(TAG_CARD_EXPIRY_DATE, fieldValue);
 		fieldLength = fieldValue.length();
@@ -1525,30 +1541,74 @@ std::vector<std::string> CIBAcquirerMessageData::InitializeTagListCtls(transacti
 
 std::vector<std::string> CIBAcquirerMessageData::InitializeMandateTagList(transaction::GenericDataContainer & txnData)
 {
-	std::vector<std::string> tagList2 = std::vector<std::string> ();
-	tagList2.push_back(TAG_CARD_5F2A_TRANS_CURRENCY);
-	tagList2.push_back(TAG_CARD_82_AIP);
-	tagList2.push_back(TAG_CARD_84_DEDICATED_FILE_NAME);
-	tagList2.push_back(TAG_CARD_95_TVR);
-	tagList2.push_back(TAG_CARD_9A_DATE);
-	tagList2.push_back(TAG_CARD_9C_TRANS_TYPE);
-	tagList2.push_back(TAG_CARD_9F02_TXN_AMOUNT);
-	tagList2.push_back(TAG_CARD_9F03_TXN_ADD_AMOUNT);
-	tagList2.push_back(TAG_CARD_9F09_VERSION_NUMBER);
-	tagList2.push_back(TAG_CARD_9F10_ISS_APPL_DATA);
-	tagList2.push_back(TAG_CARD_9F1A_TERM_COUNTRY_CODE);
-	tagList2.push_back(TAG_CARD_9F26_CRYPTOGRAM);
-	tagList2.push_back(TAG_CARD_9F27_CID);
-	tagList2.push_back(TAG_CARD_9F33_TERM_CAPABILITY);
-	tagList2.push_back(TAG_CARD_9F34_CVM_RES);
-	tagList2.push_back(TAG_CARD_9F35_TERM_TYPE);
-	tagList2.push_back(TAG_CARD_9F36_ATC);
-	tagList2.push_back(TAG_CARD_9F37_RANDOM_NUMBER);
-	tagList2.push_back(TAG_CARD_9F41_TRANS_COUNT);
-	tagList2.push_back(TAG_CARD_9F53_MER_CATECORY_CODE);
 
-	tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
-	tagList2.push_back(TAG_CARD_5F34_PAN_SEQ_NO);
+
+	std::vector<std::string> tagList2 = std::vector<std::string> ();
+	std::string issuerName ="";
+	txnData.GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+	/*if(issuerName == "VISA"){
+			tagList2.push_back(TAG_CARD_5F2A_TRANS_CURRENCY);
+			tagList2.push_back(TAG_CARD_82_AIP);
+			tagList2.push_back(TAG_CARD_84_DEDICATED_FILE_NAME);
+			tagList2.push_back(TAG_CARD_95_TVR);
+			tagList2.push_back(TAG_CARD_9A_DATE);
+			tagList2.push_back(TAG_CARD_9C_TRANS_TYPE);
+			tagList2.push_back(TAG_CARD_9F02_TXN_AMOUNT);
+			tagList2.push_back(TAG_CARD_9F03_TXN_ADD_AMOUNT);
+			//tagList2.push_back(TAG_CARD_9F09_VERSION_NUMBER);
+			tagList2.push_back(TAG_CARD_9F10_ISS_APPL_DATA);
+			tagList2.push_back(TAG_CARD_9F1A_TERM_COUNTRY_CODE);
+			tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
+			tagList2.push_back(TAG_CARD_9F26_CRYPTOGRAM);
+			tagList2.push_back(TAG_CARD_9F27_CID);
+			tagList2.push_back(TAG_CARD_9F33_TERM_CAPABILITY);
+			tagList2.push_back(TAG_CARD_9F34_CVM_RES);
+
+			tagList2.push_back(TAG_CARD_9F36_ATC);
+			tagList2.push_back(TAG_CARD_9F37_RANDOM_NUMBER);
+			//tagList2.push_back(TAG_CARD_9F41_TRANS_COUNT);
+			//tagList2.push_back(TAG_CARD_9F53_MER_CATECORY_CODE);
+
+			//tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
+			tagList2.push_back(TAG_CARD_5F34_PAN_SEQ_NO);
+	}else{*/
+
+	int txnType= 0;
+	txnData.GetDataInt(TAG_TXN_IS_VOID, txnType);
+		tagList2.push_back(TAG_CARD_5F2A_TRANS_CURRENCY);
+			tagList2.push_back(TAG_CARD_82_AIP);
+			if(txnType != 1)
+				tagList2.push_back(TAG_CARD_84_DEDICATED_FILE_NAME);
+			tagList2.push_back(TAG_CARD_95_TVR);
+			tagList2.push_back(TAG_CARD_9A_DATE);
+			tagList2.push_back(TAG_CARD_9C_TRANS_TYPE);
+			tagList2.push_back(TAG_CARD_9F02_TXN_AMOUNT);
+			tagList2.push_back(TAG_CARD_9F03_TXN_ADD_AMOUNT);
+			tagList2.push_back(TAG_CARD_9F09_VERSION_NUMBER);
+			tagList2.push_back(TAG_CARD_9F10_ISS_APPL_DATA);
+			tagList2.push_back(TAG_CARD_9F1A_TERM_COUNTRY_CODE);
+			tagList2.push_back(TAG_CARD_9F26_CRYPTOGRAM);
+			if(txnType != 1)
+				tagList2.push_back(TAG_CARD_9F27_CID);
+			tagList2.push_back(TAG_CARD_9F33_TERM_CAPABILITY);
+			if(txnType != 1){
+				tagList2.push_back(TAG_CARD_9F34_CVM_RES);
+				tagList2.push_back(TAG_CARD_9F35_TERM_TYPE);
+			}
+			tagList2.push_back(TAG_CARD_9F36_ATC);
+
+				tagList2.push_back(TAG_CARD_9F37_RANDOM_NUMBER);
+
+			if(txnType != 1)
+				tagList2.push_back(TAG_CARD_9F41_TRANS_COUNT);
+			tagList2.push_back(TAG_CARD_9F53_MER_CATECORY_CODE);
+
+			tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
+			tagList2.push_back(TAG_CARD_5F34_PAN_SEQ_NO);
+	//}
+
+
+
 	//tagList2.push_back(TAG_CARD_9F0D_IAC_DEFAULT);
 	//tagList2.push_back(TAG_CARD_9F0E_IAC_DENIAL);
 	//tagList2.push_back(TAG_CARD_9F0F_IAC_ONLINE);
@@ -1641,6 +1701,17 @@ void CIBAcquirerMessageData::GetField55Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	fieldLength = 0;
 
     transaction::GenericDataContainer txnData = *m_dataContainer;
+
+	int txnType= 0;
+	txnData.GetDataInt(TAG_TXN_IS_VOID, txnType);
+    if(txnType == 1 || msgId ==400){
+    	std::string issuerName="";
+    	txnData.GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+		if(issuerName == "VISA"){
+			return ;
+		}
+
+    }
     std::string txnID = "";
     txnData.GetDataString(TAG_TXN_PARENT_ID, txnID);
     if(!txnID.empty())

@@ -7,14 +7,13 @@
 #ifndef CONFIGMANAGER_H_
 #define CONFIGMANAGER_H_
 
+#include <pthread.h>
 #include <string>
 #include <vector>
-
+#include <inf/infodb.h>
 #include <sqlite/sqlite3.h>
 #include "ConfigModel.h"
-#include <pthread.h>
 #include "Framework\Core\Shared\TransactionTags.h"
-#include "inf/infodb.h"
 #include "Framework\AppComponents\Config\IConfigProvider.h"
 
 #ifndef SUCCESS
@@ -58,6 +57,8 @@ typedef enum
     // supported data types
     NUMERIC =1, BOOL, ALPHA, ALPHANUMERIC, AMOUNT, PERCENTAGE
 } DataType;
+
+
 /**
  *
  */
@@ -148,6 +149,8 @@ public:
     bool getConfigRecordCount(std::string tableName, int & recordCount,
             std::vector<std::string> & recordNames);
 
+    bool getConfigRecordName(std::string tableNameValue, int recordId,
+            std::string& recordName);
     /*
     * @brief get the record data or details for specified table and record index
     * @parm[in] tableName name of the table
@@ -246,7 +249,7 @@ public:
      * @return true, if it add record; false, if the operation fails
      */
     bool AddConfig(const std::string &configId, const std::string &keyId, const std::string &values);
-
+    bool AddNewConfig(const std::string TableName, const std::string ColumnName);
     /**
      * @brief This function will insert or replace a new record in the config store. If a record with same primary key
      * exist, it will delete the the record and create a record with @param[in] values
@@ -262,6 +265,13 @@ public:
     bool IsConfigManagerInitialized();
     int disConnectToDatabase();
     int ReInitialize();
+    bool getTableNameValue(std::string tableName, std::string &tableNameValue,std::string separator = TABLE_COLUMN_SEPARATOR);
+
+    bool getFieldAndTableNameFromKey(std::string key, std::string & tableName, std::string & fieldName,
+               std::string separator = TABLE_COLUMN_SEPARATOR);
+
+    bool getFielTabledAndDatabaseNameFromKey(std::string key, std::string & fieldName, std::string & tableName,
+            std::string & databaseName, std::string separator = TABLE_COLUMN_SEPARATOR);
 private:
     // Disabling default constructor
     ConfigManager();
@@ -272,11 +282,8 @@ private:
     bool getFieldNameFromKey(std::string key, std::string & fieldName, std::string separator = TABLE_COLUMN_SEPARATOR);
     bool getTableNameFromKey(std::string key, std::string & tableName, std::string separator = TABLE_COLUMN_SEPARATOR);
     bool getDatabaseNameFromKey(std::string key, std::string & databaseName, std::string separator = TABLE_COLUMN_SEPARATOR);
-    bool getFieldAndTableNameFromKey(std::string key, std::string & tableName, std::string & fieldName,
-            std::string separator = TABLE_COLUMN_SEPARATOR);
-    bool getTableNameValue(std::string tableName, std::string &tableNameValue,std::string separator = TABLE_COLUMN_SEPARATOR);
-    bool getFielTabledAndDatabaseNameFromKey(std::string key, std::string & fieldName, std::string & tableName,
-            std::string & databaseName, std::string separator = TABLE_COLUMN_SEPARATOR);
+
+
     std::map<std::string, int> getColumnListByStatement(sqlite3_stmt * stmt);
     std::string formSelectSqlQuery(std::string tableName, std::map<std::string, std::string> searchContext,
     std::map<std::string, compare> predMap);

@@ -8,6 +8,7 @@
 #include "Framework\Presentation\UI\Translation.h"
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework/Presentation/Controllers/AlertYesNoViewController.h"
+#include "Framework\AppComponents\FinancialTransactions\NoBatch.h"
 #include <sstream>
 #include <iomanip>
 namespace RefPayApp {
@@ -118,6 +119,9 @@ bool SettlementFlow::confirmTxn(vfiafc::Transaction &txn)
 	isSuccess = ljournal->GetFirstTxn(dataContainer);
 	if(isSuccess != SUCCESS){
 		generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
+		NoBatch receipt("NoBatch.html",&dataContainer);
+		receipt.SetTransactionDataContainer(&dataContainer);
+		receipt.execute();
 		return false;
 	}
 		generic::AlertYesNoViewController vc;

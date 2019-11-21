@@ -92,4 +92,9 @@
 
 
 #define TAG_TXN_DCC_RES_MESSAGE					"\x1E\x4B"
+#define TAG_TXN_IS_VOID							"\x1E\x4C"
+
+
+#define TAG_TXN_FIELD_12							"\x1E\x4D"
+#define TAG_TXN_FIELD_13							"\x1E\x4E"
 #endif /* TAGS_TXN_H_ */

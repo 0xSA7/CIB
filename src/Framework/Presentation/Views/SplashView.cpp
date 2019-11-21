@@ -38,7 +38,22 @@ void SplashView::init() {
 }
 
 void SplashView::setProgress(int progress) {
-	values[SplashViewNS::PROGRESSID] = utility::inttostr(progress);
+
+	using namespace vfigui;
+
+	JSObject trans_obj;
+	std::string s = "(<(";
+	for(int i=0;i <100;i=i+10)
+	{
+		if(i <progress)
+			s.append("{\"key\": \"full\"},");
+		else
+			s.append("{\"key\": \"empty\"},");
+	}
+	s.append(")>)");
+
+
+	values["progress_items"] = s;
 }
 
 void SplashView::pickHTML() {

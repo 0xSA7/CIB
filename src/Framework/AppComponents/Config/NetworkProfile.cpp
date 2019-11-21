@@ -53,9 +53,20 @@ std::string NetworkProfile::GetCurrentMedia()
 	return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA);
 }
 
-std::string NetworkProfile::GetCurrentMediaDCC()
+std::string NetworkProfile::GetCurrentMediaDynamic(common::ActiveMediaModes Mode)
 {
-	return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_DCC);
+	switch(Mode){
+	case common::ActiveMediaModes::AUTH:
+		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA);
+	case common::ActiveMediaModes::DCC:
+		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_DCC);
+	case common::ActiveMediaModes::TMS:
+		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_TMS);
+	case common::ActiveMediaModes::TMSAPP:
+		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_TMSAPP);
+	default:
+		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA);
+	}
 }
 
 void NetworkProfile::SetTerminalID(const char *TID)
@@ -252,10 +263,6 @@ void NetworkProfile::SetSSLEnabled(bool SSL)
 	SetSSLEnabled(SSL ? "1" : "0");
 }
 
-std::string NetworkProfile::GetSSLEnabled()
-{
-	return getCFGParam(config::CONFIG_ACQUIRER_SSL_ENABLED);
-}
 
 void NetworkProfile::SetDHCPEnabled(const char *DHCP)
 {
@@ -316,7 +323,7 @@ std::string NetworkProfile::GetCurrentSIM()
 		memset(mOperator,0,sizeof(mOperator));
 		strcpy(mOperator,"UNDEFINED");
 	}else{
-		DBGF_TRACE("Operator is %s", mOperator);
+		//DBGF_TRACE("Operator is %s", mOperator);
 
 	}
 
@@ -324,7 +331,7 @@ std::string NetworkProfile::GetCurrentSIM()
 
 	selectedSIM= COM_SIM_SLOT_CURRENT;
 	result = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
-	DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
+	//DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
 
 	std::string s="";
 	s.append(std::to_string(selectedSIM)).append(" ").append(mOperator);
@@ -337,7 +344,7 @@ std::string NetworkProfile::GetSIMSignal()
 	int result = -2;
 	int signal = 0;
 	result = com_GetDevicePropertyInt(COM_PROP_GSM_SIGNAL_PERCENTAGE ,&signal,&com_errno);
-	DBGF_TRACE("SIM SIgnal %d, %d",signal,com_errno);
+//	DBGF_TRACE("SIM SIgnal %d, %d",signal,com_errno);
 
 	std::string s="";
 	s.append(std::to_string(signal)).append(" %");
@@ -393,7 +400,7 @@ bool NetworkProfile::Ping()
 	*/
 	return false;
 }
-std::string NetworkProfile::GetConnectionString(int dcc)
+std::string NetworkProfile::GetConnectionString(common::ActiveMediaModes Mode)
 {
 	if(use_xml_profile_)
 	{
@@ -401,11 +408,11 @@ std::string NetworkProfile::GetConnectionString(int dcc)
 	}
 
 	//if(mCurrentMedia.empty())
-	if(dcc == 1){
-		mCurrentMedia = GetCurrentMediaDCC();
-	}else{
+	//if(dcc == 1){
+		mCurrentMedia = GetCurrentMediaDynamic(Mode);
+	/*}else{
 		mCurrentMedia = GetCurrentMedia();
-	}
+	}*/
 
 
 	std::stringstream ss;
@@ -442,50 +449,7 @@ std::string NetworkProfile::GetConnectionString(int dcc)
 	return strCS;
 }
 
-std::string NetworkProfile::ApplyTMSProfile()
-{
-	std::string current_media = GetCurrentMedia();
 
-	DBGF_TRACE("current_media [%s]", current_media.c_str());
-	if(current_media == MEDIA_WIFI)
-	{
-		use_xml_profile_ = true;
-	}
-	
-	if(mCurrentMedia.find("GPRS") != std::string::npos){
-		std::string theRest = "";
-		theRest = mCurrentMedia.substr(4);// /SSL
-		int res = -1;
-		char mOperator[15];
-		memset(mOperator,0,sizeof(mOperator));
-		com_ErrorCodes com_errno;
-
-		res = com_GetDevicePropertyString(COM_PROP_GSM_HOME_OPERATOR,mOperator,sizeof(mOperator),& com_errno);
-		if(res < 0){
-			DBGF_TRACE("Failed to Get Operator Name, %d, %d", res,com_errno);
-			DBGF_TRACE("Setting Operator Undefined");
-			memset(mOperator,0,sizeof(mOperator));
-			strcpy(mOperator,"Undefined");
-		}else{
-			DBGF_TRACE("Operator is %s", mOperator);
-		}
-		mCurrentMedia = "GPRS/";
-		mCurrentMedia.append(mOperator).append("/TMS");
-		utility::toUpper(mCurrentMedia);
-	}else if(mCurrentMedia.find("ETH") != std::string::npos){
-		mCurrentMedia = "ETH/TMS";
-	}
-	std::string ConnectionProfilePath =	getCFGParam(config::CONFIG_ACQUIRER_CONNECT_PROFILE_PATH);
-	std::stringstream ss;
-	ss << "infosvc@" << DB_FILE_NAME_COMMS << "@" << ConnectionProfilePath << mCurrentMedia;
-
-	std::string strCS = ss.str();
-	std::string strConnectionString = strCS;
-	AppComponents::getInstance()->getCIBAcquirer()->SetConnectionString(strConnectionString);
-
-
-	return (ConnectionProfilePath+mCurrentMedia);
-}
 std::string NetworkProfile::ApplyCurrentProfile()
 {
 	std::string current_media = GetCurrentMedia();
@@ -496,14 +460,14 @@ std::string NetworkProfile::ApplyCurrentProfile()
 		use_xml_profile_ = true;
 	}
 	
-	std::string strConnectionString = GetConnectionString();
+	std::string strConnectionString = GetConnectionString(common::ActiveMediaModes::AUTH);
 	AppComponents::getInstance()->getCIBAcquirer()->SetConnectionString(strConnectionString);
 
 	return strConnectionString;
 }
-bool NetworkProfile::ApplyDCCProfile()
+std::string NetworkProfile::ApplyProfile(common::ActiveMediaModes Mode)
 {
-	std::string current_media = GetCurrentMediaDCC();
+	std::string current_media = GetCurrentMediaDynamic(Mode);
 
 	DBGF_TRACE("current_media [%s]", current_media.c_str());
 	if(current_media == MEDIA_WIFI)
@@ -511,10 +475,10 @@ bool NetworkProfile::ApplyDCCProfile()
 		use_xml_profile_ = true;
 	}
 
-	std::string strConnectionString = GetConnectionString(1);
+	std::string strConnectionString = GetConnectionString(Mode);
 	AppComponents::getInstance()->getCIBAcquirer()->SetConnectionString(strConnectionString);
 
-	return true;
+	return strConnectionString;
 }
 
 std::string NetworkProfile::GetDeviceName() 

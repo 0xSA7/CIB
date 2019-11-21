@@ -516,9 +516,9 @@ CardValidationResult CardValidator::ValidateCardNumber(const std::string & pan, 
         DBGF_TRACE("Bad card length [%d][%d];[%d]", panMin, panMax, panLength);
         ERROR_RETURN(/*CARD_BAD_PAN_LENGTH*/CARD_VALIDATION_BAD_PAN_LENGTH);
     }
-	DBGF_TRACE("Before SetCardType");
+	/*DBGF_TRACE("Before SetCardType");
     SetCardType(cardDataContainer);
-	DBGF_TRACE("SetCardType is done");
+	DBGF_TRACE("SetCardType is done");*/
 
 
 
@@ -794,7 +794,7 @@ CardValidationResult CardValidator::ValidateCard(transaction::GenericDataContain
 }
 void CardValidator::SetCardType(transaction::GenericDataContainer *cardDataContainer)
 {
-	bool savings, cheque, credit;
+	/*bool savings, cheque, credit;
 	int cardType = 0;
 	savings = cheque = credit = false;
 
@@ -811,7 +811,7 @@ void CardValidator::SetCardType(transaction::GenericDataContainer *cardDataConta
 	else
 		cardType = common::CHARGE_CARD;
 	DBGF_TRACE("inside SetCardType");
-	cardDataContainer->SetDataInt(TAG_CARD_CARD_TYPE,cardType);
+	cardDataContainer->SetDataInt(TAG_CARD_CARD_TYPE,cardType);*/
 	return ;
 }
 

@@ -55,7 +55,13 @@ InstallmentFlow::InstallmentFlow() : BaseFlow() {
 		params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
 
+		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::INSTALLMENT);//--HSHM--071117--use container
 
 
@@ -64,7 +70,7 @@ InstallmentFlow::InstallmentFlow() : BaseFlow() {
     m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_INSTALMMENT));//--HSHM--071117--use container
 
     strConfigParam ="";
-
+    m_bOffline =false;
 /*	if ((mConfigProvider->get(config::CONFIG_TERMINAL_INSTALLMENT_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
@@ -91,8 +97,8 @@ FlowReturn InstallmentFlow::execute() {
 
 	if(false==PrepareFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Purchase");
-		showError("Failed to start Purchase");
+		DBGF_ERROR("Failed to start Installment");
+		showError("Failed to start Installment");
 		return FLOW_RET_FAIL;
 	}
 

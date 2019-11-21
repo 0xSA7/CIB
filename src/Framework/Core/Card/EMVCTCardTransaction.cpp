@@ -330,7 +330,7 @@ void vdEndTransaction(const char *szStatusMessage, unsigned char ucReader, int i
 	//cts_StopSelection();
 	EMV_CT_SmartPowerOff(ucReader);
 	if (EMV_CT_SmartDetect(0) == EMV_ADK_SMART_STATUS_OK){
-		generic::StatusVC::displayAlertStatus("Alert","Please Remove Card",generic::EXCLAMATION_ICON);
+		/*generic::StatusVC::displayAlertStatus("Alert","Please Remove Card",generic::EXCLAMATION_ICON);
 //		inGUIInputAction(DISPLAYMESSAGE, szStatusMessage, (char *)"Don't forget your card", NULL, 0);
 		do{
 			//sysBeepNormal(BEEPVOLUME);
@@ -343,7 +343,7 @@ void vdEndTransaction(const char *szStatusMessage, unsigned char ucReader, int i
 					break;
 				}
 			}
-		}while(inResult==CTS_TIMEOUT);
+		}while(inResult==CTS_TIMEOUT);*/
 	}
 	else{
 		inGUIInputAction(DISPLAYMESSAGE, szStatusMessage, (char*)NULL, NULL, 0);
@@ -1044,7 +1044,7 @@ int EMVCTCardTransaction::ContinueCardTransaction()
     m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
     if(txnInfo&TXN_INFO_COMPLETED_OFFLINE)
     {
-    	m_xEMVTransType.TxnSteps[0] &=~( RETURN_AFTER_READ_RECORD | RETURN_AFTER_DATA_AUTH | RETURN_FOR_CVM_FINISH | RETURN_FOR_CVM_PROCESS | RETURN_AFTER_RISK_MANGEMENT);
+    	m_xEMVTransType.TxnSteps[0] &=~( RETURN_AFTER_READ_RECORD | RETURN_AFTER_DATA_AUTH | RETURN_FOR_CVM_FINISH | RETURN_FOR_CVM_PROCESS /*| RETURN_AFTER_RISK_MANGEMENT*/);
 
     }else
     {

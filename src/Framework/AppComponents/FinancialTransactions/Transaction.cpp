@@ -53,6 +53,7 @@ void Transaction::InitDataContainer(transaction::GenericDataContainer * dataCont
 		dataContainer->SetDataInt(TAG_MER_NUMBER, mParams.merchantId);
 		dataContainer->SetDataString(TAG_MER_NAME, mParams.merchantName);
 		dataContainer->SetDataString(TAG_MER_ADDRESS, mParams.merchantAddress);
+		dataContainer->SetDataString(TAG_MER_CITY, mParams.merchantCity);
 		dataContainer->SetDataString(TAG_ACQ_HOST_BUSINESS_DAY, mParams.businessDay);
 		dataContainer->SetDataInt(TAG_ACQ_M_BATCH_NUMBER, mParams.batchNumber);
 		dataContainer->SetDataInt(TAG_ACQ_M_STAN, mParams.txnNumber);//should separate the stan from receipt number
@@ -71,7 +72,7 @@ void Transaction::InitDataContainer(transaction::GenericDataContainer * dataCont
 
 		// Card details
 		dataContainer->SetDataChar(TAG_TXN_ACCOUNT_TYPE, mParams.accountType);
-		dataContainer->SetDataInt(TAG_CARD_CARD_TYPE, mParams.cardType);
+		//dataContainer->SetDataInt(TAG_CARD_CARD_TYPE, mParams.cardType);
 		dataContainer->SetDataInt(TAG_CARD_ENTRY_MODE, mParams.cardEntryMode);
 		dataContainer->SetDataString(TAG_CARD_PAN, mParams.cardPAN);
 		dataContainer->SetDataString(TAG_CARD_EXPIRY_DATE, mParams.cardExpiryDate);
@@ -88,7 +89,7 @@ void Transaction::InitDataContainer(transaction::GenericDataContainer * dataCont
 
 		dataContainer->SetDataString(TAG_MER_ADDRESS, mParams.merchantAddress);
 		dataContainer->SetDataString(TAG_MER_NAME, mParams.merchantName);
-
+		dataContainer->SetDataString(TAG_MER_CITY, mParams.merchantCity);
 		//set transaction start time
 		time_t t = time(0);
 		struct tm *dateTime = ::localtime(&t);
@@ -106,6 +107,7 @@ void Transaction::InitDataContainer() {
 	m_pTxnDC->SetDataInt(TAG_MER_NUMBER, mParams.merchantId);
 	m_pTxnDC->SetDataString(TAG_MER_NAME, mParams.merchantName);
 	m_pTxnDC->SetDataString(TAG_MER_ADDRESS, mParams.merchantAddress);
+	m_pTxnDC->SetDataString(TAG_MER_CITY, mParams.merchantCity);
 	m_pTxnDC->SetDataString(TAG_ACQ_HOST_BUSINESS_DAY, mParams.businessDay);
 	m_pTxnDC->SetDataInt(TAG_ACQ_M_BATCH_NUMBER, mParams.batchNumber);
 	m_pTxnDC->SetDataString(TAG_TXN_RECEIPT_HEADER, mParams.txnReceiptHeader);
@@ -123,7 +125,7 @@ void Transaction::InitDataContainer() {
 
 	// Card details
 	m_pTxnDC->SetDataChar(TAG_TXN_ACCOUNT_TYPE, mParams.accountType);
-	m_pTxnDC->SetDataInt(TAG_CARD_CARD_TYPE, mParams.cardType);
+	//m_pTxnDC->SetDataInt(TAG_CARD_CARD_TYPE, mParams.cardType);
 	m_pTxnDC->SetDataInt(TAG_CARD_ENTRY_MODE, mParams.cardEntryMode);
 	m_pTxnDC->SetDataString(TAG_CARD_PAN, mParams.cardPAN);
 	m_pTxnDC->SetDataString(TAG_CARD_EXPIRY_DATE, mParams.cardExpiryDate);
@@ -318,7 +320,7 @@ bool Transaction::registerOffline(const std::string &strAuthCode) {
 	m_pTxnDC->SetDataLong(TAG_ACQ_M_STAN,stan);
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
 	m_pTxnDC->GetDataLong(TAG_TXN_INFO, txnInfo);
-	txnInfo |= (TXN_INFO_COMPLETED_OFFLINE | TXN_INFO_ADVICE | /*TXN_INFO_CVM_SIGNATURE |*/ TXN_INFO_EFB_APPROVED);
+	txnInfo |= (TXN_INFO_COMPLETED_OFFLINE | TXN_INFO_ADVICE /*| TXN_INFO_CVM_SIGNATURE */ |TXN_INFO_EFB_APPROVED);//ahmed
 	m_pTxnDC->SetDataLong(TAG_TXN_INFO, txnInfo);
 
 	//TODO: check if amount is under limit

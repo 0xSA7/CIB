@@ -1,16 +1,18 @@
 //////////////////////////////////////////////////////////////////////////
-#include "ConfigINI.h"
+
 #include <stdio.h>
 #include <string.h>
-#include "Framework\Core\Shared\FileIO.h"
-#include "Framework\Core\Utilities\string_utils.h"
 #include <errno.h>
 #include <log/liblog.h>
 #include <sstream>
 #include <unistd.h>
 
+#include "ConfigINI.h"
+#include "Framework/Core/Shared/FileIO.h"
+#include "Framework\Core\Utilities\string_utils.h"//--HSHM--190418--
 
-ConfigINI::ConfigINI(const char *szFileName)
+
+ConfigINI::ConfigINI(const char *szFileName,bool SaveToStrMap)
 {
 	m_pGlobalSection = NULL;
 	m_pCurrentSection = NULL;
@@ -82,6 +84,15 @@ bool ConfigINI::get(const std::string &key, int & value)
 
 	DBGF_TRACE("ConfigINI::getINT (%s) = %d", key.c_str(), value);
 
+	return true;
+}
+
+bool ConfigINI::get(const std::string& SecName ,std::map<std::string,std::string>& Section)
+{
+	if(!m_pCurrentSection || (m_pCurrentSection->m_strName!=SecName))
+		return false;
+
+	Section = m_pCurrentSection->m_Strings;
 	return true;
 }
 
@@ -230,18 +241,25 @@ void ConfigINI::ParseLine(const char *szLine)
 		int nVal = 0;
 		bool bVal = false;
 
-		if(IsInt(szVal))
+		if(this->SaveToStrMap == true)
 		{
-			int nVal = ToInt(szVal);
-			m_pCurrentSection->m_Ints.insert(std::make_pair(std::string(szKey), nVal) );
-		}
-		else if(IsBoolean(szVal, bVal))
-		{
-			m_pCurrentSection->m_Booleans.insert(std::make_pair(std::string(szKey), bVal) );
+			m_pCurrentSection->m_Strings.insert(std::make_pair(std::string(szKey), std::string(szVal)) );
 		}
 		else
 		{
-			m_pCurrentSection->m_Strings.insert(std::make_pair(std::string(szKey), std::string(szVal)) );
+			if(IsInt(szVal))
+			{
+				int nVal = ToInt(szVal);
+				m_pCurrentSection->m_Ints.insert(std::make_pair(std::string(szKey), nVal) );
+			}
+			else if(IsBoolean(szVal, bVal))
+			{
+				m_pCurrentSection->m_Booleans.insert(std::make_pair(std::string(szKey), bVal) );
+			}
+			else
+			{
+				m_pCurrentSection->m_Strings.insert(std::make_pair(std::string(szKey), std::string(szVal)) );
+			}
 		}
 	}
 
@@ -509,8 +527,10 @@ std::string ConfigINI::prepareFileName(const char *szSourceFileName)
 #ifdef _VRXEVO
 	return std::string(szSourceFileName);
 #else
+	char* fileName = (char*)basename(szSourceFileName);
+
 	std::string strFlashFile = "flash/";
-	strFlashFile.append(szSourceFileName);
+	strFlashFile.append(fileName);
 
 	if ( access(strFlashFile.c_str(), F_OK) != -1)
 	{
@@ -521,7 +541,7 @@ std::string ConfigINI::prepareFileName(const char *szSourceFileName)
 	{
 		DBGF_TRACE("Copying [%s] to flash", strFlashFile.c_str());
 
-		BinFile::Copy(szSourceFileName, strFlashFile.c_str());
+		FOLEIO::BinFile::Copy(szSourceFileName, strFlashFile.c_str());
 		if ( access(strFlashFile.c_str(), F_OK) == -1)
 		{
 			DBGF_TRACE("Failed to copy source INI %d", errno);

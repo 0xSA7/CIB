@@ -16,7 +16,7 @@
 #include <log/liblog.h>
 #include "Framework/AppComponents/FinancialTransactions/Refund.h"
 #include "Framework/Presentation/Controllers/PresentCardViewController.h"
-
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 
 #include "Framework/Presentation/UI/Translation.h"
 #include "Framework/Presentation/UI/UIDefines.h"
@@ -156,13 +156,28 @@ bool PreAuthFlow::GetBaseAmount() {
 	avc.setTitle(params.name);
 
 	avc.execute();
-
+	unsigned long long amount = 0;
+	unsigned long long minAmount = 0;
 	bool bRet = false;
 
 	switch(avc.getReturnType()) {
 	case VC_EVT_RET_VALUE: {
-			setBaseAmount(avc.getAmount());
-			bRet = true;
+			amount = avc.getAmount();
+			std::string strConfigParam="";
+			if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MINAMT, strConfigParam)==true) ){
+				minAmount = std::stoull(strConfigParam);
+			}
+			if(amount >= minAmount){
+				setBaseAmount(avc.getAmount());
+				bRet = true;
+			}
+			else{
+				common::Amount amt(strConfigParam);
+
+				generic::AlertMessageViewController::displayError("Invalid Amount", "Amount must be greater than "+ amt.GetFormattedValue());
+				bRet = false;
+			}
+
 		}
 	case VC_EVT_RET_CANCEL:
 	case VC_EVT_RET_TIMEOUT:

@@ -36,20 +36,27 @@
 #include "Flows\UploadAdviceFlow.h"
 #include "Flows\ClearBatchFlow.h"
 //#include "Flows\KeyManager.h"
-//#include "Flows\TMSDownload.h"
+#include "Flows\TMSDownload.h"
 #include "RefPayAppIdleViewController.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework\Core\Utilities\util.h"
 #include <sysinfo/sysinfo.h>
 #include <unistd.h>
 #include "Framework/Core/Utilities/string_utils.h"
-
+#include "Framework\AppComponents\FinancialTransactions\PasswordsReport.h"
 /*extern "C"
 {
 #include "Framework\Core\CARD\d3des.h"
 }*/
 //#include "CommSetting.h"
 #include "EditConfig.h"
+#include "EditConfigParam.h"
+extern "C"
+{
+#include <svc.h>
+
+//	#include "configIni/configIni.h"
+};
 using namespace RefPayApp;
 using namespace utility::util;
 MainMenuVC:: MainMenuVC() :BViewController(view_controller::vcMainMenuVC),MainMenuId("MainMenu")
@@ -94,6 +101,7 @@ void MainMenuVC::init()
 
 int MainMenuVC::handleUIEvent(int retcode)
 {
+
 	DBGF_TRACE("MainMenuVC %d", retcode);
 
 	if(retcode == VC_EVT_RET_CANCEL)
@@ -128,23 +136,24 @@ int MainMenuVC::handleUIEvent(int retcode)
 			{
 			case common::TRANSACTIONS_MENU:
 				{
+				//	svcRestart();
 					backTrx = common::UNDEFINED;
 					vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 					view->cleanButtonsList();
 
 					//if(utility::util::isTrxEnabled(common::PURCHASE))
 						//view->addButton(generic::Button("SALE",common::PURCHASE));
-					if(utility::util::isTrxEnabled(common::VOID))
+					//if(utility::util::isTrxEnabled(common::VOID))
 						view->addButton(generic::Button("VOID",common::VOID));
-					if(utility::util::isTrxEnabled(common::REFUND))
+					//if(utility::util::isTrxEnabled(common::REFUND))
 						view->addButton(generic::Button("REFUND",common::REFUND));
-					if(utility::util::isTrxEnabled(common::PRE_AUTH))
+					//if(utility::util::isTrxEnabled(common::PRE_AUTH))
 						view->addButton(generic::Button("PREAUTH",common::PRE_AUTH));
-					if(utility::util::isTrxEnabled(common::PURCHASE_OFFLINE))
+					//if(utility::util::isTrxEnabled(common::PURCHASE_OFFLINE))
 						view->addButton(generic::Button("OFFLINE SALE",common::PURCHASE_OFFLINE));
-					if(utility::util::isTrxEnabled(common::COMPLETION))
+					//if(utility::util::isTrxEnabled(common::COMPLETION))
 						view->addButton(generic::Button("SALE COMPLETION",common::COMPLETION));
-					if(utility::util::isTrxEnabled(common::INSTALLMENT))
+					//if(utility::util::isTrxEnabled(common::INSTALLMENT))
 						view->addButton(generic::Button("Installment",common::INSTALLMENT));
 
 					view->addButton(generic::Button("GET WORKING KEY",common::RKI));
@@ -153,29 +162,22 @@ int MainMenuVC::handleUIEvent(int retcode)
 					backTrx = common::UNDEFINED;
 					break;
 				}
-/*			case common::PURCHASE:
-				{
-					backTrx = common::UNDEFINED;
-				//	if(utility::util::checkPassword(common::PURCHASE)){
-						RefPayApp::RefPayAppIdleViewController vc;
-						vc.init(common::PURCHASE);
-						vc.execute();
-					//}
-
-					BViewController::scheduleRefreshView();
-					break;
-				}*/
 
 			case common::PURCHASE_OFFLINE:
 				{
 					backTrx = common::UNDEFINED;
-				//	if(utility::util::checkPassword(common::PURCHASE_OFFLINE)){
-						bool bOffline = true;
-						PurchaseFlow purchaseFlow(bOffline);
+					if(utility::util::isTrxEnabled(common::PURCHASE_OFFLINE)){
 
-						if(purchaseFlow.ProcessOfflineAmount() == true)
-							purchaseFlow.execute();
-					//}
+						RefPayApp::RefPayAppIdleViewController vc;
+						vc.init(common::PURCHASE_OFFLINE);
+						vc.execute();
+
+
+					}else{
+						generic::AlertMessageViewController::displayError("Unsupported", "Unsupported Transaction");
+					}
+
+
 					BViewController::scheduleRefreshView();
 					break;
 				}
@@ -183,53 +185,64 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::VOID:
 				{
 					backTrx = common::UNDEFINED;
-					//if(utility::util::checkPassword(common::VOID)){
+
+					if(utility::util::isTrxEnabled(common::VOID)){
 						VoidFlow voidFlow ;
 						voidFlow.execute();
-					//}
+					}else{
+						generic::AlertMessageViewController::displayError("Unsupported", "Unsupported Transaction");
+					}
 					BViewController::scheduleRefreshView();
 					break;
 				}
 			case common::PRE_AUTH:
 				{
 					backTrx = common::UNDEFINED;
-					//if(utility::util::checkPassword(common::PRE_AUTH)){
+					if(utility::util::isTrxEnabled(common::PRE_AUTH)){
 						PreAuthFlow preAuthFlow ;
 						preAuthFlow.execute();
-					//}
+					}else{
+						generic::AlertMessageViewController::displayError("Unsupported", "Unsupported Transaction");
+					}
 					BViewController::scheduleRefreshView();
 					break;
 				}
 			case common::REFUND:
 				{
 					backTrx = common::UNDEFINED;
-					//if(utility::util::checkPassword(common::REFUND)){
+					if(utility::util::isTrxEnabled(common::REFUND)){
 						RefPayApp::RefPayAppIdleViewController vc;
 						vc.init(common::REFUND);
 						vc.execute();
-					//}
+					}else{
+						generic::AlertMessageViewController::displayError("Unsupported", "Unsupported Transaction");
+					}
 					BViewController::scheduleRefreshView();
 					break;
 				}
 			case common::COMPLETION:
 				{
 					backTrx = common::UNDEFINED;
-					//if(utility::util::checkPassword(common::COMPLETION)){
+					if(utility::util::isTrxEnabled(common::COMPLETION)){
 						RefPayApp::RefPayAppIdleViewController vc;
 						vc.init(common::COMPLETION);
 						vc.execute();
-					//}
+					}else{
+						generic::AlertMessageViewController::displayError("Unsupported", "Unsupported Transaction");
+					}
 					BViewController::scheduleRefreshView();
 					break;
 				}
 			case common::INSTALLMENT:
 				{
 					backTrx = common::UNDEFINED;
-					//if(utility::util::checkPassword(common::INSTALLMENT)){
+					if(utility::util::isTrxEnabled(common::INSTALLMENT)){
 						RefPayApp::RefPayAppIdleViewController vc;
 						vc.init(common::INSTALLMENT);
 						vc.execute();
-					//}
+					}else{
+						generic::AlertMessageViewController::displayError("Unsupported", "Unsupported Transaction");
+					}
 					BViewController::scheduleRefreshView();
 					break;
 				}
@@ -277,12 +290,23 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
 						view->addButton(generic::Button("CLEAR REVERSAL",common::CLEAR_REVERSAL));
-						view->addButton(generic::Button("TEL-DATE",common::COMMS_SETTINGS));
+						//view->addButton(generic::Button("TEL-DATE",common::COMMS_SETTINGS));
 						//view->addButton(generic::Button("Manage Keys",common::KEY_MANAGER));
 						//view->addButton(generic::Button("TMS DOWNLOAD",common::TMS_DOWNLOAD));
 						view->addButton(generic::Button("Edit Cofnig",common::EDIT_CONFIG));
-						//view->addButton(generic::Button("TMS Download",common::TMS_MENU));
+						view->addButton(generic::Button("Edit Date/Time",common::EDIT_DATETIME));
+						view->addButton(generic::Button("TMS Download",common::TMS_MENU));
+						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
 					}
+					BViewController::scheduleRefreshView();
+					break;
+				}
+			case common::PASSWORD_REPORT:
+				{
+					transaction::GenericDataContainer dataContainer;
+					PasswordsReport receipt("PasswordReport.html",&dataContainer);
+					receipt.SetTransactionDataContainer(&dataContainer);
+					receipt.execute();
 					BViewController::scheduleRefreshView();
 					break;
 				}
@@ -295,22 +319,22 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 					view->addButton(generic::Button("CHECK FOR UPDATES",common::TMS_PART));
 					view->addButton(generic::Button("INITIALIZE",common::TMS_INIT));
-					view->addButton(generic::Button("FULL",common::TMS_FULL));
+					//view->addButton(generic::Button("FULL",common::TMS_FULL));
 				//}
 				BViewController::scheduleRefreshView();
 				break;
 			}
 			case common::TMS_PART:
 			{
-				// TMSDownloadFlow flow;
-				 //flow.Execute_PartialDld();
+				 TMSDownloadFlow flow;
+				 flow.Execute_PartialDld();
 				BViewController::scheduleRefreshView();
 				break;
 			}
 			case common::TMS_INIT:
 			{
-				 //TMSDownloadFlow flow;
-				 //flow.Process_FullParams();
+				 TMSDownloadFlow flow;
+				 flow.Process_Params("F");
 
 				BViewController::scheduleRefreshView();
 				break;
@@ -318,8 +342,8 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::TMS_FULL:
 			{
 				 //generic::AlertMessageViewController::displayNotification("TMS_FULL","TMS_FULL");
-				 //TMSDownloadFlow flow;
-				 //flow.Execute_FullDld();
+				 TMSDownloadFlow flow;
+				 flow.Execute_FullDld();
 
 				BViewController::scheduleRefreshView();
 				break;
@@ -338,9 +362,11 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::EDIT_CONFIG:
 				{
 					backTrx = common::UNDEFINED;
-					EditConfig editConfig;
+					/*EditConfig editConfig;
 					editConfig.setIsComm(0);
 					editConfig.displayTables();
+					editConfig.execute();*/
+					vfiafc::EditConfigParamList editConfig;
 					editConfig.execute();
 					//BViewController::scheduleRefreshView();
 					break;
@@ -437,6 +463,154 @@ int MainMenuVC::handleUIEvent(int retcode)
 					BViewController::scheduleRefreshView();
 					break;
 				}
+			case common::EDIT_DATETIME: {
+				backTrx = common::UNDEFINED;
+					vdefc::ScrollListView *view =
+							dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+					view->cleanButtonsList();
+
+					view->addButton(
+							generic::Button("Edit Year", common::EDIT_YEAR));
+					view->addButton(
+							generic::Button("Edit Month", common::EDIT_MONTH));
+					view->addButton(generic::Button("Edit Day", common::EDIT_DAY));
+					view->addButton(
+							generic::Button("Edit Hour", common::EDIT_HOUR));
+					view->addButton(
+							generic::Button("Edit Minute", common::EDIT_MINUTE));
+
+					BViewController::scheduleRefreshView();
+
+					break;
+				}
+				case common::EDIT_YEAR: {
+					backTrx = common::UNDEFINED;
+					std::string dateTime = "";
+					char date[20];
+					memset(date, 0, sizeof(date));
+					char year[5];
+					memset(year, 0, sizeof(year));
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,
+							sizeof(date));
+
+					memcpy(year, date, 4);
+					dateTime = getDateTime(std::string(year), "Year");
+					if ((dateTime.size() != 4 || std::stoi(dateTime) <= 0)
+							&& dateTime == "") {
+						generic::AlertMessageViewController::displayError(
+								"Date Time", "Invalid Year");
+					} else {
+
+						memcpy(date, dateTime.c_str(), 4);
+						vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+								date);
+					}
+
+					BViewController::scheduleRefreshView();
+					break;
+				}
+				case common::EDIT_MONTH: {
+					backTrx = common::UNDEFINED;
+					std::string dateTime = "";
+					char date[20];
+					memset(date, 0, sizeof(date));
+					char month[3];
+					memset(month, 0, sizeof(month));
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,
+							sizeof(date));
+					memcpy(month, date + 4, 2);
+
+					dateTime = getDateTime(std::string(month), "Month");
+
+					if ((dateTime.size() != 2 || std::stoi(dateTime) <= 0)
+							&& dateTime == "") {
+						generic::AlertMessageViewController::displayError(
+								"Date Time", "Invalid Month");
+					} else {
+
+						memcpy(date + 4, dateTime.c_str(), 2);
+						vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+								date);
+					}
+
+					BViewController::scheduleRefreshView();
+					break;
+				}
+				case common::EDIT_DAY: {
+					backTrx = common::UNDEFINED;
+					std::string dateTime = "";
+					char date[20];
+					memset(date, 0, sizeof(date));
+					char day[3];
+					memset(day, 0, sizeof(day));
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,
+							sizeof(date));
+					memcpy(day, date + 6, 2);
+					dateTime = getDateTime(std::string(day), "Day");
+					if ((dateTime.size() != 2 || std::stoi(dateTime) <= 0)
+							&& dateTime == "") {
+						generic::AlertMessageViewController::displayError(
+								"Date Time", "Invalid Day");
+					} else {
+
+						memcpy(date + 6, dateTime.c_str(), 2);
+						vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+								date);
+					}
+
+					BViewController::scheduleRefreshView();
+					break;
+				}
+				case common::EDIT_HOUR: {
+					backTrx = common::UNDEFINED;
+					std::string dateTime = "";
+					char date[20];
+					memset(date, 0, sizeof(date));
+					char hour[3];
+					memset(hour, 0, sizeof(hour));
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,
+							sizeof(date));
+					memcpy(hour, date + 8, 2);
+					dateTime = getDateTime(std::string(hour), "Hour");
+					if ((dateTime.size() != 2 || std::stoi(dateTime) <= 0)
+							&& dateTime == "") {
+						generic::AlertMessageViewController::displayError(
+								"Date Time", "Invalid Hour");
+					} else {
+
+						memcpy(date + 8, dateTime.c_str(), 2);
+						vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+								date);
+					}
+
+					BViewController::scheduleRefreshView();
+					break;
+				}
+				case common::EDIT_MINUTE: {
+					backTrx = common::UNDEFINED;
+					std::string dateTime = "";
+					char date[20];
+					memset(date, 0, sizeof(date));
+					char minute[3];
+					memset(minute, 0, sizeof(minute));
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,
+							sizeof(date));
+					memcpy(minute, date + 10, 2);
+					dateTime = getDateTime(std::string(minute), "Minute");
+					if ((dateTime.size() != 2 || std::stoi(dateTime) <= 0)
+							&& dateTime == "") {
+						generic::AlertMessageViewController::displayError(
+								"Date Time", "Invalid Minute");
+					} else {
+
+						memcpy(date + 10, dateTime.c_str(), 2);
+						vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+								date);
+					}
+
+					BViewController::scheduleRefreshView();
+					break;
+				}
 			}//switch
 		}//if
 		else
@@ -484,7 +658,7 @@ int MainMenuVC::CheckWorkingKey()
 		// Connect and process payment.
 		// TODO: Handle errors properly
 
-	transaction::GenericDataContainer *m_pTxnDC = new transaction::GenericDataContainer();
+	transaction::GenericDataContainer m_pTxnDC;// = new transaction::GenericDataContainer();
 	AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
 	/*int result = acquirer->ConnectAsync(*m_pTxnDC);
 
@@ -498,21 +672,21 @@ int MainMenuVC::CheckWorkingKey()
 	}*/
 
 	DBGF_TRACE("Try to connect");
-	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
+	int result = acquirer->ConnectAsyncWait(m_pTxnDC);
 	if (result != common::commSuccess) {
 	//	extendedError = -1;
 		return HOST_COMM_CONNECT_ERROR;
 	}
 
-	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
+	m_pTxnDC.SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
 
 	//checking working key
-	result = acquirer->ProcessRKI(*m_pTxnDC);
+	result = acquirer->ProcessRKI(m_pTxnDC);
 
 	acquirer->Disconnect();
 
-	delete m_pTxnDC;
+	//delete m_pTxnDC;
 	return result;
 }
 

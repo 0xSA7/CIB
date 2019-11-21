@@ -209,6 +209,7 @@ void Duplicate::initFields()
 						//Merchant tags
 						{TAG_MER_NAME,TAG_MER_NAME,journal::BaseJournal::Text},
 						{TAG_MER_ADDRESS,TAG_MER_ADDRESS,journal::BaseJournal::Text},
+						{TAG_MER_CITY,TAG_MER_CITY,journal::BaseJournal::Text},
 						// Card related tags
 						{TAG_CARD_PAN,TAG_CARD_PAN,journal::BaseJournal::Text},
 						{TAG_CARD_LABEL,TAG_CARD_LABEL,journal::BaseJournal::Text},
@@ -218,7 +219,7 @@ void Duplicate::initFields()
 						{TAG_CARD_ENTRY_MODE,TAG_CARD_ENTRY_MODE,journal::BaseJournal::Integer},
 						{TAG_CARD_SERVICE_CODE,TAG_CARD_SERVICE_CODE,journal::BaseJournal::Binary},
 						{TAG_CARD_CARDACCOUNT_TYPE,TAG_CARD_CARDACCOUNT_TYPE,journal::BaseJournal::Character},
-						{TAG_CARD_CARD_TYPE,TAG_CARD_CARD_TYPE,journal::BaseJournal::Integer},
+						//{TAG_CARD_CARD_TYPE,TAG_CARD_CARD_TYPE,journal::BaseJournal::Integer},
 						{TAG_CARD_EXPIRY_DATE,TAG_CARD_EXPIRY_DATE,journal::BaseJournal::Text},
 						{TAG_CARD_CARDHOLDER_NAME,TAG_CARD_CARDHOLDER_NAME,journal::BaseJournal::Text},
 						{TAG_CARD_5A_PAN,TAG_CARD_5A_PAN,journal::BaseJournal::Binary},
