@@ -400,7 +400,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 					editConfig.setIsComm(0);
 					editConfig.displayTables();
 					editConfig.execute();*/
-					vfiafc::EditConfigParamList editConfig;
+					vfiafc::EditConfigParam editConfig;
 					editConfig.execute();
 					//BViewController::scheduleRefreshView();
 					break;
