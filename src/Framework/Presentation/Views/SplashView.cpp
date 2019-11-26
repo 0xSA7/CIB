@@ -16,7 +16,7 @@
 namespace SplashViewNS
 {
 	const std::string HTML = "SplashView.html";
-	const std::string PROGRESSID = "full_MF";
+	const std::string PROGRESSID = "splash_progress";
 }
 
 using namespace presentation;
@@ -39,21 +39,7 @@ void SplashView::init() {
 
 void SplashView::setProgress(int progress) {
 
-	using namespace vfigui;
-
-	JSObject trans_obj;
-	std::string s = "(<(";
-	for(int i=0;i <100;i=i+10)
-	{
-		if(i <progress)
-			s.append("{\"key\": \"full\"},");
-		else
-			s.append("{\"key\": \"empty\"},");
-	}
-	s.append(")>)");
-
-
-	values["progress_items"] = s;
+	values["splash_progress"] = std::to_string(progress);
 }
 
 void SplashView::pickHTML() {

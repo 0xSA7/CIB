@@ -464,6 +464,10 @@ int VFIJournal::Delete(unsigned long txnQualifier, transaction::GenericDataConta
     return SUCCESS;
 }
 
+int VFIJournal::DeleteJournal()
+{
+   return DeleteJournalDB();
+}
 int VFIJournal::GetTotals(VFIHostTotals &hostTotals)
 {
     int result = -1;
@@ -796,7 +800,7 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 //for Void
 {TAG_TXN_FIELD_12, BaseJournal::Text},
 {TAG_TXN_FIELD_13, BaseJournal::Text},
-
+//{TAG_TXN_FIELD_14, BaseJournal::Text},
 //DCC
 {TAG_TXN_IS_DCC, BaseJournal::Integer},
 {TAG_TXN_DCC_EXCHANGE_RATE, BaseJournal::Text},

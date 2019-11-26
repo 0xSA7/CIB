@@ -9,6 +9,7 @@
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework/Presentation/Controllers/AlertYesNoViewController.h"
 #include "Framework\AppComponents\FinancialTransactions\NoBatch.h"
+#include "Flows\TMSDownload.h"
 #include <sstream>
 #include <iomanip>
 namespace RefPayApp {
@@ -62,13 +63,21 @@ FlowReturn SettlementFlow::execute() {
 		if(p.DeleteJrn() != SUCCESS){
 			return FLOW_RET_CANCEL;
 		}
+
 		if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, "00000000000000"))
 		{
 			LOGF_TRACE("Failed to set  Batch open time: %s","00000000000000");
 		}
 		//	showSuccessMessage();
 
+
+		long batchNumber = std::stol(strm.str());
+		acquirer->IncrementBatchNumber();
+		acquirer->CommitAcquirerConfig();
 		int WrkeyResult = s.CheckWorkingKey();
+
+		//TMSDownloadFlow flow;
+		//flow.Execute_PartialDld();
 		return FLOW_RET_OK;
 	}
 

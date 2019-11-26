@@ -1071,3 +1071,10 @@ int BaseJournal::GetJournalNames(std::vector<std::string> &journalNames)
     Close();
     return SUCCESS;
 }
+
+
+int BaseJournal::DeleteJournalDB(){
+
+	remove(JOURNAL_DB_FILENAME);
+	return SUCCESS;
+}

@@ -115,6 +115,7 @@ class IAcquirer
 
         virtual int GetExchangeRate(transaction::GenericDataContainer& TxnDataContainer) =0 ;
         virtual int SelectCurrency(const common::Amount& txnAmount, const common::Amount& dccAmount,const std::string& resMessage,std::string& margin, const std::string& exchRate )=0;
+        virtual void IncrementBatchNumber()=0;
     protected:
         IMessagePackerFactory *getMessagePackerFactory() { return messagePackerFactory ; }
         IConfigProcessor *configProcessor;

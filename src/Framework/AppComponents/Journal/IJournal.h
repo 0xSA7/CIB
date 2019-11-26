@@ -56,6 +56,7 @@ public:
 
     virtual int Delete(unsigned long txnQualifier, transaction::GenericDataContainer &txnData) = 0;
 
+    virtual int DeleteJournal() =0;
     virtual int Reset() = 0;
 
     virtual ~IJournal() {}

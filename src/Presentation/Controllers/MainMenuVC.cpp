@@ -92,6 +92,7 @@ void MainMenuVC::init()
 
 	vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 	view->cleanButtonsList();
+	//view->addButton(generic::Button("TEST", common::TEST));
 	view->addButton(generic::Button("TRANSACTION", common::TRANSACTIONS_MENU));
 	view->addButton(generic::Button("BATCH", common::BATCH_MENU));
 	view->addButton(generic::Button("REPORTS", common::REPORTS_MENU));
@@ -134,6 +135,18 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 			switch(retcode)
 			{
+			case common::TEST:
+			{
+				for(int i=0;i <=100;i+=10){
+					generic::StatusVC::displaySplashScreen("PLEASE WAIT .." , i);
+					platform::PlatformDependencyOwner::getStub().sleep(2000);
+				}
+				BViewController::scheduleRefreshView();
+				break;
+			}
+
+
+
 			case common::TRANSACTIONS_MENU:
 				{
 				//	svcRestart();
@@ -295,7 +308,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 						//view->addButton(generic::Button("TMS DOWNLOAD",common::TMS_DOWNLOAD));
 						view->addButton(generic::Button("Edit Cofnig",common::EDIT_CONFIG));
 						view->addButton(generic::Button("Edit Date/Time",common::EDIT_DATETIME));
-						view->addButton(generic::Button("TMS Download",common::TMS_MENU));
+						//view->addButton(generic::Button("TMS Download",common::TMS_MENU));
 						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
 					}
 					BViewController::scheduleRefreshView();
@@ -318,7 +331,11 @@ int MainMenuVC::handleUIEvent(int retcode)
 					view->cleanButtonsList();
 
 					view->addButton(generic::Button("CHECK FOR UPDATES",common::TMS_PART));
-					view->addButton(generic::Button("INITIALIZE",common::TMS_INIT));
+
+					std::string init="";
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT,init);
+					if(init == "0")
+						view->addButton(generic::Button("INITIALIZE",common::TMS_INIT));
 					//view->addButton(generic::Button("FULL",common::TMS_FULL));
 				//}
 				BViewController::scheduleRefreshView();
@@ -326,8 +343,16 @@ int MainMenuVC::handleUIEvent(int retcode)
 			}
 			case common::TMS_PART:
 			{
-				 TMSDownloadFlow flow;
-				 flow.Execute_PartialDld();
+				journal::VFIJournal* ljournal = (journal::VFIJournal*)AppComponents::getInstance()->getJournal();
+				int isSuccess = -1;
+				transaction::GenericDataContainer tempDataContainer;
+				isSuccess = ljournal->GetFirstTxn(tempDataContainer);
+				if(isSuccess != SUCCESS){
+					TMSDownloadFlow flow;
+					flow.Execute_PartialDld();
+				}else{
+					generic::AlertMessageViewController::displayError("TMS Update","Close Batch First");
+				}
 				BViewController::scheduleRefreshView();
 				break;
 			}
@@ -341,9 +366,18 @@ int MainMenuVC::handleUIEvent(int retcode)
 			}
 			case common::TMS_FULL:
 			{
-				 //generic::AlertMessageViewController::displayNotification("TMS_FULL","TMS_FULL");
-				 TMSDownloadFlow flow;
-				 flow.Execute_FullDld();
+
+				journal::VFIJournal* ljournal = (journal::VFIJournal*)AppComponents::getInstance()->getJournal();
+				int isSuccess = -1;
+				transaction::GenericDataContainer tempDataContainer;
+				isSuccess = ljournal->GetFirstTxn(tempDataContainer);
+				if(isSuccess != SUCCESS){
+					TMSDownloadFlow flow;
+					flow.Execute_FullDld();
+				}else{
+					generic::AlertMessageViewController::displayError("TMS Update","Close Batch First");
+				}
+
 
 				BViewController::scheduleRefreshView();
 				break;

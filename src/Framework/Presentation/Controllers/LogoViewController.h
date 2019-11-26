@@ -36,6 +36,7 @@ public:
 	static const int CLEAR;
 	static const int MENU;
 	static const int CONFIGURATION;
+	static const int WORKINGKEY;
 
 public:
 	/**

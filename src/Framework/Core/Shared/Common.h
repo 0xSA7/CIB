@@ -192,6 +192,7 @@ namespace common
 		EDIT_MINUTE,
 		PASSWORD_REPORT,
 		SETTELMENT_TRAILER,
+		TEST,
 		// Should be at last
 
 		CVV_NOT_PROVIDED,

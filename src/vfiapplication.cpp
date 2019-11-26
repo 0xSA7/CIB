@@ -27,8 +27,8 @@
 #include "Framework/Core/Card/emv/DemoForConfig.h"
 #include "Framework/Core/Card/EMVCTCardTransaction.h"
 #include "Framework/Core/Card/EMVCTLSCardTransaction.h"
-
-
+#include "Framework/AppComponents/Config/ConfigINI/ConfigINI.h"
+#include "Framework\AppComponents\FinancialTransactions\Version.h"
 #include "html/jsproc.h"
 #include "html/scriptproc.h"
 
@@ -98,8 +98,26 @@ void Application::initAppComponents() {
 				{
 					//strConfigParam = "1";
 				   if(strConfigParam == "1"){
-					   RefPayApp::TMSDownloadFlow flow;
-					   flow.ApplyConfigtoDB();
+					   char* pfil = "params.ini";
+					   ConfigINI config(pfil,true);
+					   config.SelectSection("reg",false);
+
+					   std::string ver ="";
+					   bool ret = false;
+					   ret = config.get("1.TER.31.1",ver);
+					   if(ret){
+						   if(ver == VERSION){
+							   RefPayApp::TMSDownloadFlow flow;
+							   int retVal = -1;
+							   retVal  = flow.ApplyConfigtoDB();
+							   if(retVal >=0)
+								   AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "0");
+						   }else{
+							   generic::AlertMessageViewController::displayError("TMS Update", "Failed to Update Application, Try Again");
+						   }
+					   }
+
+
 				   }
 				}
 			}

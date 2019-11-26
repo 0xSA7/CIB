@@ -373,7 +373,7 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 		if (appEvent->status == TMS_STATUS_SUCCESS)
 		{
 			sprintf(disp_str,"Call Server SUCCESSFUL");
-			generic::StatusVC::displaySplashScreen("Call Server SUCCESSFUL" , 10);
+			generic::StatusVC::displaySplashScreen("Call Server SUCCESSFUL" , 0);
 		}
 		else
 		{
@@ -613,7 +613,7 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 			strcat(disp_str, "Installing downloaded file - ");
 			strcat(disp_str, appEvent->filename);
 			strcat(disp_str, " ");
-			generic::StatusVC::displaySplashScreen("Installing Application", 10);
+			generic::StatusVC::displaySplashScreen("Installing Application", 100);
 		}
 		if (appEvent->eventMask & TMS_EVENT_NOTIFY_MAINTENANCE_END)
 		{
@@ -683,7 +683,7 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 		{
 			strcat(disp_str, "TMS_EVENT_NOTIFY_INSTALL_STATUS");
 			strcat(disp_str, " ");
-			generic::StatusVC::displaySplashScreen("Installing Application", 10);
+			generic::StatusVC::displaySplashScreen("Installing Application", 100);
 		}
 
 		LOGF_INFO("%s", disp_str);
@@ -812,7 +812,7 @@ int TMSCallServer()
 			LOGF_INFO("VHQ_TEST_APP: server call requested");
 		//	uiConfirm("continue","Server call requested successfully!");
 
-			generic::StatusVC::displayWaitingStatus("TMS","PLEASE WAIT","DOWNLOADING");
+			//generic::StatusVC::displayWaitingStatus("TMS","PLEASE WAIT","DOWNLOADING");
 		    /*generic::StatusVC statusMsg;
 
 			statusMsg.setStyle(generic::WAIT_STYLE);
@@ -1126,12 +1126,13 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 		}
 
 
-		showProgress();
+//		showProgress();
 
 //		//Remove User Config
 //		DBParams params;
 //		params.RemoveUserConfig();
 
+		generic::StatusVC::displaySplashScreen("PLEASE WAIT .." , 0);
 		TMSCallServer();
 
 
@@ -1218,12 +1219,11 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 			//if(type !="P")
 				generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
 			return FLOW_RET_FAIL;
-		}
-		AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "0");
-		//if(type !="P")
+		}else{
+			if(type =="F")
+				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "1");
 			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations");
-
-	//}
+		}
 
 	return FLOW_RET_OK;
 }

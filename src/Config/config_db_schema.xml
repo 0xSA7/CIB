@@ -90,6 +90,8 @@
 <column default="NA" name="MANUAL_PWD" type="TEXT"/>
 <column default="NA" name="CHECKUPDATE" type="TEXT"/>
 <column default="0" name="MINAMT" type="TEXT"/>
+<column default="0" name="SW_VER" type="TEXT"/>
+<column default="0" name="INIT" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

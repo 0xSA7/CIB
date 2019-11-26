@@ -166,7 +166,7 @@
 </key>
 </key>
 <key>
-<node_name>SSL</node_name>
+<node_name>TLS</node_name>
 <key>
 <node_name>0</node_name>
 <key>
@@ -824,7 +824,7 @@
 </key>
 <key>
 <node_name>ssl_own_cert</node_name>
-<value>./flash/CIB_CA_CERT.PEM</value>
+<value>./flash/CIBPOSCERT.PEM</value>
 </key>
 <key>
 <node_name>ssl_own_pkey</node_name>
@@ -871,7 +871,7 @@
 </key>
 <key>
 <node_name>ssl_own_cert</node_name>
-<value>./flash/CIB_CA_CERT.PEM</value>
+<value>./flash/CIBPOSCERT.PEM</value>
 </key>
 <key>
 <node_name>ssl_own_pkey</node_name>

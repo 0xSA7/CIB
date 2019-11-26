@@ -240,6 +240,12 @@
 <field name="MINAMT" type="TEXT">
 <xattr name="path" value="MINAMT"/>
 </field>
+<field name="SW_VER" type="TEXT">
+<xattr name="path" value="SW_VER"/>
+</field>
+<field name="INIT" type="TEXT">
+<xattr name="path" value="INIT"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

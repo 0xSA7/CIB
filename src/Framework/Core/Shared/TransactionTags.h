@@ -97,4 +97,5 @@
 
 #define TAG_TXN_FIELD_12							"\x1E\x4D"
 #define TAG_TXN_FIELD_13							"\x1E\x4E"
+//#define TAG_TXN_FIELD_14							"\x1E\x4F"
 #endif /* TAGS_TXN_H_ */

@@ -23,6 +23,7 @@ using namespace LogoViewNS;
     const std::string LogoView::VAR_MENU_BUTTON_NAME = "bttn_menu";
     const std::string LogoView::VAR_MENU_BUTTON_RETCODE = "bttn_menu_retcode";
     const std::string LogoView::VAR_CONFIGURATION_BUTTON_RETCODE = "bttn_config_retcode";
+    const std::string LogoView::VAR_WORKING_BUTTON_RETCODE = "bttn_working_retcode";
     const std::string LogoView::VAR_NEGATIVE_BUTTON_NAME = "bttn_negative";
     const std::string LogoView::VAR_NEGATIVE_BUTTON_RETCODE = "bttn_negative_retcode";
     const std::string LogoView::VAR_BACK_BUTTON_RETCODE = "bttn_back_retcode";
@@ -172,10 +173,15 @@ using namespace LogoViewNS;
       }
 
     void LogoView::setConfigurationButtonRetcode(int retcode)
-          {
-              setHtmlVariables(VAR_CONFIGURATION_BUTTON_RETCODE, retcode);
-              //setHtmlVariables(VAR_INPUT_RETCODE, retcode);
-          }
+	  {
+		  setHtmlVariables(VAR_CONFIGURATION_BUTTON_RETCODE, retcode);
+		  //setHtmlVariables(VAR_INPUT_RETCODE, retcode);
+	  }
+    void LogoView::setWorkingButtonRetcode(int retcode)
+	  {
+		  setHtmlVariables(VAR_WORKING_BUTTON_RETCODE, retcode);
+		  //setHtmlVariables(VAR_INPUT_RETCODE, retcode);
+	  }
 
     void LogoView::setMenuButtonCaption(const std::string &caption)
        {

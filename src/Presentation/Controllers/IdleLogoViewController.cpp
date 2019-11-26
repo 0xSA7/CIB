@@ -95,6 +95,25 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		view->setIdleData();
 	IdleViewController::BViewController::scheduleRefreshView();
 	}
+	else if(viewRetunValue == LogoViewController::WORKINGKEY) {
+		IAcquirer* acquirer =NULL;
+		acquirer = AppComponents::getInstance()->getCIBAcquirer();
+
+		DBGF_TRACE("Check acquirer");
+		if (acquirer != NULL) {
+			transaction::GenericDataContainer m_pTxnDC;
+			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
+			DBGF_TRACE("Try to connect");
+			int result = acquirer->ConnectAsyncWait(m_pTxnDC);
+			if (result == common::commSuccess) {
+				m_pTxnDC.SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
+				result = acquirer->ProcessRKI(m_pTxnDC);
+				acquirer->Disconnect();
+			}
+		}
+		view->setIdleData();
+		IdleViewController::BViewController::scheduleRefreshView();
+	}
 	else if(viewRetunValue == LogoViewController::CONFIGURATION) {
 
 		/*config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();

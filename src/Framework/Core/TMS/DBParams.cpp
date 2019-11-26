@@ -562,15 +562,11 @@ int DBParams::TranslateParmeterName(std::string& param,std::string& paramTransla
 	std::string lTableName;
 	if(ParamFmt.size() > 0)
 	{
-
-
 		int lMaxParamLen;
 		lMaxParamLen=ParamFmt.size();
 		if(ParamFmt[0]=="1")
 		{
 			if(lMaxParamLen!=4){
-
-
 				return -1;
 			}
 
@@ -592,7 +588,6 @@ int DBParams::TranslateParmeterName(std::string& param,std::string& paramTransla
 				std::map<std::string, std::string>::iterator  it=mapData.find(ParamFmt[i]);
 				if(it==mapData.end())
 				{
-
 					return -1;
 				}
 				else{
@@ -622,7 +617,6 @@ int DBParams::TranslateParmeterName(std::string& param,std::string& paramTransla
 		{
 			if((configParam[configParam.length()-1]=='.')||(configParam[configParam.length()-1]=='/'))
 			{
-
 				return -2;
 			}
 			paramTranslated = configParam;

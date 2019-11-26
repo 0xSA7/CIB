@@ -43,7 +43,7 @@ public:
 
     virtual int Delete(unsigned long txnQualifier, transaction::GenericDataContainer &txnData);
 
-
+    virtual int DeleteJournal();
 
     virtual int DeleteTxn(std::map<std::string, std::string> txnReference, transaction::GenericDataContainer &txnData);
 

@@ -1468,48 +1468,13 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\Emv\\Common\\*.xml",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\Emv\\Velocity\\*.xml",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
                                     "source": "src\\Config\\Vos\\manifest.mft",
                                     "destination": "www",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "rsc\\Print\\Vrx",
-                                    "destination": "www\\print",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\*.pem",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\DCCLOCALBINS.TXT",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\CURRENCIESINFO.TXT",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
                                     "source": "$SDK\\usr\\lib\\libnettle.*",
                                     "destination": "lib",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\cnf_dictionary.ini",
-                                    "destination": "flash",
                                     "permission": "755"
                                 }
                             ]
@@ -1526,16 +1491,96 @@
                             ]
                         },
                         {
-                            "name": "CIB_CONFIG",
+                            "name": "CIB_DB",
                             "control": {
-                                "control": "Package: CIB_userbundles\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
+                                "control": "Package: db\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
                                 "start": ""
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\appconfig.ini",
-                                    "destination": "",
-                                    "permission": "0755"
+                                    "source": "src\\Config\\*.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_TLS",
+                            "control": {
+                                "control": "Package: tls\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\*.pem",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_FILES",
+                            "control": {
+                                "control": "Package: files\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\cnf_dictionary.ini",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\CURRENCIESINFO.TXT",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\DCCLOCALBINS.TXT",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_EMV",
+                            "control": {
+                                "control": "Package: emv\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\Emv\\Common\\*.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_CTLS",
+                            "control": {
+                                "control": "Package: ctls\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\Emv\\Velocity\\*.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_PRINT",
+                            "control": {
+                                "control": "Package: print\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "rsc\\Print\\Vrx",
+                                    "destination": "www\\print",
+                                    "permission": "755"
                                 }
                             ]
                         }

@@ -899,7 +899,7 @@ bool Void::GetTrx(int& extendedError) {
 
 	vc.addKeyValue("Card No", pan);
 	vc.addKeyValue("Auth No", authCode);
-	vc.addKeyValue("Total", txnAmt.GetCurrencySymbol()+ " "+ str.str() );
+	vc.addKeyValue("Total", txnAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
 
 	vc.execute();
 

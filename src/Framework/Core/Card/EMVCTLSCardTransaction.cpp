@@ -396,6 +396,11 @@ int EMVCTLSCardTransaction::ContinueCardTransaction()
     {
         ERROR_RETURN(cardResult);
     }
+
+   //TXN_INFO_CVM_SIGNATURE
+
+
+
     return CARD_SUCCESS;
 
 
@@ -1531,6 +1536,11 @@ int EMVCTLSCardTransaction::GetOnlinePin()
     if (!(txnInfo & TXN_INFO_CVM_ONLINE_PIN))
     {
         DBGF_TRACE("EMVCTLSCardTransaction:Skipping PIN Entry [%08X]", txnInfo);
+
+        txnInfo |= (TXN_INFO_CVM_SIGNATURE );
+        m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+
+
         return CARD_SUCCESS;
     }
 //

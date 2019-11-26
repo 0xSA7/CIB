@@ -18,6 +18,7 @@
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\AppComponents\Card\MerchantTags.h"
+#include "Framework\AppComponents\FinancialTransactions\Version.h"
 #include <vector>
 class ConfigReport : public FinancialTransactionReceipt
 {
@@ -396,7 +397,7 @@ protected:
 			//always set the date & time field
 			_view->SetDateTime(m_strDate, m_strTime);
 			_view->SetCurrneySymbole(currencySymbol);
-			_view->SetSoftwareVersion("7.17.11.19");
+			_view->SetSoftwareVersion(VERSION);
 
 			BuildTrxDetials();
 

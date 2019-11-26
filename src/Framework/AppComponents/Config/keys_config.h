@@ -59,6 +59,8 @@ extern const char* const CONFIG_TERMINAL_FALLBACK_TRY_COUNT;
 extern const char* const CONFIG_TERMINAL_CTLS_LIMIT;
 extern const char* const CONFIG_TERMINAL_CHECKUPDATE;
 extern const char* const CONFIG_TERMINAL_MINAMT;
+extern const char* const CONFIG_TERMINAL_SW_VER;
+extern const char* const CONFIG_TERMINAL_INIT;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;

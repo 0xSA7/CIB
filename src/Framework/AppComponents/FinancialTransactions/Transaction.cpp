@@ -261,6 +261,10 @@ int Transaction::DeleteJrn()
 	if(result != SUCCESS && result != VFI_JOURNAL_BATCH_EMPTY_ERROR)
 		ERROR_RETURN(result);
 
+
+	journal ->DeleteJournal();
+
+
 	DBGF_TRACE("Journal Deleted OK");
 	return SUCCESS;
 }

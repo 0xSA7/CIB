@@ -102,6 +102,8 @@ protected:
 
     int DeleteJournalEntry(std::string sqlQuery);
 
+    int DeleteJournalDB();
+
 private:
 
     int Open();
