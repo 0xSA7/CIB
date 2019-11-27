@@ -308,7 +308,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 						//view->addButton(generic::Button("TMS DOWNLOAD",common::TMS_DOWNLOAD));
 						view->addButton(generic::Button("Edit Cofnig",common::EDIT_CONFIG));
 						view->addButton(generic::Button("Edit Date/Time",common::EDIT_DATETIME));
-						//view->addButton(generic::Button("TMS Download",common::TMS_MENU));
+						view->addButton(generic::Button("TMS Download",common::TMS_MENU));
 						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
 					}
 					BViewController::scheduleRefreshView();

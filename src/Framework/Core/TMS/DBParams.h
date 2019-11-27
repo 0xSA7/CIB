@@ -23,7 +23,7 @@ class DBParams
 public :
 	DBParams();
 	int ProcessConfigParams();
-	int AddNewConfig(ConfigNames configId, const std::string& key);
+	bool AddNewConfig(std::string config);
 	int RemoveUserConfig();
 	std::string getUserConfigFile();
 	bool ParseParmeter(std::string& param,std::string& DBparam,bool& isCommParam,int& rowid);

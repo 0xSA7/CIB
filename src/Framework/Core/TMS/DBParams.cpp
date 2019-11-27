@@ -254,8 +254,26 @@ bool DBParams::SetDBParameter(std::string& param,std::string& value,bool isCommP
 				ret = mConfigProvider->set(param,value);
 				if(ret)
 					LOGF_INFO("SetDBParameter Success to set parm");
-				else
-					LOGF_INFO("SetDBParameter Failed to  set parm");
+				else{
+					LOGF_INFO("SetDBParameter Failed to  set parm, try to get value");
+					std::string temp="";
+					ret = mConfigProvider->get(param,temp);
+					if(!ret){
+						LOGF_INFO("SetDBParameter get also failed, add new config");
+						ret = AddNewConfig(param);
+						if(ret){
+							ret = mConfigProvider->set(param,value);
+							if(ret)
+								LOGF_INFO("SetDBParameter Success to set parm");
+							else
+								LOGF_INFO("SetDBParameter Failed to set parm");
+						}
+					}else{
+						LOGF_INFO("SetDBParameter set failed but get success, can't add new column");
+					}
+					//ret=configManager->get(aDBParamName, sVal);
+
+				}
 
 			}else{
 				LOGF_INFO("SetDBParameter Failed to LoadConfig");
@@ -338,47 +356,22 @@ int DBParams::ProcessConfigParams()
 	return 0;
 }
 
-int DBParams::AddNewConfig(ConfigNames configId, const std::string& key)
+bool DBParams::AddNewConfig(std::string config)
 {
 	config::ConfigManager * m_ConfigManager = reinterpret_cast<config::ConfigManager*> (mConfigProvider);
 	if(0 == m_ConfigManager)
 		return -1;
 
-	std::string configName = ConfigTables[configId];
-	configName.pop_back();
+	std::vector<std::string> ParamFmt;
 
-	bool ret = m_ConfigManager->AddNewConfig(configName,key);
+	tokenize(config,'.',ParamFmt);
+	LOGF_INFO("AddNewConfig Table=[%s.%s] , Column=[%s]",ParamFmt[1].c_str(),ParamFmt[2].c_str());
+
+	bool ret = false;
+	ret = m_ConfigManager->AddNewConfig(ParamFmt[1],ParamFmt[2]);
+
 	LOGF_INFO("AddNewConfig ret=[%d]",ret);
-
-	if(false == ret)
-		return -1;
-/*
-	switch(configId+1)
-	{
-	case 1:
-		ConfigTable1Columns.push_back(key);
-		break;
-	case 2:
-		ConfigTable2Columns.push_back(key);
-		break;
-	case 3:
-		ConfigTable3Columns.push_back(key);
-		break;
-	case 4:
-		ConfigTable4Columns.push_back(key);
-		break;
-	case 5:
-		ConfigTable5Columns.push_back(key);
-		break;
-	case 6:
-		ConfigTable6Columns.push_back(key);
-		break;
-	case 7:
-		ConfigTable7Columns.push_back(key);
-		break;
-	}
-*/
-	return 0;
+	return ret;
 }
 
 std::string DBParams::getUserConfigFile()
