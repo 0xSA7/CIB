@@ -193,6 +193,11 @@ namespace common
 		PASSWORD_REPORT,
 		SETTELMENT_TRAILER,
 		TEST,
+
+		EDIT_TERMID_MENU,		//Alhassan_271119
+
+		EDIT_APPNAME_MENU,		//Alhassan_271119
+
 		// Should be at last
 
 		CVV_NOT_PROVIDED,

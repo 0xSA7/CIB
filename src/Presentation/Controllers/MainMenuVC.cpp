@@ -310,6 +310,11 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->addButton(generic::Button("Edit Date/Time",common::EDIT_DATETIME));
 						view->addButton(generic::Button("TMS Download",common::TMS_MENU));
 						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
+
+						//Alhassan_271119
+						view->addButton(generic::Button("EDIT TERMINAL ID", common::EDIT_TERMID_MENU));
+						view->addButton(generic::Button("EDIT APPLICATION NAME", common::EDIT_APPNAME_MENU));
+
 					}
 					BViewController::scheduleRefreshView();
 					break;
@@ -405,6 +410,44 @@ int MainMenuVC::handleUIEvent(int retcode)
 					//BViewController::scheduleRefreshView();
 					break;
 				}
+
+			//Alhassan_271119
+			case common::EDIT_TERMID_MENU:
+				{
+					backTrx = common::UNDEFINED;
+					std::string sVal="";
+					bool ret = false;
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID, sVal);
+					generic::TextInputViewController config;
+					config.setHeader("EDIT TERMINAL ID");
+					config.setInputType(presentation::INPUT_ALL);
+					config.setData(sVal);
+					config.execute();
+					if(config.getReturnType() == VC_EVT_RET_YES)
+					{
+					AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_TERMINAL_ID, config.getData());
+					}
+					break;
+				}
+
+				//Alhassan_271119
+				case common::EDIT_APPNAME_MENU:
+					{
+						backTrx = common::UNDEFINED;
+						std::string sVal="";
+						bool ret = false;
+						AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME, sVal);
+						generic::TextInputViewController config;
+						config.setHeader("EDIT APPLICATION NAME");
+						config.setInputType(presentation::INPUT_ALL);
+						config.setData(sVal);
+						config.execute();
+						if(config.getReturnType() == VC_EVT_RET_YES)
+						{
+						AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_APP_NAME, config.getData());
+						}
+						break;
+					}
 			case common::CLEAR_REVERSAL:
 				{
 					backTrx = common::UNDEFINED;
