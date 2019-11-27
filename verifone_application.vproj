@@ -1498,7 +1498,17 @@
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\*.xml",
+                                    "source": "src\\Config\\config_db_schema.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\config_file_data.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\config_file_format.xml",
                                     "destination": "flash",
                                     "permission": "755"
                                 }
@@ -1580,6 +1590,30 @@
                                 {
                                     "source": "rsc\\Print\\Vrx",
                                     "destination": "www\\print",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_COMM",
+                            "control": {
+                                "control": "Package: comm\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\comms_db_schema.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\comms_file_data.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\comms_file_format.xml",
+                                    "destination": "flash",
                                     "permission": "755"
                                 }
                             ]
