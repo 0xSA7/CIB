@@ -313,7 +313,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 						//Alhassan_271119
 						view->addButton(generic::Button("EDIT TERMINAL ID", common::EDIT_TERMID_MENU));
-						view->addButton(generic::Button("EDIT APPLICATION NAME", common::EDIT_APPNAME_MENU));
+						view->addButton(generic::Button("EDIT APP NAME", common::EDIT_APPNAME_MENU));
 
 					}
 					BViewController::scheduleRefreshView();
@@ -415,39 +415,53 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::EDIT_TERMID_MENU:
 				{
 					backTrx = common::UNDEFINED;
-					std::string sVal="";
+					std::string sVal="",PWD="";
 					bool ret = false;
-					AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID, sVal);
-					generic::TextInputViewController config;
-					config.setHeader("EDIT TERMINAL ID");
-					config.setInputType(presentation::INPUT_ALL);
-					config.setData(sVal);
-					config.execute();
-					if(config.getReturnType() == VC_EVT_RET_YES)
-					{
-					AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_TERMINAL_ID, config.getData());
+					if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MANAGE_PWD, PWD)){
+						std::string trxPassword = utility::util::getPassword();
+						if(trxPassword == PWD){
+
+							AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID, sVal);
+							generic::TextInputViewController config;
+							config.setHeader("EDIT TERMINAL ID");
+							config.setInputType(presentation::INPUT_ALL);
+							config.setData(sVal);
+							config.execute();
+							if(config.getReturnType() == VC_EVT_RET_YES)
+							{
+							AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_TERMINAL_ID, config.getData());
+							}
+						}
+
 					}
+
 					break;
 				}
 
 				//Alhassan_271119
 				case common::EDIT_APPNAME_MENU:
-					{
-						backTrx = common::UNDEFINED;
-						std::string sVal="";
-						bool ret = false;
-						AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME, sVal);
-						generic::TextInputViewController config;
-						config.setHeader("EDIT APPLICATION NAME");
-						config.setInputType(presentation::INPUT_ALL);
-						config.setData(sVal);
-						config.execute();
-						if(config.getReturnType() == VC_EVT_RET_YES)
-						{
-						AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_APP_NAME, config.getData());
+				{
+					backTrx = common::UNDEFINED;
+
+					std::string sVal="",PWD="";
+					bool ret = false;
+					if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MANAGE_PWD, PWD)){
+						std::string trxPassword = utility::util::getPassword();
+						if(trxPassword == PWD){
+							AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME, sVal);
+							generic::TextInputViewController config;
+							config.setHeader("EDIT APPLICATION NAME");
+							config.setInputType(presentation::INPUT_ALL);
+							config.setData(sVal);
+							config.execute();
+							if(config.getReturnType() == VC_EVT_RET_YES)
+							{
+								AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_APP_NAME, config.getData());
+							}
 						}
-						break;
 					}
+					break;
+				}
 			case common::CLEAR_REVERSAL:
 				{
 					backTrx = common::UNDEFINED;

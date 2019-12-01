@@ -28,7 +28,7 @@ div.text_in_box {height: 30px;
     vertical-align: middle;
     background-color: #000000;
     color: #ffffff;
-    font-weight: bold;
+    font-weight: 900;
     vertical-align: middle;
     padding-top: 3px;
     padding-bottom: 10px;
@@ -44,7 +44,7 @@ div.text_in_box {height: 30px;
     text-align: center;
     background-color: #ffffff;
     color: #000000;
-    font-weight: normal;
+    font-weight: 700;
     vertical-align: middle;
     padding-top: 10px;
     padding-bottom: 10px;
@@ -82,44 +82,44 @@ div.hide_row{height: 0px;
     TEXT
 ==============================================================================*/
 div.h1_black {font-size: 23px;
-    font-weight: bold;
+    font-weight: 900;
     padding: 0px;
     margin: 0px;}
 div.h2_black {font-size: 23px;
-    font-weight: bold;
+    font-weight: 900;
     padding: 0px;
     margin: 0px;}
 div.h3_black {font-size: 22px;
     padding: 0px;
-    font-weight: normal;
+    font-weight: 700;
     margin: 0px;}
 div.h3_black_bold {font-size: 22px;
     padding: 0px;
-    font-weight: bold;
+    font-weight: 900;
     margin: 0px;}
-div.h4_black {font-size: 18px;
+div.h4_black {font-size: 20px;
     padding: 0px;
     margin: 0px;
-    font-weight: normal;}
-div.h4_black_bold {font-size: 18px;
+    font-weight: 700;}
+div.h4_black_bold {font-size: 20px;
     padding: 0px;
     margin: 0px;
-    font-weight: bold;}
+    font-weight: 900;}
 div.h5_black {font-size: 18px;
     padding: 0px;
     margin: 0px;
-    font-weight: normal;}
+    font-weight: 700;}
 div.h5_black_bold {font-size: 18px;
     padding: 0px;
     margin: 0px;
-    font-weight: bold;}
+    font-weight: 900;}
 div.h7_black {font-size: 23px;
-    font-weight: bold;
+    font-weight: 900;
     padding: 0px;
     margin: 0px;}
 
 div.h2_white {font-size: 18px;
-    font-weight: normal;
+    font-weight: 700;
     margin: 0px;
     padding-top: 10px;
     padding-bottom: 10px;
@@ -129,7 +129,7 @@ div.h2_white {font-size: 18px;
     background-color: #000000;
     text-align: center;}
 div.h3_white {font-size: 18px;
-    font-weight: normal;
+    font-weight: 700;
     margin: 0px;
     padding-top: 10px;
     padding-bottom: 10px;
@@ -146,3 +146,7 @@ div.sep_line{
     background-color: #000000;
     margin: 10px 0px;
     }
+p{
+	font-size:18px;
+	font-weight:900;
+}

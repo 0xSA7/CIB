@@ -19,7 +19,8 @@ body {background-color: #fff;
 div.status_date_time,
 span.status_date_time,
 td.bettery_percent{color: #fff;
-    font-size: 11px;
+    font-size: 14px;
+	font-weight: 900;
     line-height: 18px;}
 span.small_time {font-size: 9px;}
 .status_wrapper div.img {padding-top: 5px;}
@@ -30,7 +31,7 @@ span.small_time {font-size: 9px;}
 div.header {height: 39px;
     padding: 0px 10px;
     width: 300px;
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 400;
     overflow: hidden;
     text-align: center;
@@ -39,8 +40,8 @@ div.header {height: 39px;
     line-height: 35px;}
 table.header {height: 39px;
     width: 320px;
-    font-size: 20px;
-    font-weight: 400;
+    font-size: 24px;
+    font-weight: 900;
     overflow: hidden;
     text-align: center;
     color: #fff;
@@ -54,13 +55,14 @@ div.header.error_header {background-color: #ec2e09;}
 /*==============================================================================
     TEXT
 ==============================================================================*/
-div.body_header {font-weight: 700;
+div.body_header {font-weight: 900;
     font-size: 26px;
     line-height: 28px;
     text-align: center;
     margin-top: 10px;
     color: #221e1f;}
 div.body_message {font-size: 14px;
+font-weight: 900;
     text-align: center;
     line-height: 16px;
     padding-top: 10px;
@@ -92,7 +94,8 @@ button.regular_bttn {width: 100%;
     background-color: #fff;
     border-bottom: 1px solid #eee;
     color: #221e1f;
-    font-size: 17px;}
+    font-size: 20px;
+	font-weight: 900;}
 div.regular_bttn_num {width: 40px;
     text-align: center;
     color: #6c6d6f;}
@@ -109,7 +112,8 @@ button.first_fltr_bttn {background-color: #87c43f;
 button.first_fltr_bttn:active {background-color: #71a03b;}
 button.first_fltr_bttn div.regular_bttn_num {color: #fff;}
 div.text {color: #221e1f;
-    font-size: 17px;
+    font-size: 20px;
+	font-weight: 900;
     padding-right: 15px;}
 
 button.bttn_descr {height: 145px;
@@ -121,7 +125,8 @@ button.bttn_descr {height: 145px;
     padding: 0px;
     background-color: #fff;}
 button.bttn_descr div.grid_left,
-button.bttn_descr div.grid_right {font-size: 17px;
+button.bttn_descr div.grid_right {font-size: 20px;
+	font-weight: 900;
     line-height: 19px;}
 button.bttn_descr div.grid_left {padding-left: 16px;}
 button.bttn_descr div.grid_right {width: 120px;}
@@ -129,7 +134,8 @@ div.desc_header {height: 44px;
     background-color: #00adee;
     color: #fff;
     line-height: 36px;
-    font-size: 17px;}
+    font-size: 20px;
+	font-weight: 900;}
 div.desc_header div.regular_bttn_num {color: #fff;
     width: 40px;}
 button.bttn_descr:active div.desc_header {background-color: #158fc2;}
@@ -232,7 +238,7 @@ table.grid td {height: 39px;
     background-color: #fff;
     border-bottom: 1px solid #eee;
     color: #221e1f;
-    font-size: 15px;}
+    font-size: 19px;}
 div.grid_left {width: 130px;
     padding-left: 20px;}
 div.grid_right {color: #6c6d6f;}
@@ -255,7 +261,8 @@ button.toggle_bttn,
 div.toggle_bttn{width: 55px;
     border: 0px solid #000;
     height: 20px;
-    font-size: 14px;
+    font-size: 18px;
+	font-weight: 900;
     line-height: 22px;
     text-align: left;
     padding: 0px;
@@ -331,8 +338,8 @@ div.progress_bar_div_empty {background-color: #00adee;
 ==============================================================================*/
 div.about_header {height: 44px;
     padding: 0px 15px;
-    font-size: 18px;
-    font-weight: 400;
+    font-size: 22px;
+    font-weight: 900;
     overflow: hidden;
     text-align: left;
     color: #fff;
@@ -343,11 +350,12 @@ div.about_body {width: 290px;
     overflow: hidden;
     color: #221e1f;
     font-size: 17px;
+	font-weight: 900;
     line-height: 19px;
     padding: 0px 15px;}
 div.about_top {margin-top: 15px;}
 div.about_bottom {color: #6c6d6f;
-    font-size: 15px;}
+    font-size: 19px;}
 
 table.splash {background-color: #00adee;
     height: 240px;
@@ -367,11 +375,13 @@ div.helpers {height: 25px;
     background-color: #000;
     color: #fff;
     overflow: hidden;
-    font-size: 17px;
+    font-size: 14px;
+	font-weight: 900;
     line-height: 19px;}
 div.helper_block {width: 80px;
     height: 25px;
-    font-size: 12px;
+    font-size: 14px;
+	font-weight: 900;
     line-height: 22px;
     margin-top: 0px;
     text-align: center;}
@@ -382,10 +392,12 @@ td.helper_text {background-color: #000;}
 
 div.helper_block.display_none {height: 0px;
     font-size: 0px;
+	font-weight: 900;
     line-height: 0px;
     overflow: hidden;}
 div.helpers.display_none {height: 0px;
     font-size: 0px;
+	font-weight: 900;
     line-height: 0px;
     overflow: hidden;}
 div.negative_helper_block.positive_helper_block,
@@ -397,6 +409,7 @@ div.helper_line.disabled,
 div.helper_block.disabled,
 div.helper_both_disabled_disabled {height: 0px;
     font-size: 0px;
+	font-weight: 900;
     line-height: 0px;
     overflow: hidden;
     background-image: linear-gradient(to bottom, #000 0%,#000 5,#000 5px,#000 20px, #000 20px, #000 100%);}

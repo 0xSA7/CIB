@@ -18,7 +18,7 @@
                         style="width: 100%;">
                         <tr>
                             <td align="center">
-                                <img src="Verifone_Logo.png" width="70%" />
+                                <img src="Verifone_Logo.png" width="100%" />
                             </td>
                         </tr>
                     </table>
@@ -53,7 +53,7 @@
          <!--START [merchant details]-->
         <tr>   
         <td>   
-        <div class="h5_black" style="<?var merch_details_overflow?>;">
+        <div class="h5_black_bold" style="<?var merch_details_overflow?>;">
         <table
                cellpadding="0" 
                cellspacing="0" 
@@ -136,7 +136,7 @@
 		<!--START [card name and expiry] --> 		
 		<tr>
 			<td>
-				<div class="="h5_black" style="<?var card_name_exp_overflow?>;">
+				<div class="="h5_black_bold" style="<?var card_name_exp_overflow?>;">
 						<table border="0"
 							cellpadding="0"
 							cellspacing="0"
@@ -210,10 +210,10 @@
                     style="width: 100%;">
                 <tr>
                     <td align="left">
-                        <div class="h2_black"><?var trans_total1?></div>
+                        <div class="h1_black"><?var trans_total1?></div>
                     </td>
                     <td align="right">
-                        <div class="h2_black"><?var trans_total1_val?></div>
+                        <div class="h1_black"><?var trans_total1_val?></div>
                     </td>
                 </tr>
             </table>
@@ -276,10 +276,10 @@
                     style="width: 100%;">
                 <tr>
                     <td align="left">
-                        <div class="h2_black"><?var trans_total2?></div>
+                        <div class="h1_black"><?var trans_total2?></div>
                     </td>
                     <td align="right">
-                        <div class="h2_black"><?var trans_total2_val?></div>
+                        <div class="h1_black"><?var trans_total2_val?></div>
                     </td>
                 </tr>
             </table>
@@ -298,10 +298,10 @@
                     style="width: 100%;">
                 <tr>
                     <td align="left">
-                        <div class="h2_black"><?var trans_total3?></div>
+                        <div class="h1_black"><?var trans_total3?></div>
                     </td>
                     <td align="right">
-                        <div class="h2_black"><?var trans_total3_val?></div>
+                        <div class="h1_black"><?var trans_total3_val?></div>
                     </td>
                 </tr>
             </table>
@@ -400,10 +400,10 @@
 							style="width: 100%;"> 
 							<tr>
 								<td align="left">								
-								  <div class="h2_black"><?var auth_code_lbl?></div>
+								  <div class="h1_black"><?var auth_code_lbl?></div>
 								</td>
 								<td align="right">
-								  <div class="h2_black"><?var auth_code_val?></div>
+								  <div class="h1_black"><?var auth_code_val?></div>
 								</td>
 							</tr>  
 						</table>
@@ -420,10 +420,10 @@
                 cellspacing="0"
                 style="width: 100%;"> 
                 <td align="left">
-                    <p>DATE: <?var date_val?></p>
+                    <p style="font-weight:bold;">DATE: <?var date_val?></p>
                 </td>
                 <td align="right">
-                    <p>TIME: <?var time_val?></p>
+                    <p style="font-weight:bold;">TIME: <?var time_val?></p>
                 </td>
             </table>  
           </td> 
@@ -433,7 +433,7 @@
 	<!--START [entrymode] --> 		
 		<tr>
 			<td>
-				<div class="="h5_black" style="<?var entry_mode_overflow?>;">
+				<div class="="h5_black_bold" style="<?var entry_mode_overflow?>;">
 						<table border="0"
 							cellpadding="0"
 							cellspacing="0"
@@ -452,7 +452,7 @@
         <!--START [transaction details] --> 
         <tr>
             <td>
-            <div class="h5_black" style="<?var trans_details_overflow?>;">
+            <div class="h5_black_bold" style="<?var trans_details_overflow?>;">
             <table border="0"
                 cellpadding="0"
                 cellspacing="0"
@@ -470,7 +470,7 @@
     <!--START [EMV data] --> 
     <tr>
         <td>
-        <div class="h5_black" style="<?var emv_data_overflow?>;">
+        <div class="h5_black_bold" style="<?var emv_data_overflow?>;">
         <table border="0"
             cellpadding="0"
             cellspacing="0"
@@ -478,7 +478,7 @@
             <!--tr>
                 <td><div class="space_b_rows"></div></td>
             </tr-->  
-            <?foreach emv_data_obj||(tr)(td align="left")[di_name](/td)(td align="right" style="text-align: right;")[di_val](/td)(/tr)|| ?>   
+            <?foreach emv_data_obj||(tr)(td align="left" style="font-size:20px;font-weight:900;")[di_name](/td)(td align="right" style="text-align: right;font-size:20px;font-weight:900;")[di_val](/td)(/tr)|| ?>   
         </table>  
         </div>
         </td> 
@@ -488,7 +488,7 @@
 		<!--START [cardholder name] --> 		
 		<tr>
 			<td>
-				<div class="="h5_black" style="<?var cardholder_overflow?>;">
+				<div class="="h5_black_bold" style="<?var cardholder_overflow?>;">
 						<table border="0"
 							cellpadding="0"
 							cellspacing="0"
@@ -517,7 +517,7 @@
                 </tr>  
                 <tr>
                     <td align="center">
-                        <p><?var trans_res1?></p>
+                        <div class="h1_black"><?var trans_res1?></div>
                     </td>
                 </tr>
             </table>

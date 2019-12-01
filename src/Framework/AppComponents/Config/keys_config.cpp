@@ -61,6 +61,8 @@ const char* const CONFIG_TERMINAL_CHECKUPDATE = "CONFIG.TERMINAL.CHECKUPDATE";
 const char* const CONFIG_TERMINAL_MINAMT = "CONFIG.TERMINAL.MINAMT";
 const char* const CONFIG_TERMINAL_SW_VER = "CONFIG.TERMINAL.SW_VER";
 const char* const CONFIG_TERMINAL_INIT = "CONFIG.TERMINAL.INIT";
+const char* const CONFIG_TERMINAL_PANCOUNT = "CONFIG.TERMINAL.PANCOUNT";
+const char* const CONFIG_TERMINAL_MANAGE_PWD = "CONFIG.TERMINAL.MANAGE_PWD";
 /********************AcquirerTable************************************/
 const char* const CONFIG_ACQUIRER = "CONFIG.ACQUIRER";
 const char* const CONFIG_ACQUIRER_ID = "CONFIG.ACQUIRER.ID";
@@ -83,6 +85,7 @@ const char* const CONFIG_ACQUIRER_MASTER_KEY3 = "CONFIG.ACQUIRER.MASTER_KEY3";
 const char* const CONFIG_ACQUIRER_BATCH_OPEN_TIME = "CONFIG.ACQUIRER.BATCH_OPEN_TIME";
 const char* const CONFIG_ACQUIRER_APP_NAME = "CONFIG.ACQUIRER.APP_NAME";
 const char* const CONFIG_ACQUIRER_MASTER_KEY = "CONFIG.ACQUIRER.MASTER_KEY";
+const char* const CONFIG_ACQUIRER_INVOICE = "CONFIG.ACQUIRER.INVOICE";
 /********************CardTable****************************************/
 const char* const CONFIG_CARD = "CONFIG.CARD";
 const char* const CONFIG_CARD_ID = "CONFIG.CARD.ID";
@@ -98,6 +101,7 @@ const char* const CONFIG_CARD_QUICK_PAYMENT = "CONFIG.CARD.QUICK_PAYMENT";
 const char* const CONFIG_CARD_GLOBAL_SERVICES = "CONFIG.CARD.GLOGBAL_SERVICES";
 const char* const CONFIG_CARD_CARD_DEF = "CONFIG.CARD.CARD_DEF";
 const char* const CONFIG_CARD_MASK_EXPIRY_DATE_ENABLED = "CONFIG.CARD.MASK_EXPIRY_DATE_ENABLED";
+const char* const CONFIG_CARD_DCC = "CONFIG.CARD.DCC";
 /********************IssuerTable**************************************/
 const char* const CONFIG_ISSUER = "CONFIG.ISSUER";
 const char* const CONFIG_ISSUER_ID = "CONFIG.ISSUER.ID";

@@ -246,6 +246,12 @@
 <field name="INIT" type="TEXT">
 <xattr name="path" value="INIT"/>
 </field>
+<field name="PANCOUNT" type="TEXT">
+<xattr name="path" value="PANCOUNT"/>
+</field>
+<field name="MANAGE_PWD" type="TEXT">
+<xattr name="path" value="MANAGE_PWD"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
@@ -333,6 +339,9 @@
 <field name="ACTIVE_MEDIA_TMSAPP" type="TEXT">
 <xattr name="path" value="ACTIVE_MEDIA_TMSAPP"/>
 </field>
+<field name="INVOICE" type="TEXT">
+<xattr name="path" value="INVOICE"/>
+</field>
 </record_type>
 <record_type name="ACQUIRER_DEFINITION">
 <xattr name="path" value="/data/ACQUIRER_DEFINITION/REC"/>
@@ -398,6 +407,9 @@
 </field>
 <field name="CARD_DEF" type="TEXT">
 <xattr name="path" value="CARD_DEF"/>
+</field>
+<field name="DCC" type="TEXT">
+<xattr name="path" value="DCC"/>
 </field>
 </record_type>
 <record_type name="CARD_DEFINITION">

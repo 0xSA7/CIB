@@ -61,6 +61,8 @@ extern const char* const CONFIG_TERMINAL_CHECKUPDATE;
 extern const char* const CONFIG_TERMINAL_MINAMT;
 extern const char* const CONFIG_TERMINAL_SW_VER;
 extern const char* const CONFIG_TERMINAL_INIT;
+extern const char* const CONFIG_TERMINAL_PANCOUNT;
+extern const char* const CONFIG_TERMINAL_MANAGE_PWD;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;
@@ -83,6 +85,7 @@ extern const char* const CONFIG_ACQUIRER_MASTER_KEY3;
 extern const char* const CONFIG_ACQUIRER_BATCH_OPEN_TIME;//--HSHM--190418--
 extern const char* const CONFIG_ACQUIRER_APP_NAME;
 extern const char* const CONFIG_ACQUIRER_MASTER_KEY;
+extern const char* const CONFIG_ACQUIRER_INVOICE;
 /********************CardTable****************************************/
 extern const char* const CONFIG_CARD;
 extern const char* const CONFIG_CARD_ID;
@@ -98,6 +101,7 @@ extern const char* const CONFIG_CARD_MASK_EXPIRY_DATE_ENABLED;
 extern const char* const CONFIG_CARD_QUICK_PAYMENT;
 extern const char* const CONFIG_CARD_GLOBAL_SERVICES;
 extern const char* const CONFIG_CARD_CARD_DEF;
+extern const char* const CONFIG_CARD_DCC;
 // to be removed after search
 //extern const char* const CONFIG_CARD_SAVINGS_ENABLED;
 //extern const char* const CONFIG_CARD_CHEQUE_ENABLED;

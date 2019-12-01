@@ -92,6 +92,8 @@
 <column default="0" name="MINAMT" type="TEXT"/>
 <column default="0" name="SW_VER" type="TEXT"/>
 <column default="0" name="INIT" type="TEXT"/>
+<column default="0" name="PANCOUNT" type="TEXT"/>
+<column default="0" name="MANAGE_PWD" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
@@ -123,6 +125,7 @@
 <column default="51E35B024A1558310D4C1C5D29ECF40D" name="MASTER_KEY3" type="TEXT"/>
 <column default="GPRS" name="ACTIVE_MEDIA_TMS" type="TEXT"/>
 <column default="GPRS" name="ACTIVE_MEDIA_TMSAPP" type="TEXT"/>
+<column default="NA" name="INVOICE" type="TEXT"/>
 </table>
 <table create="true" name="ACQUIRER_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
@@ -147,6 +150,7 @@
 <column default="NA" name="QUICK_PAYMENT" type="TEXT"/>
 <column default="NA" name="GLOGBAL_SERVICES" type="TEXT"/>
 <column default="NA" name="CARD_DEF" type="TEXT"/>
+<column default="0" name="DCC" type="TEXT"/>
 </table>
 <table create="true" name="CARD_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
