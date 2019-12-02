@@ -268,6 +268,7 @@ class Acquirer: public IAcquirer
     void FetchAcquirerConfig();
     //--HSHM--190418-- Commit configuration to config.db
     void CommitAcquirerConfig();
+    _protocol::Protocol* GetHost();
   private:
     static Acquirer* ptrAcquirerInstance;
     _MessagePacker::ISO8583MessagePacker* ptrMsgPacker;

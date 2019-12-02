@@ -19,6 +19,7 @@
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Presentation\Controllers\AlertYesNoViewController.h"
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 #include "Framework\Presentation\Controllers\AboutViewController.h"
 #include "Framework\Presentation\Controllers\OutOfBoxViewController.h"
 #include "Framework\Presentation\Controllers\FlatMenuVC.h"
@@ -109,6 +110,11 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 				m_pTxnDC.SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 				result = acquirer->ProcessRKI(m_pTxnDC);
 				acquirer->Disconnect();
+				if(result ==  SUCCESS)
+					generic::AlertMessageViewController::displayNotification("Working Key", "Success To Download Working Key");
+				else
+					generic::AlertMessageViewController::displayError("Working Key", "Failed To Download Working Key");
+
 			}
 		}
 		view->setIdleData();

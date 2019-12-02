@@ -12,6 +12,8 @@
 #include <string>
 #include <sstream>
 #include <map>
+#include "Framework/Core/Shared/GenericDataContainer.h"
+
 
 using namespace std;
 /**
@@ -26,11 +28,10 @@ public:
      * @param url The URL to download
      * @return The download result
      */
-    bool Download(const char* FileName,const char* url);
-    bool Download(const char* FileName,const char* url,std::map<std::string,std::string>&params);
-    bool Download(const std::string& url,std::string& rsp,std::string method="POST");
-    bool DownloadFtpFile(const char* remoteFile,const char* localFile,const char* appname,const char* ftpHost,const char* port);
-    int DownloadFTPfile_Curl();
+    bool Download(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer);
+    bool Download(const char* FileName,const char* url,std::map<std::string,std::string>&params,transaction::GenericDataContainer& TxnDataContainer);
+    bool Download(const std::string& url,std::string& rsp,transaction::GenericDataContainer& TxnDataContainer,std::string method="POST");
+
     bool ParseParamsFile(const char* FileName,std::map<std::string,std::string>&params);
 
 private:

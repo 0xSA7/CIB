@@ -14,6 +14,11 @@
 #include <vector>
 #include "HTTPDownloader.h"
 
+//new
+#include "Framework/AppComponents/Acquirer/IAcquirer.h"
+#include "Framework/AppComponents/AppComponents.h"
+#include "Framework/AppComponents/Acquirer/CIBAcquirer/Acquirer.h"
+//
 struct FtpFile {
 	  const char *filename;
 	  FILE *stream;
@@ -43,9 +48,43 @@ size_t write_data_stream(void *ptr, size_t size, size_t nmemb, void *stream) {
     return size * nmemb;
 }
 
+//new
+curl_socket_t opensocket_callback(void *clientp,curlsocktype purpose,struct curl_sockaddr *address)
+{
 
+	Acquirer* acquirer = (Acquirer*)AppComponents::getInstance()->getCIBAcquirer();
+	if((!acquirer) || (!clientp))
+		return CURL_SOCKET_BAD;
 
+	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
+	int result = 0;//acquirer->ConnectAsync(*pGenericDataContainer);
+	result = acquirer->ConnectAsyncWait(*pGenericDataContainer,common::ActiveMediaModes::TMS);
+	if (result != SUCCESS){//(result == HOST_COMM_CONNECT_ERROR) {
 
+		return CURL_SOCKET_BAD;
+	}
+	int lSocket=acquirer->GetHost()->GetSocketID();
+	if(-1== lSocket)
+		return CURL_SOCKET_BAD;
+
+	return lSocket;
+}
+int closesocket_callback(void *clientp, curl_socket_t item){
+
+	Acquirer* acquirer = (Acquirer*)AppComponents::getInstance()->getCIBAcquirer();
+	if((!acquirer) || (!clientp))
+		return 0;
+	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
+	int result = acquirer->Disconnect();
+
+	return 0;
+
+}
+int sockopt_callback(void *clientp,curl_socket_t curlfd,curlsocktype purpose)
+{
+	return CURL_SOCKOPT_OK;
+}
+//
 
 HTTPDownloader::HTTPDownloader() {
 	curl_global_init(CURL_GLOBAL_ALL);
@@ -58,8 +97,8 @@ HTTPDownloader::~HTTPDownloader() {
 }
 
 
-
-bool HTTPDownloader::Download(const char* FileName,const char* url)
+//new*
+bool HTTPDownloader::Download(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer)
 {
   CURLcode res;
 
@@ -74,7 +113,13 @@ bool HTTPDownloader::Download(const char* FileName,const char* url)
 
   /* send all data to this function  */
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
+//new
+  curl_easy_setopt(curl, CURLOPT_OPENSOCKETFUNCTION, opensocket_callback);
+  curl_easy_setopt(curl, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
 
+  curl_easy_setopt(curl, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
+  curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
+//
   /* open the file */
   FILE *file = fopen(FileName, "w+");
   if(file) {
@@ -96,8 +141,8 @@ bool HTTPDownloader::Download(const char* FileName,const char* url)
 
   return (res == CURLE_OK);
 }
-
-bool HTTPDownloader::Download(const char* FileName,const char* url,std::map<std::string,std::string>&params)
+//new*
+bool HTTPDownloader::Download(const char* FileName,const char* url,std::map<std::string,std::string>&params,transaction::GenericDataContainer& TxnDataContainer)
 {
  CURLcode res;
   curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "GET");
@@ -112,7 +157,13 @@ bool HTTPDownloader::Download(const char* FileName,const char* url,std::map<std:
 
   /* send all data to this function  */
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
+//new
+  curl_easy_setopt(curl, CURLOPT_OPENSOCKETFUNCTION, opensocket_callback);
+  curl_easy_setopt(curl, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
 
+  curl_easy_setopt(curl, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
+  curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
+//
   /* open the file */
   FILE *file = fopen(FileName, "w+");
   if(file) {
@@ -139,8 +190,8 @@ bool HTTPDownloader::Download(const char* FileName,const char* url,std::map<std:
   return (res == CURLE_OK);
 }
 
-
-bool HTTPDownloader::Download(const std::string& url,std::string& rsp,std::string method) {
+//new*
+bool HTTPDownloader::Download(const std::string& url,std::string& rsp,transaction::GenericDataContainer& TxnDataContainer,std::string method) {
 
 	if(method == "GET")
 		curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "GET");
@@ -153,6 +204,13 @@ bool HTTPDownloader::Download(const std::string& url,std::string& rsp,std::strin
     std::stringstream out;
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data_stream);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &out);
+//new
+    curl_easy_setopt(curl, CURLOPT_OPENSOCKETFUNCTION, opensocket_callback);
+    curl_easy_setopt(curl, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
+
+    curl_easy_setopt(curl, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
+    curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
+//
     /* Perform the request, res will get the return code */
     CURLcode res = curl_easy_perform(curl);
     /* Check for errors */
@@ -165,63 +223,6 @@ bool HTTPDownloader::Download(const std::string& url,std::string& rsp,std::strin
 }
 
 
-bool HTTPDownloader::DownloadFtpFile(const char* remoteFile,const char* localFile,const char* appname,const char* ftpHost,const char* port)
-{
-
-	ftp_parm_t  stFTP;
-	strcpy(stFTP.ftpHost,ftpHost);
-	strcpy(stFTP.port,port);
-	strcpy(stFTP.userID,"admin");
-	strcpy(stFTP.password, "admin");
-	//This sample stores the file retrieved with the same name in a shared directory
-	strcpy(stFTP.localFile, localFile);
-	sprintf(stFTP.remoteFile,"%s/%s" ,appname,remoteFile);
-
-	return (ftpGet(&stFTP)==0);
-
-}
-
-int HTTPDownloader::DownloadFTPfile_Curl()
-{
-	  CURLcode res;
-	  struct FtpFile ftpfile = {
-	    "./flash/paramsxml.txt", /* name to store the file as if successful */
-	    NULL
-	  };
-
-	 int status = 0;
-  if(curl) {
-	/*
-	 * You better replace the URL with one that works!
-	 */
-	  curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "GET");
-	curl_easy_setopt(curl, CURLOPT_URL,"http://192.168.160.246:8094/TMS/TerminalServices.asmx/GetTerminalPars?terminalId=5555555");
-	/* Define our callback to get called when there's data to be written */
-	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, my_fwrite);
-	/* Set a pointer to our struct to pass to the callback */
-	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &ftpfile);
-
-	/* Switch on full protocol/debug output */
-	curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
-
-	res = curl_easy_perform(curl);
-
-	/* always cleanup */
-	curl_easy_cleanup(curl);
-
-	if(CURLE_OK != res) {
-	  /* we failed */
-	  fprintf(stderr, "curl told us %d\n", res);
-	}
-
-	status = 1;
-  }
-
-  if(ftpfile.stream)
-	fclose(ftpfile.stream); /* close the local file */
-
-  return status;
-}
 ///////////////////////////////////////////////////
 static char sEelemName[50];
 static char sEelemData[182];

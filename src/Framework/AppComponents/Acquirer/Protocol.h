@@ -63,7 +63,7 @@ public:
     static std::string GetHostConnectTime();
     static void SetHostResponseTime(std::string& strHhostResponseTime);
 
-
+    int GetSocketID();
 
 private:
     std::string prvConnectionProfil;

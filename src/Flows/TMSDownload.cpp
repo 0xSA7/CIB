@@ -993,16 +993,17 @@ FlowReturn TMSDownloadFlow::CheckForUpdates()
 		return FLOW_RET_FAIL;
 	}
 
-
+//new*
+   /*
 	transaction::GenericDataContainer m_pTxnDC;
-	int result = acquirer->ConnectAsyncWait(m_pTxnDC,common::ActiveMediaModes::TMS);
+	int result = acquirer->ConnectAsyncWaitTMS(m_pTxnDC);
 	if(result != common::commSuccess)
 	{
 		generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
 		return FLOW_RET_FAIL;
 	}
-
-
+	*/
+//
 
 
 	// Download
@@ -1053,7 +1054,9 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 	URL.append("&DownloadMedium=GPRS");
 
 	HTTPDownloader downloader;
-	bool ret = downloader.Download(URL,rsp);
+	//new*
+	bool ret = downloader.Download(URL,rsp,m_FlowContainer);
+	//
 	if(ret)
 	{
 		//LOGF_INFO("checkForUpdate = %s", rsp.c_str());
@@ -1142,10 +1145,10 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 FlowReturn TMSDownloadFlow::Execute_FullDld()
 {
 	bool ret = Process_Params("F");
-	if(ret)
+	/*if(ret)
 	{
 		return ProcessPartialDownload();
-	}
+	}*/
 
 	return (ret?FLOW_RET_OK:FLOW_RET_FAIL);
 }
@@ -1181,15 +1184,17 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 		return FLOW_RET_FAIL;
 	}
 
-
+//new*
+   /*
 	transaction::GenericDataContainer m_pTxnDC;
-	int result = acquirer->ConnectAsyncWait(m_pTxnDC,common::ActiveMediaModes::TMS);
+	int result = acquirer->ConnectAsyncWaitTMS(m_pTxnDC);
 	if(result != common::commSuccess)
 	{
 		generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
 		return FLOW_RET_FAIL;
 	}
-
+	*/
+//
 	//showProgress();
 
 
@@ -1199,6 +1204,10 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 
 	// Download
 	bool ret = DownloadParams(IP,sPort,APPName,TID,type);
+	if(!ret){
+		generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
+		return FLOW_RET_FAIL;
+	}
 	int retVal =-1;
 	if(type =="P"){
 		return FLOW_RET_OK;
@@ -1253,14 +1262,16 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 
 	std::map<std::string,std::string> params;
 	HTTPDownloader downloader;
-	bool ret = downloader.Download(FileName.c_str(),URL.c_str(),params);
+	//new*
+	bool ret = downloader.Download(FileName.c_str(),URL.c_str(),params,m_FlowContainer);
+	//
 	if(ret)
 	{
 		UpdateParameters(params);
 		remove(FileName.c_str());
 	}
 
-	return 0;
+	return ret;
 
 }
 bool TMSDownloadFlow::ParseGetParamsRsp(std::string& Rsp,std::map<string,string>& Params)

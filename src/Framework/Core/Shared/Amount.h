@@ -40,6 +40,8 @@ public:
     Amount(long long value, std::string currencySymbol, int exponent);
     Amount(long value, std::string currencySymbol, int exponent);
     Amount(std::string value, std::string currencySymbol, int exponent);
+    void init();
+
     virtual ~Amount() {};
 
     operator long () const;

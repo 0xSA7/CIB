@@ -222,7 +222,7 @@ int Protocol::HostConnectWait()
     uint64_t HostConnectStartTime_t = utility::SystemUtils::GetUTCInMillisecs();
 
     DBGF_TRACE("com_ConnectWait... handle %d", Handle);
-    com_WaitStatus waitstatus=com_ConnectWait(Handle, 5 * 60000, &errorCode) ;
+    com_WaitStatus waitstatus=com_ConnectWait(Handle, 5 * 30000, &errorCode) ;
     if (waitstatus!= COM_CONNECTION_STATUS_CONNECT)
     {
         DBGF_TRACE("com_Connect Wait Error: [%d]", errorCode);
@@ -496,6 +496,10 @@ void Protocol::InitProtocolComErrorMap()
 	ProtocolComErrorMap[COM_ERR_DEV_LINE_IN_USE]= HOST_COMM_LINE_IN_USE_ERROR ;
 	ProtocolComErrorMap[COM_ERR_DEV_BUSY]= HOST_COMM_REMOTE_BUSY_ERROR ;
 	ProtocolComErrorMap[COM_ERR_DEV_NO_CABLE]= HOST_COMM_NO_CABLE_ERROR ;
+}
+
+int Protocol::GetSocketID(){
+	return SocketID;
 }
 }/* namespace acquirer */
 

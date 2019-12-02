@@ -5036,3 +5036,7 @@ int Acquirer::SelectCurrency(const common::Amount& txnAmount, const common::Amou
 	}
 	ERROR_RETURN(CANCEL_TXN);
 }
+
+_protocol::Protocol* Acquirer::GetHost(){
+	return Host;
+}

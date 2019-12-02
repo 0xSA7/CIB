@@ -15,6 +15,9 @@
 #include "Framework\Core\Utilities\string_utils.h"
 #include "AppException.h"
 #include "Amount.h"
+#include "Framework\AppComponents\Config\IConfigProvider.h"
+#include "Framework\AppComponents\AppComponents.h"
+#include "Framework\AppComponents\Config\keys_config.h"
 namespace common
 {
 
@@ -23,6 +26,7 @@ int Amount::s_currExponent = 2;
 
 Amount::Amount()
 {
+	init();
     this->m_value = "0";
     this->m_symbol = s_currSymbol;
     this->m_exponent = s_currExponent;
@@ -30,6 +34,7 @@ Amount::Amount()
 
 Amount::Amount(unsigned long long value)
 {
+	init();
     this->m_value = utility::ulltostr(value);
     this->m_symbol = s_currSymbol;
     this->m_exponent = s_currExponent;
@@ -38,6 +43,7 @@ Amount::Amount(unsigned long long value)
 
 Amount::Amount(long long value)
 {
+	init();
     this->m_value = utility::lltostr(value);
     this->m_symbol = s_currSymbol;
     this->m_exponent = s_currExponent;
@@ -46,6 +52,7 @@ Amount::Amount(long long value)
 
 Amount::Amount(long value)
 {
+	init();
     std::stringstream stream;
     stream << value;
     this->m_value = stream.str();
@@ -55,6 +62,7 @@ Amount::Amount(long value)
 
 Amount::Amount(std::string value)
 {
+	init();
     this->m_value = value;
     this->m_symbol = s_currSymbol;
     this->m_exponent = s_currExponent;
@@ -92,6 +100,21 @@ Amount::Amount(std::string value, std::string currencySymbol, int exponent)
     this->m_exponent = exponent;
 }
 
+
+void Amount::init(){
+	std::string value="";
+	int decimal=0;
+	if(AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_CURRENCY_NAME), value)){
+		if(value != "NA"){
+			s_currSymbol = value;
+		}
+	}
+	if(AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_CURRENCY_DECIMALS), decimal)){
+		if(decimal != 0){
+			s_currExponent = decimal;
+		}
+	}
+}
 Amount::operator long() const
 {
     long amtVal = 0L;
