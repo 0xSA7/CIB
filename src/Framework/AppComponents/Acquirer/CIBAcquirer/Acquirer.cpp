@@ -1225,6 +1225,13 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 
 	}
 	strConfigParam.clear();
+	if ((configProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true))
+	{
+
+		this->merchantCountry=strConfigParam; // CONFIG_MERCHANT_MERCHANT_ADDRESS = "Nile Tower"
+
+	}
+	strConfigParam.clear();
 
 
 	if ((configProvider->get(config::CONFIG_ACQUIRER_TERMINAL_ID, strConfigParam)==true) && (strConfigParam != "NA"))
@@ -4387,6 +4394,7 @@ int Acquirer::FetchReport(common::TransactionType type)
 	dataContainer.SetDataString(TAG_MER_ADDRESS, m_configParams.merchantAddress);
 	dataContainer.SetDataString(TAG_MER_CITY, m_configParams.merchantCity);
 
+
 	dataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
 	DBGF_TRACE("FetchReport BatchNum %d: ",m_configParams.batchNumber);
 
@@ -4406,10 +4414,19 @@ int Acquirer::FetchReport(common::TransactionType type)
 		{
 			dataContainer.SetDataString(TAG_MER_ADDRESS, strConfigParam);
 		}
-	 strConfigParam ="";
-	if ((configProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	 std::string City ="",Country="";
+
+	if ((configProvider->get(config::CONFIG_MERCHANT_CITY, City)==true) && (City != "NA"))
 		{
-			dataContainer.SetDataString(TAG_MER_CITY, strConfigParam);
+
+			strConfigParam="";
+			if ((configProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
+			{
+				Country = strConfigParam;
+			}
+
+			City = City +" " + Country;
+			dataContainer.SetDataString(TAG_MER_CITY, City);
 		}
 	dataContainer.SetDataString(TAG_TXN_RECEIPT_FOOTER, "THANK YOU FOR USING CIB NETWORK");
 

@@ -48,6 +48,7 @@
 <column default="NA" name="LAST_SETTLEMENT_INFO" type="TEXT"/>
 <column default="NA" name="CONFIG_IMPL_INDICATOR" type="TEXT"/>
 <column default="NA" name="CITY" type="TEXT"/>
+<column default="NA" name="COUNTRY_AMEX" type="TEXT"/>
 </table>
 <table create="true" name="MERCHANT_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

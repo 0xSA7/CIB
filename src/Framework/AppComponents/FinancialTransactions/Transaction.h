@@ -78,6 +78,7 @@ public:
 	std::string merchantName; //TAG_MER_NAME //NOT USED IN Acquirer
 	std::string merchantAddress; //TAG_MER_ADDRESS //NOT USED IN Acquirer
 	std::string merchantCity; //TAG_MER_ADDRESS //NOT USED IN Acquirer
+	std::string merchantCountry; //TAG_MER_ADDRESS //NOT USED IN Acquirer
 	std::string businessDay; // TAG_ACQ_HOST_BUSINESS_DAY //This could be hardcoded to "0000" (xml value is this)
 	int batchNumber; //TAG_ACQ_M_BATCH_NUMBER // Is this incremental?
 	uint64_t txnNumber; //TODO should be separated from the STAN

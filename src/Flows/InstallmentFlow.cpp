@@ -62,6 +62,13 @@ InstallmentFlow::InstallmentFlow() : BaseFlow() {
 		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		params.merchantCountry=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::INSTALLMENT);//--HSHM--071117--use container
 
 

@@ -43,9 +43,20 @@ public:
 			pTDC->SetDataString(TAG_MER_ADDRESS,strConfigParam);
 
 		}
-		if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	/*	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
 		{
 			pTDC->SetDataString(TAG_MER_CITY,strConfigParam);
+
+		}*/
+		std::string City="",Country="";
+		if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, City)==true) && (City != "NA"))
+		{
+			strConfigParam.clear();
+			if ((mConfigProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA")){
+				Country = strConfigParam;
+			}
+			City = City + " " + Country;
+			pTDC->SetDataString(TAG_MER_CITY,City);
 
 		}
 		strConfigParam ="";

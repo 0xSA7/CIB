@@ -195,6 +195,7 @@ public:
 	std::string merchantName; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 	std::string merchantAddress; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 	std::string merchantCity;
+	std::string merchantCountry;
 	std::string terminalID;
 	std::string spsParametersStatus; //CONFIG_SPS_PARAMETERS_STATUS = "I"
 	std::string strConnectionString;

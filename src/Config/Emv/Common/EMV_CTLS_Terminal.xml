@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no" ?>
+<TerminalData>
+  <TermTyp>22</TermTyp>
+  <CountryCodeTerm>0818</CountryCodeTerm>
+  <CurrencyTrans>0818</CurrencyTrans>
+  <ExpTrans>02</ExpTrans>
+  <SuppLang>0100000000000000000000000000000000000000</SuppLang>
+  <IFD_SerialNumber>02345678</IFD_SerialNumber>
+  <FlowOptions>00000000000000000000</FlowOptions>
+  <MaxCTLSTranslimit>00999999</MaxCTLSTranslimit>
+  <BeepVolume>0032</BeepVolume>
+  <BeepFrequencySuccess>0000</BeepFrequencySuccess>
+  <BeepFrequencyAlert>0000</BeepFrequencyAlert>
+  <KernelVersion>EP2.0.4r</KernelVersion>
+  <FrameworkVersion>5.13.50-250</FrameworkVersion>
+  <L1DriverVersion>AR12C-R12-01.01;/dev/as3912 01.00.07;VERTEX CTLS</L1DriverVersion></TerminalData>

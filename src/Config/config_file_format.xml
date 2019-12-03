@@ -123,6 +123,9 @@
 <field name="CITY" type="TEXT">
 <xattr name="path" value="CITY"/>
 </field>
+<field name="COUNTRY_AMEX" type="TEXT">
+<xattr name="path" value="COUNTRY_AMEX"/>
+</field>
 </record_type>
 <record_type name="MERCHANT_DEFINITION">
 <xattr name="path" value="/data/MERCHANT_DEFINITION/REC"/>

@@ -27,6 +27,7 @@ extern const char* const CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE;
 extern const char* const CONFIG_MERCHANT_LAST_SETTLEMENT_INFO;
 extern const char* const CONFIG_MERCHANT_CONFIG_IMPL_INDICATOR;
 extern const char* const CONFIG_MERCHANT_CITY;
+extern const char* const CONFIG_MERCHANT_COUNTRY_AMEX;
 /********************TerminalTable************************************/
 extern const char* const CONFIG_TERMINAL;
 extern const char* const CONFIG_TERMINAL_ID;

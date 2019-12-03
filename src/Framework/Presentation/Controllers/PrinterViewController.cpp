@@ -395,10 +395,24 @@ void PrinterViewController::UpdateFields()
 			{
 				std::string MerchCity ="";
 				AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, MerchCity);
+
+				std::string MerchCountry ="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, MerchCountry);
+
+				MerchCity = MerchCity + " " + MerchCountry;
 				//if( m_pTxnDataCtr->GetDataString(TAG_MER_CITY, MerchCity) == transaction::TAG_FOUND)
-				{
-					MerchName+="\n"+MerchAddress+"\n"+MerchCity;
+
+
+
+				if(MerchName.length() == 0){
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, MerchName);
 				}
+				if(MerchAddress.length() == 0){
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, MerchAddress);
+				}
+				//{
+					MerchName+="\n"+MerchAddress+"\n"+MerchCity;
+				//}
 			}
 			_merchantPrintInfo._strName = MerchName;
 		}

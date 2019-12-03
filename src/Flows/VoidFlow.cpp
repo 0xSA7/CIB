@@ -58,6 +58,14 @@ VoidFlow::VoidFlow() : BaseFlow() {
 		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
+
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		params.merchantCountry=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
 /*	strConfigParam.clear();
 	if ((mConfigProvider->get(config::CONFIG_TERMINAL_VOID_ENABLED, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
