@@ -1232,6 +1232,7 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 			if(type =="F")
 				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "1");
 			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations");
+			svcRestart();
 		}
 
 	return FLOW_RET_OK;
@@ -1320,18 +1321,23 @@ int TMSDownloadFlow::UpdateParameters(std::map<std::string,std::string>& params)
 
 	LOGF_INFO("fopen returned %p", fp);
 	if(fp){
-		fclose(fp);
-		ConfigINI iniParams("params.ini");
-		    iniParams.SelectSection("reg",true);
 
+	//	ConfigINI iniParams("params.ini");
+		//    iniParams.SelectSection("reg",true);
+
+			fputs("[reg]\n", fp);
 		    bool ret;
 		    for(std::map<std::string,std::string>::iterator it = params.begin();it != params.end();++it)
 		    {
-		          ret = iniParams.set(it->first,it->second);
+		         // ret = iniParams.set(it->first,it->second);
+		    	std::string s = it->first + "=" +it->second +"\n";
+		    	fputs(s.c_str(), fp);
 		          //retVal = putEnvFile("reg",(char*)it->first.c_str(),(char*)it->second.c_str());
-		          LOGF_INFO("putEnvFile %s=%s ret=%d",it->first.c_str(),it->second.c_str(),ret);
+		         // LOGF_INFO("putEnvFile %s=%s ret=%d",it->first.c_str(),it->second.c_str(),ret);
+		    	LOGF_INFO("fputs %s",s.c_str());
 		    }
 
+		    fclose(fp);
 		    return 0;
 	}
 
