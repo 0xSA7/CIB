@@ -424,7 +424,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 							AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID, sVal);
 							generic::TextInputViewController config;
 							config.setHeader("EDIT TERMINAL ID");
-							config.setInputType(presentation::INPUT_ALL);
+							config.setInputType(presentation::INPUT_NUMBERS);
 							config.setData(sVal);
 							config.execute();
 							if(config.getReturnType() == VC_EVT_RET_YES)
