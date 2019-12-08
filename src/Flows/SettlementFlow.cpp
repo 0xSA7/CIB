@@ -68,6 +68,9 @@ FlowReturn SettlementFlow::execute() {
 		{
 			LOGF_TRACE("Failed to set  Batch open time: %s","00000000000000");
 		}
+
+
+		mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "0");
 		//	showSuccessMessage();
 
 
@@ -111,6 +114,7 @@ FlowReturn SettlementFlow::execute() {
 	{
 		LOGF_TRACE("Failed to set  Batch open time: %s","00000000000000");
 	}
+	mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "0");
 //	showSuccessMessage();
 
 	int WrkeyResult = s.CheckWorkingKey();

@@ -56,7 +56,7 @@ bool isTrxEnabled(common::TransactionType type);
 void GetEncryptedMasterKey(char * a_buff1,char *a_buff2 ,char *ao_buff, long a_bufSiz);
 std::string generateMasterKey(std::string mk1, std::string mk2, std::string mk3);
 
-bool checkDCC(std::string pan);
+bool checkDCC(std::string pan,int EGPBIN =0);
 }
 }
 #endif /* UTIL_H_ */

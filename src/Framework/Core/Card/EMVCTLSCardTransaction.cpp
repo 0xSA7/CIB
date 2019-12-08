@@ -31,7 +31,8 @@
 #include "Framework/Core/Shared/Amount.h"
 #include "PIN_Encryption.h"
 #include <sec/libseccmd.h>
-
+#include "Framework\AppComponents\AppComponents.h"//HSHM--071117--
+#include "Framework/AppComponents/Config/keys_config.h"
 #include <emv/EMV_CT_Interface.h>
 #ifdef _VRXEVO
 
@@ -396,11 +397,6 @@ int EMVCTLSCardTransaction::ContinueCardTransaction()
     {
         ERROR_RETURN(cardResult);
     }
-
-   //TXN_INFO_CVM_SIGNATURE
-
-
-
     return CARD_SUCCESS;
 
 
@@ -831,6 +827,78 @@ int EMVCTLSCardTransaction::SetupTransaction()
         m_xEMVStartData.TXN_Data.ExpTrans = currencyExpo;
         m_xEMVStartData.Info_Included_Data[0] |= INPUT_CTLS_SEL_CUREXPONENT;    //raise the flag
     }
+//HSHM need to change terminal data currency code and exponent to the values from configuration (mainly for multi-applications with multi currencies)
+    EMV_CTLS_TERMDATA_TYPE 	pxTermData;
+    erg = EMV_CTLS_GetTermData	(&pxTermData	)	;
+    DBGF_TRACE("EMV_CTLS_GetTermData %x", erg);
+     if(erg != EMV_ADK_OK)
+     {
+         DBGF_TRACE("Failed to get CTLS terminal data %d", erg);
+         return CARD_INTERNAL_ERROR;
+     }
+    memcpy( pxTermData.CurrencyTrans, (unsigned char *)hexValue.c_str(), hexValue.length());
+    pxTermData.ExpTrans = currencyExpo;
+
+    //need to set terminal data
+    erg = EMV_CTLS_SetTermData	(&pxTermData	)	;
+    DBGF_TRACE("EMV_CTLS_SetTermData %x", erg);
+     if(erg != EMV_ADK_OK)
+     {
+         DBGF_TRACE("Failed to set CTLS terminal data %d", erg);
+         return CARD_INTERNAL_ERROR;
+     }
+    //
+
+//aelshal to change CTLS LIMIT per Paramaeter
+     EMV_ADK_READAPPLI_TYPE eReadAppliType = EMV_ADK_READ_FIRST;
+ 	EMV_CTLS_APPLI_KERNEL_TYPE pxAID;
+	EMV_CTLS_APPLIDATA_SCHEME_SPECIFIC_TYPE pxAppliData ;
+	DBGF_TRACE("EMV_CTLS_GetAppliDataSchemeSpecific Start");
+	char ascii[13];
+	while(EMV_CTLS_GetAppliDataSchemeSpecific(eReadAppliType,&pxAID,&pxAppliData) == EMV_ADK_OK){
+		eReadAppliType = EMV_ADK_READ_NEXT;
+
+		DBGF_TRACE("AID:  %s",pxAID.AID);
+
+		DBGF_TRACE("NAME:  %s",pxAppliData.DefaultApplicationName_DFAB22);
+		std::string ctlsLimit ="";
+		stringstream strm;
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CTLSCVM,ctlsLimit);
+		strm << setfill('0') << setw(12) << std::right << ctlsLimit;
+		ctlsLimit = strm.str();
+		if(!strcmp(pxAppliData.DefaultApplicationName_DFAB22,"VISA")){
+
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.VK.ContactlessCVMRequiredLimit_DFAB42,6);
+			DBGF_TRACE("VISA LIMIT:  %s",ascii);
+			utility::ascii2bin(pxAppliData.Scheme.VK.ContactlessCVMRequiredLimit_DFAB42,(unsigned char *)ctlsLimit.c_str(),12);
+
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.VK.ContactlessCVMRequiredLimit_DFAB42,6);
+			DBGF_TRACE("VISA LIMIT:  %s",ascii);
+		}else{
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.MK.CVMRequiredLimit_DF8126,6);
+			DBGF_TRACE("MASTERCARD LIMIT:  %s",ascii);
+			utility::ascii2bin(pxAppliData.Scheme.MK.CVMRequiredLimit_DF8126,(unsigned char *)ctlsLimit.c_str(),12);
+
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.MK.CVMRequiredLimit_DF8126,6);
+			DBGF_TRACE("MASTERCARD LIMIT:  %s",ascii);
+		}
+
+		EMV_ADK_HANDLE_RECORD_TYPE eHandleAppliType = EMV_ADK_SET_ONE_RECORD;
+
+
+		erg = EMV_CTLS_SetAppliDataSchemeSpecific(eHandleAppliType,&pxAID,&pxAppliData);
+		DBGF_TRACE("EMV_CTLS_SetAppliDataSchemeSpecific %x", erg);
+		 if(erg != EMV_ADK_OK)
+		 {
+			 DBGF_TRACE("Failed to set EMV_CTLS_SetAppliDataSchemeSpecific data %d", erg);
+			 return CARD_INTERNAL_ERROR;
+		 }
+	}
+//
 
 
 //   int reTap = 0;

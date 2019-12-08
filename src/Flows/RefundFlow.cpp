@@ -157,12 +157,19 @@ FlowReturn RefundFlow::execute() {
 		return FLOW_RET_FAIL;
 	}
 
-	//int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
+	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
 
-	//m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
 
 	m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
+
+	//EGPBIN
+		if(checkEGPBIN(cardEntryMode)){
+			showError("PLEASE USE EGP APP!");
+			return FLOW_RET_CANCEL;
+		}
+	//
 
 	/*if (cardEntryMode != card::ICard::CTLS){
 		//check for dcc
@@ -442,6 +449,41 @@ bool RefundFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 return true;
 }
+bool RefundFlow::checkEGPBIN(int cardEntryMode){
 
+	std::string egpBin ="";
+	this->mConfigProvider->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
+	if(egpBin == "1"){
+		std::string currencyCode ="";
+		this->mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+		if(currencyCode == "818")
+			return false;
+
+		if(!utility::util::checkDCC(params.cardPAN.substr(0,6),1))
+			return true;
+
+		if(cardEntryMode == card::ICard::CONTACT || cardEntryMode == card::ICard::CTLS){
+			std::string binarydata="";
+			if(m_FlowContainer.GetDataBinary(TAG_CARD_5F28_ISS_COUNTRY_CODE, binarydata) == transaction::TAG_FOUND)
+			{
+				 char asciidata[5];
+				 memset(asciidata,0,sizeof(asciidata));
+				utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)binarydata.c_str(),2);
+				int code = 0;
+				code = atoi((const char*)asciidata);
+				if(code == 818){
+					string newBin ="\r\n"+ params.cardPAN.substr(0,6);
+					FILE* fp = fopen("./flash/DCCLOCALBINS.TXT","a");
+					fputs(newBin.c_str(), fp);
+					fclose(fp);
+					return true;
+				}
+			}
+		}
+
+
+	}
+	return false;
+}
 } /* namespace RefPayApp */
 #endif

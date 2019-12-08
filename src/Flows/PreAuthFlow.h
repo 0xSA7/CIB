@@ -31,6 +31,7 @@ private:
 	bool GetBaseAmount();
 	bool PrepareFlowExecution();//--HSHM--071117--
 	bool PrepareCardFlowExecution();
+	bool checkEGPBIN(int cardEntryMode);
 
 	vfiafc::PreAuth* m_ptr_preAuth;//--HSHM--200518--
 	bool mTransaction_result;//--HSHM--200518--

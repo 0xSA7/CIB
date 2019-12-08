@@ -26,6 +26,8 @@
 #include "Framework/AppComponents/Config/ConfigSQLite/ConfigManager.h"
 #include "Framework/Presentation/Controllers/ButtonsVC.h"
 #include "Framework\Presentation\Controllers\GridYesNoViewController.h"
+#include "Framework\Core\Card\CardTags.h"
+#include "Framework/AppComponents/Config/keys_config.h"//--HSHM--071117--
 #include <iomanip>
 namespace RefPayApp {
 
@@ -187,6 +189,20 @@ FlowReturn InstallmentFlow::execute() {
     // continue transaction
 	presentCardVC.updateParams(params);
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
+
+	m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
+	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
+
+	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+
+	//EGPBIN
+		if(checkEGPBIN(cardEntryMode)){
+			showError("PLEASE USE EGP APP!");
+			return FLOW_RET_CANCEL;
+		}
+	//
+
+
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
 				showError("Card not accepted");
@@ -493,5 +509,41 @@ bool InstallmentFlow::PrepareCardFlowExecution()//--HSHM--071117--
 return true;
 }
 
+bool InstallmentFlow::checkEGPBIN(int cardEntryMode){
+
+	std::string egpBin ="";
+	this->mConfigProvider->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
+	if(egpBin == "1"){
+		std::string currencyCode ="";
+		this->mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+		if(currencyCode == "818")
+			return false;
+
+		if(!utility::util::checkDCC(params.cardPAN.substr(0,6),1))
+			return true;
+
+		if(cardEntryMode == card::ICard::CONTACT || cardEntryMode == card::ICard::CTLS){
+			std::string binarydata="";
+			if(m_FlowContainer.GetDataBinary(TAG_CARD_5F28_ISS_COUNTRY_CODE, binarydata) == transaction::TAG_FOUND)
+			{
+				 char asciidata[5];
+				 memset(asciidata,0,sizeof(asciidata));
+				utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)binarydata.c_str(),2);
+				int code = 0;
+				code = atoi((const char*)asciidata);
+				if(code == 818){
+					string newBin ="\r\n"+ params.cardPAN.substr(0,6);
+					FILE* fp = fopen("./flash/DCCLOCALBINS.TXT","a");
+					fputs(newBin.c_str(), fp);
+					fclose(fp);
+					return true;
+				}
+			}
+		}
+
+
+	}
+	return false;
+}
 } /* namespace RefPayApp */
 #endif

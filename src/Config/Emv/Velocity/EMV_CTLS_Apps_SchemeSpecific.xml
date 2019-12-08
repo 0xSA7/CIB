@@ -27,7 +27,7 @@
       <CVMRequiredLimit_DF8126>000000030000</CVMRequiredLimit_DF8126>
       <ChipVersionNumber_9F09>0002000000000000000000000000000000000000</ChipVersionNumber_9F09>
       <MSRVersionNumber_9F6D>0001000000000000000000000000000000000000</MSRVersionNumber_9F6D>
-      <KernelConfiguration_DF811B>30</KernelConfiguration_DF811B>
+      <KernelConfiguration_DF811B>20</KernelConfiguration_DF811B>
       <TransactionCategoryCode_9F53>52</TransactionCategoryCode_9F53>
       <TACDefault_DF8120>F45084800C</TACDefault_DF8120>
       <TACDenial_DF8121>0000000000</TACDenial_DF8121>
@@ -86,7 +86,7 @@
       <CVMRequiredLimit_DF8126>000000030000</CVMRequiredLimit_DF8126>
       <ChipVersionNumber_9F09>0002000000000000000000000000000000000000</ChipVersionNumber_9F09>
       <MSRVersionNumber_9F6D>0001000000000000000000000000000000000000</MSRVersionNumber_9F6D>
-      <KernelConfiguration_DF811B>B0</KernelConfiguration_DF811B>
+      <KernelConfiguration_DF811B>20</KernelConfiguration_DF811B>
       <TransactionCategoryCode_9F53>52</TransactionCategoryCode_9F53>
       <TACDefault_DF8120>F45004800C</TACDefault_DF8120>
       <TACDenial_DF8121>0000800000</TACDenial_DF8121>

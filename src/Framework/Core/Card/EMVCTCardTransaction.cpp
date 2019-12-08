@@ -47,7 +47,7 @@
 #include "PIN_Encryption.h"
 #include "html/gui.h"
 #include "Framework/Presentation/Controllers/ButtonsVC.h"
-
+#include "Framework/AppComponents/Config/keys_config.h"
 
 #include <iostream>
 #include <sstream>
@@ -1158,9 +1158,53 @@ int EMVCTCardTransaction::ContinueCardTransaction()
 
 					}else{
 						m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+						isDCC =0;
 					}
 				}
             }
+
+            if(isDCC ==0)
+            {
+				stringstream sstream;
+				std::string cCode;
+				std::string currencyCode = "";
+
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+				sstream << setfill('0') << setw(4) <<currencyCode;
+
+				utility::bcd::string_to_bcd(sstream.str(), cCode, 4);
+				memcpy((unsigned char*)m_xEMVTransType.TXN_Data.CurrencyTrans, cCode.c_str(), 2);  // Currency Code
+
+				unsigned char tlvBuffer[5];
+				memset(tlvBuffer,0,sizeof(tlvBuffer));
+
+				tlvBuffer[0]= 0x5F;
+				tlvBuffer[1]= 0x2A;
+				tlvBuffer[2]= 0x02;
+				tlvBuffer[3]= m_xEMVTransType.TXN_Data.CurrencyTrans[0];
+				tlvBuffer[4]= m_xEMVTransType.TXN_Data.CurrencyTrans[1];
+
+				EMV_CT_updateTxnTags(TAG_5F2A_TRANS_CURRENCY,tlvBuffer,sizeof(tlvBuffer));
+
+				m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT_CURRENCY;  //raise the flag
+
+				std::string decimal="",decimalBCD="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS,decimal);
+
+				m_xEMVTransType.TXN_Data.ExpTrans = std::stoi(decimal);
+				unsigned char tlvBuffer2[4];
+				memset(tlvBuffer2,0,sizeof(tlvBuffer2));
+
+				tlvBuffer2[0]= 0x5F;
+				tlvBuffer2[1]= 0x36;
+				tlvBuffer2[2]= 0x01;
+				tlvBuffer2[3]= m_xEMVTransType.TXN_Data.ExpTrans;
+
+				EMV_CT_updateTxnTags(TAG_5F36_TRANS_CURRENCY_EXP,tlvBuffer2,sizeof(tlvBuffer2));
+
+				m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_CUREXPONENT;  //raise the flag
+			}
+
         }
             break;
         /**

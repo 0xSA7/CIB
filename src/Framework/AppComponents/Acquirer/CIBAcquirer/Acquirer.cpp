@@ -60,7 +60,7 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0904_DCC[] = {
 {   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x04", 2) }, // Transaction amount									//F4 M Transaction Amount
 {   37 , 1, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number					    //F37 M Retrieval Reference Number
 {   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)							//F42 M Merchant ID
-{   48 , 1, com_verifone_TLVLite::ConstData("\xDF\x49", 2)  }
+{   48 , 1, com_verifone_TLVLite::ConstData("\xDF\x48", 2)  }
 };
 
 static DL_ISO8583_MSG_FIELD_DEF _fields0914_DCC[] = {

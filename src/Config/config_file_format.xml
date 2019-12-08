@@ -255,6 +255,12 @@
 <field name="MANAGE_PWD" type="TEXT">
 <xattr name="path" value="MANAGE_PWD"/>
 </field>
+<field name="EGPBIN" type="TEXT">
+<xattr name="path" value="EGPBIN"/>
+</field>
+<field name="CTLSCVM" type="TEXT">
+<xattr name="path" value="CTLSCVM"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

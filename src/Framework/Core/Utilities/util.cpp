@@ -630,13 +630,15 @@ void GetEncryptedMasterKey(char * a_buff1,char *a_buff2 ,char *ao_buff, long a_b
 	return ;
 }
 
-bool checkDCC(std::string pan){
+bool checkDCC(std::string pan, int EGPBIN){
 	DBGF_TRACE("checkDCC %s",pan.c_str());
 
-	int dccON=0;
-	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_DCC_ON), dccON);
-    if(dccON != 1)
-    	return false;
+	if(!EGPBIN){
+		int dccON=0;
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_DCC_ON), dccON);
+		if(dccON != 1)
+			return false;
+	}
 
 	std::ifstream dccFile("./flash/DCCLOCALBINS.TXT");
 	std::string bin;

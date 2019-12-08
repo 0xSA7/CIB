@@ -64,6 +64,8 @@ extern const char* const CONFIG_TERMINAL_SW_VER;
 extern const char* const CONFIG_TERMINAL_INIT;
 extern const char* const CONFIG_TERMINAL_PANCOUNT;
 extern const char* const CONFIG_TERMINAL_MANAGE_PWD;
+extern const char* const CONFIG_TERMINAL_EGPBIN;
+extern const char* const CONFIG_TERMINAL_CTLSCVM;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;

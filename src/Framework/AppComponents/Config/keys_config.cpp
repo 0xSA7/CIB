@@ -64,6 +64,8 @@ const char* const CONFIG_TERMINAL_SW_VER = "CONFIG.TERMINAL.SW_VER";
 const char* const CONFIG_TERMINAL_INIT = "CONFIG.TERMINAL.INIT";
 const char* const CONFIG_TERMINAL_PANCOUNT = "CONFIG.TERMINAL.PANCOUNT";
 const char* const CONFIG_TERMINAL_MANAGE_PWD = "CONFIG.TERMINAL.MANAGE_PWD";
+const char* const CONFIG_TERMINAL_EGPBIN = "CONFIG.TERMINAL.EGPBIN";
+const char* const CONFIG_TERMINAL_CTLSCVM = "CONFIG.TERMINAL.CTLSCVM";
 /********************AcquirerTable************************************/
 const char* const CONFIG_ACQUIRER = "CONFIG.ACQUIRER";
 const char* const CONFIG_ACQUIRER_ID = "CONFIG.ACQUIRER.ID";

@@ -27,12 +27,14 @@ class ConfigReport : public FinancialTransactionReceipt
 	std::string dccOn;
 	std::string mcc;
 	std::string autoSettle;
+	std::string domestic;
 public:
 	ConfigReport(std::string aHTMLFile): FinancialTransactionReceipt(aHTMLFile){
 		m_pIssuerTotals=NULL;
 		currencySymbol="";
 		dccOn="";
 		autoSettle ="";
+		domestic="";
 	};
 
 	ConfigReport(std::string aHTMLFile,transaction::GenericDataContainer *pTDC): FinancialTransactionReceipt(aHTMLFile){
@@ -101,6 +103,11 @@ public:
 		if ((mConfigProvider->get(config::CONFIG_TERMINAL_AUTO_SETTLE_TIME, strConfigParam)==true) && (strConfigParam != "NA"))
 		{
 			autoSettle = strConfigParam;
+		}
+		strConfigParam ="";
+		if ((mConfigProvider->get(config::CONFIG_TERMINAL_EGPBIN, strConfigParam)==true) && (strConfigParam != "0"))
+		{
+			domestic = strConfigParam;
 		}
 
 	};
@@ -365,6 +372,9 @@ protected:
     	if(dccOn != "0"){
 			line = "DCC:   		ALLOWED" ;
 			_view->AddConfigService(line);
+    	}else{
+			line = "DCC:   		NOT ALLOWED" ;
+			_view->AddConfigService(line);
     	}
 
     	if(mcc.size()>0){
@@ -373,10 +383,18 @@ protected:
 		}
 
     	if(std::stoi(autoSettle) >0){
-    		line = "Auto Settlement:   		Allowed" ;
+    		line = "Auto Settlement:   		Allowed "+  autoSettle;
 			_view->AddConfigService(line);
     	}else{
 			line = "Auto Settlement:   		Not Allowed" ;
+			_view->AddConfigService(line);
+		}
+
+    	if(domestic == "0"){
+			line = "Domestic:   		ALLOWED 0" ;
+			_view->AddConfigService(line);
+		}else {
+			line = "Domestic:   	NOT	ALLOWED 1" ;
 			_view->AddConfigService(line);
 		}
 
