@@ -1062,7 +1062,10 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 		//LOGF_INFO("checkForUpdate = %s", rsp.c_str());
 		if(rsp.find("<ErrorMessage>") !=  std::string::npos)
 		{
-			generic::AlertMessageViewController::displayNotification("Update Check","No Updates Available");
+			int startPos = rsp.find("<ErrorMessage>") + 14;
+			int endPos = rsp.find("</ErrorMessage>");
+			std::string errorMessage = rsp.substr(startPos,endPos- startPos);
+			generic::AlertMessageViewController::displayError("Update Check",errorMessage);
 			return 0;
 		}
 		else
@@ -1268,6 +1271,7 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 	//
 	if(ret)
 	{
+		//generic::StatusVC::displaySplashScreen("PLEASE WAIT ..\nUpdating Parameters" , 0);
 		UpdateParameters(params);
 		remove(FileName.c_str());
 	}
@@ -1314,7 +1318,39 @@ int TMSDownloadFlow::ParseGetParamsItem(std::string& item,std::string& key,std::
 
 	return 0;
 }
-
+/*int returnPercentage(int index, int size) {
+	int perc = index * 100 / size;
+	if (perc <= 10) {
+		return 10;
+	}
+	else if (perc <= 20) {
+		return 20;
+	}
+	else if (perc <= 30) {
+		return 30;
+	}
+	else if (perc <= 40) {
+		return 40;
+	}
+	else if (perc <= 50) {
+		return 50;
+	}
+	else if (perc <= 60) {
+		return 60;
+	}
+	else if (perc <= 70) {
+		return 70;
+	}
+	else if (perc <= 80) {
+		return 80;
+	}
+	else if (perc <= 90) {
+		return 90;
+	}
+	else {
+		return 100;
+	}
+}*/
 int TMSDownloadFlow::UpdateParameters(std::map<std::string,std::string>& params)
 {
 	FILE* fp = fopen("./flash/params.ini","w+");
@@ -1323,10 +1359,13 @@ int TMSDownloadFlow::UpdateParameters(std::map<std::string,std::string>& params)
 	if(fp){
 
 	//	ConfigINI iniParams("params.ini");
-		//    iniParams.SelectSection("reg",true);
-
+	//    iniParams.SelectSection("reg",true);
+		//int size = params.size();
+	//	int index=0;
+		generic::StatusVC::displaySplashScreen("Saving Parameters.." , 0);
 			fputs("[reg]\n", fp);
 		    bool ret;
+
 		    for(std::map<std::string,std::string>::iterator it = params.begin();it != params.end();++it)
 		    {
 		         // ret = iniParams.set(it->first,it->second);
@@ -1334,10 +1373,18 @@ int TMSDownloadFlow::UpdateParameters(std::map<std::string,std::string>& params)
 		    	fputs(s.c_str(), fp);
 		          //retVal = putEnvFile("reg",(char*)it->first.c_str(),(char*)it->second.c_str());
 		         // LOGF_INFO("putEnvFile %s=%s ret=%d",it->first.c_str(),it->second.c_str(),ret);
+
+		    	//int perc = returnPercentage(index,size);
+		    //	if(perc %10 == 0)
+		  //  		generic::StatusVC::displaySplashScreen("Saving Parameters.." , perc);
+
 		    	LOGF_INFO("fputs %s",s.c_str());
+		  //  	index++;
 		    }
 
 		    fclose(fp);
+
+		//    generic::StatusVC::displaySplashScreen("Saving Complete.." , 100);
 		    return 0;
 	}
 
