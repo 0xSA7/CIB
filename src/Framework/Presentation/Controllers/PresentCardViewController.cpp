@@ -500,10 +500,16 @@ int PresentCardViewController::processManual()
 			generic::AlertMessageViewController::displayError("Keyed","Manual Keyed is not supported");
 			ERROR_RETURN(TerminateExecution);
 		}
-		/*if(terminalGlobalServices[common::KeyedService] == '3' || terminalGlobalServices[common::KeyedService] == '4'){
-			generic::AlertMessageViewController::displayError("Keyed","Manual Keyed is not supported");
-			ERROR_RETURN(TerminateExecution);
-		}*/
+		if(terminalGlobalServices[common::KeyedService] == '3' || terminalGlobalServices[common::KeyedService] == '4'){
+
+			std::string PWD ="";
+			mConfigProvider->get(config::CONFIG_TERMINAL_MANUAL_PWD, PWD);
+			std::string trxPassword = utility::util::getPassword();
+			if(trxPassword != PWD){
+				generic::AlertMessageViewController::displayError("Keyed","Invalid Password");
+				ERROR_RETURN(TerminateExecution);
+			}
+		}
 	}
 
 	if (m_Card != NULL)

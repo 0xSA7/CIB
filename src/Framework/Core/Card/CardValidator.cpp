@@ -18,6 +18,7 @@
 #include "CardTags.h"
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Core\Utilities\bcd_utils.h"
+#include "Framework\Core\Utilities\util.h"
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 namespace card
 {
@@ -679,11 +680,20 @@ CardValidationResult CardValidator::ValidateCard(transaction::GenericDataContain
 	if(cardEntryMode==card::ICard::MANUAL){
 		if(cardServices.size() >common::KeyedService){
 			if(cardServices[common::KeyedService] == '0'){
-
-
 					DBGF_TRACE("card number [%s]; KEYED check failed", cardNumber.c_str());
 					ERROR_RETURN(/*CARD_BAD_LUHN*/CARD_VALIDATION_LUHN_FAILED);
 
+			}
+			else if(cardServices[common::KeyedService] == '3' || cardServices[common::KeyedService] == '4'){
+
+				std::string PWD ="";
+				 m_ConfigManager->get(config::CONFIG_TERMINAL_MANUAL_PWD, PWD);
+				std::string trxPassword = utility::util::getPassword();
+				if(trxPassword != PWD){
+					generic::AlertMessageViewController::displayError("Keyed","Invaid Password");
+					DBGF_TRACE("card number [%s]; KEYED check failed", cardNumber.c_str());
+					ERROR_RETURN(/*CARD_BAD_LUHN*/CARD_VALIDATION_LUHN_FAILED);
+				}
 			}
 		 }
 	}

@@ -912,6 +912,32 @@ int TMSDownloadFlow::ApplyConfigtoDB()
 	DBParams dbp;
 	int ret = dbp.ProcessConfigParams();
 
+	//if(ret >0){
+	//fix & in Merchant Data
+
+		std::string data="";
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_MERCHANT_MERCHANT_NAME), data);
+		size_t index = 0;
+		while (true) {
+
+			index = data.find("#*#", index);
+			if (index == std::string::npos) break;
+			data.replace(index, 3, "&");
+		}
+
+		AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_MERCHANT_MERCHANT_NAME), data);
+
+		data="";
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_MERCHANT_MERCHANT_ADDRESS), data);
+		index = 0;
+		while (true) {
+
+			index = data.find("#*#", index);
+			if (index == std::string::npos) break;
+			data.replace(index, 3, "&");
+		}
+		AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_MERCHANT_MERCHANT_ADDRESS), data);
+	//}
 	return ret;
 }
 

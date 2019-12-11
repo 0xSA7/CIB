@@ -20,6 +20,7 @@ public:
 
 private:
 	bool confirmTxn(vfiafc::Transaction &txn);
+	int GetOnlineCount(int &nTotalCount);
 };
 
 } /* namespace RefPayApp */

@@ -431,6 +431,8 @@ int MainMenuVC::handleUIEvent(int retcode)
 							{
 							AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_TERMINAL_ID, config.getData());
 							}
+						}else{
+							generic::AlertMessageViewController::displayError("EIDT","Invalid Password");
 						}
 
 					}
@@ -458,6 +460,9 @@ int MainMenuVC::handleUIEvent(int retcode)
 							{
 								AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_APP_NAME, config.getData());
 							}
+						}
+						else{
+							generic::AlertMessageViewController::displayError("EIDT","Invalid Password");
 						}
 					}
 					break;

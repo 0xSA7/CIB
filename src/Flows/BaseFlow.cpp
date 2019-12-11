@@ -229,7 +229,8 @@ std::string BaseFlow::GetSettelTime()
    if ((configProvider->get(config::CONFIG_TERMINAL_AUTO_SETTLE_TIME, settelTime)==false) || (settelTime == "NA"))
    {
 	LOGF_TRACE("Failed to get if purchase enabled");
-	 ERROR_RETURN(NULL);
+	// ERROR_RETURN(NULL);
+	return "";
    }
 
   // if(!utility::util::ValidateTime(settelTime))

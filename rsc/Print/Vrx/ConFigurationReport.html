@@ -134,6 +134,25 @@
 		</tr> 
 		<!--END [All transaction details]-->   
 		
+		
+		        <!--START [transaction details] --> 
+        <tr>
+            <td>
+            <div class="h5_black_bold" style="<?var trans_details_overflow?>;">
+            <table border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;"> 
+                <tr>
+                    <td><div class="space_b_rows"></div></td>
+                </tr>  
+                <?foreach trans_details_obj||(tr)(td align="left")[ti_name](/td)(td align="left" style="text-align: right;")[ti_val](/td)(/tr)|| ?>   
+            </table>  
+            </div>
+            </td> 
+        </tr> 
+        <!--END [transaction details]-->   
+		
 				<!-- START Footer -->
 				<tr style='padding-top:50px;' >
 					<td>

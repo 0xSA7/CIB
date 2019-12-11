@@ -149,6 +149,7 @@ private:
 #define RFC_ALL_TRANS_DETAILS_OVERFLOW			"all_trans_details_overflow"
 #define RFC_ALL_TRANS_DETAILS_OBJ				"all_trans_details_obj"
 #define RFC_ALL_TRANS_ITEM_NAME					"all_ti_name"
+#define RFC_ALL_TRANS_ITEM_VALUE				"all_ti_value"
 
 #define RFC_TRANS_DETAILS_HEIGHT			"trans_details_height"
 #define RFC_TRANS_DETAILS_OVERFLOW			"trans_details_overflow"

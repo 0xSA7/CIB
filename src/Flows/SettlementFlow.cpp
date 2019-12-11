@@ -38,12 +38,14 @@ FlowReturn SettlementFlow::execute() {
 		return FLOW_RET_CANCEL;
 
 
+	int totalOnlineApproved = 0;
+	GetOnlineCount(totalOnlineApproved);
 
 	common::Amount purchases, refunds, terminalTotals;
 	vfiafc::Transaction p(params);
 	p.GetTotals(purchases, refunds, terminalTotals);
 
-	if(std::stol(terminalTotals.GetValue()) ==0)
+	if(std::stol(terminalTotals.GetValue()) ==0 && totalOnlineApproved ==0)
 	{
 		std::string message = "GB " + strm.str() + " ACCEPTED";
 		generic::AlertMessageViewController::displayNotification("Settlement", message);
@@ -181,4 +183,16 @@ bool SettlementFlow::confirmTxn(vfiafc::Transaction &txn)
 	*/
 }
 
+int SettlementFlow::GetOnlineCount(int &nTotalCount) {
+	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
+
+	transaction::GenericDataContainer txnDummy;
+	nTotalCount = 0;
+
+	if (journal->GetTxnCount(TXN_INFO_COMPLETED_ONLINE | TXN_INFO_HOST_APPROVED,
+			nTotalCount, txnDummy) != SUCCESS)
+		return false;
+
+	return true;
+}
 } /* namespace RefPayApp */

@@ -330,12 +330,11 @@ int DBParams::ProcessConfigParams()
 			configparam = it->first;
 			paramValue  = it->second;
 
-			paramValue.erase(std::remove( paramValue.begin(), paramValue.end(), '\"' ),paramValue.end());
-			paramValue.erase(std::remove( paramValue.begin(), paramValue.end(), ' ' ),paramValue.end());
+			//paramValue.erase(std::remove( paramValue.begin(), paramValue.end(), '\"' ),paramValue.end());
+			//paramValue.erase(std::remove( paramValue.begin(), paramValue.end(), ' ' ),paramValue.end());
 			rowid = "";
 			if(TranslateParmeterName(configparam,dbparam,isCommParam,rowid) >=0)
 			{
-
 				isSuccess = SetDBParameter(dbparam,paramValue,isCommParam,rowid);
 				LOGF_INFO("Config=[%s]  DBparam=[%s]  Value=[%s]", it->first.c_str(),dbparam.c_str(),it->second.c_str());
 				if(!isSuccess){
