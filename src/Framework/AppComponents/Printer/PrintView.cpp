@@ -156,9 +156,12 @@ bool PrinterView::_DoPrint(HTMLValues &vals, const std::string &strReportName)
 		if(strReportName == "SETT_RCPT.html"){
 			remove("/mnt/flash/logs/share/BatchHistory.png");
 			std::string tempTrxName = _vls[RFC_TRANS_TYPE] ;
+			std::string tempGP = _vls[RFC_BATCH_GP_NUMBER];
 			_vls[RFC_TRANS_TYPE] = "Batch History";
+			_vls[RFC_BATCH_GP_NUMBER] ="";
 			m_res=vfiprt::prtURL2PNG("/mnt/flash/logs/share/BatchHistory.png",350,vals,strReportName,false);
 			_vls[RFC_TRANS_TYPE] = tempTrxName;
+			_vls[RFC_BATCH_GP_NUMBER] = tempGP;
 		}
 	}
 //	return true;
@@ -1000,12 +1003,12 @@ void PrinterView::InitDefVals(HTMLValues &vals)
 }
 void PrinterView::PrintPNGReceipt(std::string RcptName,std::string hmtl)
 {
-	if(askPrintCopy()){
+	//if(askPrintCopy()){
 		_vls["btpng"] = RcptName;
 
 		m_res = vfiprt::prtURL(_vls, hmtl);
 		DBGF_TRACE("vfiprt::prtURL return %d", m_res);
-	}
+	//}
 }
 void PrinterView::SetDuplicate(bool isDuplicate)
 {

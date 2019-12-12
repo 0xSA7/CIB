@@ -8,6 +8,7 @@
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Presentation\UI\Translation.h"
 #include "Framework\Presentation\UI\UIDefines.h"
+#include "Framework\Core\Card\CardTags.h"
 
 namespace RefPayApp {
 
@@ -237,6 +238,57 @@ std::string BaseFlow::GetSettelTime()
 //   ERROR_RETURN(NULL);
 
    return settelTime;
+}
+
+bool BaseFlow::isConsecutive(std::string pan){
+	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+
+	if (acquirer == NULL) {
+		DBGF_TRACE("Acquirer is not setup");
+		return false;
+	}
+	int result=0;
+	int TotalApprvoedTxns = 0;
+	TotalApprvoedTxns = acquirer->GetApprovedTransactionCount();
+	transaction::GenericDataContainer approvedTxnData;
+	bool formFirst= true;
+	long txnInfo = 0;
+	int panCount =0;
+	std::string sPanCount ="2";
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_PANCOUNT), sPanCount);
+	panCount = std::stoi(sPanCount);
+	while(TotalApprvoedTxns--)
+	{
+		 approvedTxnData.Reset();
+		 txnInfo = 0;
+		 bool adviceAvailable = false;
+		 if((result = acquirer->FetchApprovedTxn(approvedTxnData, adviceAvailable,formFirst)) != SUCCESS)
+			 return false;
+
+		 if(!adviceAvailable)
+			 return false;
+
+		 //--HSHM--190418-- need to check if the trx is reversed if yes skip
+		 approvedTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+		 if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL) /*|| (txnInfo & TXN_INFO_VOIDED) /*|| (txnInfo & TXN_INFO_COMPLETED_OFFLINE)*/)
+			   continue;
+
+		 int trxType = common::UNDEFINED;
+		 approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
+		 if(trxType == common::VOID || trxType == common::PRE_AUTH)
+			 continue;
+
+		 std::string cardPan ="";
+		 approvedTxnData.GetDataString(TAG_CARD_PAN, cardPan);
+
+		 if(pan == cardPan){
+			 panCount--;
+			 if(panCount <=0)
+				 return true;
+		 }
+	}
+
+	return false;
 }
 } // namespace RefPayApp
 

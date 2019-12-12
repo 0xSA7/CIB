@@ -332,10 +332,7 @@ bool PreAuthFlow::PrepareCardFlowExecution()//--HSHM--071117--
 		service = terminalAllowedServices[common::ConsecutiveService];
 	if(service =='1' && cardService =='1')
 	{
-	string lastPan;
-	lastPan.clear();
-	 this->mConfigProvider->get(config::CONFIG_TERMINAL_LAST_PAN,lastPan);
-	 if(lastPan.compare(params.cardPAN)== 0)
+	 if(isConsecutive(params.cardPAN))
 	 {
 		 //consecutive transaction
 		 DBGF_TRACE("Purchase failed, Consecutive Transaction");
