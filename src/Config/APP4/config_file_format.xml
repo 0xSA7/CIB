@@ -4,48 +4,6 @@
 <!--                                                                    -->
 <!-- DO NOT CHANGE THIS FILE MANUALLY OR YOUR APP'S DB/KEYS WILL BE OUT OF SYNC -->
 <!--                                                                    -->
-<record_type name="INSTALLMENT">
-<xattr name="path" value="/data/INSTALLMENT/REC"/>
-<field name="ID" type="TEXT">
-<xattr name="path" value="ID"/>
-</field>
-<field name="NAME" type="TEXT">
-<xattr name="path" value="NAME"/>
-</field>
-<field name="FEES" type="TEXT">
-<xattr name="path" value="FEES"/>
-</field>
-<field name="PERIOD" type="TEXT">
-<xattr name="path" value="PERIOD"/>
-</field>
-<field name="BENEFICIARY" type="TEXT">
-<xattr name="path" value="BENEFICIARY"/>
-</field>
-</record_type>
-<record_type name="INSTALLMENT_DEFINITION">
-<xattr name="path" value="/data/INSTALLMENT_DEFINITION/REC"/>
-<field name="ID" type="INTEGER">
-<xattr name="path" value="ID"/>
-</field>
-<field name="FIELD_NAME" type="TEXT">
-<xattr name="path" value="FIELD_NAME"/>
-</field>
-<field name="PROMPT_NAME" type="TEXT">
-<xattr name="path" value="PROMPT_NAME"/>
-</field>
-<field name="TYPE" type="INTEGER">
-<xattr name="path" value="TYPE"/>
-</field>
-<field name="VIEW_OPTION" type="INTEGER">
-<xattr name="path" value="VIEW_OPTION"/>
-</field>
-<field name="EDIT_OPTION" type="INTEGER">
-<xattr name="path" value="EDIT_OPTION"/>
-</field>
-<field name="TITLE" type="INTEGER">
-<xattr name="path" value="TITLE"/>
-</field>
-</record_type>
 <record_type name="HOST_MERCHANT_CONFIG">
 <xattr name="path" value="/data/HOST_MERCHANT_CONFIG/MERCHANT_CONFIG"/>
 <field name="ID" type="INTEGER">
@@ -320,6 +278,9 @@
 </field>
 <field name="DEFTRX" type="TEXT">
 <xattr name="path" value="DEFTRX"/>
+</field>
+<field name="TMSON" type="TEXT">
+<xattr name="path" value="TMSON"/>
 </field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">

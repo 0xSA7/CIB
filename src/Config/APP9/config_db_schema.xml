@@ -3,23 +3,7 @@
 <!-- infosvc schema file automatically generated: 11/02/2015 - 14:35:04 -->
 <!--                                                                    -->
 <!-- DO NOT CHANGE THIS FILE MANUALLY OR YOUR APP'S DB/KEYS WILL BE OUT OF SYNC -->
-<!--                                                                    -->
-<table create="true" name="INSTALLMENT">
-<column default="NA" name="ID" nullable="false" primary_key="true" type="TEXT"/>
-<column default="NA" name="NAME" type="TEXT"/>
-<column default="NA" name="FEES" type="TEXT"/>
-<column default="NA" name="PERIOD" type="TEXT"/>
-<column default="NA" name="BENEFICIARY" type="TEXT"/>
-</table>
-<table create="true" name="INSTALLMENT_DEFINITION">
-<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
-<column default="NA" name="FIELD_NAME" type="TEXT"/>
-<column default="NA" name="PROMPT_NAME" type="TEXT"/>
-<column default="0" name="TYPE" type="INTEGER"/>
-<column default="0" name="VIEW_OPTION" type="INTEGER"/>
-<column default="0" name="EDIT_OPTION" type="INTEGER"/>
-<column default="0" name="TITLE" type="INTEGER"/>
-</table>
+<!--                                                                 -->
 <table create="true" name="HOST_MERCHANT_CONFIG">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
 <column default="NA" name="ACQUIRER_ID" type="TEXT"/>
@@ -117,6 +101,7 @@
 <column default="NA" name="INS18" type="TEXT"/>
 <column default="NA" name="INS19" type="TEXT"/>
 <column default="0" name="DEFTRX" type="TEXT"/>
+<column default="1" name="TMSON" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

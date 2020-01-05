@@ -68,6 +68,7 @@ extern const char* const CONFIG_TERMINAL_EGPBIN;
 extern const char* const CONFIG_TERMINAL_CTLSCVM;
 extern const char* const CONFIG_TERMINAL_INS;
 extern const char* const CONFIG_TERMINAL_DEFTRX;
+extern const char* const CONFIG_TERMINAL_TMSON;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;

@@ -82,8 +82,12 @@ FlowReturn SettlementFlow::execute() {
 		acquirer->CommitAcquirerConfig();
 		int WrkeyResult = s.CheckWorkingKey();
 
-		TMSDownloadFlow flow;
-		flow.Execute_PartialDld();
+		std::string tmsOn ="";
+		if ( mConfigProvider->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
+			TMSDownloadFlow flow;
+			flow.Execute_PartialDld();
+		}
+
 		return FLOW_RET_OK;
 	}
 
@@ -122,8 +126,11 @@ FlowReturn SettlementFlow::execute() {
 
 	int WrkeyResult = s.CheckWorkingKey();
 
-	TMSDownloadFlow flow;
-	flow.Execute_PartialDld();
+	std::string tmsOn ="";
+	if ( mConfigProvider->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
+		TMSDownloadFlow flow;
+		flow.Execute_PartialDld();
+	}
 	return FLOW_RET_OK;
 }
 
