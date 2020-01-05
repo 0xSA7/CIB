@@ -194,6 +194,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 #include "vfiapplication.h"
 
+#include "Framework\Presentation\Controllers\StatusVC.h"
+
+#include "Framework\Presentation\UI\Translation.h"
+#include "Framework\Presentation\UI\UIDefines.h"
 /**
  * @brief Application's entry point
  * @param argc number of arguments in @a argv
@@ -218,7 +222,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #include "Framework/AppComponents/Config/ConfigINI/ConfigINI.h"
 #include "Framework/Core/Utilities/SystemUtils.h"
 #include "Framework\Core\Utilities\ApplicationUtils.h"
-
+#include "Presentation\Controllers\AppSelectionList.h"
 #define AFCLIB_CONFIGKEY_LAUNCHED_BEFORE "launchedbefore"
 
 
@@ -300,7 +304,7 @@ int main(int argc, char** argv) {
 #else
 
 		// drop all the logs in a console for vos and vos2 platforms
-		LogAPI_setoutput(LOGAPI_ALL);
+		LogAPI_setoutput(LOGAPI_CONSOLE);
 
 #endif
 
@@ -328,6 +332,7 @@ int main(int argc, char** argv) {
 	       // platform::PlatformDependencyOwner::getSystem().setLogLevel(config::KEY_DEFAULT_LOG_LEVEL);
 	        DBGF_TRACE("4");
 
+
 			/* TODO: Call the application class implementation */
 			vfiafc::Application *app = getApplication();
 			if (app == NULL) {
@@ -341,12 +346,42 @@ int main(int argc, char** argv) {
 			    exit(1);
 			}
 
+			//start application base dir
+			if(app->getApplicationsCount()>0)
+			{
+			vfiafc::AppStrct lApp;
+             if(0!=app->getApplicationByIndex(lApp,1))//AS per QNB always start the first (master application)
+             {
+            	 //ask user to select application
+            	 vfiafc::AppSelectionList lAppSelectionList;
+            	 lAppSelectionList.execute();
+            	if(! lAppSelectionList.getSelectedApp().DispName.empty())
+            	{
+            		lApp=lAppSelectionList.getSelectedApp();
+
+            	}
+            	else
+            	{
+            		app->getApplicationByIndex(lApp,1);
+            	}
+            	 //
+
+        		generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+        				tr(UI_STR_PLEASE_WAIT),
+        				tr(UI_STR_PROCESSING_MESSAGE));
+             }
+             app->switchApplication(lApp.BaseDir);
+             app->setLastActiveApp(lApp.FileName);
+			}
+			else{
 			// Initialize app components
 			app->initAppComponents();
+			}
+
 
 			utility::ApplicationUtils::SetAppVer(app->getAppVer());
 
-			bool firstLaunch = isFirstLaunch();
+			bool firstLaunch =false;// isFirstLaunch();
 	        DBGF_TRACE("app->onStart\n");
 			if (app->onStart(firstLaunch) == vfiafc::APP_FAILURE) {
 	    		DBGF_ERROR("onStart failed\n");

@@ -40,6 +40,7 @@ const int LogoViewController::CANCEL = 6;
 const int LogoViewController::MENU = 7;
 const int LogoViewController::CONFIGURATION = 8;
 const int LogoViewController::WORKINGKEY = 9;
+const int LogoViewController::SELECTAPP = 10;
 LogoViewController::LogoViewController() :
     BViewController(view_controller::vcIDIdle) {
 	mConfigProvider = AppComponents::getInstance()->getConfig();
@@ -60,6 +61,7 @@ void LogoViewController::init() {
     view->setPositiveButtonRetcode(OK);
     view->setMenuButtonRetcode(MENU);
     view->setConfigurationButtonRetcode(CONFIGURATION);
+    view->setSelectAPPButtonRetcode(SELECTAPP);
     view->setWorkingButtonRetcode(WORKINGKEY);
     view->setMenuButtonCaption(tr(UI_STR_BUTTON_MENU)/* "OK"*/);
     view->setNegativeButtonCaption(tr(UI_STR_BUTTON_CANCEL)/*"CANCEL"*/);
@@ -81,6 +83,12 @@ void LogoViewController::init() {
 		timeout = std::stoi(val)*1000;
     view->SetTimeoutInMillisecs(timeout);
 
+    std::string lData;
+    lData.clear();
+       mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+   	if(!lData.empty()){
+   		view->setAppName(lData);
+   		}
     addView(view->getID(), view) ;
     setActiveViewByName(view->getID());
 
@@ -214,6 +222,14 @@ int LogoViewController::handleUIEvent(int viewRetunValue) {
 	    view->clearData();
 
 	}
+	std::string lData;
+	lData.clear();
+
+	config::IConfigProvider* mConfigProvider=AppComponents::getInstance()->getConfig();
+	mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_APP_NAME), lData);
+	if(!lData.empty()){
+		view->setAppName(lData);
+		}
 
     // Re-enable screen saver timer
     DBGF_TRACE("Reset the screensaver timer");

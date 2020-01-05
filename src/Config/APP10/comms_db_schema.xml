@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<db:schema xmlns:db="http://www.verifone.com/adk/information-service/schema/db" backend="sqlite" library_version="0.1.0">
+
+	<table name="registry" create="true" topology="hierarchical" parent_id="id" child_link="parent_id">
+		<column name="id" type="INTEGER" primary_key="true" nullable="false" />
+		<column name="parent_id" type="INTEGER" />
+		<column name="node_name" type="TEXT" nullable="false" />
+		<column name="value" type="TEXT" />
+	</table>
+
+</db:schema>

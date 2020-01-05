@@ -12,12 +12,15 @@
 
 #include "BaseFlow.h"
 #include "Framework\AppComponents\FinancialTransactions\Installment.h"
-
+#include "InstallmentPlanes.h"
 namespace RefPayApp {
 
 /*
  *
  */
+
+
+
 class InstallmentFlow : public BaseFlow {
 public:
 	InstallmentFlow();

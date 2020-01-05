@@ -25,7 +25,8 @@ class VFIJournal: public BaseJournal
 {
 public:
 
-    static VFIJournal* GetVFIJournalInstance();
+    static VFIJournal* GetVFIJournalInstance(std::string aBaseDir="");
+    static int DestroyJournalInstance();
 
     virtual int Update(transaction::GenericDataContainer &txnData, unsigned short journalType = JOURNAL_ALL);
 
@@ -76,13 +77,20 @@ protected:
     virtual int InitialiseFieldDefinition();
 
     virtual int DeriveJournalName(transaction::GenericDataContainer *transactionData = NULL);
+    virtual int PrepareJournalEntry(transaction::GenericDataContainer &txnData);
 
-private:
-    static VFIJournal* ptrVFIJournal;
-    std::string debitIssuer;
+      virtual int ExtractJournalEntry(transaction::GenericDataContainer &txnData);
+
+    VFIJournal(std::string aBaseDir="");
+
+    ~VFIJournal();
     JournalNames journalNames;
     JournalNames::const_iterator journalNameIt;
     std::string bussinessDay;
+    std::string debitIssuer;
+private:
+    static VFIJournal* ptrVFIJournal;
+
     short offset;
 
     typedef enum
@@ -90,17 +98,12 @@ private:
         Count_Query = 0, Select_Query, Delete_Query, Update_Query
     }Query_Type;
 
-    VFIJournal();
 
-    ~VFIJournal();
 
 
     int IsEmpty();
     int ValidateOffset(Position pos, short totalRecordCount);
 
-    int PrepareJournalEntry(transaction::GenericDataContainer &txnData);
-
-    int ExtractJournalEntry(transaction::GenericDataContainer &txnData);
 
     std::string FormQuery(std::string journalName, FieldValue searchContext, SearchMethod method, FieldValue splCondition, short offset, Query_Type queryType = Select_Query);
 

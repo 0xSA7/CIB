@@ -41,6 +41,9 @@
 #include "RefPayAppApp.h"
 #include "MainMenuVC.h"
 #include "Framework\AppComponents\FinancialTransactions\ConfigurationReport.h"
+
+#include "AppSelectionList.h"
+
 using namespace RefPayApp;
 namespace RefPayAppLogo {
 RefPayAppLogoViewController::RefPayAppLogoViewController() {
@@ -82,9 +85,16 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 	}
 	else if (viewRetunValue == LogoViewController::OK) {
 		//if(utility::util::checkPassword(common::PURCHASE)){
-			RefPayApp::RefPayAppIdleViewController vc;
+
+		std::string defaultTrx="0";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX,defaultTrx);
+
+		RefPayApp::RefPayAppIdleViewController vc;
+		if(defaultTrx =="1")
+			vc.init(common::INSTALLMENT);
+		else
 			vc.init(common::PURCHASE);
-			vc.execute();
+		vc.execute();
 		//}
 		view->setIdleData();
 		BViewController::scheduleRefreshView();
@@ -94,6 +104,14 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		vc.init();
 		vc.execute();
 		view->setIdleData();
+
+		std::string lData;
+		 lData.clear();
+		 mConfigProvider=AppComponents::getInstance()->getConfig();
+		 mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+		if(!lData.empty()){
+			view->setAppName(lData);
+			}
 	IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else if(viewRetunValue == LogoViewController::WORKINGKEY) {
@@ -118,6 +136,49 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 			}
 		}
 		view->setIdleData();
+		IdleViewController::BViewController::scheduleRefreshView();
+	}
+	else if(viewRetunValue == LogoViewController::SELECTAPP) {
+		if(getApplication()->getApplicationsCount()>1){
+			vfiafc::AppStrct lApp;
+			 //ask user to select application
+			 vfiafc::AppSelectionList lAppSelectionList;
+			 lAppSelectionList.execute();
+			if(! lAppSelectionList.getSelectedApp().DispName.empty())
+			{
+				lApp=lAppSelectionList.getSelectedApp();
+				getApplication()->switchApplication(lApp.BaseDir);
+			}
+		}
+		std::string lData;
+		 lData.clear();
+		 mConfigProvider=AppComponents::getInstance()->getConfig();
+		 mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+		if(!lData.empty()){
+			view->setAppName(lData);
+			}
+
+		std::string wkey ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
+		if(wkey =="" || wkey =="NA"){
+
+		 IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		if (acquirer != NULL) {
+			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
+			DBGF_TRACE("Try to connect");
+			transaction::GenericDataContainer dataContainer;
+			int result = acquirer->ConnectAsyncWait(dataContainer);
+			if (result == common::commSuccess) {
+				dataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
+
+				//checking working key
+				result = acquirer->ProcessRKI(dataContainer);
+
+				acquirer->Disconnect();
+			}
+		}
+	}
+
 		IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else if(viewRetunValue == LogoViewController::CONFIGURATION) {

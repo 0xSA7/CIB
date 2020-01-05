@@ -29,9 +29,11 @@
 #include "Framework/Core/Card/EMVCTLSCardTransaction.h"
 #include "Framework/AppComponents/Config/ConfigINI/ConfigINI.h"
 #include "Framework\AppComponents\FinancialTransactions\Version.h"
+#include "Framework\Presentation\UI\Translation.h"
+#include "Framework\Presentation\UI\UIDefines.h"
 #include "html/jsproc.h"
 #include "html/scriptproc.h"
-
+#include "ipc/notify.h"
 #ifdef _VRXEVO
   #include <svc.h>
 #else
@@ -43,6 +45,17 @@
 #include "Framework\AppComponents\Config\IConfigProvider.h"
 #include "Framework/Core/TMS/DBParams.h"
 #include "Flows\TMSDownload.h"
+#include "Framework/AppComponents/Config/ConfigINI/ConfigINI.h"
+#include "sysinfo/syspm.h"
+#include "sysinfo/vfisyspm.h"
+#include "Framework\Core\Utilities\util.h"
+#include <algorithm>
+#include <vector>
+#include <iterator>
+
+#define MAx_APPS 20
+#define APPS_BASEDIR "flash/APPS/"
+#define APPS_BASEFILENAME "APP"
 namespace vfiafc {
 
 //error code for emv init
@@ -56,24 +69,67 @@ namespace vfiafc {
 #define EMV_INIT_ERR_SET_CAP_KEY      0x070000
 #define EMV_INIT_ERR_APPLY_CFG        0x080000
 
-Application::Application() : mConfigProvider(NULL) {
-	;
+Application::Application() /*: mConfigProvider(NULL)*/ {
+	initPM();
+	scanApps();
 }
 
 Application::~Application() {
 	;
 }
 
-void Application::initAppComponents() {
+int Application::switchApplication(std::string aBaseDir){
+	if(aBaseDir.empty())
+		return -1;
+
+	AppComponents* appComponents = AppComponents::getInstance();
+	if(!appComponents)
+		return -1;
+	//reset journal
+	if(SUCCESS!=journal::VFIJournal::DestroyJournalInstance())
+	{
+		return -1;
+	}
+	appComponents->resetJournal();
+
+
+	//reset configuration
+	if(SUCCESS!=config::ConfigManager::DestroyConfigInstance())
+	{
+		return -1;
+	}
+	appComponents->resetConfig();
+
+	//reset Acquirer
+	Acquirer::DestroyInstance();
+
+	appComponents->resetCIBAcquirer();
+
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PROCESSING_MESSAGE));
+	AppComponents::destroyInstance();
+	//register
+
+	initAppComponents(aBaseDir);
+
+	mBaseDir = aBaseDir;
+
+
+
+
+	return SUCCESS;
+}
+void Application::initAppComponents(std::string aBaseDir) {
 	AppComponents* appComponents = AppComponents::getInstance();
 
 //config and journal have to be initialized prior to Acquirer
 	if (appComponents->getConfig() == NULL)
-		appComponents->registerConfigProvider(config::ConfigManager::getInstance());
+		appComponents->registerConfigProvider(config::ConfigManager::getInstance(aBaseDir));
 
 	if (appComponents->getJournal() == NULL)
 	{
-		appComponents->registerJournal(journal::VFIJournal::GetVFIJournalInstance());
+		appComponents->registerJournal(journal::VFIJournal::GetVFIJournalInstance(aBaseDir));
 	}
 
 //	if (appComponents->getAcquirer() == NULL)
@@ -82,8 +138,7 @@ void Application::initAppComponents() {
 //		SPSAcquirerConfigParams params;
 //		appComponents->registerAcquirer(SPSAcquirer::getInstance(new DefaultMessagePackerFactory(), params));
 //	}
-	if (appComponents->getCIBAcquirer() == NULL)
-		{
+	if (appComponents->getCIBAcquirer() == NULL){
 			// Acquirer
 			AcquirerConfigParams params;
 			params.FetchAcquirerConfigParams();//--HSHM--190418--
@@ -93,61 +148,9 @@ void Application::initAppComponents() {
 			config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
 			if(configProvider)
 			{
-/*
-				//fix old Versions
-				std::string tempValue ="";
-				if ((configProvider->get(config::CONFIG_TERMINAL_EGPBIN, tempValue)==false)){
-					if(DBParams().AddNewConfig(config::CONFIG_TERMINAL_EGPBIN)){
-						configProvider->set(config::CONFIG_TERMINAL_EGPBIN, "0");
-					}
-				}
-
-				tempValue="";
-				if ((configProvider->get(config::CONFIG_TERMINAL_CTLSCVM, tempValue)==false)){
-					if(DBParams().AddNewConfig(config::CONFIG_TERMINAL_CTLSCVM)){
-						configProvider->set(config::CONFIG_TERMINAL_CTLSCVM, "30000");
-					}
-				}
-
-				configProvider->set(config::CONFIG_ACQUIRER_APP_NAME, "CIBV200T");
-
-				////////////////
-*/
-
-				std::string strConfigParam;
-				strConfigParam.clear();
-				if ((configProvider->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)==true))
-				{
-					//strConfigParam = "1";
-				   if(strConfigParam == "1"){
-					   char* pfil = "params.ini";
-					   ConfigINI config(pfil,true);
-					   config.SelectSection("reg",false);
-
-					   std::string ver ="";
-					   bool ret = false;
-					   ret = config.get("1.TER.31.1",ver);
-					   if(ret){
-						   if(ver == VERSION){
-							   RefPayApp::TMSDownloadFlow flow;
-							   int retVal = -1;
-							   retVal  = flow.ApplyConfigtoDB();
-							   if(retVal >=0)
-								   AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "0");
-						   }else{
-							   generic::AlertMessageViewController::displayError("TMS Update", "Failed to Update Application, Try Again");
-						   }
-					   }
-
-
-				   }
-				}
 			}
-
-
-
 		}
-	
+
 	//platform::PlatformDependencyOwner::getStub().sleep(20000);
 
 	//std::string conn = appComponents->getNetworkProfile()->ApplyCurrentProfile();
@@ -164,7 +167,7 @@ void Application::initADK()
 	js::jsSetHttpProxy("http://localhost:12345");
 
 	DBGF_TRACE("Application: initComDaemon...");
-	initComDaemon(4);
+	initComDaemon(20);
 
 	DBGF_TRACE("Application: initEMV...");
 	initEMV();
@@ -222,81 +225,8 @@ bool Application::initEMV()
     }
     else
     {
-//        DBGF_TRACE("Dont run the transaction now. use the transaction instead");
-//        Demo_StartTransaction(5000, true);
-
-//        DBGF_TRACE("Try to call EMV_CT_SmartDetect");
-//        unsigned int counter = 0;
-//        unsigned char ret = 0;
-//        while (true)
-//        {
-//            DBGF_TRACE("EMV_CT_SmartDetect...");
-//            platform::PlatformDependencyOwner::getStub().sleep(100);
-//            ret = EMV_CT_SmartDetect(0);
-//            DBGF_TRACE("%d EMV_CT_SmartDetect returned %d", counter, ret);
-//
-//            if (ret == EMV_ADK_SMART_STATUS_OK)
-//                break;
-//
-//            ++counter;
-//        }
-//
-//        DBGF_TRACE("Try to use EMVCTCardTransaction");
-//        card::EMVCTCardTransaction *pCtCard = new card::EMVCTCardTransaction();
-//
-//        pCtCard->setTransacitonType(common::PURCHASE, "Purchase");
-//        common::Amount ttlAmount(long(500));
-//        common::Amount othAmount(long(0));
-//        pCtCard->setTransactionAmount(ttlAmount, othAmount);
-//
-//        DBGF_TRACE("wait while CT is inserted");
-//        platform::PlatformDependencyOwner::getStub().sleep(100);
-//        pCtCard->waitForCardPresent();
-//
-//        DBGF_TRACE("init session");
-//        platform::PlatformDependencyOwner::getStub().sleep(100);
-//        pCtCard->InitSession();
-//        DBGF_TRACE("init session done");
-//
-//        DBGF_TRACE("init StartCardTransaction");
-//        platform::PlatformDependencyOwner::getStub().sleep(100);
-//        int cardResult = pCtCard->StartCardTransaction();
-//        DBGF_TRACE("StartCardTransaction returned %d", cardResult);
-//
-//        pCtCard->demoPinParams();
-//
-//        DBGF_TRACE("init ContinueCardTransaction");
-//        cardResult = pCtCard->ContinueCardTransaction();
-//        DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
 
 
-//        DBGF_TRACE("Try to use EMVCTLSCardTransaction");
-//        card::EMVCTLSCardTransaction *pCtlsCard = new card::EMVCTLSCardTransaction();
-//
-//        pCtlsCard->setTransacitonType(common::PURCHASE, "Purchase");
-//        common::Amount ttlAmount(long(500));
-//        common::Amount othAmount(long(0));
-//        pCtlsCard->setTransactionAmount(ttlAmount, othAmount);
-//
-//        DBGF_TRACE("wait while CTLS is inserted");
-//        platform::PlatformDependencyOwner::getStub().sleep(100);
-////        pCtlsCard->waitForCardPresent();
-//
-//        DBGF_TRACE("init session");
-//        platform::PlatformDependencyOwner::getStub().sleep(100);
-//        pCtlsCard->InitSession();
-//        DBGF_TRACE("init session done");
-//
-//        DBGF_TRACE("init StartCardTransaction");
-//        platform::PlatformDependencyOwner::getStub().sleep(100);
-//        int cardResult = pCtlsCard->StartCardTransaction();
-//        DBGF_TRACE("StartCardTransaction returned %d", cardResult);
-//
-//        pCtlsCard->demoPinParams();
-//
-//        DBGF_TRACE("init ContinueCardTransaction");
-//        cardResult = pCtlsCard->ContinueCardTransaction();
-//        DBGF_TRACE("ContinueCardTransaction returned %d", cardResult);
     }
 
     return true;
@@ -308,4 +238,310 @@ bool Application::initEMVCTLS()
 	return true;
 }
 
+int Application::initPM() {
+	// exit critical section
+	// set to active state
+
+	//get application id from the manifest
+	vfiipc::ipcSetAppID("CIB_APP");	//
+	vfisyspm::sys_CriticalSectionExit();
+	vfisyspm::sys_Active();	//some times returns -1 at start up
+	if (vfisyspm::vfisyspmError err= vfisyspm::sys_Init() )
+			 {
+
+		DBGF_TRACE("sys_Init returned %d", err);
+		return -1;
+	}
+
+
+	vfisyspm::sys_CriticalSectionEnter();
+	DBGF_TRACE("sys_Init returned vfisyspm::SYS_PM_ERR_OK");
+	return SUCCESS;
+}
+struct TID_APP{
+	std::string TID;
+	std::string APPName;
+};
+void getSupportedApps(std::map<int,TID_APP>& aSupportedAPPs)
+{
+
+	AppComponents* appComponents = AppComponents::getInstance();
+	//get terminal ids and appnames from master application
+	//APPID:TID:APP
+
+	TID_APP mTID_APP;
+	std::string masterData="";
+	appComponents->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,masterData);
+	mTID_APP.TID=masterData;
+	 masterData="";
+	appComponents->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME,masterData);
+	mTID_APP.APPName=masterData;
+	aSupportedAPPs[1]=mTID_APP;
+
+	for (int i=1;i<=MAx_APPS;i++){
+		std::string lMAPPs;
+		if(appComponents->getConfig()->get(config::CONFIG_ACQUIRER_MAPPS+std::to_string(i),lMAPPs)&&lMAPPs.length()){
+			if(lMAPPs.find(':')!=std::string::npos){
+				std::vector<std::string> lAPPData;
+				DBParams().tokenize(lMAPPs,':',lAPPData);
+				uint64_t lAPPID=0LL;
+				if(utility::strtoull(lAPPData[0].c_str(),&lAPPID,10)&&(lAPPID<=MAx_APPS)){
+					TID_APP lTID_APP;
+					lTID_APP.TID=lAPPData[1];
+					lTID_APP.APPName=lAPPData[2];
+					aSupportedAPPs[lAPPID]=lTID_APP;
+				}
+			}
+			lMAPPs.clear();
+		}
+	}
+}
+int Application::scanApps(){
+	std::vector<AppStrct> lAppsList;
+	if((SUCCESS!=getApplications(lAppsList))||(lAppsList.size()==0))
+	{
+		return -1;
+	}
+	//loop applications for initializing appcomponents
+
+	AppComponents* appComponents = AppComponents::getInstance();
+
+	std::map<int,TID_APP> lSupportedAPPs;
+
+    int lInitialized=1;
+
+	for(std::vector<AppStrct>::iterator it=lAppsList.begin();it!=lAppsList.end();it++)
+	{
+
+		if((*it).BaseDir.empty())
+			continue;
+
+		switchApplication((*it).BaseDir);
+		if(it==lAppsList.begin())
+		{
+			RefPayApp::TMSDownloadFlow((*it).BaseDir).ApplyNewConfigIfExist();
+
+			getSupportedApps(lSupportedAPPs);
+		}
+		int lismApp=0;
+		std::string lDispName;
+//		if(appComponents->getConfig()->get(config::CONFIG_ACQUIRER_ISMAPP,lismApp)&&lismApp)
+//		{
+
+			if(lSupportedAPPs.find((*it).ID)!=lSupportedAPPs.end()){
+				lismApp=1;
+				std::string lAppInitialized;
+				std::string lDBAppName;
+				std::string lDBTID;
+				std::map<int,TID_APP>::iterator lTID_APP;
+				if(it!=lAppsList.begin())
+				 {
+					//RefPayApp::TMSDownloadFlow((*it).BaseDir).ApplyNewConfigIfExist();
+				 }
+				lTID_APP=lSupportedAPPs.find((*it).ID);
+				(*it).TMS_APPName=(*lTID_APP).second.APPName;
+				(*it).TMS_TID=(*lTID_APP).second.TID;
+				//if appname or tid is not as those in master terminal then initialization is needed
+				appComponents->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,lDBTID);
+				appComponents->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME,lDBAppName);
+				if((lDBAppName!=(*it).TMS_APPName)||(lDBTID!=(*it).TMS_TID))
+				{
+					//appComponents->getConfig()->set(config::CONFIG_TERMINAL_INIT,"0");
+
+					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), (*it).TMS_TID);
+					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_APP_NAME), (*it).TMS_APPName);
+
+
+
+
+				}
+				if(it!=lAppsList.begin()){
+					if(appComponents->getConfig()->get(config::CONFIG_TERMINAL_INIT,lAppInitialized)&& (lAppInitialized=="0"))
+					{
+						lInitialized=0;
+						RefPayApp::TMSDownloadFlow flow((*it).BaseDir);
+						flow.Process_Params("F");
+					}
+				}
+
+			}
+			else{
+				lismApp=0;
+			}
+//		}
+//		else
+//		{
+//			lismApp=0;
+//		}
+		(*it).ismApp=lismApp;
+		if(appComponents->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME,lDispName)&&lismApp)
+		{
+
+			(*it).DispName=lDispName;
+		}
+		if(lismApp)
+		{
+			AppStrct lAppStrct=(*it);
+			mAppsList.push_back(lAppStrct);
+		}
+	}
+	if((mAppsList.size()==0))
+	{
+		return -1;
+	}
+	if(mAppsList.size()==1)
+	{
+		mAppsList[0].ismApp=1;
+	}
+	if(mAppsList.size()>0){
+       setLastTMSINITState(lInitialized);
+	}
+	return SUCCESS;
+}
+
+int Application::getApplicationByIndex(AppStrct& aSelectedApp,int aPref ){
+    //get list of available apps
+	if(mAppsList.size()==0)
+		return -1;
+	if(aPref<=0)
+	{
+		//if aPref is zero select the last active application
+		std::string lLastActiveApp_filename=getLastActiveApp();
+		AppStrct lLastActiveApp;
+		if(!lLastActiveApp_filename.empty())
+		{
+			if(SUCCESS!=getApplicationByFileName(lLastActiveApp_filename,lLastActiveApp))
+			{
+				AppStrct lTempApp=lLastActiveApp;
+				lTempApp.FileName=lLastActiveApp_filename;
+				lTempApp.ismApp=1;
+				if(mAppsList.end()!=std::find(mAppsList.begin(),mAppsList.end(),lTempApp))
+				{
+					aSelectedApp=lLastActiveApp;
+					return SUCCESS;
+				}
+			}
+			setLastActiveApp(mAppsList[0].FileName);
+			aSelectedApp=mAppsList[0];
+			return SUCCESS;
+		}
+
+		return -1;
+	}
+	else
+	{
+		//else search for preferred application
+		if(aPref<=mAppsList.size())
+		{
+			aSelectedApp=mAppsList[aPref-1];
+		}
+		else
+		{
+		//else return false
+			return -1;
+		}
+	}
+return SUCCESS;
+}
+
+int Application::getApplications(std::vector<AppStrct>& aAppsList){
+
+	for (int i=1;i<=MAx_APPS;i++)
+	{
+		 AppStrct lApp;
+		 if(SUCCESS==getApplicationByFileName(APPS_BASEFILENAME+utility::inttostr(i),lApp))
+			{
+				lApp.FileName=APPS_BASEFILENAME+utility::inttostr(i);
+				lApp.ID=i;
+				aAppsList.push_back(lApp);
+			}
+
+	}
+	return SUCCESS;
+}
+
+int Application::getApplicationByFileName(std::string aApp_FileName,AppStrct& aApp){
+	std::string lAppFileName=std::string(APPS_BASEDIR)+aApp_FileName+".ini";
+	 if (platform::PlatformDependencyOwner::getStub().fileExists((lAppFileName).c_str()))
+		{
+		 	AppStrct lApp;
+			std::string lData;
+			ConfigINI iniFile(lAppFileName.c_str());
+			iniFile.get("BASEFLASHDIR",lData);
+			if(!lData.empty())
+			{
+				lApp.BaseDir=lData;
+//				lData.clear();
+//				iniFile.get("DISPNAME",lData);
+//				if(!lData.empty())
+//				{
+//					lApp.DispName=lData;
+					aApp=lApp;
+					return SUCCESS;
+//				}
+			}
+		}
+	return -1;
+}
+std::string Application::getLastActiveApp(){
+	 std::string l_LastActiveApp;
+	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+	 if (platform::PlatformDependencyOwner::getStub().fileExists((lAppFileName).c_str()))
+		{
+     		ConfigINI iniFile(lAppFileName.c_str());
+			iniFile.get("LASTACTIVEAPP",l_LastActiveApp);
+		}
+	return l_LastActiveApp;
+}
+void Application::setLastActiveApp(std::string aApp){
+	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+	ConfigINI iniFile(lAppFileName.c_str());
+	iniFile.set("LASTACTIVEAPP",aApp);
+	return ;
+}
+void Application::setLastWKState(int aState){
+	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+	ConfigINI iniFile(lAppFileName.c_str());
+	iniFile.set("LASTWKSTATE",aState);
+	return ;
+}
+void Application::setLastTMSPartState(int aState){
+	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+	ConfigINI iniFile(lAppFileName.c_str());
+	iniFile.set("LASTTMSPARTSTATE",aState);
+	return ;
+}
+void Application::setLastTMSINITState(int aState){
+	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+	ConfigINI iniFile(lAppFileName.c_str());
+	iniFile.set("LASTTMSINITSTATE",aState);
+	return ;
+}
+int Application::getLastTMSINITState(){
+	int l_LastTMSINITState=0;
+	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+	 if (platform::PlatformDependencyOwner::getStub().fileExists((lAppFileName).c_str()))
+		{
+    		ConfigINI iniFile(lAppFileName.c_str());
+			iniFile.get("LASTTMSINITSTATE",l_LastTMSINITState);
+		}
+	return l_LastTMSINITState;
+}
+void Application::setLastSettlState(int aState){
+	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+	ConfigINI iniFile(lAppFileName.c_str());
+	iniFile.set("LASTSETTLSTATE",aState);
+	return ;
+}
+int Application::getLastSettlState(){
+
+	int l_LastSETTState=1;//1 settled 0 failed to settle
+		std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+		 if (platform::PlatformDependencyOwner::getStub().fileExists((lAppFileName).c_str()))
+			{
+	    		ConfigINI iniFile(lAppFileName.c_str());
+				iniFile.get("LASTSETTLSTATE",l_LastSETTState);
+			}
+		return l_LastSETTState;
+}
 } //namespace vfiafc

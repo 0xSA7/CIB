@@ -2317,7 +2317,7 @@ void CIBAcquirerMessageData::GetInstallmentField63Value(/*[out]*/std::string& fi
 	strm << setfill('0') << setw(6) << std::right << date;//"190922";
 	strm << setfill('0') << setw(1) << beneficary;
 	strm << setfill(' ') << setw(6) << std::left << name;
-	strm << setfill('0') << setw(2) << std::left << period;
+	strm << setfill('0') << setw(2) << std::right << period;
 	strm << setfill('0') << setw(1) << "0";
 	//fieldValue="000000000000000000000000000000001000000001000000000000000000";
 	fieldValue.clear();

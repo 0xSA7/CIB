@@ -351,6 +351,15 @@
 <field name="INVOICE" type="TEXT">
 <xattr name="path" value="INVOICE"/>
 </field>
+<field name="MAPPS" type="TEXT">
+<xattr name="path" value="MAPPS"/>
+</field>
+<field name="DISPNAME" type="TEXT">
+<xattr name="path" value="DISPNAME"/>
+</field>
+<field name="ISMAPP" type="TEXT">
+<xattr name="path" value="ISMAPP"/>
+</field>
 </record_type>
 <record_type name="ACQUIRER_DEFINITION">
 <xattr name="path" value="/data/ACQUIRER_DEFINITION/REC"/>

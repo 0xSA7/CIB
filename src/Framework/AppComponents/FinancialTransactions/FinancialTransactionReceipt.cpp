@@ -218,7 +218,7 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
 		if(tagStat == transaction::TAG_FOUND)
 		{
 			if(!strData.empty())
-				_view->SetInstallmentName("Campagin Name: " + strData +" %");
+				_view->SetInstallmentName("Campagin Name: " + strData);
 		}
 
 		strData.clear();

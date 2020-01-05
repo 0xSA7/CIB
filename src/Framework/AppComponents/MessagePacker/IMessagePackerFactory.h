@@ -15,6 +15,7 @@ class IMessagePackerFactory
 	public:
 
 		virtual IMessagePacker *createMessagePacker(const std::string MessageID) = 0 ;
+		 virtual ~IMessagePackerFactory(){};
 };
 
 

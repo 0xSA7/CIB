@@ -849,60 +849,81 @@ int EMVCTLSCardTransaction::SetupTransaction()
      }
     //
 
-//aelshal to change CTLS LIMIT per Paramaeter
-     EMV_ADK_READAPPLI_TYPE eReadAppliType = EMV_ADK_READ_FIRST;
- 	EMV_CTLS_APPLI_KERNEL_TYPE pxAID;
+     //aelshal to change CTLS LIMIT per Paramaeter
+
+	EMV_ADK_READAPPLI_TYPE eReadAppliType = EMV_ADK_READ_FIRST;
+	EMV_CTLS_APPLI_KERNEL_TYPE pxAID;
 	EMV_CTLS_APPLIDATA_SCHEME_SPECIFIC_TYPE pxAppliData ;
 	DBGF_TRACE("EMV_CTLS_GetAppliDataSchemeSpecific Start");
+
+	std::string ctlsCVMLimit ="", ctlsLimit ="";
+	stringstream ctlsStrm;
+	bool getSuccess = false;
+	getSuccess = AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CTLSCVM,ctlsCVMLimit);
+	if(!getSuccess){
+		ctlsCVMLimit = "30000";
+	}
+	ctlsStrm << setfill('0') << setw(12) << std::right << ctlsCVMLimit;
+	ctlsCVMLimit = ctlsStrm.str();
+
+
+	getSuccess = false;
+	getSuccess = AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CTLS_LIMIT,ctlsLimit);
+	if(!getSuccess){
+		ctlsLimit = "50000000";
+	}
+	stringstream ctlsLimitStrm;
+	ctlsLimitStrm << setfill('0') << setw(12) << std::right << ctlsLimit;
+	ctlsLimit = ctlsLimitStrm.str();
+
 	char ascii[13];
 	while(EMV_CTLS_GetAppliDataSchemeSpecific(eReadAppliType,&pxAID,&pxAppliData) == EMV_ADK_OK){
 		eReadAppliType = EMV_ADK_READ_NEXT;
-
 		DBGF_TRACE("AID:  %s",pxAID.AID);
-
 		DBGF_TRACE("NAME:  %s",pxAppliData.DefaultApplicationName_DFAB22);
-		std::string ctlsLimit ="";
-		stringstream strm;
-		bool getSuccess = false;
-		getSuccess = AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CTLSCVM,ctlsLimit);
-		if(!getSuccess){
-			ctlsLimit = "30000";
-		}
-		strm << setfill('0') << setw(12) << std::right << ctlsLimit;
-		ctlsLimit = strm.str();
+
 		if(!strcmp(pxAppliData.DefaultApplicationName_DFAB22,"VISA")){
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.VK.ContactlessCVMRequiredLimit_DFAB42,6);
+			DBGF_TRACE("VISA LIMIT:  %s",ascii);
+
+			utility::ascii2bin(pxAppliData.Scheme.VK.ContactlessCVMRequiredLimit_DFAB42,(unsigned char *)ctlsCVMLimit.c_str(),12);
 
 			memset(ascii,0,sizeof(ascii));
 			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.VK.ContactlessCVMRequiredLimit_DFAB42,6);
 			DBGF_TRACE("VISA LIMIT:  %s",ascii);
-			utility::ascii2bin(pxAppliData.Scheme.VK.ContactlessCVMRequiredLimit_DFAB42,(unsigned char *)ctlsLimit.c_str(),12);
 
-			memset(ascii,0,sizeof(ascii));
-			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.VK.ContactlessCVMRequiredLimit_DFAB42,6);
-			DBGF_TRACE("VISA LIMIT:  %s",ascii);
+
+			utility::ascii2bin(pxAppliData.Scheme.VK.ContactlessTransactionLimit_DFAB41,(unsigned char *)ctlsLimit.c_str(),12);
+
 		}else{
 			memset(ascii,0,sizeof(ascii));
 			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.MK.CVMRequiredLimit_DF8126,6);
 			DBGF_TRACE("MASTERCARD LIMIT:  %s",ascii);
-			utility::ascii2bin(pxAppliData.Scheme.MK.CVMRequiredLimit_DF8126,(unsigned char *)ctlsLimit.c_str(),12);
+			utility::ascii2bin(pxAppliData.Scheme.MK.CVMRequiredLimit_DF8126,(unsigned char *)ctlsCVMLimit.c_str(),12);
 
 			memset(ascii,0,sizeof(ascii));
 			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.MK.CVMRequiredLimit_DF8126,6);
 			DBGF_TRACE("MASTERCARD LIMIT:  %s",ascii);
+
+			//
+			utility::ascii2bin(pxAppliData.Scheme.MK.TransactionLimitOnDevice_DF8125,(unsigned char *)ctlsLimit.c_str(),12);
+			utility::ascii2bin(pxAppliData.Scheme.MK.TransactionLimitNoOnDevice_DF8124,(unsigned char *)ctlsLimit.c_str(),12);
+			//
+
+
 		}
-
 		EMV_ADK_HANDLE_RECORD_TYPE eHandleAppliType = EMV_ADK_SET_ONE_RECORD;
-
-
 		erg = EMV_CTLS_SetAppliDataSchemeSpecific(eHandleAppliType,&pxAID,&pxAppliData);
 		DBGF_TRACE("EMV_CTLS_SetAppliDataSchemeSpecific %x", erg);
-		 if(erg != EMV_ADK_OK)
-		 {
-			 DBGF_TRACE("Failed to set EMV_CTLS_SetAppliDataSchemeSpecific data %d", erg);
-			 return CARD_INTERNAL_ERROR;
-		 }
+		if(erg != EMV_ADK_OK){
+			DBGF_TRACE("Failed to set EMV_CTLS_SetAppliDataSchemeSpecific data %d", erg);
+			return CARD_INTERNAL_ERROR;
+		}
 	}
-//
+
+     // end aelshal
+
 
 
 //   int reTap = 0;

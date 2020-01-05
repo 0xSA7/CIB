@@ -114,6 +114,7 @@ class LogoView : public BaseView
 	void setMenuButtonRetcode(int retcode);
 	void setConfigurationButtonRetcode(int retcode);
 	void setWorkingButtonRetcode(int retcode);
+	void setSelectAPPButtonRetcode(int retcode);
     /**
      * This function set the html variable displaying the negative button text
      * @param[in] caption - string
@@ -147,6 +148,8 @@ class LogoView : public BaseView
      * This function clears the data from the view
      */
 	void clearData();
+
+	void setAppName(std::string aAppName);
 
     /**
      * This function sets the data in the HTML
@@ -211,6 +214,7 @@ private:
 	static const std::string VAR_MENU_BUTTON_NAME;
 	static const std::string VAR_MENU_BUTTON_RETCODE;
 	static const std::string VAR_CONFIGURATION_BUTTON_RETCODE;
+	static const std::string VAR_SELECTAPP_BUTTON_RETCODE;
 	static const std::string VAR_WORKING_BUTTON_RETCODE;
 	static const std::string VAR_NEGATIVE_BUTTON_NAME;
 	static const std::string VAR_NEGATIVE_BUTTON_RETCODE;
@@ -233,6 +237,8 @@ private:
 	static const std::string VAR_OPERATOR_NAME;
 	static const std::string VAR_CURRENT_DATE;
 	static const std::string VAR_SIM_SIGNAL;
+	static const std::string VAR_DISPNAME_OVERFLOW;
+	static const std::string VAR_DISPNAME;
 //        std::vector<utility::IConvertableToMap*> kvVector;
 
 	void viewInit();

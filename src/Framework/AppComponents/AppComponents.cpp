@@ -48,13 +48,23 @@ AppComponents* AppComponents::getInstance()
     }
     return m_pInstance;
 }
-
+void AppComponents::destroyInstance()
+{
+    if (m_pInstance)
+    {
+        delete m_pInstance ;
+        m_pInstance=NULL;
+    }
+}
 
 config::IConfigProvider* AppComponents::getConfig()
 {
     return mConfigProvider;
 }
-
+void AppComponents::resetConfig()
+{
+	mConfigProvider=NULL;
+}
 void AppComponents::registerConfigProvider(config::IConfigProvider *customConfigProvider)
 {
 	DBGF_TRACE("Registered a config provider %x", customConfigProvider);
@@ -68,7 +78,10 @@ IAcquirer* AppComponents::getAcquirer()
 {
 	return mAcquirer;
 }
-
+void AppComponents::resetAcquirer()
+{
+	 mAcquirer=NULL;
+}
 void AppComponents::registerAcquirer(IAcquirer* acquirer)
 {
 	DBGF_TRACE("Registered an acquirer %x", acquirer);
@@ -83,6 +96,10 @@ IAcquirer* AppComponents::getCIBAcquirer()
 	return mCIBAcquirer;
 }
 
+void AppComponents::resetCIBAcquirer()
+{
+	mCIBAcquirer=NULL;
+}
 void AppComponents::registerCIBAcquirer(IAcquirer* acquirer)
 {
 	DBGF_TRACE("Registered an acquirer %x", acquirer);
@@ -101,4 +118,9 @@ void AppComponents::registerJournal(journal::IJournal* journal)
 	if (mJournal)
 		delete mJournal;
 	mJournal = journal;
+}
+
+void AppComponents::resetJournal()
+{
+	 mJournal=NULL;
 }

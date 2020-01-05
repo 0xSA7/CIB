@@ -18,7 +18,7 @@ ConfigINI::ConfigINI(const char *szFileName,bool SaveToStrMap)
 	m_pCurrentSection = NULL;
 
 	m_strFileName = prepareFileName(szFileName);
-
+	this->SaveToStrMap=SaveToStrMap;
 	Open();
 }
 
@@ -447,12 +447,12 @@ int ConfigINI::ToInt(const char *str)
 
 bool ConfigINI::IsBoolean(const char *szVal, bool &bVal)
 {
-	if(!utility::strcasecmp(szVal, "TRUE"))
+	if(std::string("TRUE")==std::string(szVal))//(!utility::strcasecmp(szVal, "TRUE")) ///HSHM what???? it considers TERMINAL as boolean
 	{
 		bVal = true;
 		return true;
 	}
-	if(!utility::strcasecmp(szVal, "FALSE"))
+	if(std::string("FALSE")==std::string(szVal))//(!utility::strcasecmp(szVal, "FALSE"))
 	{
 		bVal = false;
 		return true;
@@ -527,10 +527,15 @@ std::string ConfigINI::prepareFileName(const char *szSourceFileName)
 #ifdef _VRXEVO
 	return std::string(szSourceFileName);
 #else
-	char* fileName = (char*)basename(szSourceFileName);
+	char* fileName = (char*)szSourceFileName;
+	std::string strFlashFile="";
+	if((strstr(fileName,"flash/")!=fileName)&&(strstr(fileName,"./flash/")!=fileName)){
+	fileName =(char*)basename(szSourceFileName);
 
-	std::string strFlashFile = "flash/";
+	strFlashFile = "flash/";
+	}
 	strFlashFile.append(fileName);
+
 
 	if ( access(strFlashFile.c_str(), F_OK) != -1)
 	{

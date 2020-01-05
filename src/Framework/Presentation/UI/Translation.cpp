@@ -96,7 +96,7 @@ std::string Translation::getResponseMessage(const char *respCode){
 	std::string responseMessage ="";
 	static std::map<std::string,std::string> responseTable{
 			{"00","APPROVED"},
-			{"01","Refer To Card Issuer"},///not found in the excel sheet------------->1
+			{"01","Refer To Card Issuer"},///not ofund in the excel sheet------------->1
 			{"02","REFER CARD ISSUER"},//"DECLINED-2 REFER TO ISSUER"
 			{"03","INVALID MERCHANT"},//"DECLINED-3 CALL BANK",
 			{"04","DO NOT HONOR"},//"DECLINED-4 DO NOT HONOR",
@@ -184,7 +184,10 @@ std::string Translation::getResponseMessage(const char *respCode){
 			{"Q1","Card Authentication \nFailed"},
 			{"XA","Forword to Issuer"},
 			{"XD","Forword to Issuer"},
-			{"**","Call Help Desk"}
+			{"**","Call Help Desk"},
+			{"C1","برنامج التقسيط غير متاح"},
+			{"C2","المبلغ خارج الحد المسموح - لا يمكن التقسيط"},
+			{"C3","لا يمكن تقسيط هذه العملية"}
 		};
 	//if(responseTable.find(respCode))
 		responseMessage = responseTable[std::string(respCode)];

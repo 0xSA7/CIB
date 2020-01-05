@@ -29,8 +29,10 @@
 #include "Framework\Core\Card\CardTags.h"
 #include "Framework/AppComponents/Config/keys_config.h"//--HSHM--071117--
 #include <iomanip>
+#include "Framework/Core/TMS/DBParams.h"
 namespace RefPayApp {
 
+#define MAX_INSTALLMENT 20
 InstallmentFlow::InstallmentFlow() : BaseFlow() {
 	params.type = common::INSTALLMENT;
 	params.name = "Installment";
@@ -136,7 +138,7 @@ FlowReturn InstallmentFlow::execute() {
 	str << std::setprecision(2);
 	str<<lAmt;
 	vc.addKeyValue(txnAmt.GetCurrencySymbol(),  str.str());
-	vc.addKeyValue("to " + fees +"%", "Installment");
+	vc.addKeyValue("to " + fees, "Installment");
 	vc.addKeyValue("over" + period, "Monthes");
 
 
@@ -362,49 +364,29 @@ bool InstallmentFlow::processOffline(vfiafc::Installment &txn) {
 }
 
 bool InstallmentFlow::GetInstallmentPlan() {
-	bool bRet = false;
-	int recCount = 0;
-	std::vector<std::string> recordNames;
+	int selectedPlan = -1;
+	InstallmentPlanes planes;
+	planes.init();
+	planes.execute();
+	selectedPlan = planes.getSelectedPlan();
+	if(selectedPlan>=0){
+		std::string data ="";
+		if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INS+std::to_string(selectedPlan+1),data) && data!= "NA" && data.length()>0){
+			std::vector<std::string> tokens;
+			DBParams().tokenize(data,',',tokens);
+			InstallmentData tempInsData;
 
-	config::ConfigManager* configManager = dynamic_cast<config::ConfigManager*>(AppComponents::getInstance()->getConfig());
-	bRet =configManager->getConfigRecordCount(std::string(config::CONFIG_INSTALLMENT), recCount,recordNames);
-	if(!bRet)
-		return bRet;
-	generic::ButtonsVC instSelectVC;
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_NAME, tokens[0]);
 
-	instSelectVC.setHeader("Select Installment");
-	instSelectVC.setTitle("Installment");
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_FEES, tokens[1]);
 
-	for(int i=0;i <recCount;i++ ){
-		instSelectVC.addButton(generic::Button(recordNames[i], i+1));
-	}
-	instSelectVC.execute();
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_PERIOD, tokens[2]);
 
-	// Process returns
-	if (instSelectVC.getReturnType() != VC_EVT_RET_VALUE)
-	{
-		return false;
-	}else{
-		generic::Button item = instSelectVC.getSelectedButton();
-		if ( item.Retcode > 0)//Eman  200519  save rate value , monthNo and full selected option as string
-		{
-			std::string sVal ="";
-			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_NAME, item.Caption);
-
-			bRet =configManager->getByIndex(std::string(config::CONFIG_INSTALLMENT_FEES), sVal,item.Retcode);
-			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_FEES, sVal);
-			sVal.clear();
-			bRet =configManager->getByIndex(std::string(config::CONFIG_INSTALLMENT_PERIOD), sVal,item.Retcode);
-			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_PERIOD, sVal);
-			sVal.clear();
-			bRet =configManager->getByIndex(std::string(config::CONFIG_INSTALLMENT_BENEFICIARY), sVal,item.Retcode);
-			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_BENEFICIARY, sVal);
-
-			return bRet;
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_BENEFICIARY, tokens[3]);
+			return true;
 		}
-		return false;
 	}
-	return bRet;
+	return false;
 }
 
 bool InstallmentFlow::PrepareFlowExecution()//--HSHM--071117--

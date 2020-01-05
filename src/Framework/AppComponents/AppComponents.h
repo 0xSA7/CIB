@@ -21,18 +21,23 @@ class AppComponents
 public:
     virtual ~AppComponents();
     static AppComponents* getInstance();
+    static void destroyInstance();
 
     config::IConfigProvider* getConfig();
+    void resetConfig();
     void registerConfigProvider(config::IConfigProvider *customConfigProvider);
 
     IAcquirer* getAcquirer();
+    void resetAcquirer();
 	void registerAcquirer(IAcquirer* acquirer);
 
 
     IAcquirer* getCIBAcquirer();
+    void resetCIBAcquirer();
 	void registerCIBAcquirer(IAcquirer* acquirer);
 
 	journal::IJournal* getJournal();
+	void resetJournal();
 	void registerJournal(journal::IJournal* journal);
 
 	NetworkProfile *getNetworkProfile() { return &mNetworkProfile; }

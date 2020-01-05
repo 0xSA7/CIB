@@ -1,0 +1,637 @@
+<?xml version="1.0" ?>
+<f:format filter="xmlfile" library_version="0.1.0" xmlns:f="http://www.verifone.com/adk/information-service/schema/datafile">
+<!-- infosvc format file automatically generated: 11/02/2015 - 14:35:04 -->
+<!--                                                                    -->
+<!-- DO NOT CHANGE THIS FILE MANUALLY OR YOUR APP'S DB/KEYS WILL BE OUT OF SYNC -->
+<!--                                                                    -->
+<record_type name="INSTALLMENT">
+<xattr name="path" value="/data/INSTALLMENT/REC"/>
+<field name="ID" type="TEXT">
+<xattr name="path" value="ID"/>
+</field>
+<field name="NAME" type="TEXT">
+<xattr name="path" value="NAME"/>
+</field>
+<field name="FEES" type="TEXT">
+<xattr name="path" value="FEES"/>
+</field>
+<field name="PERIOD" type="TEXT">
+<xattr name="path" value="PERIOD"/>
+</field>
+<field name="BENEFICIARY" type="TEXT">
+<xattr name="path" value="BENEFICIARY"/>
+</field>
+</record_type>
+<record_type name="INSTALLMENT_DEFINITION">
+<xattr name="path" value="/data/INSTALLMENT_DEFINITION/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="FIELD_NAME" type="TEXT">
+<xattr name="path" value="FIELD_NAME"/>
+</field>
+<field name="PROMPT_NAME" type="TEXT">
+<xattr name="path" value="PROMPT_NAME"/>
+</field>
+<field name="TYPE" type="INTEGER">
+<xattr name="path" value="TYPE"/>
+</field>
+<field name="VIEW_OPTION" type="INTEGER">
+<xattr name="path" value="VIEW_OPTION"/>
+</field>
+<field name="EDIT_OPTION" type="INTEGER">
+<xattr name="path" value="EDIT_OPTION"/>
+</field>
+<field name="TITLE" type="INTEGER">
+<xattr name="path" value="TITLE"/>
+</field>
+</record_type>
+<record_type name="HOST_MERCHANT_CONFIG">
+<xattr name="path" value="/data/HOST_MERCHANT_CONFIG/MERCHANT_CONFIG"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="ACQUIRER_ID" type="TEXT">
+<xattr name="path" value="ACQUIRER_ID"/>
+</field>
+<field name="CARD_ACCEPTOR_ID" type="TEXT">
+<xattr name="path" value="CARD_ACCEPTOR_ID"/>
+</field>
+<field name="BUSINESS_DAY_HOST" type="TEXT">
+<xattr name="path" value="BUSINESS_DAY_HOST"/>
+</field>
+<field name="BUSINESS_DAY_TERMINAL" type="TEXT">
+<xattr name="path" value="BUSINESS_DAY_TERMINAL"/>
+</field>
+<field name="BATCH_NUMBER" type="TEXT">
+<xattr name="path" value="BATCH_NUMBER"/>
+</field>
+<field name="FIRST_LOGON_TIME" type="TEXT">
+<xattr name="path" value="FIRST_LOGON_TIME"/>
+</field>
+</record_type>
+<record_type name="HOST_MERCHANT_CONFIG_DEFINITION">
+<xattr name="path" value="/data/HOST_MERCHANT_CONFIG_DEFINITION/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="FIELD_NAME" type="TEXT">
+<xattr name="path" value="FIELD_NAME"/>
+</field>
+<field name="PROMPT_NAME" type="TEXT">
+<xattr name="path" value="PROMPT_NAME"/>
+</field>
+<field name="TYPE" type="INTEGER">
+<xattr name="path" value="TYPE"/>
+</field>
+<field name="VIEW_OPTION" type="INTEGER">
+<xattr name="path" value="VIEW_OPTION"/>
+</field>
+<field name="EDIT_OPTION" type="INTEGER">
+<xattr name="path" value="EDIT_OPTION"/>
+</field>
+<field name="TITLE" type="INTEGER">
+<xattr name="path" value="TITLE"/>
+</field>
+</record_type>
+<record_type name="MERCHANT">
+<xattr name="path" value="/data/MERCHANT/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="MERCHANT_NAME" type="TEXT">
+<xattr name="path" value="MERCHANT_NAME"/>
+</field>
+<field name="MERCHANT_ADDRESS" type="TEXT">
+<xattr name="path" value="MERCHANT_ADDRESS"/>
+</field>
+<field name="LOGON_STATE" type="INTEGER">
+<xattr name="path" value="LOGON_STATE"/>
+</field>
+<field name="SETTLEMENT_STATE" type="INTEGER">
+<xattr name="path" value="SETTLEMENT_STATE"/>
+</field>
+<field name="LAST_AUTO_SETTLE_DATE" type="TEXT">
+<xattr name="path" value="LAST_AUTO_SETTLE_DATE"/>
+</field>
+<field name="LAST_SETTLEMENT_INFO" type="TEXT">
+<xattr name="path" value="LAST_SETTLEMENT_INFO"/>
+</field>
+<field name="CONFIG_IMPL_INDICATOR" type="TEXT">
+<xattr name="path" value="CONFIG_IMPL_INDICATOR"/>
+</field>
+<field name="CITY" type="TEXT">
+<xattr name="path" value="CITY"/>
+</field>
+<field name="COUNTRY_AMEX" type="TEXT">
+<xattr name="path" value="COUNTRY_AMEX"/>
+</field>
+</record_type>
+<record_type name="MERCHANT_DEFINITION">
+<xattr name="path" value="/data/MERCHANT_DEFINITION/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="FIELD_NAME" type="TEXT">
+<xattr name="path" value="FIELD_NAME"/>
+</field>
+<field name="PROMPT_NAME" type="TEXT">
+<xattr name="path" value="PROMPT_NAME"/>
+</field>
+<field name="TYPE" type="INTEGER">
+<xattr name="path" value="TYPE"/>
+</field>
+<field name="VIEW_OPTION" type="INTEGER">
+<xattr name="path" value="VIEW_OPTION"/>
+</field>
+<field name="EDIT_OPTION" type="INTEGER">
+<xattr name="path" value="EDIT_OPTION"/>
+</field>
+<field name="TITLE" type="INTEGER">
+<xattr name="path" value="TITLE"/>
+</field>
+</record_type>
+<record_type name="TERMINAL">
+<xattr name="path" value="/data/TERMINAL/TERM"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="MODEL" type="TEXT">
+<xattr name="path" value="MODEL"/>
+</field>
+<field name="COUNTRY_CODE" type="TEXT">
+<xattr name="path" value="COUNTRY_CODE"/>
+</field>
+<field name="CURRENCY_CODE" type="TEXT">
+<xattr name="path" value="CURRENCY_CODE"/>
+</field>
+<field name="SUPER_PWD" type="TEXT">
+<xattr name="path" value="SUPER_PWD"/>
+</field>
+<field name="VOID_PWD" type="TEXT">
+<xattr name="path" value="VOID_PWD"/>
+</field>
+<field name="REFUND_PWD" type="TEXT">
+<xattr name="path" value="REFUND_PWD"/>
+</field>
+<field name="SETTLE_PWD" type="TEXT">
+<xattr name="path" value="SETTLE_PWD"/>
+</field>
+<field name="OFFLINE_PWD" type="TEXT">
+<xattr name="path" value="OFFLINE_PWD"/>
+</field>
+<field name="UMT_OFFSET_ACTION" type="TEXT">
+<xattr name="path" value="UMT_OFFSET_ACTION"/>
+</field>
+<field name="UMT_OFFSET_IN_MINUTES" type="TEXT">
+<xattr name="path" value="UMT_OFFSET_IN_MINUTES"/>
+</field>
+<field name="AUTO_SETTLE_TIME" type="TEXT">
+<xattr name="path" value="AUTO_SETTLE_TIME"/>
+</field>
+<field name="CURRENCY_SIGN" type="TEXT">
+<xattr name="path" value="CURRENCY_SIGN"/>
+</field>
+<field name="CURRENCY_NAME" type="TEXT">
+<xattr name="path" value="CURRENCY_NAME"/>
+</field>
+<field name="CURRENCY_DECIMALS" type="INTEGER">
+<xattr name="path" value="CURRENCY_DECIMALS"/>
+</field>
+<field name="TRANSACTION_TIMEOUT" type="TEXT">
+<xattr name="path" value="TRANSACTION_TIMEOUT"/>
+</field>
+<field name="IDLE_TIMEOUT" type="TEXT">
+<xattr name="path" value="IDLE_TIMEOUT"/>
+</field>
+<field name="FALLBACK_TRY_COUNT" type="INTEGER">
+<xattr name="path" value="FALLBACK_TRY_COUNT"/>
+</field>
+<field name="PURCHASE_PWD" type="TEXT">
+<xattr name="path" value="PURCHASE_PWD"/>
+</field>
+<field name="PREAUTH_PWD" type="TEXT">
+<xattr name="path" value="PREAUTH_PWD"/>
+</field>
+<field name="COMPLETION_PWD" type="TEXT">
+<xattr name="path" value="COMPLETION_PWD"/>
+</field>
+<field name="INSTALLMENT_PWD" type="TEXT">
+<xattr name="path" value="INSTALLMENT_PWD"/>
+</field>
+<field name="LAST_PAN" type="TEXT">
+<xattr name="path" value="LAST_PAN"/>
+</field>
+<field name="DCC_ON" type="TEXT">
+<xattr name="path" value="DCC_ON"/>
+</field>
+<field name="GLOGBAL_SERVICES" type="TEXT">
+<xattr name="path" value="GLOGBAL_SERVICES"/>
+</field>
+<field name="MCC" type="TEXT">
+<xattr name="path" value="MCC"/>
+</field>
+<field name="CTLS_LIMIT" type="TEXT">
+<xattr name="path" value="CTLS_LIMIT"/>
+</field>
+<field name="MANUAL_PWD" type="TEXT">
+<xattr name="path" value="MANUAL_PWD"/>
+</field>
+<field name="CHECKUPDATE" type="TEXT">
+<xattr name="path" value="CHECKUPDATE"/>
+</field>
+<field name="MINAMT" type="TEXT">
+<xattr name="path" value="MINAMT"/>
+</field>
+<field name="SW_VER" type="TEXT">
+<xattr name="path" value="SW_VER"/>
+</field>
+<field name="INIT" type="TEXT">
+<xattr name="path" value="INIT"/>
+</field>
+<field name="PANCOUNT" type="TEXT">
+<xattr name="path" value="PANCOUNT"/>
+</field>
+<field name="MANAGE_PWD" type="TEXT">
+<xattr name="path" value="MANAGE_PWD"/>
+</field>
+<field name="EGPBIN" type="TEXT">
+<xattr name="path" value="EGPBIN"/>
+</field>
+<field name="CTLSCVM" type="TEXT">
+<xattr name="path" value="CTLSCVM"/>
+</field>
+<field name="INS1" type="TEXT">
+<xattr name="path" value="INS1"/>
+</field>
+<field name="INS2" type="TEXT">
+<xattr name="path" value="INS2"/>
+</field>
+<field name="INS3" type="TEXT">
+<xattr name="path" value="INS3"/>
+</field>
+<field name="INS4" type="TEXT">
+<xattr name="path" value="INS4"/>
+</field>
+<field name="INS5" type="TEXT">
+<xattr name="path" value="INS5"/>
+</field>
+<field name="INS6" type="TEXT">
+<xattr name="path" value="INS6"/>
+</field>
+<field name="INS7" type="TEXT">
+<xattr name="path" value="INS7"/>
+</field>
+<field name="INS8" type="TEXT">
+<xattr name="path" value="INS8"/>
+</field>
+<field name="INS9" type="TEXT">
+<xattr name="path" value="INS9"/>
+</field>
+<field name="INS10" type="TEXT">
+<xattr name="path" value="INS10"/>
+</field>
+<field name="INS11" type="TEXT">
+<xattr name="path" value="INS11"/>
+</field>
+<field name="INS12" type="TEXT">
+<xattr name="path" value="INS12"/>
+</field>
+<field name="INS13" type="TEXT">
+<xattr name="path" value="INS13"/>
+</field>
+<field name="INS14" type="TEXT">
+<xattr name="path" value="INS14"/>
+</field>
+<field name="INS15" type="TEXT">
+<xattr name="path" value="INS15"/>
+</field>
+<field name="INS16" type="TEXT">
+<xattr name="path" value="INS16"/>
+</field>
+<field name="INS17" type="TEXT">
+<xattr name="path" value="INS17"/>
+</field>
+<field name="INS18" type="TEXT">
+<xattr name="path" value="INS18"/>
+</field>
+<field name="INS19" type="TEXT">
+<xattr name="path" value="INS19"/>
+</field>
+<field name="DEFTRX" type="TEXT">
+<xattr name="path" value="DEFTRX"/>
+</field>
+</record_type>
+<record_type name="TERMINAL_DEFINITION">
+<xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="FIELD_NAME" type="TEXT">
+<xattr name="path" value="FIELD_NAME"/>
+</field>
+<field name="PROMPT_NAME" type="TEXT">
+<xattr name="path" value="PROMPT_NAME"/>
+</field>
+<field name="TYPE" type="INTEGER">
+<xattr name="path" value="TYPE"/>
+</field>
+<field name="VIEW_OPTION" type="INTEGER">
+<xattr name="path" value="VIEW_OPTION"/>
+</field>
+<field name="EDIT_OPTION" type="INTEGER">
+<xattr name="path" value="EDIT_OPTION"/>
+</field>
+<field name="TITLE" type="INTEGER">
+<xattr name="path" value="TITLE"/>
+</field>
+</record_type>
+<record_type name="ACQUIRER">
+<xattr name="path" value="/data/ACQUIRER/REC"/>
+<field name="ID" type="TEXT">
+<xattr name="path" value="ID"/>
+</field>
+<field name="ACQUIRER_NAME" type="TEXT">
+<xattr name="path" value="ACQUIRER_NAME"/>
+</field>
+<field name="TERMINAL_ID" type="TEXT">
+<xattr name="path" value="TERMINAL_ID"/>
+</field>
+<field name="STAN" type="TEXT">
+<xattr name="path" value="STAN"/>
+</field>
+<field name="NII" type="TEXT">
+<xattr name="path" value="NII"/>
+</field>
+<field name="NII_DCC" type="TEXT">
+<xattr name="path" value="NII_DCC"/>
+</field>
+<field name="CONNECT_PROFILE_PATH" type="TEXT">
+<xattr name="path" value="CONNECT_PROFILE_PATH"/>
+</field>
+<field name="NETWORK_PROFILE_PATH" type="TEXT">
+<xattr name="path" value="NETWORK_PROFILE_PATH"/>
+</field>
+<field name="ACTIVE_MEDIA" type="TEXT">
+<xattr name="path" value="ACTIVE_MEDIA"/>
+</field>
+<field name="ACTIVE_MEDIA_DCC" type="TEXT">
+<xattr name="path" value="ACTIVE_MEDIA_DCC"/>
+</field>
+<field name="KEY_EXCHANGE_STATE" type="TEXT">
+<xattr name="path" value="KEY_EXCHANGE_STATE"/>
+</field>
+<field name="WORKING_KEY" type="TEXT">
+<xattr name="path" value="WORKING_KEY"/>
+</field>
+<field name="MASTER_KEY1" type="TEXT">
+<xattr name="path" value="MASTER_KEY1"/>
+</field>
+<field name="MASTER_KEY2" type="TEXT">
+<xattr name="path" value="MASTER_KEY2"/>
+</field>
+<field name="MASTER_KEY3" type="TEXT">
+<xattr name="path" value="MASTER_KEY3"/>
+</field>
+<field name="BATCH_OPEN_TIME" type="TEXT">
+<xattr name="path" value="BATCH_OPEN_TIME"/>
+</field>
+<field name="APP_NAME" type="TEXT">
+<xattr name="path" value="APP_NAME"/>
+</field>
+<field name="MASTER_KEY" type="TEXT">
+<xattr name="path" value="MASTER_KEY"/>
+</field>
+<field name="ACTIVE_MEDIA_TMS" type="TEXT">
+<xattr name="path" value="ACTIVE_MEDIA_TMS"/>
+</field>
+<field name="ACTIVE_MEDIA_TMSAPP" type="TEXT">
+<xattr name="path" value="ACTIVE_MEDIA_TMSAPP"/>
+</field>
+<field name="INVOICE" type="TEXT">
+<xattr name="path" value="INVOICE"/>
+</field>
+<field name="DISPNAME" type="TEXT">
+<xattr name="path" value="DISPNAME"/>
+</field>
+<field name="MAPPS1" type="TEXT">
+<xattr name="path" value="MAPPS1"/>
+</field>
+<field name="MAPPS2" type="TEXT">
+<xattr name="path" value="MAPPS2"/>
+</field>
+<field name="MAPPS3" type="TEXT">
+<xattr name="path" value="MAPPS3"/>
+</field>
+<field name="MAPPS4" type="TEXT">
+<xattr name="path" value="MAPPS4"/>
+</field>
+<field name="MAPPS5" type="TEXT">
+<xattr name="path" value="MAPPS5"/>
+</field>
+<field name="MAPPS6" type="TEXT">
+<xattr name="path" value="MAPPS6"/>
+</field>
+<field name="MAPPS7" type="TEXT">
+<xattr name="path" value="MAPPS7"/>
+</field>
+<field name="MAPPS8" type="TEXT">
+<xattr name="path" value="MAPPS8"/>
+</field>
+<field name="MAPPS9" type="TEXT">
+<xattr name="path" value="MAPPS9"/>
+</field>
+<field name="MAPPS10" type="TEXT">
+<xattr name="path" value="MAPPS10"/>
+</field>
+<field name="MAPPS11" type="TEXT">
+<xattr name="path" value="MAPPS11"/>
+</field>
+<field name="MAPPS12" type="TEXT">
+<xattr name="path" value="MAPPS12"/>
+</field>
+<field name="MAPPS13" type="TEXT">
+<xattr name="path" value="MAPPS13"/>
+</field>
+<field name="MAPPS14" type="TEXT">
+<xattr name="path" value="MAPPS14"/>
+</field>
+<field name="MAPPS15" type="TEXT">
+<xattr name="path" value="MAPPS15"/>
+</field>
+<field name="MAPPS16" type="TEXT">
+<xattr name="path" value="MAPPS16"/>
+</field>
+<field name="MAPPS17" type="TEXT">
+<xattr name="path" value="MAPPS17"/>
+</field>
+<field name="MAPPS18" type="TEXT">
+<xattr name="path" value="MAPPS18"/>
+</field>
+<field name="MAPPS19" type="TEXT">
+<xattr name="path" value="MAPPS19"/>
+</field>
+<field name="MAPPS20" type="TEXT">
+<xattr name="path" value="MAPPS20"/>
+</field>
+</record_type>
+<record_type name="ACQUIRER_DEFINITION">
+<xattr name="path" value="/data/ACQUIRER_DEFINITION/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="FIELD_NAME" type="TEXT">
+<xattr name="path" value="FIELD_NAME"/>
+</field>
+<field name="PROMPT_NAME" type="TEXT">
+<xattr name="path" value="PROMPT_NAME"/>
+</field>
+<field name="TYPE" type="INTEGER">
+<xattr name="path" value="TYPE"/>
+</field>
+<field name="VIEW_OPTION" type="INTEGER">
+<xattr name="path" value="VIEW_OPTION"/>
+</field>
+<field name="EDIT_OPTION" type="INTEGER">
+<xattr name="path" value="EDIT_OPTION"/>
+</field>
+<field name="TITLE" type="INTEGER">
+<xattr name="path" value="TITLE"/>
+</field>
+</record_type>
+<record_type name="CARD">
+<xattr name="path" value="/data/CARD/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="CARD_ABBREVATION" type="TEXT">
+<xattr name="path" value="CARD_ABBREVATION"/>
+</field>
+<field name="CARD_NAME" type="TEXT">
+<xattr name="path" value="CARD_NAME"/>
+</field>
+<field name="PAN_RANGE_LOW" type="TEXT">
+<xattr name="path" value="PAN_RANGE_LOW"/>
+</field>
+<field name="PAN_RANGE_HIGH" type="TEXT">
+<xattr name="path" value="PAN_RANGE_HIGH"/>
+</field>
+<field name="ISSUER_NUMBER" type="TEXT">
+<xattr name="path" value="ISSUER_NUMBER"/>
+</field>
+<field name="ACQUIRER_NUMBER" type="TEXT">
+<xattr name="path" value="ACQUIRER_NUMBER"/>
+</field>
+<field name="MIN_PAN_DIGIT" type="TEXT">
+<xattr name="path" value="MIN_PAN_DIGIT"/>
+</field>
+<field name="MAX_PAN_DIGIT" type="TEXT">
+<xattr name="path" value="MAX_PAN_DIGIT"/>
+</field>
+<field name="MASK_EXPIRY_DATE_ENABLED" type="TEXT">
+<xattr name="path" value="MASK_EXPIRY_DATE_ENABLED"/>
+</field>
+<field name="QUICK_PAYMENT" type="TEXT">
+<xattr name="path" value="QUICK_PAYMENT"/>
+</field>
+<field name="GLOGBAL_SERVICES" type="TEXT">
+<xattr name="path" value="GLOGBAL_SERVICES"/>
+</field>
+<field name="CARD_DEF" type="TEXT">
+<xattr name="path" value="CARD_DEF"/>
+</field>
+<field name="DCC" type="TEXT">
+<xattr name="path" value="DCC"/>
+</field>
+</record_type>
+<record_type name="CARD_DEFINITION">
+<xattr name="path" value="/data/CARD_DEFINITION/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="FIELD_NAME" type="TEXT">
+<xattr name="path" value="FIELD_NAME"/>
+</field>
+<field name="PROMPT_NAME" type="TEXT">
+<xattr name="path" value="PROMPT_NAME"/>
+</field>
+<field name="TYPE" type="INTEGER">
+<xattr name="path" value="TYPE"/>
+</field>
+<field name="VIEW_OPTION" type="INTEGER">
+<xattr name="path" value="VIEW_OPTION"/>
+</field>
+<field name="EDIT_OPTION" type="INTEGER">
+<xattr name="path" value="EDIT_OPTION"/>
+</field>
+<field name="TITLE" type="INTEGER">
+<xattr name="path" value="TITLE"/>
+</field>
+</record_type>
+<record_type name="ISSUER">
+<xattr name="path" value="/data/ISSUER/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="ISSUER_NAME" type="TEXT">
+<xattr name="path" value="ISSUER_NAME"/>
+</field>
+<field name="ISSUER_ABBREVATION" type="TEXT">
+<xattr name="path" value="ISSUER_ABBREVATION"/>
+</field>
+<field name="PAN_TRUNC_FORMAT_SWIPE_MC" type="TEXT">
+<xattr name="path" value="PAN_TRUNC_FORMAT_SWIPE_MC"/>
+</field>
+<field name="PAN_TRUNC_FORMAT_SWIPE_CC" type="TEXT">
+<xattr name="path" value="PAN_TRUNC_FORMAT_SWIPE_CC"/>
+</field>
+<field name="PAN_TRUNC_FORMAT_EMV_MC" type="TEXT">
+<xattr name="path" value="PAN_TRUNC_FORMAT_EMV_MC"/>
+</field>
+<field name="PAN_TRUNC_FORMAT_EMV_CC" type="TEXT">
+<xattr name="path" value="PAN_TRUNC_FORMAT_EMV_CC"/>
+</field>
+<field name="PAN_TRUNC_FORMAT_MANUAL_MC" type="TEXT">
+<xattr name="path" value="PAN_TRUNC_FORMAT_MANUAL_MC"/>
+</field>
+<field name="PAN_TRUNC_FORMAT_MANUAL_CC" type="TEXT">
+<xattr name="path" value="PAN_TRUNC_FORMAT_MANUAL_CC"/>
+</field>
+<field name="PAN_TRUNC_FORMAT_CTLS_MC" type="TEXT">
+<xattr name="path" value="PAN_TRUNC_FORMAT_CTLS_MC"/>
+</field>
+<field name="PAN_TRUNC_FORMAT_CTLS_CC" type="TEXT">
+<xattr name="path" value="PAN_TRUNC_FORMAT_CTLS_CC"/>
+</field>
+<field name="PIN_BYPASS_ENABLED" type="TEXT">
+<xattr name="path" value="PIN_BYPASS_ENABLED"/>
+</field>
+<field name="CVV_ON_MANUAL_ENTRY_ENABLED" type="TEXT">
+<xattr name="path" value="CVV_ON_MANUAL_ENTRY_ENABLED"/>
+</field>
+</record_type>
+<record_type name="ISSUER_DEFINITION">
+<xattr name="path" value="/data/ISSUER_DEFINITION/REC"/>
+<field name="ID" type="INTEGER">
+<xattr name="path" value="ID"/>
+</field>
+<field name="FIELD_NAME" type="TEXT">
+<xattr name="path" value="FIELD_NAME"/>
+</field>
+<field name="PROMPT_NAME" type="TEXT">
+<xattr name="path" value="PROMPT_NAME"/>
+</field>
+<field name="TYPE" type="INTEGER">
+<xattr name="path" value="TYPE"/>
+</field>
+<field name="VIEW_OPTION" type="INTEGER">
+<xattr name="path" value="VIEW_OPTION"/>
+</field>
+<field name="EDIT_OPTION" type="INTEGER">
+<xattr name="path" value="EDIT_OPTION"/>
+</field>
+<field name="TITLE" type="INTEGER">
+<xattr name="path" value="TITLE"/>
+</field>
+</record_type>
+</f:format>

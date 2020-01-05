@@ -129,6 +129,9 @@
 <column default="GPRS" name="ACTIVE_MEDIA_TMS" type="TEXT"/>
 <column default="GPRS" name="ACTIVE_MEDIA_TMSAPP" type="TEXT"/>
 <column default="NA" name="INVOICE" type="TEXT"/>
+<column default="NA" name="MAPPS" type="TEXT"/>
+<column default="NA" name="DISPNAME" type="TEXT"/>
+<column default="NA" name="ISMAPP" type="TEXT"/>
 </table>
 <table create="true" name="ACQUIRER_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

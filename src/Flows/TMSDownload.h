@@ -14,7 +14,16 @@ extern "C"
 #include <agt/zonetalk.h>
 }
 namespace RefPayApp {
+struct TMS_App_Data{
+	std::string mDName;//display name
+	std::string mTID;//terminal ID
+	std::string mAPPName;//tms application name
+	std::string mIP;
+	std::string mPort;
+	int mTMS_Update_Info;
+	std::string mConfigFile;
 
+};
 
 /*
  *
@@ -22,7 +31,7 @@ namespace RefPayApp {
 class TMSDownloadFlow : public BaseFlow {
 public:
 	TMSDownloadFlow();
-
+	TMSDownloadFlow(std::string aBaseDir);
 
     virtual ~TMSDownloadFlow();
 
@@ -30,12 +39,18 @@ public:
     FlowReturn Execute_FullDld();
     FlowReturn Execute_PartialDld();
     FlowReturn Process_Params(std::string type);
-
+    FlowReturn Init();
     static char* msgType_to_string(int msgType);
     int ApplyTMSconfig();
-    int ApplyConfigtoDB();
-private:
 
+    int PrepareTMSconfig(TMS_App_Data* aTMS_App_Data);
+    int ApplyConfigtoDB();
+
+    void ApplyNewConfigIfExist();
+private:
+    int DoCheckUpdate();
+
+    FlowReturn ProcessMultiPartialDownload();
     int UpdateParameters(std::map<std::string,std::string>& params);
     int ParseGetParamsItem(std::string& item,std::string& key,std::string& val);
     bool ParseGetParamsRsp(std::string& Rsp,std::map<string,string>& Params);
@@ -50,7 +65,7 @@ private:
 
 
     FlowReturn ProcessPartialDownload();
-
+    std::string mBaseDir;
 };
 
 } /* namespace RefPayApp */

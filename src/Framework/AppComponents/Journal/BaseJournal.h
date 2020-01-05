@@ -22,13 +22,13 @@ namespace journal
 
 // VOS needs to be checked. it supposed to behave like VOS2
 #if _VOS2
-    #define JOURNAL_DB_FILENAME "flash/journal.db"
+    #define JOURNAL_DB_FILENAME "journal.db"
 #elif _VOS
-	#define JOURNAL_DB_FILENAME "flash/journal.db" //--HSHM-- have to asve it in flash otherwise it is gone after poweroff
+	#define JOURNAL_DB_FILENAME "journal.db" //--HSHM-- have to SAVE it in flash otherwise it is gone after poweroff
 #else
     #define JOURNAL_DB_FILENAME "journal.db"
 #endif
-
+#define BASE_DIR "./flash/"
 class BaseJournal : public IJournal
 {
 public:
@@ -67,7 +67,7 @@ public:
     typedef std::map<std::string, std::string> FieldValue;
     typedef std::map<std::string, std::string> JournalNames;
 
-    BaseJournal();
+    BaseJournal(std::string aBaseDir="");
 
     ~BaseJournal();
 
@@ -138,6 +138,7 @@ private:
 
     short offset;
     sqlite3 *sqliteDb;
+    std::string mBaseDir;
 };
 
 }/* namespace journal */

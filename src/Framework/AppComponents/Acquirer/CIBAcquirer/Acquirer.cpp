@@ -1496,6 +1496,13 @@ Acquirer* Acquirer::getInstance(IMessagePackerFactory *factory, const AcquirerCo
 	return ptrAcquirerInstance;
 }
 
+void Acquirer::DestroyInstance() {
+	if (ptrAcquirerInstance) // Only allow one instance of class to be generated.
+		{
+		delete ptrAcquirerInstance ;
+		ptrAcquirerInstance=NULL;
+		}
+}
 bool Acquirer::GetTerminalID(std::string& Value)
 {
     bool result = false;
@@ -1583,7 +1590,7 @@ Acquirer::Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& c
 
 	//LogonFlowCallBack = NULL;
 //TODO --HSHM-- this parameter should be read from config and acquirer should update the config after every transaction
-	ConnectionProfile = "infosvc@"+DB_FILE_NAME_COMMS+"@"+ConnectionProfilePath;
+	ConnectionProfile = "infosvc@"+AppComponents::getInstance()->getConfig()->getDB_File_Name_Comm() +"@"+ConnectionProfilePath;
 	//--HSHM--190418--
 //	m_configParams.connectionProfilePath = "com/con/SPS/";
 //	    m_configParams.networkProfilePath = "com/networks/SPS/";
@@ -1718,8 +1725,22 @@ int Acquirer::InitializeSecModule()
 
 Acquirer::~Acquirer()
 {
-	if(ptrAcqMsgData != NULL)
+	if(Host){
+	 Protocol::DestroyProtocol();
+	 Host =NULL;
+	}
+	if(ptrMsgPacker)
+	{
+		delete ptrMsgPacker;
+		ptrMsgPacker=NULL;
+	}
+	if(ptrAcqMsgData)
+	{
 		delete ptrAcqMsgData;
+		ptrAcqMsgData=NULL;
+	}
+//	if(ptrAcqMsgData != NULL)
+//		delete ptrAcqMsgData;
 
     //delete ptrMsgPacker;
 }

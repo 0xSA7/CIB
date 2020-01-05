@@ -37,6 +37,7 @@
 #include "Flows\ClearBatchFlow.h"
 //#include "Flows\KeyManager.h"
 #include "Flows\TMSDownload.h"
+#include "AppSelectionList.h"
 #include "RefPayAppIdleViewController.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework\Core\Utilities\util.h"
@@ -93,6 +94,9 @@ void MainMenuVC::init()
 	vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 	view->cleanButtonsList();
 	//view->addButton(generic::Button("TEST", common::TEST));
+	if(getApplication()->getApplicationsCount()>1){
+		view->addButton(generic::Button("Select Application", common::SELECTAPP));
+	}
 	view->addButton(generic::Button("TRANSACTION", common::TRANSACTIONS_MENU));
 	view->addButton(generic::Button("BATCH", common::BATCH_MENU));
 	view->addButton(generic::Button("REPORTS", common::REPORTS_MENU));
@@ -359,7 +363,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::TMS_INIT:
 			{
 				 TMSDownloadFlow flow;
-				 flow.Process_Params("F");
+				 flow.Init();
 
 				BViewController::scheduleRefreshView();
 				break;
@@ -704,6 +708,23 @@ int MainMenuVC::handleUIEvent(int retcode)
 						memcpy(date + 10, dateTime.c_str(), 2);
 						vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
 								date);
+					}
+
+					BViewController::scheduleRefreshView();
+					break;
+				}
+				case common::SELECTAPP:{
+					vfiafc::AppStrct lApp;
+
+					 //ask user to select application
+					 vfiafc::AppSelectionList lAppSelectionList;
+					 lAppSelectionList.execute();
+					if(! lAppSelectionList.getSelectedApp().DispName.empty())
+					{
+						lApp=lAppSelectionList.getSelectedApp();
+
+
+						getApplication()->switchApplication(lApp.BaseDir);
 					}
 
 					BViewController::scheduleRefreshView();

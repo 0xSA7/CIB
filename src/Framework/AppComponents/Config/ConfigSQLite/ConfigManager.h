@@ -136,8 +136,8 @@ class ConfigManager : public IConfigProvider
 	friend class configsetupcontroller::ConfigSetupController ; // \TODO LBR: temp fix until ConfigSetupController is refactored using BViewController
 
 public:
-	static ConfigManager * getInstance();
-
+	static ConfigManager * getInstance(std::string aBaseDir="");
+	static int DestroyConfigInstance();
     virtual ~ConfigManager();
     /*
      * @brief get the record number and record name from the specified table
@@ -175,6 +175,7 @@ public:
     bool get(const std::string &key, std::map<std::string, std::string> & value);  //  used for tagged array
     bool get(const std::string &key, std::string & value, int & len);
     bool getByIndex(const std::string &key, std::string & value,int index);
+    bool getByID(const std::string &key, std::string & value,int index);
     /**
      * @brief Set the value against the key at the config store
      * @param[in] key path to requested key
@@ -272,9 +273,10 @@ public:
 
     bool getFielTabledAndDatabaseNameFromKey(std::string key, std::string & fieldName, std::string & tableName,
             std::string & databaseName, std::string separator = TABLE_COLUMN_SEPARATOR);
+
 private:
     // Disabling default constructor
-    ConfigManager();
+    ConfigManager(std::string aBaseDir="");
 
 
     bool save();
@@ -293,6 +295,8 @@ private:
 
     bool getContext(std::string key, sqlite3_stmt ** stmt);
     bool getContextByIndex(std::string key, sqlite3_stmt ** stmt,int index);
+
+    bool getContextByID(std::string key, sqlite3_stmt ** stmt,int index);
     /**
      * @brief Checks the table context is loaded into the config manager and load the table context if it is not loaded; Ensure the field belongs to the table
      * @param[in] tableName name of the table
@@ -324,7 +328,6 @@ private:
     std::vector<std::string> sqliteFieldCommands;
     std::map<std::string, std::vector<FieldDetails> > tableDetails;
     static pthread_mutex_t configMutex;
-
 public:
 
 	void traceCommDB();

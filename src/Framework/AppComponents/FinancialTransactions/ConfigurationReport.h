@@ -20,6 +20,7 @@
 #include "Framework\AppComponents\Card\MerchantTags.h"
 #include "Framework\AppComponents\FinancialTransactions\Version.h"
 #include <vector>
+#define MAX_INSTALLMENT 20
 class ConfigReport : public FinancialTransactionReceipt
 {
 	std::string currencySymbol;
@@ -282,6 +283,8 @@ protected:
 				else
 					service = "ALLOWED" ;
 				_view->AddTransactionItem("INSTALLMENT:",service);
+			}else{
+				_view->AddTransactionItem("INSTALLMENT:","NOT ALLOWED");
 			}
 
 			if(dccOn != "0"){
@@ -306,6 +309,16 @@ protected:
 				_view->AddTransactionItem("Domestic:","NOT	ALLOWED 1");
 			}
 
+
+			for (int i = 1;i<MAX_INSTALLMENT;i++){
+				std::string data="";
+				if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INS+std::to_string(i),data) && data!= "NA" && data.length()>0){
+					_view->AddTransactionItem("Cambain:",data);
+					data.clear();
+				}else{
+					break;
+				}
+			}
     }
 
 	bool ConstructReport(){

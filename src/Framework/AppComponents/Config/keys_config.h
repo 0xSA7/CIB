@@ -66,6 +66,8 @@ extern const char* const CONFIG_TERMINAL_PANCOUNT;
 extern const char* const CONFIG_TERMINAL_MANAGE_PWD;
 extern const char* const CONFIG_TERMINAL_EGPBIN;
 extern const char* const CONFIG_TERMINAL_CTLSCVM;
+extern const char* const CONFIG_TERMINAL_INS;
+extern const char* const CONFIG_TERMINAL_DEFTRX;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;
@@ -89,6 +91,28 @@ extern const char* const CONFIG_ACQUIRER_BATCH_OPEN_TIME;//--HSHM--190418--
 extern const char* const CONFIG_ACQUIRER_APP_NAME;
 extern const char* const CONFIG_ACQUIRER_MASTER_KEY;
 extern const char* const CONFIG_ACQUIRER_INVOICE;
+extern const char* const CONFIG_ACQUIRER_DISPNAME;
+extern const char* const CONFIG_ACQUIRER_MAPPS;
+/*extern const char* const CONFIG_ACQUIRER_MAPPS1;
+extern const char* const CONFIG_ACQUIRER_MAPPS2;
+extern const char* const CONFIG_ACQUIRER_MAPPS3;
+extern const char* const CONFIG_ACQUIRER_MAPPS4;
+extern const char* const CONFIG_ACQUIRER_MAPPS5;
+extern const char* const CONFIG_ACQUIRER_MAPPS6;
+extern const char* const CONFIG_ACQUIRER_MAPPS7;
+extern const char* const CONFIG_ACQUIRER_MAPPS8;
+extern const char* const CONFIG_ACQUIRER_MAPPS9;
+extern const char* const CONFIG_ACQUIRER_MAPPS10;
+extern const char* const CONFIG_ACQUIRER_MAPPS11;
+extern const char* const CONFIG_ACQUIRER_MAPPS12;
+extern const char* const CONFIG_ACQUIRER_MAPPS13;
+extern const char* const CONFIG_ACQUIRER_MAPPS14;
+extern const char* const CONFIG_ACQUIRER_MAPPS15;
+extern const char* const CONFIG_ACQUIRER_MAPPS16;
+extern const char* const CONFIG_ACQUIRER_MAPPS17;
+extern const char* const CONFIG_ACQUIRER_MAPPS18;
+extern const char* const CONFIG_ACQUIRER_MAPPS19;
+extern const char* const CONFIG_ACQUIRER_MAPPS20;*/
 /********************CardTable****************************************/
 extern const char* const CONFIG_CARD;
 extern const char* const CONFIG_CARD_ID;

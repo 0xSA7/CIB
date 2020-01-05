@@ -197,7 +197,7 @@ namespace common
 		EDIT_TERMID_MENU,		//Alhassan_271119
 
 		EDIT_APPNAME_MENU,		//Alhassan_271119
-
+		SELECTAPP,
 		// Should be at last
 
 		CVV_NOT_PROVIDED,

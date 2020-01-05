@@ -53,7 +53,14 @@ class IAcquirer
         IAcquirer();
 
         IAcquirer(IMessagePackerFactory *factory):messagePackerFactory(factory) {}
-
+        virtual ~IAcquirer(){
+                	if(messagePackerFactory)
+                	{
+                		delete messagePackerFactory;
+                		messagePackerFactory=NULL;
+                	}
+                }
+        //virtual ~IAcquirer();
         /**
         * @brief Process logon request
         *

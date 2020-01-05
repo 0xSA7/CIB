@@ -98,11 +98,11 @@ private:
             delete m_ProtocolDataContainer;
             m_ProtocolDataContainer = NULL;
         }
-        if(ptrProtocolInstance)
+/*        if(ptrProtocolInstance)
         {
             delete ptrProtocolInstance;
             ptrProtocolInstance = NULL;
-        }
+        }*/
     }
 
     /* statistics data */

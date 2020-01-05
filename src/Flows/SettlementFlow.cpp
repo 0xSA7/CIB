@@ -82,8 +82,8 @@ FlowReturn SettlementFlow::execute() {
 		acquirer->CommitAcquirerConfig();
 		int WrkeyResult = s.CheckWorkingKey();
 
-		//TMSDownloadFlow flow;
-		//flow.Execute_PartialDld();
+		TMSDownloadFlow flow;
+		flow.Execute_PartialDld();
 		return FLOW_RET_OK;
 	}
 
@@ -107,16 +107,7 @@ FlowReturn SettlementFlow::execute() {
 	}
 	else if(err!= SUCCESS) //--HSHM--190418--
 	{
-		std::string resCode ="",resMessage ="";
-		m_FlowContainer.GetDataString(TAG_TXN_HOST_RESPONSE_CODE, resCode);
-		m_FlowContainer.GetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, resMessage);
-		std::string statusAdditionalText;
-		statusAdditionalText = resCode + " "  + resMessage;
-		//m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
-		showError("Failed\n"+statusAdditionalText);
-
-
-		//showError("Failed!");
+		showError("Failed!");
 		int WrkeyResult = s.CheckWorkingKey();
 		return FLOW_RET_FAIL;
 	}
@@ -130,6 +121,9 @@ FlowReturn SettlementFlow::execute() {
 //	showSuccessMessage();
 
 	int WrkeyResult = s.CheckWorkingKey();
+
+	TMSDownloadFlow flow;
+	flow.Execute_PartialDld();
 	return FLOW_RET_OK;
 }
 

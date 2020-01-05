@@ -57,6 +57,10 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 
 	DBGF_TRACE("RefPayAppApp::onIdle - Running an IdleVC\n");
 
+
+
+
+
 	/*config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
 	if(configProvider)
 	{

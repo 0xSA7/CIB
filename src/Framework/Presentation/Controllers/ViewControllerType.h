@@ -95,7 +95,9 @@ namespace view_controller
 		vcMainMenuVC,
 		vcTransactionIDVC,
 		vcEditConfig,
-		vcEditConfigList
+		vcEditConfigList,
+		vcAppSelectionList,
+		vcInstallment
 	};
 
 #else

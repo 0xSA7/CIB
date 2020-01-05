@@ -1,0 +1,232 @@
+<?xml version="1.0" ?>
+<db:schema backend="sqlite" library_version="0.1.0" xmlns:db="http://www.verifone.com/adk/information-service/schema/db">
+<!-- infosvc schema file automatically generated: 11/02/2015 - 14:35:04 -->
+<!--                                                                    -->
+<!-- DO NOT CHANGE THIS FILE MANUALLY OR YOUR APP'S DB/KEYS WILL BE OUT OF SYNC -->
+<!--                                                                    -->
+<table create="true" name="INSTALLMENT">
+<column default="NA" name="ID" nullable="false" primary_key="true" type="TEXT"/>
+<column default="NA" name="NAME" type="TEXT"/>
+<column default="NA" name="FEES" type="TEXT"/>
+<column default="NA" name="PERIOD" type="TEXT"/>
+<column default="NA" name="BENEFICIARY" type="TEXT"/>
+</table>
+<table create="true" name="INSTALLMENT_DEFINITION">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="FIELD_NAME" type="TEXT"/>
+<column default="NA" name="PROMPT_NAME" type="TEXT"/>
+<column default="0" name="TYPE" type="INTEGER"/>
+<column default="0" name="VIEW_OPTION" type="INTEGER"/>
+<column default="0" name="EDIT_OPTION" type="INTEGER"/>
+<column default="0" name="TITLE" type="INTEGER"/>
+</table>
+<table create="true" name="HOST_MERCHANT_CONFIG">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="ACQUIRER_ID" type="TEXT"/>
+<column default="NA" name="CARD_ACCEPTOR_ID" type="TEXT"/>
+<column default="NA" name="BUSINESS_DAY_HOST" type="TEXT"/>
+<column default="NA" name="BUSINESS_DAY_TERMINAL" type="TEXT"/>
+<column default="NA" name="BATCH_NUMBER" type="TEXT"/>
+<column default="NA" name="FIRST_LOGON_TIME" type="TEXT"/>
+</table>
+<table create="true" name="HOST_MERCHANT_CONFIG_DEFINITION">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="FIELD_NAME" type="TEXT"/>
+<column default="NA" name="PROMPT_NAME" type="TEXT"/>
+<column default="0" name="TYPE" type="INTEGER"/>
+<column default="0" name="VIEW_OPTION" type="INTEGER"/>
+<column default="0" name="EDIT_OPTION" type="INTEGER"/>
+<column default="0" name="TITLE" type="INTEGER"/>
+</table>
+<table create="true" name="MERCHANT">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="MERCHANT_NAME" type="TEXT"/>
+<column default="NA" name="MERCHANT_ADDRESS" type="TEXT"/>
+<column default="0" name="LOGON_STATE" type="INTEGER"/>
+<column default="0" name="SETTLEMENT_STATE" type="INTEGER"/>
+<column default="NA" name="LAST_AUTO_SETTLE_DATE" type="TEXT"/>
+<column default="NA" name="LAST_SETTLEMENT_INFO" type="TEXT"/>
+<column default="NA" name="CONFIG_IMPL_INDICATOR" type="TEXT"/>
+<column default="NA" name="CITY" type="TEXT"/>
+<column default="NA" name="COUNTRY_AMEX" type="TEXT"/>
+</table>
+<table create="true" name="MERCHANT_DEFINITION">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="FIELD_NAME" type="TEXT"/>
+<column default="NA" name="PROMPT_NAME" type="TEXT"/>
+<column default="0" name="TYPE" type="INTEGER"/>
+<column default="0" name="VIEW_OPTION" type="INTEGER"/>
+<column default="0" name="EDIT_OPTION" type="INTEGER"/>
+<column default="0" name="TITLE" type="INTEGER"/>
+</table>
+<table create="true" name="TERMINAL">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="MODEL" type="TEXT"/>
+<column default="NA" name="COUNTRY_CODE" type="TEXT"/>
+<column default="NA" name="CURRENCY_CODE" type="TEXT"/>
+<column default="NA" name="SUPER_PWD" type="TEXT"/>
+<column default="NA" name="VOID_PWD" type="TEXT"/>
+<column default="NA" name="REFUND_PWD" type="TEXT"/>
+<column default="NA" name="SETTLE_PWD" type="TEXT"/>
+<column default="NA" name="SETUP_PWD" type="TEXT"/>
+<column default="NA" name="OFFLINE_PWD" type="TEXT"/>
+<column default="NA" name="UMT_OFFSET_ACTION" type="TEXT"/>
+<column default="NA" name="UMT_OFFSET_IN_MINUTES" type="TEXT"/>
+<column default="NA" name="AUTO_SETTLE_TIME" type="TEXT"/>
+<column default="NA" name="CURRENCY_SIGN" type="TEXT"/>
+<column default="NA" name="CURRENCY_NAME" type="TEXT"/>
+<column default="0" name="CURRENCY_DECIMALS" type="INTEGER"/>
+<column default="NA" name="TRANSACTION_TIMEOUT" type="TEXT"/>
+<column default="NA" name="IDLE_TIMEOUT" type="TEXT"/>
+<column default="0" name="FALLBACK_TRY_COUNT" type="INTEGER"/>
+<column default="NA" name="PURCHASE_PWD" type="TEXT"/>
+<column default="NA" name="PREAUTH_PWD" type="TEXT"/>
+<column default="NA" name="COMPLETION_PWD" type="TEXT"/>
+<column default="NA" name="INSTALLMENT_PWD" type="TEXT"/>
+<column default="NA" name="LAST_PAN" type="TEXT"/>
+<column default="NA" name="DCC_ON" type="TEXT"/>
+<column default="NA" name="GLOGBAL_SERVICES" type="TEXT"/>
+<column default="NA" name="MCC" type="TEXT"/>
+<column default="NA" name="CTLS_LIMIT" type="TEXT"/>
+<column default="NA" name="MANUAL_PWD" type="TEXT"/>
+<column default="NA" name="CHECKUPDATE" type="TEXT"/>
+<column default="0" name="MINAMT" type="TEXT"/>
+<column default="0" name="SW_VER" type="TEXT"/>
+<column default="0" name="INIT" type="TEXT"/>
+<column default="0" name="PANCOUNT" type="TEXT"/>
+<column default="0" name="MANAGE_PWD" type="TEXT"/>
+<column default="0" name="EGPBIN" type="TEXT"/>
+<column default="0" name="CTLSCVM" type="TEXT"/>
+<column default="NA" name="INS1" type="TEXT"/>
+<column default="NA" name="INS2" type="TEXT"/>
+<column default="NA" name="INS3" type="TEXT"/>
+<column default="NA" name="INS4" type="TEXT"/>
+<column default="NA" name="INS5" type="TEXT"/>
+<column default="NA" name="INS6" type="TEXT"/>
+<column default="NA" name="INS7" type="TEXT"/>
+<column default="NA" name="INS8" type="TEXT"/>
+<column default="NA" name="INS9" type="TEXT"/>
+<column default="NA" name="INS10" type="TEXT"/>
+<column default="NA" name="INS11" type="TEXT"/>
+<column default="NA" name="INS12" type="TEXT"/>
+<column default="NA" name="INS13" type="TEXT"/>
+<column default="NA" name="INS14" type="TEXT"/>
+<column default="NA" name="INS15" type="TEXT"/>
+<column default="NA" name="INS16" type="TEXT"/>
+<column default="NA" name="INS17" type="TEXT"/>
+<column default="NA" name="INS18" type="TEXT"/>
+<column default="NA" name="INS19" type="TEXT"/>
+<column default="0" name="DEFTRX" type="TEXT"/>
+</table>
+<table create="true" name="TERMINAL_DEFINITION">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="FIELD_NAME" type="TEXT"/>
+<column default="NA" name="PROMPT_NAME" type="TEXT"/>
+<column default="0" name="TYPE" type="INTEGER"/>
+<column default="0" name="VIEW_OPTION" type="INTEGER"/>
+<column default="0" name="EDIT_OPTION" type="INTEGER"/>
+<column default="0" name="TITLE" type="INTEGER"/>
+</table>
+<table create="true" name="ACQUIRER">
+<column default="NA" name="ID" nullable="false" primary_key="true" type="TEXT"/>
+<column default="NA" name="ACQUIRER_NAME" type="TEXT"/>
+<column default="NA" name="TERMINAL_ID" type="TEXT"/>
+<column default="NA" name="STAN" type="TEXT"/>
+<column default="NA" name="NII" type="TEXT"/>
+<column default="005" name="NII_DCC" type="TEXT"/>
+<column default="NA" name="CONNECT_PROFILE_PATH" type="TEXT"/>
+<column default="NA" name="NETWORK_PROFILE_PATH" type="TEXT"/>
+<column default="GPRS" name="ACTIVE_MEDIA" type="TEXT"/>
+<column default="GPRS" name="ACTIVE_MEDIA_DCC" type="TEXT"/>
+<column default="NA" name="KEY_EXCHANGE_STATE" type="TEXT"/>
+<column default="NA" name="WORKING_KEY" type="TEXT"/>
+<column default="1597F246DC4A20321C25BF293D86D064" name="MASTER_KEY1" type="TEXT"/>
+<column default="E09D6201F207C40E976D67C225AB914C" name="MASTER_KEY2" type="TEXT"/>
+<column default="00000000000000000000000000000000" name="MASTER_KEY" type="TEXT"/>
+<column default="00000000000000" name="BATCH_OPEN_TIME" type="TEXT"/>
+<column default="NA" name="APP_NAME" type="TEXT"/>
+<column default="51E35B024A1558310D4C1C5D29ECF40D" name="MASTER_KEY3" type="TEXT"/>
+<column default="GPRS" name="ACTIVE_MEDIA_TMS" type="TEXT"/>
+<column default="GPRS" name="ACTIVE_MEDIA_TMSAPP" type="TEXT"/>
+<column default="NA" name="INVOICE" type="TEXT"/>
+<column default="NA" name="DISPNAME" type="TEXT"/>
+<column default="NA" name="MAPPS1" type="TEXT"/>
+<column default="NA" name="MAPPS2" type="TEXT"/>
+<column default="NA" name="MAPPS3" type="TEXT"/>
+<column default="NA" name="MAPPS4" type="TEXT"/>
+<column default="NA" name="MAPPS5" type="TEXT"/>
+<column default="NA" name="MAPPS6" type="TEXT"/>
+<column default="NA" name="MAPPS7" type="TEXT"/>
+<column default="NA" name="MAPPS8" type="TEXT"/>
+<column default="NA" name="MAPPS9" type="TEXT"/>
+<column default="NA" name="MAPPS10" type="TEXT"/>
+<column default="NA" name="MAPPS11" type="TEXT"/>
+<column default="NA" name="MAPPS12" type="TEXT"/>
+<column default="NA" name="MAPPS13" type="TEXT"/>
+<column default="NA" name="MAPPS14" type="TEXT"/>
+<column default="NA" name="MAPPS15" type="TEXT"/>
+<column default="NA" name="MAPPS16" type="TEXT"/>
+<column default="NA" name="MAPPS17" type="TEXT"/>
+<column default="NA" name="MAPPS18" type="TEXT"/>
+<column default="NA" name="MAPPS19" type="TEXT"/>
+<column default="NA" name="MAPPS20" type="TEXT"/>
+</table>
+<table create="true" name="ACQUIRER_DEFINITION">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="FIELD_NAME" type="TEXT"/>
+<column default="NA" name="PROMPT_NAME" type="TEXT"/>
+<column default="0" name="TYPE" type="INTEGER"/>
+<column default="0" name="VIEW_OPTION" type="INTEGER"/>
+<column default="0" name="EDIT_OPTION" type="INTEGER"/>
+<column default="0" name="TITLE" type="INTEGER"/>
+</table>
+<table create="true" name="CARD">
+<column default="0" name="ID" type="INTEGER"/>
+<column default="NA" name="CARD_ABBREVATION" type="TEXT"/>
+<column default="NA" name="CARD_NAME" type="TEXT"/>
+<column default="NA" name="PAN_RANGE_LOW" type="TEXT"/>
+<column default="NA" name="PAN_RANGE_HIGH" type="TEXT"/>
+<column default="NA" name="ISSUER_NUMBER" type="TEXT"/>
+<column default="NA" name="ACQUIRER_NUMBER" type="TEXT"/>
+<column default="NA" name="MIN_PAN_DIGIT" type="TEXT"/>
+<column default="NA" name="MAX_PAN_DIGIT" type="TEXT"/>
+<column default="NA" name="MASK_EXPIRY_DATE_ENABLED" type="TEXT"/>
+<column default="NA" name="QUICK_PAYMENT" type="TEXT"/>
+<column default="NA" name="GLOGBAL_SERVICES" type="TEXT"/>
+<column default="NA" name="CARD_DEF" type="TEXT"/>
+<column default="0" name="DCC" type="TEXT"/>
+</table>
+<table create="true" name="CARD_DEFINITION">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="FIELD_NAME" type="TEXT"/>
+<column default="NA" name="PROMPT_NAME" type="TEXT"/>
+<column default="0" name="TYPE" type="INTEGER"/>
+<column default="0" name="VIEW_OPTION" type="INTEGER"/>
+<column default="0" name="EDIT_OPTION" type="INTEGER"/>
+<column default="0" name="TITLE" type="INTEGER"/>
+</table>
+<table create="true" name="ISSUER">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="ISSUER_NAME" type="TEXT"/>
+<column default="NA" name="ISSUER_ABBREVATION" type="TEXT"/>
+<column default="NA" name="PAN_TRUNC_FORMAT_SWIPE_MC" type="TEXT"/>
+<column default="NA" name="PAN_TRUNC_FORMAT_SWIPE_CC" type="TEXT"/>
+<column default="NA" name="PAN_TRUNC_FORMAT_EMV_MC" type="TEXT"/>
+<column default="NA" name="PAN_TRUNC_FORMAT_EMV_CC" type="TEXT"/>
+<column default="NA" name="PAN_TRUNC_FORMAT_MANUAL_MC" type="TEXT"/>
+<column default="NA" name="PAN_TRUNC_FORMAT_MANUAL_CC" type="TEXT"/>
+<column default="NA" name="PAN_TRUNC_FORMAT_CTLS_MC" type="TEXT"/>
+<column default="NA" name="PAN_TRUNC_FORMAT_CTLS_CC" type="TEXT"/>
+<column default="NA" name="PIN_BYPASS_ENABLED" type="TEXT"/>
+<column default="NA" name="CVV_ON_MANUAL_ENTRY_ENABLED" type="TEXT"/>
+</table>
+<table create="true" name="ISSUER_DEFINITION">
+<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+<column default="NA" name="FIELD_NAME" type="TEXT"/>
+<column default="NA" name="PROMPT_NAME" type="TEXT"/>
+<column default="0" name="TYPE" type="INTEGER"/>
+<column default="0" name="VIEW_OPTION" type="INTEGER"/>
+<column default="0" name="EDIT_OPTION" type="INTEGER"/>
+<column default="0" name="TITLE" type="INTEGER"/>
+</table>
+</db:schema>

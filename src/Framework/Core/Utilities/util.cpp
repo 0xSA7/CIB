@@ -43,31 +43,31 @@ bool isTrxEnabled(common::TransactionType type){
 
 	switch(type){
 	case common::PURCHASE:
-		if(allowedServices.size() >common::SaleService +1)
+		if(allowedServices.size() >common::SaleService)
 			service = allowedServices[common::SaleService];
 		break;
 	case common::VOID:
-		if(allowedServices.size() >common::VoidService +1)
+		if(allowedServices.size() >common::VoidService)
 			service = allowedServices[common::VoidService];
 		break;
 	case common::REFUND:
-		if(allowedServices.size() >common::RefundService +1)
+		if(allowedServices.size() >common::RefundService)
 			service = allowedServices[common::RefundService];
 		break;
 	case common::PRE_AUTH:
-		if(allowedServices.size() >common::PreAuthService +1)
+		if(allowedServices.size() >common::PreAuthService)
 			service = allowedServices[common::PreAuthService];
 		break;
 	case common::PURCHASE_OFFLINE:
-		if(allowedServices.size() >common::OfflineService +1)
+		if(allowedServices.size() >common::OfflineService)
 			service = allowedServices[common::OfflineService];
 		break;
 	case common::COMPLETION:
-		if(allowedServices.size() >common::PreAuthService +1)
+		if(allowedServices.size() >common::PreAuthService)
 			service = allowedServices[common::PreAuthService];
 		break;
 	case common::INSTALLMENT:
-		if(allowedServices.size() >common::InstallmentService +1)
+		if(allowedServices.size() >common::InstallmentService)
 			service = allowedServices[common::InstallmentService];
 		break;
 	default:

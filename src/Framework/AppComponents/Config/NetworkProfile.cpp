@@ -442,7 +442,7 @@ std::string NetworkProfile::GetConnectionString(common::ActiveMediaModes Mode)
 
 
 
-	ss << "infosvc@" << DB_FILE_NAME_COMMS << "@" << ConnectionProfilePath << mCurrentMedia;
+	ss << "infosvc@" << AppComponents::getInstance()->getConfig()->getDB_File_Name_Comm() << "@" << ConnectionProfilePath << mCurrentMedia;
 
 	std::string strCS = ss.str();
 	DBGF_TRACE("conectionString is %s", strCS.c_str());

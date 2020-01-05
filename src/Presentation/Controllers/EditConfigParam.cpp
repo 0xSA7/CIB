@@ -48,14 +48,21 @@ EditConfigParam::~EditConfigParam() {
 }
 
 void EditConfigParam::execute(){
-	std::string lParamName;
-	std::string lParamDBName;
-	std::string lRowId;
+	std::string lParamName ="";
+	std::string lParamDBName="";
+	std::string lRowId="";
 	bool lIsComm;
-	if(VC_EVT_RET_YES==getParamName(lParamName,lParamDBName,lRowId,lIsComm))
-	{
-		editParamValue(lParamName,lParamDBName,lRowId,lIsComm);
+	//std::string sTempParam ;
+	int ret = -1;
+	do{
+		if(VC_EVT_RET_YES==getParamName(lParamName,lParamDBName,lRowId,lIsComm))
+		{
+			ret = editParamValue(lParamName,lParamDBName,lRowId,lIsComm);
+		}else{
+			break;
+		}
 	}
+	while(ret == SUCCESS);
 return;
 }
 
@@ -69,12 +76,13 @@ int EditConfigParam::getParamName(std::string& aParamName,std::string& aDBParamN
 	bool lIsComm=false;
 	std::string lRowId;
 	config.setHeader("Enter parameter name:");
+	//config.setData(aParamName);
 	do{
 		lIsComm=false;
 		lRowId="";
 		lParamName.clear();
 		lParamDBName.clear();
-		config.setData(m_ParamName);
+		config.setData(aParamName);
 		config.execute();
 		if(config.getReturnType() == VC_EVT_RET_YES)
 		{
@@ -139,13 +147,18 @@ int EditConfigParam::editParamValue(std::string aParamName,std::string aDBParamN
 		std::string newValue = getConfig(aParamName,sVal);
 		if(newValue!= ""){
 			ret = configManager->set(aDBParamName, newValue);
-			if(ret)
+			if(ret){
 				generic::AlertMessageViewController::displayNotification("Edit Config", "Success To update "+ aDBParamName);
-			else
+				return SUCCESS;
+			}
+			else{
 				generic::AlertMessageViewController::displayError("Edit Config", "Failed To Update "+ aDBParamName);
+				return -1;
+			}
 		}
 	}else{
 		generic::AlertMessageViewController::displayError(aDBParamName, "Failed To Get this Parameter");
+		return -1;
 	}
 }
 

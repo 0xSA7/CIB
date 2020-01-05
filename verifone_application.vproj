@@ -1359,48 +1359,8 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\Emv\\Common\\*.xml",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\Emv\\Velocity\\*.xml",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
                                     "source": "src\\Config\\Vos\\manifest.mft",
                                     "destination": "www",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "rsc\\Print\\Vrx",
-                                    "destination": "www\\print",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\*.pem",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\DCCLOCALBINS.TXT",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\CURRENCIESINFO.TXT",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\cnf_dictionary.ini",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\*.db",
-                                    "destination": "flash",
                                     "permission": "755"
                                 }
                             ]
@@ -1427,6 +1387,276 @@
                                     "source": "src\\Config\\appconfig.ini",
                                     "destination": "",
                                     "permission": "0755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_TLS",
+                            "control": {
+                                "control": "Package: tls\nUser: usr1\nGroup: users\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\*.pem",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_FILES",
+                            "control": {
+                                "control": "Package: files\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\cnf_dictionary.ini",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\CURRENCIESINFO.TXT",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\DCCLOCALBINS.TXT",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_EMV",
+                            "control": {
+                                "control": "Package: emv\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\Emv\\Common\\*.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_CTLS",
+                            "control": {
+                                "control": "Package: ctls\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\Emv\\Velocity\\*.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "CIB_PRINT",
+                            "control": {
+                                "control": "Package: print\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "rsc\\Print\\Vrx",
+                                    "destination": "www\\print",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP1",
+                            "control": {
+                                "control": "Package: app1\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP1\\*.xml",
+                                    "destination": "flash/APP1",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP1.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP2",
+                            "control": {
+                                "control": "Package: app2\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP2\\*.xml",
+                                    "destination": "flash/APP2",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP1.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP3",
+                            "control": {
+                                "control": "Package: app3\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP3\\*.xml",
+                                    "destination": "flash/APP3",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP3.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP4",
+                            "control": {
+                                "control": "Package: app4\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP4\\*.xml",
+                                    "destination": "flash/APP4",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP4.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP5",
+                            "control": {
+                                "control": "Package: app5\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP5\\*.xml",
+                                    "destination": "flash/APP5",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP5.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP6",
+                            "control": {
+                                "control": "Package: app6\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP6\\*.xml",
+                                    "destination": "flash/APP6",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP6.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP7",
+                            "control": {
+                                "control": "Package: app7\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP7\\*.xml",
+                                    "destination": "flash/APP7",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP7.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP8",
+                            "control": {
+                                "control": "Package: app8\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP8\\*.xml",
+                                    "destination": "flash/APP8",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP8.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP9",
+                            "control": {
+                                "control": "Package: app9\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP9\\*.xml",
+                                    "destination": "flash/APP9",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP9.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP10",
+                            "control": {
+                                "control": "Package: app10\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP10\\*.xml",
+                                    "destination": "flash/APP10",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP10.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
                                 }
                             ]
                         }
@@ -1488,30 +1718,6 @@
                             "content": [],
                             "terminalResources": [
                                 "V200t"
-                            ]
-                        },
-                        {
-                            "name": "CIB_DB",
-                            "control": {
-                                "control": "Package: db\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
-                                "start": ""
-                            },
-                            "content": [
-                                {
-                                    "source": "src\\Config\\config_db_schema.xml",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\config_file_data.xml",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                },
-                                {
-                                    "source": "src\\Config\\config_file_format.xml",
-                                    "destination": "flash",
-                                    "permission": "755"
-                                }
                             ]
                         },
                         {
@@ -1595,25 +1801,191 @@
                             ]
                         },
                         {
-                            "name": "CIB_COMM",
+                            "name": "APP1",
                             "control": {
-                                "control": "Package: comm\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "control": "Package: app1\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
                                 "start": ""
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\comms_db_schema.xml",
-                                    "destination": "flash",
+                                    "source": "src\\Config\\APP1\\*.xml",
+                                    "destination": "flash/APP1",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\comms_file_data.xml",
-                                    "destination": "flash",
+                                    "source": "src\\Config\\APP1.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP2",
+                            "control": {
+                                "control": "Package: app2\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP2\\*.xml",
+                                    "destination": "flash/APP2",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\comms_file_format.xml",
-                                    "destination": "flash",
+                                    "source": "src\\Config\\APP2.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP3",
+                            "control": {
+                                "control": "Package: app3\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP3\\*.xml",
+                                    "destination": "flash/APP3",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP3.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP4",
+                            "control": {
+                                "control": "Package: app4\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP4\\*.xml",
+                                    "destination": "flash/APP4",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP4.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP5",
+                            "control": {
+                                "control": "Package: app5\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP5\\*.xml",
+                                    "destination": "flash/APP5",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP5.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP6",
+                            "control": {
+                                "control": "Package: app6\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP6\\*.xml",
+                                    "destination": "flash/APP6",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP6.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP7",
+                            "control": {
+                                "control": "Package: app7\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP7\\*.xml",
+                                    "destination": "flash/APP7",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP7.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP8",
+                            "control": {
+                                "control": "Package: app8\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP8\\*.xml",
+                                    "destination": "flash/APP8",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP8.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP9",
+                            "control": {
+                                "control": "Package: app9\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP9\\*.xml",
+                                    "destination": "flash/APP9",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP9.ini",
+                                    "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "APP10",
+                            "control": {
+                                "control": "Package: app10\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP10\\*.xml",
+                                    "destination": "flash/APP10",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\APP10.ini",
+                                    "destination": "flash/APPS",
                                     "permission": "755"
                                 }
                             ]

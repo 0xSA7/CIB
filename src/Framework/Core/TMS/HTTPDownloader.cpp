@@ -38,40 +38,8 @@ static size_t my_fwrite(void *buffer, size_t size, size_t nmemb, void *stream)
 
 static size_t write_data(void *ptr, size_t size, size_t nmemb, void *stream)
 {
-	// size_t written = fwrite(ptr, size, nmemb, (FILE *)stream);
-	 // return written;
-
-
-/*	int unsecapedLength=0;
-	CURL *curl = curl_easy_init();
-	if(curl) {
-	  char *output = curl_easy_unescape(curl, (const char*)ptr, nmemb,&unsecapedLength);
-	  if(output) {
-
-		DBGF_TRACE("write_data unscaped: %s\n", output);
-		std::string message(output);
-
-		 size_t written = fwrite(message.c_str(), size, message.length(), (FILE *)stream);
-		curl_free(output);
-		curl_easy_cleanup(curl);
-		curl = NULL;
-		return nmemb;
-	  }
-	}*/
-	std::string str((char*)ptr,size*nmemb);
-
-	size_t index = 0;
-	while (true) {
-
-		index = str.find("&amp;", index);
-		if (index == std::string::npos) break;
-		str.replace(index, 5, "#*#");
-	}
-
-	DBGF_TRACE("%s\n", str.c_str());
-	size_t written = fwrite(str.c_str(), size, str.length(), (FILE *)stream);
-	return nmemb;
-
+  size_t written = fwrite(ptr, size, nmemb, (FILE *)stream);
+  return written;
 }
 
 size_t write_data_stream(void *ptr, size_t size, size_t nmemb, void *stream) {
@@ -281,9 +249,14 @@ void startElement(void *userData, const char *name, const char **atts)
 }
 void endElement(void *userData, const char *name)
 {
-	if(!strcmp(name,"TerminalData"))
+	if(!strcmp(name,"TerminalData")){
 		PARAMS[pkey] = pvalue;
 
+		memset(pkey,0,sizeof(pkey));
+		memset(pvalue,0,sizeof(pvalue));
+	}
+
+	setEelmName("");
 }
 
 void nopCharacterData(void *userData, const XML_Char *s, int len)
@@ -295,13 +268,15 @@ void nopCharacterData(void *userData, const XML_Char *s, int len)
 
 	if(!strcmp(eleName,"ParNameLoc"))
 	{
-		strcpy(pkey,sEelemData);
-		setEelmName("");
+		//strcpy(pkey,sEelemData);
+		//setEelmName("");
+		strcat(pkey,sEelemData);
 	}
 	else if(!strcmp(eleName,"Value"))
 	{
-		strcpy(pvalue,sEelemData);
-		setEelmName("");
+		//strcpy(pvalue,sEelemData);
+		strcat(pvalue,sEelemData);
+		//setEelmName("");
 	}
 
 }

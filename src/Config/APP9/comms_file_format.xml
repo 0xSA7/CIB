@@ -1,0 +1,21 @@
+<f:format xmlns:f="http://www.verifone.com/adk/information-service/schema/datafile" filter="xmlfile" library_version="0.1.0">
+
+	<record_type name="registry" topology="hierarchical" parent_id="id" child_link="parent_id">
+		<xattr name="path" value="/data/registry/key" />
+		<xattr name="child_path" value="key" />
+		<field name="id" type="INTEGER">
+            <xattr name="path" value="id" />
+        </field>
+		<field name="parent_id" type="INTEGER" >
+            <xattr name="path" value="parent_id" />
+        </field>
+		<field name="node_name" type="TEXT" >
+            <xattr name="path" value="node_name" />
+        </field>
+		<field name="value" type="BLOB" >
+            <xattr name="path" value="value" />
+        </field>
+	</record_type>
+
+</f:format>
+

@@ -71,14 +71,14 @@ std::string convertINT64ToString(sqlite3_int64 val)
     return valStr;
 }
 
-ConfigManager * ConfigManager::getInstance()
+ConfigManager * ConfigManager::getInstance(std::string aBaseDir)
 {
     DBGF_TRACE("getInstance called");
     pthread_mutex_lock(&configMutex);
 
     if (!configManager)
     {
-        configManager = new ConfigManager;
+        configManager = new ConfigManager(aBaseDir);
         configManager->initialize();
     }
 
@@ -86,7 +86,21 @@ ConfigManager * ConfigManager::getInstance()
     return configManager;
 }
 
-ConfigManager::ConfigManager()
+int ConfigManager::DestroyConfigInstance()
+{
+	 DBGF_TRACE("DestroyConfigInstance called");
+//	pthread_mutex_lock(&configMutex);
+
+	if (configManager)
+	{
+		delete configManager;
+		configManager=NULL;
+	}
+
+//	pthread_mutex_unlock(&configMutex);
+	return SUCCESS;
+}
+ConfigManager::ConfigManager(std::string aBaseDir)
 {
 	ConfigMgrInitialized = false;
     sqliteDb = NULL;
@@ -100,7 +114,20 @@ ConfigManager::ConfigManager()
     sqliteCommands.push_back("ORDER BY");
     sqliteFieldCommands.push_back("HAVING");
     sqliteFieldCommands.push_back("LIKE");
+
+	mBaseDir=BASE_DIR;
+	if(!aBaseDir.empty())
+	{
+		mBaseDir+=aBaseDir;
+	}
+
+	mDB_FILE_NAME_CONFIG = mBaseDir+DB_FILE_NAME_CONFIG;
+	mDB_FILE_NAME_CONFIG_BKUP =  mBaseDir+DB_FILE_NAME_CONFIG_BKUP;
+	mDB_FILE_NAME_COMMS = mBaseDir+DB_FILE_NAME_COMMS;
+	mDB_FILE_NAME_COMMS_BKUP = mBaseDir+DB_FILE_NAME_COMMS_BKUP;
+	mDB_FILE_NAME_ONSITE_CONFIG = mBaseDir+DB_FILE_NAME_ONSITE_CONFIG;
     DBGF_TRACE("ConfigManager constructor");
+
 }
 
 void ConfigManager::clearConfigManager()
@@ -137,7 +164,7 @@ bool ConfigManager::load()
 
 int ConfigManager::connectToDatabase()
 {
-    std::string fileName = DB_FILE_NAME_CONFIG;
+    std::string fileName =mDB_FILE_NAME_CONFIG;
 
     if(sqliteDb)
     {
@@ -159,7 +186,7 @@ int ConfigManager::connectToDatabase()
         return -1;
     }
 
-    DBGF_TRACE( "database is opened successfully");
+    DBGF_TRACE( "database is opened successfully: %s\n",fileName.c_str());
 
     return 0;
 }
@@ -339,6 +366,7 @@ bool ConfigManager::getFieldAndTableNameFromKey(std::string key, std::string & f
 
     return true;
 }
+
 
 bool ConfigManager::getFielTabledAndDatabaseNameFromKey(std::string key, std::string & fieldName, std::string & tableName, std::string & databaseName, std::string separator)
 {
@@ -603,7 +631,7 @@ bool ConfigManager::getByIndex(const std::string &key, std::string & value,int i
 
 	if(key.find("/")!=std::string::npos)
 	{
-		InfoDBHandle *handle = info_opendb(DB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
+		InfoDBHandle *handle = info_opendb(mDB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
 		if(handle != NULL)
 		{
 			char *val=NULL;
@@ -641,14 +669,13 @@ bool ConfigManager::getByIndex(const std::string &key, std::string & value,int i
     pthread_mutex_unlock(&configMutex);
     return true;
 }
-
-bool ConfigManager::get(const std::string &key, std::string & value)
+bool ConfigManager::getByID(const std::string &key, std::string & value,int index)
 {
     pthread_mutex_lock(&configMutex);
 
 	if(key.find("/")!=std::string::npos)
 	{
-		InfoDBHandle *handle = info_opendb(DB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
+		InfoDBHandle *handle = info_opendb(mDB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
 		if(handle != NULL)
 		{
 			char *val=NULL;
@@ -664,8 +691,50 @@ bool ConfigManager::get(const std::string &key, std::string & value)
 				value = val;
 				free(val);
 			}
-		}else{
-			 DBGF_TRACE("get failed handle = %p, key=%s", handle,key.c_str());
+		}
+		pthread_mutex_unlock(&configMutex);
+		return true;
+	}
+
+    sqlite3_stmt *stmt = NULL;
+
+    if(!getContextByIndex(key, &stmt,index))//elshal
+    {
+        DBGF_TRACE("get failed [%s]", key.c_str());
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+    const unsigned char * text = sqlite3_column_text(stmt, 0);
+    value = (const char *)text;
+    DBGF_TRACE("ConfigManager::get value[%s]", value.c_str());
+    sqlite3_finalize(stmt);
+
+    pthread_mutex_unlock(&configMutex);
+    return true;
+}
+bool ConfigManager::get(const std::string &key, std::string & value)
+{
+    pthread_mutex_lock(&configMutex);
+
+	if(key.find("/")!=std::string::npos)
+	{
+		InfoDBHandle *handle = info_opendb(mDB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
+		if(handle != NULL)
+		{
+			char *val=NULL;
+			int rc = info_readString(handle, INFO_ROOT, key.c_str(), &val);
+			info_closedb(handle);
+			if(rc != INFO_OK)
+			{
+			    pthread_mutex_unlock(&configMutex);
+				return false;
+			}
+			if(val!=NULL)
+			{
+				value = val;
+				free(val);
+			}
 		}
 		pthread_mutex_unlock(&configMutex);
 		return true;
@@ -760,12 +829,11 @@ bool ConfigManager::get(const std::string &key, std::map<std::string, std::strin
 
 bool ConfigManager::setByIndex(const std::string &key, const std::string& value,int index)
 {
-	//generic::AlertMessageViewController::displayNotification("Edit Config", "setByIndex "+ std::to_string(index));
     pthread_mutex_lock(&configMutex);
 	if(key.find("/")!= std::string::npos)
 	{
 		int rc = INFO_FAIL;
-		InfoDBHandle *handle = info_opendb(DB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
+		InfoDBHandle *handle = info_opendb(mDB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
 		if(handle !=NULL)
 			rc = info_writeString(handle, INFO_ROOT, key.c_str(), value.c_str());
 		info_closedb(handle);
@@ -784,7 +852,6 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
     // Divide the key into table name and field name
     if(!getFieldAndTableNameFromKey(key, fieldName, tableName))
     {
-    	//generic::AlertMessageViewController::displayNotification("Edit Config", "getFieldAndTableNameFromKey ");
         DBGF_TRACE("Invalid Key [%s] ", key.c_str());
         pthread_mutex_unlock(&configMutex);
         return false;
@@ -792,7 +859,6 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
 
     if(!getTableNameValue(tableName,tableNameValue))
     {
-    	//generic::AlertMessageViewController::displayNotification("Edit Config", "getTableNameValue ");
         pthread_mutex_unlock(&configMutex);
         return false;
     }
@@ -803,7 +869,6 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
     // check field is available in the context
     if(!updateContextAndValidate(tableName, fieldName))
     {
-    	//generic::AlertMessageViewController::displayNotification("Edit Config", "updateContextAndValidate ");
         DBGF_TRACE("Get Failed %s ; Record is not selected", key.c_str());
         pthread_mutex_unlock(&configMutex);
         return false;
@@ -816,7 +881,6 @@ bool ConfigManager::setByIndex(const std::string &key, const std::string& value,
     std::string updateQuery = formUpdateSqlQuery(tableNameValue, configTable, updateFieldList);
     if(updateQuery.empty())
     {
-    	//generic::AlertMessageViewController::displayNotification("Edit Config", "updateQuery.empty()");
         DBGF_TRACE("Update Query is empty [%s]", tableNameValue.c_str());
         pthread_mutex_unlock(&configMutex);
         return false;
@@ -846,7 +910,7 @@ bool ConfigManager::set(const std::string &key, const std::string& value)
 	if(key.find("/")!= std::string::npos)
 	{
 		int rc = INFO_FAIL;
-		InfoDBHandle *handle = info_opendb(DB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
+		InfoDBHandle *handle = info_opendb(mDB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
 		if(handle !=NULL)
 			rc = info_writeString(handle, INFO_ROOT, key.c_str(), value.c_str());
 		info_closedb(handle);
@@ -1139,6 +1203,80 @@ bool ConfigManager::getContextByIndex(std::string key, sqlite3_stmt ** stmt,int 
     int rowId = index ;//configSearchContexts.find(tableNameValue)->second->getRowId();
 
     std::string query = "SELECT " + fieldName + " FROM " + tableNameValue + " WHERE rowid= '" + utility::inttostr(rowId) + "';";
+
+    //DBGF_TRACE("query: %s", query.c_str());
+    if(sqlite3_prepare_v2(sqliteDb, query.c_str(), -1, stmt, NULL) != SQLITE_OK)
+    {
+        DBGF_TRACE("Prepare failed");
+        return false;
+    }
+
+    int result = -1;
+    if((result = sqlite3_step(*stmt)) != SQLITE_ROW)
+    {
+        DBGF_TRACE("Step failed: %d", result);
+        sqlite3_finalize(*stmt);
+        return false;
+    }
+
+    if(sqlite3_column_type(*stmt, 0) == SQLITE_NULL)
+    {
+        DBGF_TRACE("Value is NULL key[%s] Error Msg[%s]", key.c_str(), sqlite3_errmsg(sqliteDb));
+        sqlite3_finalize(*stmt);
+        return false;
+    }
+
+    return true;
+}
+bool ConfigManager::getContextByID(std::string key, sqlite3_stmt ** stmt,int index)
+{
+    std::string tableName, tableNameValue;
+    std::string fieldName;
+
+    DBGF_TRACE("Retrieving Field ConfigManager::get[%s]", key.c_str());
+
+    // Divide the key into table name and field name
+    if(!getFieldAndTableNameFromKey(key, fieldName, tableName))
+    {
+        DBGF_TRACE("Invalid Key [%s] ", key.c_str());
+        return false;
+    }
+
+    if(!getTableNameValue(tableName,tableNameValue))
+    {
+            DBGF_TRACE("Invalid Key [%s] ", tableName.c_str());
+            return false;
+    }
+    // Converting to upper case
+    std::transform(fieldName.begin(), fieldName.end(), fieldName.begin(), upper);
+
+  /*  // check field is available in the context
+    if(!updateContextAndValidate(tableName, fieldName))
+    {
+        DBGF_TRACE("Get Failed %s", key.c_str());
+        return false;
+    }
+
+    // Check the context is the latest one. if it is updated Need to reload the table with rowid
+    if(configSearchContexts.find(tableNameValue)->second->isLockedByChange())
+    {
+        DBGF_INFO("Table:record is changed And Re-Initializing with rowid");
+        sqlite3_int64 rowId = configSearchContexts.find(tableNameValue)->second->getRowId();
+        std::string rowIdStr = convertINT64ToString(rowId);
+
+        std::map<std::string, std::string> searchContext ;
+        searchContext["rowid"] = rowIdStr;
+        // Reload the record with rowid=XXX
+        if(!loadConfig(tableName, searchContext))
+        {
+            DBGF_TRACE("Can not reload table after update; Table name [%s] KeyName [%s] Rowid[%s][%ld]", tableName.c_str(), key.c_str(), rowIdStr.c_str(), (long int)rowId);
+            return false;
+        }
+    }
+*/
+    int rowId = index ;//configSearchContexts.find(tableNameValue)->second->getRowId();
+
+    std::string query = "SELECT " + fieldName + " FROM " + tableNameValue + " WHERE ID= '" + utility::inttostr(rowId) + "';";
 
     //DBGF_TRACE("query: %s", query.c_str());
     if(sqlite3_prepare_v2(sqliteDb, query.c_str(), -1, stmt, NULL) != SQLITE_OK)
@@ -1549,29 +1687,29 @@ int ConfigManager::BackupOnsiteConfiguration(bool & result)
     std::vector<OnsiteConfigRec> onsiteCfgDetail = std::vector<OnsiteConfigRec>();
     result = false;
     // Validate onsite config db schema file
-    if (!platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_ONSITE_CONFIG.c_str()))
+    if (!platform::PlatformDependencyOwner::getStub().fileExists((mBaseDir+DB_FILE_NAME_ONSITE_CONFIG).c_str()))
     {
-        DBGF_TRACE("Input onsite DB [%s] is not available; Skip Back up", DB_FILE_NAME_ONSITE_CONFIG.c_str());
+        DBGF_TRACE("Input onsite DB [%s] is not available; Skip Back up", (mBaseDir+DB_FILE_NAME_ONSITE_CONFIG).c_str());
         return SUCCESS;
     }
 
     // Validate config db schema file
-    if (!platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_CONFIG.c_str()))
+    if (!platform::PlatformDependencyOwner::getStub().fileExists(mDB_FILE_NAME_CONFIG.c_str()))
     {
-        DBGF_TRACE("Config DB [%s] is not available; Skip Back up", DB_FILE_NAME_CONFIG.c_str());
+        DBGF_TRACE("Config DB [%s] is not available; Skip Back up",mDB_FILE_NAME_CONFIG.c_str());
         result=true;
         return SUCCESS;
     }
     connectToDatabase();
-    if (!platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_COMMS.c_str()))
+    if (!platform::PlatformDependencyOwner::getStub().fileExists(mDB_FILE_NAME_COMMS.c_str()))
     {
-	   DBGF_TRACE("Comms DB [%s] is not available; Skip Back up", DB_FILE_NAME_COMMS.c_str());
+	   DBGF_TRACE("Comms DB [%s] is not available; Skip Back up", mDB_FILE_NAME_COMMS.c_str());
 	   result=true;
 	   return SUCCESS;
     }
 
     // Open the onsite database
-    std::string fileName = DB_FILE_NAME_ONSITE_CONFIG;
+    std::string fileName = mBaseDir+DB_FILE_NAME_ONSITE_CONFIG;
     sqlite3 * sqliteOnsiteDb = NULL;
 
     int rc = 0;
@@ -1617,27 +1755,27 @@ int ConfigManager::RestoreOnsiteConfiguration(bool & result)
     std::vector<OnsiteConfigRec> onsiteCfgDetail = std::vector<OnsiteConfigRec>();
     result = false;
     // Validate config db schema file
-    if(!platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_CONFIG.c_str()))
+    if(!platform::PlatformDependencyOwner::getStub().fileExists(mDB_FILE_NAME_CONFIG.c_str()))
     {
-        DBGF_TRACE("Config DB [%s] is not available; Skip Back up", DB_FILE_NAME_CONFIG.c_str());
+        DBGF_TRACE("Config DB [%s] is not available; Skip Back up", mDB_FILE_NAME_CONFIG.c_str());
         return SUCCESS;
     }
 
-    if(!platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_ONSITE_CONFIG.c_str()))
+    if(!platform::PlatformDependencyOwner::getStub().fileExists(mDB_FILE_NAME_ONSITE_CONFIG.c_str()))
     {
-        DBGF_TRACE("Onsite Config DB [%s] is not available; Skip Back up", DB_FILE_NAME_ONSITE_CONFIG.c_str());
+        DBGF_TRACE("Onsite Config DB [%s] is not available; Skip Back up", mDB_FILE_NAME_ONSITE_CONFIG.c_str());
         result=true;
         return SUCCESS;
     }
 
-    if (!platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_COMMS.c_str()))
+    if (!platform::PlatformDependencyOwner::getStub().fileExists(mDB_FILE_NAME_COMMS.c_str()))
 	 {
-	   DBGF_TRACE("Comms DB [%s] is not available; Skip Back up", DB_FILE_NAME_COMMS.c_str());
+	   DBGF_TRACE("Comms DB [%s] is not available; Skip Back up", mDB_FILE_NAME_COMMS.c_str());
 	   result=true;
 	   return SUCCESS;
 	 }
     // Open the onsite database
-    std::string fileName = DB_FILE_NAME_ONSITE_CONFIG;
+    std::string fileName = mDB_FILE_NAME_ONSITE_CONFIG;
     std::string configDbAliasName = "CONFIG";
     sqlite3 * sqliteOnsiteDb = NULL;
 
@@ -1685,13 +1823,13 @@ int ConfigManager::ReInitialize()
 
 bool ConfigManager::InitializeOnsiteConfigDatabase()
 {
-    std::string migrateDbSchemafile = BASE_DIR + "migrate_db_schema.xml";
-    std::string migrateFileFormat = BASE_DIR + "migrate_file_format.xml";
-    std::string migrateDataFile = BASE_DIR + "migrate_file_data.xml";
+    std::string migrateDbSchemafile = /*BASE_DIR*/ mBaseDir + "migrate_db_schema.xml";
+    std::string migrateFileFormat = /*BASE_DIR*/ mBaseDir + "migrate_file_format.xml";
+    std::string migrateDataFile = /*BASE_DIR*/ mBaseDir + "migrate_file_data.xml";
 
-    std::string onsiteDbSchemafile = BASE_DIR + "onsite_db_schema.xml";
-    std::string onsiteFileFormat = BASE_DIR + "onsite_file_format.xml";
-    std::string onsiteDataFile = BASE_DIR + "onsite_file_data.xml";
+    std::string onsiteDbSchemafile = /*BASE_DIR*/ mBaseDir + "onsite_db_schema.xml";
+    std::string onsiteFileFormat = /*BASE_DIR*/ mBaseDir+ "onsite_file_format.xml";
+    std::string onsiteDataFile = /*BASE_DIR*/mBaseDir + "onsite_file_data.xml";
 
     if (platform::PlatformDependencyOwner::getStub().fileExists(migrateDbSchemafile.c_str()) &&
             platform::PlatformDependencyOwner::getStub().fileExists(migrateFileFormat.c_str()) &&
@@ -1753,77 +1891,70 @@ bool ConfigManager::InitializeOnsiteConfigDatabase()
 
 bool ConfigManager::InitializeConfigDatabase()
 {
-	std::string configDbSchemafile = BASE_DIR + "config_db_schema.xml";
-		std::string configFileFormat = BASE_DIR + "config_file_format.xml";
-		std::string configDataFile = BASE_DIR + "config_file_data.xml";
-		ConfigMgrInitialized = true;
+	std::string configDbSchemafile = /*BASE_DIR*/ mBaseDir +"config_db_schema.xml";
+	std::string configFileFormat = /*BASE_DIR*/ mBaseDir + "config_file_format.xml";
+	std::string configDataFile = /*BASE_DIR*/ mBaseDir + "config_file_data.xml";
+	ConfigMgrInitialized = true;
 
-		DBGF_TRACE("ConfigManager::initialize called");
+	DBGF_TRACE("ConfigManager::initialize called");
 
-	//	if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_CONFIG.c_str()))
-	//	{
-	//		DBGF_TRACE("Config DB is already initialized; No need to initialize again", DB_FILE_NAME_CONFIG.c_str());
-	//	    remove(configDbSchemafile.c_str());
-	//	    remove(configFileFormat.c_str());
-	//	    remove(configDataFile.c_str());
-	//		return true;
-	//	}
+//	if (platform::PlatformDependencyOwner::getStub().fileExists(mDB_FILE_NAME_CONFIG.c_str()))
+//	{
+//		DBGF_TRACE("Config DB is already initialized; No need to initialize again", mDB_FILE_NAME_CONFIG.c_str());
+//	    remove(configDbSchemafile.c_str());
+//	    remove(configFileFormat.c_str());
+//	    remove(configDataFile.c_str());
+//		return true;
+//	}
 
-		// Validate config db schema file
-		if(configDbSchemafile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDbSchemafile.c_str()))
-		{
-			DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is not available ", configDbSchemafile.c_str());
-			return true;
-		}
-		DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is  available ", configDbSchemafile.c_str());
-		// Validate config File format file
-		if(configFileFormat.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configFileFormat.c_str()))
-		{
-			DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is not available", configFileFormat.c_str());
-			return true;
-		}
-		DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is available", configFileFormat.c_str());
+	// Validate config db schema file
+	if(configDbSchemafile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDbSchemafile.c_str()))
+	{
+		DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is not available ", configDbSchemafile.c_str());
+		return true;
+	}
+	DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is  available ", configDbSchemafile.c_str());
+	// Validate config File format file
+	if(configFileFormat.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configFileFormat.c_str()))
+	{
+		DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is not available", configFileFormat.c_str());
+		return true;
+	}
+	DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is available", configFileFormat.c_str());
 
-		// Validate config data file
-		if(configDataFile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDataFile.c_str()))
-		{
-			DBGF_TRACE("ConfigManager::Initialize  Data file[%s] is not available", configDataFile.c_str());
-			return true;
-		}
-		DBGF_TRACE("ConfigManager::Initialize  Data file[%s] is available", configDataFile.c_str());
+	// Validate config data file
+	if(configDataFile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDataFile.c_str()))
+	{
+		DBGF_TRACE("ConfigManager::Initialize  Data file[%s] is not available", configDataFile.c_str());
+		return true;
+	}
+	DBGF_TRACE("ConfigManager::Initialize  Data file[%s] is available", configDataFile.c_str());
 
-		std::auto_ptr<ErrorInfo> error(new ErrorInfo());
+	std::auto_ptr<ErrorInfo> error(new ErrorInfo());
 
-		disConnectToDatabase();
-		//platform::PlatformDependencyOwner::getStub().sleep(100);
-		remove(DB_FILE_NAME_CONFIG.c_str());
-		//platform::PlatformDependencyOwner::getStub().sleep(100);
-		DBGF_TRACE("ConfigManager::Initialize  try info_import for DB Schema file[%s] Data File format file[%s] Data file[%s]", configDbSchemafile.c_str(), configFileFormat.c_str(), configDataFile.c_str());
-		//--HSHM--300817-- for some reason the "info_import" fails
-		//--HSHM-- the case of incomplete import process should be considered as failure even if the DB file is created
-		ErrorCode rc = info_import(configFileFormat.c_str(), configDbSchemafile.c_str(), DB_FILE_NAME_CONFIG.c_str(), configDataFile.c_str(), error.get());
-		if(rc != INFO_E_OK)
-		{
-			DBGF_TRACE("ConfigManager::Initialize info_import failed[%d]", rc);
-			DBGF_TRACE("Error Info [%d] [%s] [%s] [%s]",error->errorCode,error->extendedMessage,error->location,error->shortMessage );
-			ConfigMgrInitialized = false;
-			remove(DB_FILE_NAME_CONFIG.c_str());
-			return false;
-		}
-		DBGF_TRACE("ConfigManager::Initialize info_import success[%d]", rc);
+	disConnectToDatabase();
+	remove(mDB_FILE_NAME_CONFIG.c_str());
+	DBGF_TRACE("ConfigManager::Initialize  try info_import for DB Schema file[%s] Data File format file[%s] Data file[%s]", configDbSchemafile.c_str(), configFileFormat.c_str(), configDataFile.c_str());
+	//--HSHM--300817-- for some reason the "info_import" fails
+	//--HSHM-- the case of incomplete import process should be considered as failure even if the DB file is created
+	ErrorCode rc = info_import(configFileFormat.c_str(), configDbSchemafile.c_str(), mDB_FILE_NAME_CONFIG.c_str(), configDataFile.c_str(), error.get());
+	if(rc != INFO_E_OK)
+	{
+		DBGF_TRACE("ConfigManager::Initialize info_import failed[%d]", rc);
+		DBGF_TRACE("Error Info [%d] [%s] [%s] [%s]",error->errorCode,error->extendedMessage,error->location,error->shortMessage );
+		ConfigMgrInitialized = false;
+		remove(mDB_FILE_NAME_CONFIG.c_str());
+		return false;
+	}
+	DBGF_TRACE("ConfigManager::Initialize info_import success[%d]", rc);
 
-		//platform::PlatformDependencyOwner::getStub().sleep(100);
-	    remove(configDbSchemafile.c_str());
-	    //platform::PlatformDependencyOwner::getStub().sleep(100);
-	    remove(configFileFormat.c_str());
-	    //platform::PlatformDependencyOwner::getStub().sleep(100);
-	    remove(configDataFile.c_str());
-	    //platform::PlatformDependencyOwner::getStub().sleep(100);
-	    remove(DB_FILE_NAME_CONFIG_BKUP.c_str());
-	    //platform::PlatformDependencyOwner::getStub().sleep(100);
+    remove(configDbSchemafile.c_str());
+    remove(configFileFormat.c_str());
+    remove(configDataFile.c_str());
+    remove(mDB_FILE_NAME_CONFIG_BKUP.c_str());
 
-	bool b = FOLEIO::BinFile::Copy(DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
-	DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, DB_FILE_NAME_CONFIG.c_str(), DB_FILE_NAME_CONFIG_BKUP.c_str());
+	bool b = FOLEIO::BinFile::Copy(mDB_FILE_NAME_CONFIG.c_str(), mDB_FILE_NAME_CONFIG_BKUP.c_str());
+	DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, mDB_FILE_NAME_CONFIG.c_str(), mDB_FILE_NAME_CONFIG_BKUP.c_str());
 
 	return true;
 }
@@ -1877,7 +2008,7 @@ void ConfigManager::traceCommDB()
 	DBGF_TRACE("WalkTree for COMM");
 	InfoNode node;
 
-	InfoDBHandle *handle = info_opendb(DB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
+	InfoDBHandle *handle = info_opendb(mDB_FILE_NAME_COMMS.c_str(), INFO_READ_WRITE);
 	
 	InfoResult rc = info_walkTree(handle, INFO_ROOT, "", callback_types, NULL);
 	
@@ -1889,14 +2020,14 @@ void ConfigManager::traceCommDB()
 bool ConfigManager::InitializeCommsDatabase()
 {
 
-    std::string commsDbSchemaFile = BASE_DIR + "comms_db_schema.xml";
-    std::string commsFileFormat = BASE_DIR + "comms_file_format.xml";
-    std::string commsDataFile = BASE_DIR + "comms_file_data.xml";
+    std::string commsDbSchemaFile = /*BASE_DIR*/ mBaseDir + "comms_db_schema.xml";
+    std::string commsFileFormat = /*BASE_DIR*/ mBaseDir +"comms_file_format.xml";
+    std::string commsDataFile = /*BASE_DIR*/ mBaseDir + "comms_file_data.xml";
 	ConfigMgrInitialized = true;
 
-//	if (platform::PlatformDependencyOwner::getStub().fileExists(DB_FILE_NAME_COMMS.c_str()))
+//	if (platform::PlatformDependencyOwner::getStub().fileExists(mDB_FILE_NAME_COMMS.c_str()))
 //	{
-//	    DBGF_TRACE("COMMS DB is already initialized; No need to initialize again", DB_FILE_NAME_COMMS.c_str());
+//	    DBGF_TRACE("COMMS DB is already initialized; No need to initialize again", mDB_FILE_NAME_COMMS.c_str());
 //		remove(commsDbSchemaFile.c_str());
 //		remove(commsDataFile.c_str());
 //		remove(commsDataFile.c_str());
@@ -1928,10 +2059,8 @@ bool ConfigManager::InitializeCommsDatabase()
 
 	std::auto_ptr<ErrorInfo> error(new ErrorInfo());
 
-	//platform::PlatformDependencyOwner::getStub().sleep(100);
-	remove(DB_FILE_NAME_COMMS.c_str());
-	//platform::PlatformDependencyOwner::getStub().sleep(100);
-	int rc = info_import(commsFileFormat.c_str(), commsDbSchemaFile.c_str(), DB_FILE_NAME_COMMS.c_str(), commsDataFile.c_str(), error.get());
+	remove(mDB_FILE_NAME_COMMS.c_str());
+	int rc = info_import(commsFileFormat.c_str(), commsDbSchemaFile.c_str(), mDB_FILE_NAME_COMMS.c_str(), commsDataFile.c_str(), error.get());
 	if(rc != INFO_E_OK)
 	{
 		DBGF_TRACE("cooms::Initialize info_import failed[%d] [%d] [%s] [%s] [%s]", rc,error->errorCode,error->extendedMessage,error->location,error->shortMessage);
@@ -1941,17 +2070,12 @@ bool ConfigManager::InitializeCommsDatabase()
 	DBGF_TRACE("comms::Initialize info_import success[%d]", rc);
 
 	remove(commsDbSchemaFile.c_str());
-	//platform::PlatformDependencyOwner::getStub().sleep(100);
+	remove(commsFileFormat.c_str());
 	remove(commsDataFile.c_str());
-	//platform::PlatformDependencyOwner::getStub().sleep(100);
-	remove(commsDataFile.c_str());
+	remove(mDB_FILE_NAME_COMMS_BKUP.c_str());
 
-	//platform::PlatformDependencyOwner::getStub().sleep(100);
-	remove(DB_FILE_NAME_COMMS_BKUP.c_str());
-	//platform::PlatformDependencyOwner::getStub().sleep(100);
-
-	bool b = FOLEIO::BinFile::Copy(DB_FILE_NAME_COMMS.c_str(), DB_FILE_NAME_COMMS_BKUP.c_str());
-	DBGF_TRACE("ConfigManager::Comms Backup Created[%d] %s=>%s", b, DB_FILE_NAME_COMMS.c_str(), DB_FILE_NAME_COMMS_BKUP.c_str());
+	bool b = FOLEIO::BinFile::Copy(mDB_FILE_NAME_COMMS.c_str(), mDB_FILE_NAME_COMMS_BKUP.c_str());
+	DBGF_TRACE("ConfigManager::Comms Backup Created[%d] %s=>%s", b, mDB_FILE_NAME_COMMS.c_str(), mDB_FILE_NAME_COMMS_BKUP.c_str());
 
 //	traceCommDB();
 
@@ -1976,13 +2100,13 @@ bool ConfigManager::restore()
     clearConfigManager();
     disConnectToDatabase();
 
-	remove(DB_FILE_NAME_CONFIG.c_str());
+	remove(mDB_FILE_NAME_CONFIG.c_str());
 
-	bool bOK = FOLEIO::BinFile::Copy(DB_FILE_NAME_CONFIG_BKUP.c_str(), DB_FILE_NAME_CONFIG.c_str());
+	bool bOK = FOLEIO::BinFile::Copy(mDB_FILE_NAME_CONFIG_BKUP.c_str(), mDB_FILE_NAME_CONFIG.c_str());
 
-	remove(DB_FILE_NAME_COMMS.c_str());
+	remove(mDB_FILE_NAME_COMMS.c_str());
 
-	bOK = bOK && FOLEIO::BinFile::Copy(DB_FILE_NAME_COMMS_BKUP.c_str(), DB_FILE_NAME_COMMS.c_str());
+	bOK = bOK && FOLEIO::BinFile::Copy(mDB_FILE_NAME_COMMS_BKUP.c_str(), mDB_FILE_NAME_COMMS.c_str());
 	if(!bOK)
 		return false;
 
@@ -2002,37 +2126,6 @@ bool ConfigManager::restore()
 
 bool ConfigManager::exportDB(std::string fileName)
 {
-
-	std::string configDbSchemafile = BASE_DIR + "config_db_schema.xml";
-	std::string configFileFormat = BASE_DIR + "config_file_format.xml";
-	std::string configDataFile = BASE_DIR + "config_file_data.xml";
-	std::auto_ptr<ErrorInfo> error(new ErrorInfo());
-	ErrorCode rc = info_export(configFileFormat.c_str(), configDbSchemafile.c_str(), DB_FILE_NAME_CONFIG.c_str(), configDataFile.c_str(), error.get());
-	if(rc != INFO_E_OK)
-	{
-		DBGF_TRACE("ConfigManager::exportDB info_export failed[%d]", rc);
-		DBGF_TRACE("Error Info [%d] [%s] [%s] [%s]",error->errorCode,error->extendedMessage,error->location,error->shortMessage );
-		ConfigMgrInitialized = false;
-		remove(DB_FILE_NAME_CONFIG.c_str());
-		return false;
-	}
-
-	DBGF_TRACE("ConfigManager::exportDB CONFIG Success", rc);
-
-
-	std::string commsDbSchemaFile = BASE_DIR + "comms_db_schema.xml";
-	std::string commsFileFormat = BASE_DIR + "comms_file_format.xml";
-	std::string commsDataFile = BASE_DIR + "comms_file_data.xml";
-
-	rc = info_export(commsFileFormat.c_str(), commsDbSchemaFile.c_str(), DB_FILE_NAME_COMMS.c_str(), commsDataFile.c_str(), error.get());
-	if(rc != INFO_E_OK)
-	{
-		DBGF_TRACE("cooms::exportDB info_export failed[%d] [%d] [%s] [%s] [%s]", rc,error->errorCode,error->extendedMessage,error->location,error->shortMessage);
-		ConfigMgrInitialized = false;
-		return false;
-	}
-
-	DBGF_TRACE("ConfigManager::exportDB COMMS Success", rc);
     return true;
 }
 
@@ -2201,6 +2294,81 @@ bool ConfigManager::getConfigRecordCount(std::string tableName, int & recordCoun
         DBGF_TRACE("record names are empty");
         return false;
     }
+
+    return true;
+}
+bool ConfigManager::getConfigRecordName(std::string tableNameValue, int recordId,
+        std::string& recordName)
+{
+    pthread_mutex_lock(&configMutex);
+
+    if (!sqliteDb)
+    {
+        DBGF_TRACE("DB Connection is closed");
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+    if (tableNameValue.empty())
+    {
+        DBGF_TRACE("Table Name is Empty");
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+//    std::string tableNameValue;
+//    if (!getTableNameValue(tableName, tableNameValue))
+//    {
+//        DBGF_TRACE("table name value invalid");
+//        pthread_mutex_unlock(&configMutex);
+//        return false;
+//    }
+
+    sqlite3_stmt * stmt = NULL;
+    int rc = 0;
+    // get the number of records in the table
+//    int recordCount = getRecordCount(sqliteDb, tableNameValue );
+//    if (recordCount <= 0)
+//    {
+//        DBGF_TRACE("record count is zero");
+//        pthread_mutex_unlock(&configMutex);
+//        return false;
+//    }
+    // get the title field from definition table
+    std::ostringstream sqlGetFieldQuery;
+    sqlGetFieldQuery<< "SELECT FIELD_NAME FROM " << tableNameValue << "_DEFINITION WHERE ID = " << recordId <<" ;";
+
+    if ((rc = sqlite3_prepare(sqliteDb, sqlGetFieldQuery.str().c_str(), -1, &stmt, NULL)) != SQLITE_OK)
+    {
+        DBGF_TRACE("query %s",sqlGetFieldQuery.str().c_str());
+        DBGF_TRACE("sqlite3_prepare get title field name: failed");
+        DBGF_TRACE("sqlite error %ld", rc);
+        pthread_mutex_unlock(&configMutex);
+        return false;
+    }
+
+    if (sqlite3_step(stmt) == SQLITE_ROW )
+    {
+    	recordName = (const char *) sqlite3_column_text(stmt, 0);
+        DBGF_TRACE("recordName is %s\n",recordName.c_str());
+    }
+    sqlite3_finalize(stmt);
+    stmt = NULL;
+    DBGF_TRACE("title is %s",recordName.c_str());
+    if (recordName.empty())
+    {
+           DBGF_TRACE("field name is empty");
+           pthread_mutex_unlock(&configMutex);
+           return false;
+    }
+
+
+
+    sqlite3_finalize(stmt);
+
+    pthread_mutex_unlock(&configMutex);
+
+
 
     return true;
 }

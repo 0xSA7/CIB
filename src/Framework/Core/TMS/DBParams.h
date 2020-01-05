@@ -22,7 +22,7 @@ class DBParams
 {
 public :
 	DBParams();
-	int ProcessConfigParams();
+	int ProcessConfigParams(std::string aBaseDir);
 	bool AddNewConfig(std::string config);
 	int RemoveUserConfig();
 	std::string getUserConfigFile();
@@ -30,14 +30,15 @@ public :
 	//bool SetDBParameter(std::string& param,std::string& value,bool isCommParam=false,int rowid=0);
 	bool SetDBParameter(std::string& param,std::string& value,bool isCommParam=false,std::string rowid="");
 	int TranslateParmeterName(std::string& param,std::string& paramTranslated,bool& isCommParam,std::string& rowid);
-private:
 	void tokenize(std::string const &str, const char delim,std::vector<std::string> &out);
+private:
+
 	void PrintParamValue(std::string& param);
 
 	//bool LoadConfig(std::string DBparam,unsigned int rowid = 0);
 	bool LoadConfig(std::string DBparam,std::string rowid = "");
 	std::string getConfig(std::string param);
-	int removeFile(const char* FileName);
+	int removeFile(const char* FileName,std::string aBaseFile);
 	bool ValidateParam(std::string param);
 	bool is_number(const std::string &s) ;
 

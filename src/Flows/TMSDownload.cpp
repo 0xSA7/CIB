@@ -43,6 +43,7 @@
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Presentation\Controllers\TextInputViewController.h"
 #include "Framework\Presentation\Controllers\ButtonsVC.h"
+#include "Framework\AppComponents\FinancialTransactions\version.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
@@ -54,7 +55,7 @@
 #include <sysinfo/mac.h>
 #include <sysinfo/sysinfo.h>
 #include "Framework\Core\TMS\DBParams.h"
-
+#include "RefPayAppApp.h"
 
 extern "C"
 {
@@ -195,12 +196,21 @@ void createParamList(struct tmsAppInfo *appInfo, uint32 param_mask)
 }
 
 
-
+using namespace RefPayApp;
 TMSDownloadFlow::TMSDownloadFlow()  : BaseFlow() {
 	params.type = common::TMS_MENU;
 	params.name = "TMS Download";
-}
 
+	mBaseDir ="./flash/"+ getApplication()->getApplicationBaseDire();
+
+}
+TMSDownloadFlow::TMSDownloadFlow(std::string aBaseDir)  : BaseFlow() {
+	params.type = common::TMS_MENU;
+	params.name = "TMS Download";
+
+	mBaseDir ="./flash/"+ aBaseDir;
+
+}
 TMSDownloadFlow::~TMSDownloadFlow() {
 	// TODO Auto-generated destructor stub
 }
@@ -910,34 +920,7 @@ int SetConfigLocation()
 int TMSDownloadFlow::ApplyConfigtoDB()
 {
 	DBParams dbp;
-	int ret = dbp.ProcessConfigParams();
-
-	//if(ret >0){
-	//fix & in Merchant Data
-
-		std::string data="";
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_MERCHANT_MERCHANT_NAME), data);
-		size_t index = 0;
-		while (true) {
-
-			index = data.find("#*#", index);
-			if (index == std::string::npos) break;
-			data.replace(index, 3, "&");
-		}
-
-		AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_MERCHANT_MERCHANT_NAME), data);
-
-		data="";
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_MERCHANT_MERCHANT_ADDRESS), data);
-		index = 0;
-		while (true) {
-
-			index = data.find("#*#", index);
-			if (index == std::string::npos) break;
-			data.replace(index, 3, "&");
-		}
-		AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_MERCHANT_MERCHANT_ADDRESS), data);
-	//}
+	int ret = dbp.ProcessConfigParams(mBaseDir);
 	return ret;
 }
 
@@ -1113,7 +1096,29 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 			return FLOW_RET_FAIL;
 	}
 
+	bool isSlave = false;
+	std::string data ="";
+	std::string col(config::CONFIG_ACQUIRER_MAPPS);
+	col.append("1");
+	AppComponents::getInstance()->getConfig()->get(col, data);
+	if(data.length()<=0  && data != "NA")
+		isSlave = true;
+
 	Process_Params("P");
+	if(isSlave){
+		int retVal = -1;
+		retVal = ApplyConfigtoDB();
+		if(retVal <0){
+				generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
+			return FLOW_RET_FAIL;
+		}else{
+			std::string disName ="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+
+			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+			return FLOW_RET_OK;
+		}
+	}
 	return ProcessPartialDownload();
 }
 
@@ -1164,6 +1169,9 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 //		DBParams params;
 //		params.RemoveUserConfig();
 
+		 generic::StatusVC::displayWaitingStatus("TMS","PLEASE WAIT","start DOWNLOADING ...");
+		 sleep(1);
+
 		generic::StatusVC::displaySplashScreen("PLEASE WAIT .." , 0);
 		TMSCallServer();
 
@@ -1213,20 +1221,6 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 		return FLOW_RET_FAIL;
 	}
 
-//new*
-   /*
-	transaction::GenericDataContainer m_pTxnDC;
-	int result = acquirer->ConnectAsyncWaitTMS(m_pTxnDC);
-	if(result != common::commSuccess)
-	{
-		generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
-		return FLOW_RET_FAIL;
-	}
-	*/
-//
-	//showProgress();
-
-
 	//Remove User Config
 	DBParams params;
 	params.RemoveUserConfig();
@@ -1242,35 +1236,39 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 		return FLOW_RET_OK;
 	}
 	retVal = ApplyConfigtoDB();
-	/*if(type =="P" && retVal >=0){
-		config::ConfigManager * m_ConfigManager = reinterpret_cast<config::ConfigManager*> (mConfigProvider);
-			if( m_ConfigManager){
-				m_ConfigManager->exportDB("");
-			}else{
-				LOGF_INFO("Failed to get Paramter");
-			}
+	if(retVal <0){
+			generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
+		return FLOW_RET_FAIL;
+	}else{
+		AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "1");
 
+		std::string disName ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
-			svcRestart();
-	}else{*/
-		if(retVal <0){
-			//if(type !="P")
-				generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
-			return FLOW_RET_FAIL;
-		}else{
-			if(type =="F"){
-				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "1");
-				generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations");
-				if(ApplyTMSconfig()!=1){
-					AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "0");
-					generic::AlertMessageViewController::displayError("TMS","Failed to Switch Vericentre Mode");
-				}
-			}
-			svcRestart();
-		}
+		generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+		return FLOW_RET_OK;
+	}
 
 	return FLOW_RET_OK;
 }
+
+
+
+FlowReturn TMSDownloadFlow::Init()
+{
+	FlowReturn ret = Process_Params("F");
+	if(ret == FLOW_RET_OK){
+		if(ApplyTMSconfig()!=1){
+			AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "0");
+			generic::AlertMessageViewController::displayError("TMS","Failed to Switch Vericentre Mode");
+		}else{
+			svcRestart();
+		}
+
+}
+	return FLOW_RET_OK;
+}
+
 
 bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string AppName,std::string TID,std::string Type)
 {
@@ -1293,7 +1291,7 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 	URL.append("&dld=");
 	URL.append(Type);
 
-	std::string FileName = "./flash/params.xml";
+	std::string FileName = mBaseDir+"params.xml";
 
 	std::map<std::string,std::string> params;
 	HTTPDownloader downloader;
@@ -1384,7 +1382,8 @@ int TMSDownloadFlow::ParseGetParamsItem(std::string& item,std::string& key,std::
 }*/
 int TMSDownloadFlow::UpdateParameters(std::map<std::string,std::string>& params)
 {
-	FILE* fp = fopen("./flash/params.ini","w+");
+	std::string path= mBaseDir+"params.ini";
+	FILE* fp = fopen(path.c_str(),"w+");
 
 	LOGF_INFO("fopen returned %p", fp);
 	if(fp){
@@ -1508,7 +1507,7 @@ int TMSDownloadFlow::ApplyTMSconfig()
 
 
 
-	ConfigINI vhqParams("vhqcopy.ini");
+	ConfigINI vhqParams("vhqcopy.ini",true);
 	vhqParams.SelectSection("server",true);
 
 	std::string url = "http://" + IP;
@@ -1521,9 +1520,38 @@ int TMSDownloadFlow::ApplyTMSconfig()
 	vhqParams.set("TerminalID",TID);
 	vhqParams.set("VCAppName",APPName);
 
-	retVal = SetConfigLocation("./flash/vhqcopy.ini");
+	std::string path ="./flash/vhqcopy.ini";
+	retVal = SetConfigLocation((char*)path.c_str());
 	platform::PlatformDependencyOwner::getStub().sleep(2000);
 
 	return retVal;
+}
+void TMSDownloadFlow::ApplyNewConfigIfExist(){
+	std::string strConfigParam;
+	strConfigParam.clear();
+	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)){
+		if(strConfigParam == "1"){
+			std::string pfil = mBaseDir+"params.ini";
+			ConfigINI config(pfil.c_str(),true);
+			config.SelectSection("reg",false);
+			std::string ver ="";
+			bool ret = false;
+			ret = config.get("1.TER.31.1",ver);
+			if(ret){
+				if(ver == VERSION){
+					int retVal = -1;
+					retVal  = ApplyConfigtoDB();
+					if(retVal >=0){
+						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "0");
+					   remove(pfil.c_str());
+					}
+				}
+				else{
+					generic::AlertMessageViewController::displayError("TMS Update", "Failed to Update Application, Try Again");
+				}
+			}
+		}
+	}
+
 }
 } /* namespace RefPayApp */

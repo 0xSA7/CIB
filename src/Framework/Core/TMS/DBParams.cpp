@@ -296,7 +296,7 @@ void DBParams::PrintParamValue(std::string& param)
 	mConfigProvider->get(param,value);
 	LOGF_INFO("DB Parameter [%s]=[%s]", param.c_str(),value.c_str());
 }
-int DBParams::ProcessConfigParams()
+int DBParams::ProcessConfigParams(std::string aBaseDir)
 {
 	//Reading parameters
 	std::string configFile = getUserConfigFile();
@@ -304,12 +304,13 @@ int DBParams::ProcessConfigParams()
 		return -1;
 
 	//char* pfil = "./flash/pfile.ini";
-	char* pfil = "params.ini";
+	std::string pfil =  aBaseDir+ "params.ini";
+	//char* pfil = aBaseDir+ "params.ini";
 //	removeFile(pfil);
 //	FOLEIO::BinFile::Copy(configFile.c_str(),pfil);
 
 
-	ConfigINI config(pfil,true);
+	ConfigINI config(pfil.c_str(),true);
 	config.SelectSection("reg",false);
 
 	std::map<std::string, std::string> RegSection;
@@ -348,7 +349,7 @@ int DBParams::ProcessConfigParams()
 
 	}
 
-	removeFile(pfil);
+	removeFile(pfil.c_str(),aBaseDir);
 
 	if(somethingFailed)
 		return  -1;
@@ -417,10 +418,10 @@ int DBParams::RemoveUserConfig()
 		return retVal;
 	}
 }
-int DBParams::removeFile(const char* FileName)
+int DBParams::removeFile(const char* FileName,std::string aBaseFile)
 {
 	char* fileName = (char*)basename(FileName);
-	std::string strFlashFile = "flash/";
+	std::string strFlashFile = aBaseFile ;//"flash/";
 	strFlashFile.append(fileName);
 
 	return remove(strFlashFile.c_str());

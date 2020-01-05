@@ -324,6 +324,7 @@ bool SaleCompletionFlow::GetBaseAmount() {
 	case VC_EVT_RET_VALUE: {
 			setBaseAmount(avc.getAmount());
 			bRet = true;
+			break;
 		}
 	case VC_EVT_RET_CANCEL:
 	case VC_EVT_RET_TIMEOUT:
@@ -342,10 +343,12 @@ bool SaleCompletionFlow::processOffline(vfiafc::SaleCompletion &txn) {
 		return false;*/
 
 	showProgress();
+	std::string strAuthCode="";
 
+	m_FlowContainer.GetDataString(TAG_ACQ_M_AUTH_CODE, strAuthCode);
 	DBGF_TRACE("processOffline");
 
-	if(!txn.registerOffline("")) {
+	if(!txn.registerOffline(strAuthCode)) {
 		DBGF_TRACE("ContinueOffline failed");
 		return false;
 	}

@@ -729,12 +729,13 @@ int VFIJournal::GetTotals(std::vector<VFIUserTotals> &userTotals)
     return SUCCESS;
 }
 
-VFIJournal::VFIJournal()
+VFIJournal::VFIJournal(std::string aBaseDir):BaseJournal(aBaseDir)
 {
-    ptrVFIJournal = NULL;
+    //ptrVFIJournal = NULL;
     journalNames = JournalNames ();
     bussinessDay = "";
     offset = 0;
+
 
     debitIssuer = "DEBITCARD";
     journalNames[PFR_TXN_JOURNAL_NAME] = "PFRRecord";
@@ -752,10 +753,18 @@ VFIJournal::~VFIJournal()
 
 }
 
-VFIJournal* VFIJournal::GetVFIJournalInstance()
+int VFIJournal::DestroyJournalInstance(){
+
+	 if (ptrVFIJournal)   {
+	       delete ptrVFIJournal;
+           ptrVFIJournal =NULL;
+	 }
+	return SUCCESS;
+}
+VFIJournal* VFIJournal::GetVFIJournalInstance(std::string aBaseDir)
 {
     if (!ptrVFIJournal)        // Only allow one instance of class to be generated.
-        ptrVFIJournal = new VFIJournal();
+        ptrVFIJournal = new VFIJournal(aBaseDir);
 
     return ptrVFIJournal;
 }

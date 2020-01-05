@@ -17,8 +17,14 @@ using namespace journal;
 
 #define SQLITE_BUSY_TIMEOUT_IN_MS 1000
 
-BaseJournal::BaseJournal()
+BaseJournal::BaseJournal(std::string aBaseDir)
 {
+	mBaseDir=BASE_DIR;
+	if(!aBaseDir.empty())
+	{
+		mBaseDir+=aBaseDir;
+	}
+
     sqliteDb = NULL;
     journalFieldDef = FieldDefinition();
     journalFieldData = FieldValue();
@@ -252,14 +258,15 @@ int BaseJournal::DeleteJournalEntry(std::string sqlQuery)
 
 int BaseJournal::Open()
 {
-    DBGF_TRACE("open %s", JOURNAL_DB_FILENAME);
+	std::string DB_file(mBaseDir+JOURNAL_DB_FILENAME);
+    DBGF_TRACE("open %s", DB_file.c_str());
     if (sqliteDb)
     {
         DBGF_TRACE("DB is already initialised");
         return SUCCESS;
     }
 
-    if (sqlite3_open(JOURNAL_DB_FILENAME, &sqliteDb) != SQLITE_OK)
+    if (sqlite3_open(DB_file.c_str(), &sqliteDb) != SQLITE_OK)
     {
         DBGF_TRACE( "Can't open database: %s\n", sqlite3_errmsg(sqliteDb));
         ERROR_RETURN(JOURNAL_DB_OPEN_ERROR);
@@ -1075,6 +1082,7 @@ int BaseJournal::GetJournalNames(std::vector<std::string> &journalNames)
 
 int BaseJournal::DeleteJournalDB(){
 
-	remove(JOURNAL_DB_FILENAME);
+	std::string path(mBaseDir+JOURNAL_DB_FILENAME);
+	remove(path.c_str());
 	return SUCCESS;
 }

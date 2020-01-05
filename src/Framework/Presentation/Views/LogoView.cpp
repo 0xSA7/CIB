@@ -23,6 +23,7 @@ using namespace LogoViewNS;
     const std::string LogoView::VAR_MENU_BUTTON_NAME = "bttn_menu";
     const std::string LogoView::VAR_MENU_BUTTON_RETCODE = "bttn_menu_retcode";
     const std::string LogoView::VAR_CONFIGURATION_BUTTON_RETCODE = "bttn_config_retcode";
+    const std::string LogoView::VAR_SELECTAPP_BUTTON_RETCODE = "bttn_select_retcode";
     const std::string LogoView::VAR_WORKING_BUTTON_RETCODE = "bttn_working_retcode";
     const std::string LogoView::VAR_NEGATIVE_BUTTON_NAME = "bttn_negative";
     const std::string LogoView::VAR_NEGATIVE_BUTTON_RETCODE = "bttn_negative_retcode";
@@ -34,6 +35,7 @@ using namespace LogoViewNS;
     const std::string LogoView::VAR_INPUT_SIZE = "input_size";
     const std::string LogoView::VAR_INPUT_PRECISION = "input_precision";
     const std::string LogoView::VAR_INPUT_PREFIX = "input_prefix";
+    const std::string LogoView::VAR_DISPNAME="dispname_var";
     const std::string LogoView::VAR_INPUT_ALLOWED_CHARS = "input_allowed_chars";
     const std::string LogoView::VAR_INPUT_MAX_LENGTH = "input_maxlength";
     const std::string LogoView::VAR_INPUT_MIN_LENGTH = "input_minlength";
@@ -45,6 +47,7 @@ using namespace LogoViewNS;
     const std::string LogoView::VAR_OPERATOR_NAME = "op_name";
     const std::string LogoView::VAR_CURRENT_DATE = "current_date";
     const std::string LogoView::VAR_SIM_SIGNAL = "sim_signal";
+    const std::string LogoView::VAR_DISPNAME_OVERFLOW = "dispname_overflow";
 
     LogoView::LogoView()
     {
@@ -56,7 +59,9 @@ using namespace LogoViewNS;
     {
 
     	std::map<std::string,std::string> values;
+    	values[VAR_DISPNAME_OVERFLOW]="height: 0px; overflow: hidden";
         viewInit();
+
 
         static int signal_level=0;
            static int battery_level=11;
@@ -177,6 +182,12 @@ using namespace LogoViewNS;
 		  setHtmlVariables(VAR_CONFIGURATION_BUTTON_RETCODE, retcode);
 		  //setHtmlVariables(VAR_INPUT_RETCODE, retcode);
 	  }
+
+    void LogoView::setSelectAPPButtonRetcode(int retcode)
+   	  {
+   		  setHtmlVariables(VAR_SELECTAPP_BUTTON_RETCODE, retcode);
+   		  //setHtmlVariables(VAR_INPUT_RETCODE, retcode);
+   	  }
     void LogoView::setWorkingButtonRetcode(int retcode)
 	  {
 		  setHtmlVariables(VAR_WORKING_BUTTON_RETCODE, retcode);
@@ -314,6 +325,12 @@ using namespace LogoViewNS;
     {
         setHtmlVariables(VAR_INPUT_PRECISION, precision);
     }
+
+    void LogoView::setAppName(std::string aAppName)
+      {
+    	setHtmlVariables(VAR_DISPNAME_OVERFLOW, "");
+          setHtmlVariables(VAR_DISPNAME, aAppName);
+      }
 
     void LogoView::handleSingleCharClear(BaseView *view)
     {

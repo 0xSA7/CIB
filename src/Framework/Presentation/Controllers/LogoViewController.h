@@ -37,6 +37,7 @@ public:
 	static const int MENU;
 	static const int CONFIGURATION;
 	static const int WORKINGKEY;
+	static const int SELECTAPP;
 
 public:
 	/**
@@ -66,12 +67,12 @@ protected:
      * This function handles view events appropriately
      */
     virtual int handleUIEvent(int retcode) ;
-
+    config::IConfigProvider* mConfigProvider;
 private:
     /**
      * IConfigProvider interface member variable to get default configuration data
      */
-    config::IConfigProvider* mConfigProvider;
+
     unsigned long long mAmount;
 };
 

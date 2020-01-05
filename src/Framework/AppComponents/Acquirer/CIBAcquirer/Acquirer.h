@@ -237,6 +237,7 @@ class Acquirer: public IAcquirer
 
 	static const int DefaultTimeout = 60;
 	static Acquirer* getInstance(IMessagePackerFactory *factory, const AcquirerConfigParams& configParams);
+	 static void DestroyInstance();
 	void SetLogonFlowCallBack(void (*CallBack)(GenericDataContainer* TxnDataContainer));
 	int ProcessLogon(GenericDataContainer& /*[in,out]*/TxnDataContainer);
 	int Connect(GenericDataContainer& /*[in,out]*/TxnDataContainer);
