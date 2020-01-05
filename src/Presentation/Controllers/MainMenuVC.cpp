@@ -301,20 +301,15 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->cleanButtonsList();
 
 
-						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
 						view->addButton(generic::Button("CLEAR REVERSAL",common::CLEAR_REVERSAL));
-						//view->addButton(generic::Button("TEL-DATE",common::COMMS_SETTINGS));
-						//view->addButton(generic::Button("Manage Keys",common::KEY_MANAGER));
-						//view->addButton(generic::Button("TMS DOWNLOAD",common::TMS_DOWNLOAD));
+						view->addButton(generic::Button("TMS Download",common::TMS_MENU));
 						view->addButton(generic::Button("Edit Cofnig",common::EDIT_CONFIG));
 						view->addButton(generic::Button("Edit Date/Time",common::EDIT_DATETIME));
-						view->addButton(generic::Button("TMS Download",common::TMS_MENU));
-						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
 
-						//Alhassan_271119
 						view->addButton(generic::Button("EDIT TERMINAL ID", common::EDIT_TERMID_MENU));
 						view->addButton(generic::Button("EDIT APP NAME", common::EDIT_APPNAME_MENU));
-
+						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
+						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
 					}
 					BViewController::scheduleRefreshView();
 					break;
@@ -493,10 +488,17 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::CLEAR_BATCH:
 				{
 					backTrx = common::UNDEFINED;
-					ClearBatchFlow Flow;
-
-						Flow.execute();
-
+					std::string sVal="",PWD="";
+					bool ret = false;
+					if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MANAGE_PWD, PWD)){
+						std::string trxPassword = utility::util::getPassword();
+						if(trxPassword == PWD){
+							ClearBatchFlow Flow;
+							Flow.execute();
+						}else{
+							generic::AlertMessageViewController::displayError("Clear Batch","Invalid Password");
+						}
+					}
 					BViewController::scheduleRefreshView();
 					break;
 				}

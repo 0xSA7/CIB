@@ -863,7 +863,11 @@ int EMVCTLSCardTransaction::SetupTransaction()
 		DBGF_TRACE("NAME:  %s",pxAppliData.DefaultApplicationName_DFAB22);
 		std::string ctlsLimit ="";
 		stringstream strm;
-		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CTLSCVM,ctlsLimit);
+		bool getSuccess = false;
+		getSuccess = AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CTLSCVM,ctlsLimit);
+		if(!getSuccess){
+			ctlsLimit = "30000";
+		}
 		strm << setfill('0') << setw(12) << std::right << ctlsLimit;
 		ctlsLimit = strm.str();
 		if(!strcmp(pxAppliData.DefaultApplicationName_DFAB22,"VISA")){

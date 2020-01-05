@@ -1761,7 +1761,7 @@ int Acquirer::ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 	    ERROR_RETURN(result);
 
 	//Processing Rerversal //???  // for recieve error txns
-    if((result = ProcessReversal(TxnDataContainer)) != SUCCESS)
+    if((result = ProcessReversal(TxnDataContainer)) != SUCCESS)//payment
         ERROR_RETURN(result);
 	//
 
@@ -1945,7 +1945,9 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 		ERROR_RETURN(INVALID_RESPONSE_ERROR);
 	}
 
-	int iRespCode = atoi(respIter->second.c_str());
+	//int iRespCode = atoi(respIter->second.c_str());
+	std::string sRespCode = "";
+	sRespCode = respIter->second;
 	TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_CODE, respIter->second);
 	if( respIter->second != "00" && respIter->second != "01")
 		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, respIter->second + " " + trResponse(respIter->second.c_str()));
@@ -1958,37 +1960,29 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 		utility::util::printHexLog((unsigned char *)respIter->second.c_str(), respIter->second.length());
 	}
 
-	DBGF_TRACE("In AnalyseTransactionResponse with Msg Id:%d Resp Code:%d",MsgID,iRespCode);
+	DBGF_TRACE("In AnalyseTransactionResponse with Msg Id:%d Resp Code:%s",MsgID,sRespCode.c_str());
 
 	if(MsgID == (CIBReqParams[CIBMSGID_0200].msgId) || MsgID == (CIBReqParams[CIBMSGID_0220_COMPLETTION].msgId)
 			|| MsgID == (CIBReqParams[CIBMSGID_0100_PREAUTH].msgId))
 	{
 		DBGF_TRACE("check MsgID == MSGID_200");
-		switch(iRespCode)
-		{
-			case 00 : 	DBGF_TRACE("case 00");
-						DBGF_TRACE("In AnalyseTransactionResponse with Msg Id:%d Resp Code:%d",MsgID,iRespCode);
-						TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED); 	//Success
-						TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
-						break;
-
-			case 01 :
-						DBGF_TRACE("case 01,");
-						TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, PROCESS_SIGNATURE); //Proceed for Signature Capture
-						TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
-						break;
-			case 81 :
-						DBGF_TRACE("case 81 Invalid PinBlock");
-						TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);	//Failure
-						TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
-						m_configParams.keyExchangeState = STATE_KEY_EXCHANGE_REQUIRED;
-						break;
-			default :
-						DBGF_TRACE("default");
-						TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);	//Failure
-						TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
-						break;
-
+		if(sRespCode == "00"){
+			DBGF_TRACE("case 00");
+			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED); 	//Success
+			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
+		}else if(sRespCode == "01"){
+			DBGF_TRACE("case 01,");
+			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, PROCESS_SIGNATURE); //Proceed for Signature Capture
+			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
+		}else if(sRespCode == "81"){
+			DBGF_TRACE("case 81 Invalid PinBlock");
+			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);	//Failure
+			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+			m_configParams.keyExchangeState = STATE_KEY_EXCHANGE_REQUIRED;
+		}else{
+			DBGF_TRACE("default");
+			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);	//Failure
+			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
 		}
 	}
 
@@ -2201,22 +2195,25 @@ CIBResponseCodeStatus Acquirer::GetSPSResponseCode(const std::string rc, Respons
 }
 int Acquirer::SetHostResponseText(GenericDataContainer& /*[out]*/TxnDataContainer, std::string RespCode)
 {
+	std::string responseMessage ="";
+	responseMessage = trResponse(RespCode.c_str());
+    //ResponseCode responseCode;
 
-    ResponseCode responseCode;
-
-    if(GetSPSResponseCode(RespCode, responseCode) != CIB_RESPONSE_CODE_FOUND)
+    //if(GetSPSResponseCode(RespCode, responseCode) != CIB_RESPONSE_CODE_FOUND)
     {
         std::string data = tr(UI_STR_SWITCH_RESPONSE_MSG) + " " + RespCode;
-        TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, data);
-        TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, data);
+        TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, responseMessage);
+        TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, responseMessage);
         TxnDataContainer.SetDataString(TAG_TXN_ISO_RESPONSE_CODE, RespCode);
+
+        TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,RespCode + " "+ responseMessage);
     }
-    else
+    /*else
 	{
         TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, responseCode.GetResponseDisplayText());
         TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, responseCode.GetResponseReceiptText());
         TxnDataContainer.SetDataString(TAG_TXN_ISO_RESPONSE_CODE, responseCode.GetISOResponseCode());
-	}
+	}*/
 
 
 	return SUCCESS;
@@ -3251,43 +3248,36 @@ int Acquirer::AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in
 	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
 		ERROR_RETURN(INVALID_RESPONSE_ERROR);
 
-	int iRespCode = atoi(respIter->second.c_str());
-
+	//int iRespCode = atoi(respIter->second.c_str());
+	std::string sRespCode = "";
+	sRespCode = respIter->second;
 	txnInfo |= TXN_SETTLEMENT_PRINT_TOTALS;
 
-	switch(iRespCode)
-	{
+	if(sRespCode == "00"){
+		m_configParams.configImplIndicator = 0;
+		txnInfo |= TXN_SETTLEMENT_SWITCH_TOTALS_BALANCED;
 
-	case 00:
-					m_configParams.configImplIndicator = 0;
-					txnInfo |= TXN_SETTLEMENT_SWITCH_TOTALS_BALANCED;
+		// Increment batch number by 1
+		IncrementBatchNumber();
 
-					// Increment batch number by 1
-					IncrementBatchNumber();
+		TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
 
-					TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
-					TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
+		m_configParams.lastSettlementInfo = txnInfo;
+		TxnDataContainer.SetDataLong(TAG_TXN_SETTLEMENT_INFO, txnInfo);
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
+		result =  SUCCESS;
+	}else{
+		txnInfo |=  TXN_SETTLEMENT_INFO_REPEAT_SETTLEMENT;
+		TxnDataContainer.SetDataLong(TAG_TXN_SETTLEMENT_INFO, txnInfo);
 
-				//	if((result = UpdateSettlementData(TxnDataContainer)) != SUCCESS)
-				//			ERROR_RETURN(result);
+		TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
 
-						m_configParams.lastSettlementInfo = txnInfo;
-						TxnDataContainer.SetDataLong(TAG_TXN_SETTLEMENT_INFO, txnInfo);
-						TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
 
-						result =  SUCCESS;
-						break;
+		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, sRespCode + " " + trResponse(sRespCode.c_str()));
 
-		default :
-					txnInfo |=  TXN_SETTLEMENT_INFO_REPEAT_SETTLEMENT;
-					TxnDataContainer.SetDataLong(TAG_TXN_SETTLEMENT_INFO, txnInfo);
-
-					TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
-					TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
-
-					result = SETTELMENT_ERROR;
-					//ERROR_RETURN(SETTELMENT_ERROR);
-				    break;
+		result = SETTELMENT_ERROR;
 	}
 
 	IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
@@ -3323,24 +3313,24 @@ int Acquirer::UpdateSettlementData(transaction::GenericDataContainer& /*[in,out]
 }
 int Acquirer::ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN)
 {
-
 	int result = -1;
-	transaction::GenericDataContainer parentTxnData(common::REVERSAL);
 	transaction::GenericDataContainer reversalTxnData(common::REVERSAL);
 
 	DBGF_TRACE("In ProcessReversal");
 
 	bool reversalAvailable = false;
-	if((result = FetchReversal(reversalTxnData, reversalAvailable)) != SUCCESS)
+	if((result = FetchReversal(reversalTxnData, reversalAvailable)) != SUCCESS){
+		//ClearReversal();
 		ERROR_RETURN(result);
-
+		//return SUCCESS;
+	}
 	if(!reversalAvailable)
 		return SUCCESS;
 
 
 
 	// Update parent transaction with reversal content
-	parentTxnData = reversalTxnData;
+	//parentTxnData = reversalTxnData;
 
 	long txnInfo = 0L;
 	if((result = ExecuteReversal(reversalTxnData)) != SUCCESS)
@@ -3350,8 +3340,8 @@ int Acquirer::ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer
 		// Update current transaction with failure results
 		UpdateCurrentTransaction(TxnDataContainer, reversalTxnData);
 		}
-		reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-		parentTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+		//reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+		//parentTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
 
 		// Update journal for parent transaction.
 		//journal->Update(parentTxnData, journal::JOURNAL_DEFAULT); //--HSHM--241218--
@@ -3359,8 +3349,9 @@ int Acquirer::ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer
 		ERROR_RETURN(result);
 	}
 //--HSHM--190418--
-	reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-	parentTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+
+/*	reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
 
 	map<std::string,std::string> searchContext;
 	searchContext[TAG_TXN_INFO]=lltostr(txnInfo);
@@ -3376,7 +3367,7 @@ int Acquirer::ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer
 	//if((result = journal->Update(parentTxnData, journal::JOURNAL_DEFAULT)) != SUCCESS)//--HSHM--190418-- it should be deleted
 
 	if(SUCCESS!=(result= journal->DeleteTxn(searchContext,reversalTxnData)))
-		ERROR_RETURN(result);
+		ERROR_RETURN(result);*/
 
 	return SUCCESS;
 }
@@ -3489,11 +3480,16 @@ int Acquirer::ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/Rev
     ReversalTxnData.SetDataInt(TAG_TXN_PARENT_TXN_TYPE, txnType);
 
 
-    if ((result = BuildMessage(CIBMSGID_0400, RequestMessage, ReqMsgSize, ReversalTxnData)) != SUCCESS)
-        ERROR_RETURN(result);
-
-    if(ReqMsgSize <= 0)
-        ERROR_RETURN(MSG_PACK_ERROR);
+    if ((result = BuildMessage(CIBMSGID_0400, RequestMessage, ReqMsgSize, ReversalTxnData)) != SUCCESS){
+    	ClearReversal();
+        //ERROR_RETURN(result);
+    	return SUCCESS;
+    }
+    if(ReqMsgSize <= 0){
+    	ClearReversal();
+        //ERROR_RETURN(MSG_PACK_ERROR);
+    	return SUCCESS;
+    }
 
     // Make sure for repeat reversal
     txnInfo &= ~TXN_INFO_REVERSAL;
@@ -3511,6 +3507,15 @@ int Acquirer::ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/Rev
         ERROR_RETURN(result);
     }
 
+    // delete Reversal
+    map<std::string,std::string> searchContext;
+	std::string txnID = "";
+	ReversalTxnData.GetDataString(TAG_TXN_ID, txnID);
+	searchContext[TAG_TXN_ID]=txnID;
+	if(SUCCESS!=(result= journal->DeleteTxn(searchContext,ReversalTxnData)))
+		ERROR_RETURN(result);
+
+    return SUCCESS;
     if ((result = ParseResponse(CIBMSGID_0400, ResponseMessage, RespMsgSize)) != SUCCESS)
         ERROR_RETURN(result);
 
@@ -3525,7 +3530,7 @@ int Acquirer::ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/Rev
 int Acquirer::AnalyseReversalResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
     int result = SUCCESS;
-    long txnInfo = 0;
+  /*  long txnInfo = 0;
     std::map<int, std::string>::iterator respIter;
 
     if((result = AnalyseBaseResponse(TxnDataContainer)) != SUCCESS)
@@ -3534,35 +3539,39 @@ int Acquirer::AnalyseReversalResponse(transaction::GenericDataContainer& /*[in,o
     if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
         ERROR_RETURN(INVALID_RESPONSE_ERROR);
 
-    int iRespCode = atoi(respIter->second.c_str());
+    //int iRespCode = atoi(respIter->second.c_str());
+    std::string sRespCode = "";
+    sRespCode = respIter->second;
 
     TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
 
-    switch(iRespCode)
-    {
-        case 0:
+    if(sRespCode == "00"){
 //       // case 302: //--HSHM--190418-- i think 302 was not meant for reversal approval
 //                    txnInfo &= ~(TXN_INFO_REVERSAL | TXN_INFO_REPEAT_REVERSAL); //--HSHM--130418-- how would we destinguish between the reversed and non-reversed
 //                    TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
-                    TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
-                    journal->Update(TxnDataContainer,journal::JOURNAL_DEFAULT);//--HSHM--190418-- it should be deleted
-                    break;
 
-
-        default :
-                    txnInfo &= ~TXN_INFO_REVERSAL;
-                    txnInfo |= TXN_INFO_REPEAT_REVERSAL;
-                    TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
-                    TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
-                    TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
-                    result = REVERSAL_DECLINED;
-                    break;
-
+    	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
+		journal->Update(TxnDataContainer,journal::JOURNAL_DEFAULT);//--HSHM--190418-- it should be deleted
+    }else{
+    	  txnInfo &= ~TXN_INFO_REVERSAL;
+    	                    txnInfo |= TXN_INFO_REPEAT_REVERSAL;
+    	                    TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+    	                    TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
+    	                    TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+    	                    result = REVERSAL_DECLINED;
     }
 
-    TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
 
-    return result;
+    TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
+*/
+    /*map<std::string,std::string> searchContext;
+	std::string txnID = "";
+	TxnDataContainer.GetDataString(TAG_TXN_ID, txnID);
+	searchContext[TAG_TXN_ID]=txnID;
+	if(SUCCESS!=(result= journal->DeleteTxn(searchContext,TxnDataContainer)))
+		ERROR_RETURN(result);*/
+
+    return SUCCESS;
 }
 
 
@@ -3841,34 +3850,36 @@ int Acquirer::AnalyseAdviceResponse(
 	if ((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
 		ERROR_RETURN(INVALID_RESPONSE_ERROR);
 
-	int iRespCode = atoi(respIter->second.c_str());
-
+	//int iRespCode = atoi(respIter->second.c_str());
+	std::string sRespCode ="";
+	sRespCode = respIter->second;
 	TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
 
-	switch (iRespCode) {
-	case 0:
-//        case 302:
-		//
+	if(sRespCode == "00"){
 		txnInfo &= ~(TXN_INFO_ADVICE | TXN_INFO_REPEAT_ADVICE);
 		txnInfo |= (TXN_INFO_HOST_APPROVED);//consider online but we still need to know it was originally made offline for reprint and reports totals
 		TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
 		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE, common::HOST_COMM_COMPLETE);
 		journal->Update(TxnDataContainer, journal::JOURNAL_DEFAULT);
-		break;
-
-//        case 960:
-//                    // host logon required
-	default:
+	}else{
 		txnInfo &= ~TXN_INFO_ADVICE;
 		txnInfo |= TXN_INFO_REPEAT_ADVICE;
 		TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 		TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
 		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::DECLINED);
-		result = ADVICE_DECLINED;
-		break;
 
+		std::string responseMessage ="";
+		responseMessage = trResponse(sRespCode.c_str());
+
+
+		TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, responseMessage);
+		TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, responseMessage);
+		TxnDataContainer.SetDataString(TAG_TXN_ISO_RESPONSE_CODE, sRespCode);
+		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, sRespCode + " " + responseMessage);
+		result = ADVICE_DECLINED;
 	}
+
 
 //	UpdateConfigState();
 //
@@ -4094,18 +4105,24 @@ int Acquirer::AnalyseTxnUploadResponse(transaction::GenericDataContainer& /*[in,
     if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
         ERROR_RETURN(INVALID_RESPONSE_ERROR);
 
-    int iRespCode = atoi(respIter->second.c_str());
-
+    //int iRespCode = atoi(respIter->second.c_str());
+    std::string sRespCode = "";
+    sRespCode = respIter->second;
     TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
 
+    if(sRespCode != "00"){
 
-    switch(iRespCode)
-    {
-        case 00:
-        	break;
+		std::string responseMessage ="";
+		responseMessage = trResponse(sRespCode.c_str());
 
-        default :
-        	return INVALID_RESPONSE_ERROR;
+
+		TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, responseMessage);
+		TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, responseMessage);
+		TxnDataContainer.SetDataString(TAG_TXN_ISO_RESPONSE_CODE, sRespCode);
+
+		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, sRespCode + " " + responseMessage);
+
+    	return INVALID_RESPONSE_ERROR;
     }
 
     return SUCCESS;
@@ -4163,54 +4180,51 @@ int Acquirer::ReverseLastTxn()
     return SUCCESS;
 
 }
+
+
+
+int Acquirer::GetReversalCount(int &nTotalCount) {
+	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
+
+	transaction::GenericDataContainer txnDummy;
+	nTotalCount = 0;
+
+	if (journal->GetTxnCount(TXN_INFO_REVERSAL | TXN_INFO_REPEAT_REVERSAL,
+			nTotalCount, txnDummy) != SUCCESS)
+		return false;
+
+	return true;
+}
+
 int Acquirer::ClearReversal()
 {
-//	generic::AlertMessageViewController::displayNotification("Clear Reversal", "START");
+	DBGF_TRACE("In ClearReversal");
 	int result = -1;
-	transaction::GenericDataContainer parentTxnData(common::REVERSAL);
-	transaction::GenericDataContainer reversalTxnData(common::REVERSAL);
-
-	DBGF_TRACE("In ProcessReversal");
-
-	bool reversalAvailable = false;
-	if((result = FetchReversal(reversalTxnData, reversalAvailable)) != SUCCESS)
-		ERROR_RETURN(result);
-
-	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "AFTER FETCH");
-	if(!reversalAvailable)
+	int totalReversal = 0;
+	if (!GetReversalCount(totalReversal))
 		return CLEAR_REVERSAL_ERROR;
 
+	if(totalReversal == 0)
+		return CLEAR_REVERSAL_ERROR;
 
+	while (totalReversal--) {
+		transaction::GenericDataContainer reversalTxnData;
+		bool reversalAvailable = false;
+		if ((result = FetchReversal(reversalTxnData, reversalAvailable)) != SUCCESS)
+			ERROR_RETURN(result);
 
-	// Update parent transaction with reversal content
-	parentTxnData = reversalTxnData;
+		if(!reversalAvailable)
+			return CLEAR_REVERSAL_ERROR;
 
-	long txnInfo = 0L;
+		map<std::string,std::string> searchContext;
+		std::string txnID = "";
+		reversalTxnData.GetDataString(TAG_TXN_ID, txnID);
+		searchContext[TAG_TXN_ID]=txnID;
+		if(SUCCESS!=(result= journal->DeleteTxn(searchContext,reversalTxnData)))
+			ERROR_RETURN(result);
+	}
 
-	//--HSHM--190418--
-	reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-	parentTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
-
-	map<std::string,std::string> searchContext;
-	searchContext[TAG_TXN_INFO]=lltostr(txnInfo);
-	long Templ=0L;
-	reversalTxnData.GetDataLong(TAG_ACQ_M_STAN, Templ);
-
-	searchContext[TAG_ACQ_M_STAN]=lltostr(Templ);
-	Templ=0L;
-	reversalTxnData.GetDataLong(TAG_ACQ_M_BATCH_NUMBER, Templ);
-
-	searchContext[TAG_ACQ_M_BATCH_NUMBER]=lltostr(Templ);
-
-	//if((result = journal->Update(parentTxnData, journal::JOURNAL_DEFAULT)) != SUCCESS)//--HSHM--190418-- it should be deleted
-
-	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "BEFORE DELETE");
-	if(SUCCESS!=(result= journal->DeleteTxn(searchContext,reversalTxnData)))
-		ERROR_RETURN(result);
-
-	//generic::AlertMessageViewController::displayNotification("Clear Reversal", "AFTER DELETE");
 	return SUCCESS;
-
 }
 int Acquirer::FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber)
 {
@@ -4928,7 +4942,7 @@ int Acquirer::AnalyseDCCResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 		DBGF_TRACE("ReqData.find(FIELD_39_TAG)");
 		ERROR_RETURN(INVALID_RESPONSE_ERROR);
 	}
-	if( atoi(respIter->second.c_str()) != 0)
+	if( respIter->second != "00")
 	{
 		DBGF_TRACE("invlaid value for field 39");
 		ERROR_RETURN(INVALID_RESPONSE_ERROR);

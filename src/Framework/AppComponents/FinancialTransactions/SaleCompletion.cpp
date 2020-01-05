@@ -331,7 +331,7 @@ int SaleCompletion::Commit(bool aTransaction_result,bool aCardResult,bool aVendi
 	if((!(txnInfo & TXN_INFO_REVERSAL))
 		&&(aTransaction_result==false) )
 	{
-	 map<std::string,std::string> searchContext;
+/*	 map<std::string,std::string> searchContext;
 	 searchContext[TAG_TXN_INFO]=utility::lltostr(txnInfo);
 	 long Templ=0L;
 	 m_pTxnDC->GetDataLong(TAG_ACQ_M_STAN, Templ);
@@ -341,7 +341,15 @@ int SaleCompletion::Commit(bool aTransaction_result,bool aCardResult,bool aVendi
 	 m_pTxnDC->GetDataLong(TAG_ACQ_M_BATCH_NUMBER, Templ);
 
 	 searchContext[TAG_ACQ_M_BATCH_NUMBER]=utility::lltostr(Templ);
-	 journal->DeleteTxn(searchContext,*m_pTxnDC);
+	 journal->DeleteTxn(searchContext,*m_pTxnDC);*/
+
+		map<std::string,std::string> searchContext;
+			 std::string txnID = "";
+			 m_pTxnDC->GetDataString(TAG_TXN_ID, txnID);
+
+
+			 searchContext[TAG_TXN_ID]=txnID;
+			 journal->DeleteTxn(searchContext,*m_pTxnDC);
 
 	}
 	return result;

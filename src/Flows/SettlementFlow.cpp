@@ -39,13 +39,14 @@ FlowReturn SettlementFlow::execute() {
 
 
 	int totalOnlineApproved = 0;
+	int totalAdvice = 0;
 	GetOnlineCount(totalOnlineApproved);
-
+	GetAdviceCount(totalAdvice);
 	common::Amount purchases, refunds, terminalTotals;
 	vfiafc::Transaction p(params);
 	p.GetTotals(purchases, refunds, terminalTotals);
 
-	if(std::stol(terminalTotals.GetValue()) ==0 && totalOnlineApproved ==0)
+	if(std::stol(terminalTotals.GetValue()) ==0 && totalOnlineApproved ==0 && totalAdvice ==0)
 	{
 		std::string message = "GB " + strm.str() + " ACCEPTED";
 		generic::AlertMessageViewController::displayNotification("Settlement", message);
@@ -106,7 +107,16 @@ FlowReturn SettlementFlow::execute() {
 	}
 	else if(err!= SUCCESS) //--HSHM--190418--
 	{
-		showError("Failed!");
+		std::string resCode ="",resMessage ="";
+		m_FlowContainer.GetDataString(TAG_TXN_HOST_RESPONSE_CODE, resCode);
+		m_FlowContainer.GetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, resMessage);
+		std::string statusAdditionalText;
+		statusAdditionalText = resCode + " "  + resMessage;
+		//m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+		showError("Failed\n"+statusAdditionalText);
+
+
+		//showError("Failed!");
 		int WrkeyResult = s.CheckWorkingKey();
 		return FLOW_RET_FAIL;
 	}
@@ -195,4 +205,18 @@ int SettlementFlow::GetOnlineCount(int &nTotalCount) {
 
 	return true;
 }
+
+int SettlementFlow::GetAdviceCount(int &nAdviceCount) {
+	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
+
+	transaction::GenericDataContainer txnDummy;
+	nAdviceCount = 0;
+
+	if (journal->GetTxnCount(TXN_INFO_ADVICE,
+			nAdviceCount, txnDummy) != SUCCESS)
+		return false;
+
+	return true;
+}
+
 } /* namespace RefPayApp */

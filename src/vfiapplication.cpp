@@ -41,6 +41,7 @@
   #include <msr/msr.h>
 #endif
 #include "Framework\AppComponents\Config\IConfigProvider.h"
+#include "Framework/Core/TMS/DBParams.h"
 #include "Flows\TMSDownload.h"
 namespace vfiafc {
 
@@ -92,6 +93,27 @@ void Application::initAppComponents() {
 			config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
 			if(configProvider)
 			{
+/*
+				//fix old Versions
+				std::string tempValue ="";
+				if ((configProvider->get(config::CONFIG_TERMINAL_EGPBIN, tempValue)==false)){
+					if(DBParams().AddNewConfig(config::CONFIG_TERMINAL_EGPBIN)){
+						configProvider->set(config::CONFIG_TERMINAL_EGPBIN, "0");
+					}
+				}
+
+				tempValue="";
+				if ((configProvider->get(config::CONFIG_TERMINAL_CTLSCVM, tempValue)==false)){
+					if(DBParams().AddNewConfig(config::CONFIG_TERMINAL_CTLSCVM)){
+						configProvider->set(config::CONFIG_TERMINAL_CTLSCVM, "30000");
+					}
+				}
+
+				configProvider->set(config::CONFIG_ACQUIRER_APP_NAME, "CIBV200T");
+
+				////////////////
+*/
+
 				std::string strConfigParam;
 				strConfigParam.clear();
 				if ((configProvider->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)==true))

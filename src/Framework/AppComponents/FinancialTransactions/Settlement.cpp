@@ -58,8 +58,17 @@ bool Settlement::execute(int& extendedError) {
 	acquirer->Disconnect();
 
 	extendedError = result;
-
-	if(result == SUCCESS)
+	if(result != SUCCESS){
+		std::string resCode ="",resMessage ="";
+		m_pTxnDC->GetDataString(TAG_TXN_HOST_RESPONSE_CODE, resCode);
+		m_pTxnDC->GetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, resMessage);
+		std::string statusAdditionalText;
+		statusAdditionalText = resCode + " "  + resMessage;
+		//m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+		//showError("Failed\n"+statusAdditionalText);
+		generic::AlertMessageViewController::displayError("Settelment", "Failed\n"+statusAdditionalText);
+	}
+	else/* (result == SUCCESS)*/
 	{
 
 		std::string message = "GB " + this->batchNumber + " ACCEPTED";

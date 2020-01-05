@@ -1399,7 +1399,7 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\*.xml",
+                                    "source": "src\\Config\\*.db",
                                     "destination": "flash",
                                     "permission": "755"
                                 }

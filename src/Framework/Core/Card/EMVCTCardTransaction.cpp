@@ -1520,6 +1520,7 @@ int EMVCTCardTransaction::CompleteCardTransaction()
 
     		std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
 
+    		m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,statusAdditionalText);//aelshal to
     		m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
     		m_CardContainer->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
     		//-- moved to financialTransactionreceipt class

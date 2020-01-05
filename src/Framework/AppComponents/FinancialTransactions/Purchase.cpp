@@ -290,15 +290,11 @@ int Purchase::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResu
 		(txnStatus!=common::APPROVED))
 	{
 	 map<std::string,std::string> searchContext;
-	 searchContext[TAG_TXN_INFO]=utility::lltostr(lTransInfo);
-	 long Templ=0L;
-	 m_pTxnDC->GetDataLong(TAG_ACQ_M_STAN, Templ);
+	 std::string txnID = "";
+	 m_pTxnDC->GetDataString(TAG_TXN_ID, txnID);
 
-	 searchContext[TAG_ACQ_M_STAN]=utility::lltostr(Templ);
-	 Templ=0L;
-	 m_pTxnDC->GetDataLong(TAG_ACQ_M_BATCH_NUMBER, Templ);
 
-	 searchContext[TAG_ACQ_M_BATCH_NUMBER]=utility::lltostr(Templ);
+	 searchContext[TAG_TXN_ID]=txnID;
 	 journal->DeleteTxn(searchContext,*m_pTxnDC);
 	}
 	return result;

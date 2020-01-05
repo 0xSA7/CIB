@@ -246,7 +246,7 @@ class Acquirer: public IAcquirer
 	int Disconnect(void);
     int ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ProcessSettlement(GenericDataContainer& /*[in,out]*/TxnDataContainer);
-    int ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=true);
+    int ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=false);
     int FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable);
     int ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData);
     void UpdateCurrentTransaction(transaction::GenericDataContainer& /*[in,out]*/TxnData, transaction::GenericDataContainer& /*[in,out]*/childTxnData);
@@ -339,6 +339,7 @@ class Acquirer: public IAcquirer
     int SendSeconed500Message(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ReverseLastTxn();
     int ClearReversal();
+    int GetReversalCount(int &nTotalCount);
     int FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber);
     int FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber);
     int FetchReport(common::TransactionType type);

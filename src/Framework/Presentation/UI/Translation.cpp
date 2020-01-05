@@ -96,7 +96,7 @@ std::string Translation::getResponseMessage(const char *respCode){
 	std::string responseMessage ="";
 	static std::map<std::string,std::string> responseTable{
 			{"00","APPROVED"},
-			{"01","Refer To Card Issuer"},///not ofund in the excel sheet------------->1
+			{"01","Refer To Card Issuer"},///not found in the excel sheet------------->1
 			{"02","REFER CARD ISSUER"},//"DECLINED-2 REFER TO ISSUER"
 			{"03","INVALID MERCHANT"},//"DECLINED-3 CALL BANK",
 			{"04","DO NOT HONOR"},//"DECLINED-4 DO NOT HONOR",

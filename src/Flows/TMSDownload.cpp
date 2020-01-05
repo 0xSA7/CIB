@@ -1007,7 +1007,7 @@ FlowReturn TMSDownloadFlow::CheckForUpdates()
 	std::string TID= "";
 
 	AppComponents::getInstance()->getConfig()->get(conPath+"/0/address", IP);
-	AppComponents::getInstance()->getConfig()->get(conPath+"/0/checkport", sPort);
+	AppComponents::getInstance()->getConfig()->get(conPath+"/0/port", sPort);
 	//port = std::stoi(sPort);
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), TID);
 
@@ -1258,9 +1258,14 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 				generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
 			return FLOW_RET_FAIL;
 		}else{
-			if(type =="F")
+			if(type =="F"){
 				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "1");
-			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations");
+				generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations");
+				if(ApplyTMSconfig()!=1){
+					AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "0");
+					generic::AlertMessageViewController::displayError("TMS","Failed to Switch Vericentre Mode");
+				}
+			}
 			svcRestart();
 		}
 
@@ -1424,18 +1429,23 @@ int GetConfigLocation()
 	LOGF_INFO("%s: tms_getConfigLocation result = %s", __FUNCTION__, status_to_string(tms_ret.status));
 	//uiDisplay(0, "Get Config location ...");
 	//generic::AlertMessageViewController::displayStatus("TMS","Get Config location ...");
+	generic::StatusVC::displaySplashScreen("Get Config location ..." , 20);
 	sleep(2);
 	if (tms_ret.status == TMS_STATUS_REQUESTED)
 	{
 		LOGF_INFO("%s: Get Config Location REQUESTED", __FUNCTION__);
 		//uiConfirm("continue", "Get Config Location REQUEST successful");
 		//generic::AlertMessageViewController::displayStatus("TMS", "Get Config Location REQUEST successful");
+		generic::StatusVC::displaySplashScreen("Get Config Location REQUEST successful ..." , 50);
+		return 1;
 	}
 	else
 	{
 		LOGF_INFO("%s: ERROR: Get Config Location request FAILED", __FUNCTION__);
 		//uiConfirm("continue", "ERROR: Get Config Location REQUEST FAILED!");
 		//generic::AlertMessageViewController::displayError("TMS", "Get Config Location REQUEST FAILED!");
+		generic::StatusVC::displaySplashScreen("Get Config Location REQUEST FAILED ..." , 100);
+		return -1;
 	}
 	return 0;
 }
@@ -1456,12 +1466,17 @@ int SetConfigLocation(char* ConfigFile)
 		LOGF_INFO("%s: Set Config REQUESTED", __FUNCTION__);
 		//uiConfirm("continue", "Set Config Location REQUEST successful");
 		//generic::AlertMessageViewController::displayStatus("TMS", "Set Config Location REQUEST successful");
+		generic::StatusVC::displaySplashScreen("Set Config Location REQUEST successful ..." , 100);
+		return 1;
+
 	}
 	else
 	{
 		LOGF_INFO("%s: Set Config request FAILED", __FUNCTION__);
 		//uiConfirm("continue", "ERROR: Set Config Location REQUEST FAILED!");
 		//generic::AlertMessageViewController::displayError("TMS", "Set Config Location REQUEST FAILED!");
+		generic::StatusVC::displaySplashScreen("Set Config Location REQUEST FAILED ..." , 100);
+		return -1;
 	}
 	return 0;
 }
@@ -1469,7 +1484,8 @@ int TMSDownloadFlow::ApplyTMSconfig()
 {
 	int retVal = GetConfigLocation();
 	platform::PlatformDependencyOwner::getStub().sleep(2000);
-
+	if(retVal !=1)
+		return retVal;
 	std::string conPath = "";
 	conPath = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMSAPP);
 
@@ -1505,9 +1521,9 @@ int TMSDownloadFlow::ApplyTMSconfig()
 	vhqParams.set("TerminalID",TID);
 	vhqParams.set("VCAppName",APPName);
 
-	SetConfigLocation("./flash/vhqcopy.ini");
+	retVal = SetConfigLocation("./flash/vhqcopy.ini");
 	platform::PlatformDependencyOwner::getStub().sleep(2000);
 
-	return 0;
+	return retVal;
 }
 } /* namespace RefPayApp */
