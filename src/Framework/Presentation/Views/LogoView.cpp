@@ -77,7 +77,7 @@ using namespace LogoViewNS;
            values["sys_battery_level"]=buf;
            values["sys_battery_percentage_2"]="100%";
     	vfisysinfo::sysStartStatusbarURL(1,"StatusBarView.html",values,statusbar_callback,this);
-        vfisysinfo::sysSetRefreshTime(1,5000);
+        vfisysinfo::sysSetRefreshTime(1,60000);// aelshal to reduce drain battery life
     }
 
     LogoView::~LogoView()
@@ -463,7 +463,7 @@ using namespace LogoViewNS;
 		  values["mob_sim_slot"]=AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM()[0];
     	  values["mob_netw_oper"]=AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM().substr(2);
 
-
+    	  DBGF_TRACE("Status Bar Refresh");
       }
     }
 
