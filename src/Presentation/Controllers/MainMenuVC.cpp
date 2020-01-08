@@ -825,7 +825,8 @@ int MainMenuVC::CheckWorkingKey()
 
 	DBGF_TRACE("Try to connect");
 	int result = acquirer->ConnectAsyncWait(m_pTxnDC);
-	if (result != common::commSuccess) {
+	if(result != common::commSuccess){
+		generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 	//	extendedError = -1;
 		return HOST_COMM_CONNECT_ERROR;
 	}

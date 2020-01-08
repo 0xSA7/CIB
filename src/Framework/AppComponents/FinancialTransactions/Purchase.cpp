@@ -16,7 +16,7 @@
 #include "Framework\Core\Shared\Common.h"
 #include "Framework\AppComponents\Acquirer\ProtocolError.h"
 #include "Framework\Core\Utilities\string_utils.h"
-
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 namespace vfiafc {
 
 Purchase::Purchase(const TransactionParams& params) :
@@ -77,7 +77,8 @@ bool Purchase::execute(int& extendedError) {
 
 	DBGF_TRACE("Try to connect");
 	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
-	if (result == HOST_COMM_CONNECT_ERROR) {
+	if(result != common::commSuccess){
+		generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 		extendedError = -1;
 		return (result == SUCCESS);//return HOST_COMM_CONNECT_ERROR;
 	}

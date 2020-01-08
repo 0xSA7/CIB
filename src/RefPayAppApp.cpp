@@ -18,6 +18,7 @@
 #include <vficom.h>
 #include "Flows\TMSDownload.h"
 #include "Framework\AppComponents\Config\keys_config.h"
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
 	if (!ptr) {
@@ -93,6 +94,8 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 				result = acquirer->ProcessRKI(dataContainer);
 
 				acquirer->Disconnect();
+			}else{
+				generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 			}
 		}
 	 }

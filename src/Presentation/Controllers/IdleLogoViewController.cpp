@@ -133,6 +133,8 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 				else
 					generic::AlertMessageViewController::displayError("Working Key", "Failed To Download Working Key");
 
+			}else{
+				generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 			}
 		}
 		view->setIdleData();
@@ -175,6 +177,8 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 				result = acquirer->ProcessRKI(dataContainer);
 
 				acquirer->Disconnect();
+			}else{
+				generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 			}
 		}
 	}

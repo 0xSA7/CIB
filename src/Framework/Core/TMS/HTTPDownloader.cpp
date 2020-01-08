@@ -18,6 +18,7 @@
 #include "Framework/AppComponents/Acquirer/IAcquirer.h"
 #include "Framework/AppComponents/AppComponents.h"
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/Acquirer.h"
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 //
 struct FtpFile {
 	  const char *filename;
@@ -59,8 +60,8 @@ curl_socket_t opensocket_callback(void *clientp,curlsocktype purpose,struct curl
 	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
 	int result = 0;//acquirer->ConnectAsync(*pGenericDataContainer);
 	result = acquirer->ConnectAsyncWait(*pGenericDataContainer,common::ActiveMediaModes::TMS);
-	if (result != SUCCESS){//(result == HOST_COMM_CONNECT_ERROR) {
-
+	if(result != common::commSuccess){
+		generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 		return CURL_SOCKET_BAD;
 	}
 	int lSocket=acquirer->GetHost()->GetSocketID();
