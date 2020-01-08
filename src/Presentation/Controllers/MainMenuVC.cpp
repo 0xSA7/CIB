@@ -45,6 +45,7 @@
 #include <unistd.h>
 #include "Framework/Core/Utilities/string_utils.h"
 #include "Framework\AppComponents\FinancialTransactions\PasswordsReport.h"
+#include "Framework\AppComponents\FinancialTransactions\CommunicationsReport.h"
 /*extern "C"
 {
 #include "Framework\Core\CARD\d3des.h"
@@ -312,9 +313,21 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 						view->addButton(generic::Button("EDIT TERMINAL ID", common::EDIT_TERMID_MENU));
 						view->addButton(generic::Button("EDIT APP NAME", common::EDIT_APPNAME_MENU));
-						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
+						view->addButton(generic::Button("Reports Manager",common::REPORTS_MANAGER));
 						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
 					}
+					BViewController::scheduleRefreshView();
+					break;
+				}
+			case common::REPORTS_MANAGER:
+				{
+					backTrx = common::UNDEFINED;
+			//		if(utility::util::checkPassword(common::FUNCTIONS_MENU)){
+						vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						view->cleanButtonsList();
+						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
+						view->addButton(generic::Button("Communications Report",common::COMM_REPORT));
+					//}
 					BViewController::scheduleRefreshView();
 					break;
 				}
@@ -324,6 +337,25 @@ int MainMenuVC::handleUIEvent(int retcode)
 					PasswordsReport receipt("PasswordReport.html",&dataContainer);
 					receipt.SetTransactionDataContainer(&dataContainer);
 					receipt.execute();
+					BViewController::scheduleRefreshView();
+					break;
+				}
+			case common::COMM_REPORT:
+				{
+					std::string PWD="";
+					bool ret = false;
+					if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MANAGE_PWD, PWD)){
+						std::string trxPassword = utility::util::getPassword();
+						if(trxPassword == PWD){
+							transaction::GenericDataContainer dataContainer;
+							CommReport receipt("CommReport.html",&dataContainer);
+							receipt.SetTransactionDataContainer(&dataContainer);
+							receipt.execute();
+						}else{
+							generic::AlertMessageViewController::displayError("Comm Report","Invalid Password");
+						}
+
+					}
 					BViewController::scheduleRefreshView();
 					break;
 				}
