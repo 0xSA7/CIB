@@ -509,6 +509,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 					else{
 					//	generic::AlertMessageViewController::displayNotification("Clear Reversal", "Acquirer");
 						int result = -1;
+						generic::StatusVC::displayWaitingStatus("Clearing Reversal",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 						result = acquirer->ClearReversal();
 						if(result == CLEAR_REVERSAL_ERROR)
 							generic::AlertMessageViewController::displayNotification("Clear Reversal", "There are no reversal");
