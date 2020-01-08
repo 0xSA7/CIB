@@ -239,7 +239,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -269,7 +269,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -299,7 +299,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>120000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -326,7 +326,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -489,7 +489,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -519,7 +519,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -549,7 +549,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -576,7 +576,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -739,7 +739,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -769,7 +769,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -799,7 +799,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -826,7 +826,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>5000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>bind</node_name>
@@ -1045,7 +1045,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>120000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>idle_timeout</node_name>
@@ -1092,7 +1092,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>120000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>idle_timeout</node_name>
@@ -1139,7 +1139,7 @@
 </key>
 <key>
 <node_name>timeout</node_name>
-<value>120000</value>
+<value>30000</value>
 </key>
 <key>
 <node_name>idle_timeout</node_name>
