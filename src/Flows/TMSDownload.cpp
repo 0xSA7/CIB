@@ -1079,7 +1079,7 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 		}
 		else
 		{
-			generic::AlertMessageViewController::displayNotification("Update Check","Application Update Available");
+			//generic::AlertMessageViewController::displayNotification("Update Check","Application Update Available");
 			return 1;
 		}
 	}
