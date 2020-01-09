@@ -70,7 +70,7 @@ namespace vfiafc {
 #define EMV_INIT_ERR_APPLY_CFG        0x080000
 
 Application::Application() /*: mConfigProvider(NULL)*/ {
-	initPM();
+	//initPM();
 	scanApps();
 }
 
