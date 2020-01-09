@@ -57,6 +57,7 @@
 #include "Framework\Core\TMS\DBParams.h"
 #include "RefPayAppApp.h"
 
+
 extern "C"
 {
 #include <svc.h>
@@ -198,6 +199,7 @@ void createParamList(struct tmsAppInfo *appInfo, uint32 param_mask)
 
 using namespace RefPayApp;
 TMSDownloadFlow::TMSDownloadFlow()  : BaseFlow() {
+
 	params.type = common::TMS_MENU;
 	params.name = "TMS Download";
 
@@ -205,6 +207,7 @@ TMSDownloadFlow::TMSDownloadFlow()  : BaseFlow() {
 
 }
 TMSDownloadFlow::TMSDownloadFlow(std::string aBaseDir)  : BaseFlow() {
+
 	params.type = common::TMS_MENU;
 	params.name = "TMS Download";
 
@@ -212,6 +215,7 @@ TMSDownloadFlow::TMSDownloadFlow(std::string aBaseDir)  : BaseFlow() {
 
 }
 TMSDownloadFlow::~TMSDownloadFlow() {
+
 	// TODO Auto-generated destructor stub
 }
 static char* msgType_to_string(int msgType)
@@ -660,6 +664,7 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 			//flow.Process_Params("P");
 
 			AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "1");
+
 			svcRestart();
 		}
 		if (appEvent->eventMask & TMS_EVENT_NOTIFY_CONTACT_SERVER_APPROVAL)

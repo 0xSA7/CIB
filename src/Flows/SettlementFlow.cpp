@@ -12,15 +12,18 @@
 #include "Flows\TMSDownload.h"
 #include <sstream>
 #include <iomanip>
+
 namespace RefPayApp {
 
 SettlementFlow::SettlementFlow()  : BaseFlow() {
+
 	params.type = common::MANUAL_SETTLEMENT;
 	params.name = "Settlement";
 }
 
 SettlementFlow::~SettlementFlow() {
 	// TODO Auto-generated destructor stub
+
 }
 
 FlowReturn SettlementFlow::execute() {

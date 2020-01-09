@@ -25,6 +25,7 @@
 #include "Framework\Core\Utilities\string_utils.h"//--HSHM--190418--
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
 #include "Framework\Core\Card\CardTags.h"
+
 namespace RefPayApp {
 
 PurchaseFlow::PurchaseFlow(bool bOffline) : BaseFlow(), allowedCashback(false), allowedTips(false) {

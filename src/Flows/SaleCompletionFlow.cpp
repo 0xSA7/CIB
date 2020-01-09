@@ -24,9 +24,11 @@
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework\Core\Card\CardTags.h"
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
+
 namespace RefPayApp {
 
 SaleCompletionFlow::SaleCompletionFlow() : BaseFlow() {
+
 	params.type = common::COMPLETION;
 	params.name = "Sale Completion";
 	m_ptr_saleCompletion=NULL;
@@ -86,6 +88,7 @@ SaleCompletionFlow::SaleCompletionFlow() : BaseFlow() {
 }
 
 SaleCompletionFlow::~SaleCompletionFlow() {
+
 	if(m_ptr_saleCompletion)
 	{
 		delete m_ptr_saleCompletion;

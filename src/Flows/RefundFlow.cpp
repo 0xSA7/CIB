@@ -24,9 +24,13 @@
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
 #include "Framework\Core\Card\CardTags.h"
+
+
 namespace RefPayApp {
 
 RefundFlow::RefundFlow() : BaseFlow() {
+
+
 	params.type = common::REFUND;
 	params.name = "Refund";
 	m_ptr_refund=NULL;
@@ -87,6 +91,7 @@ RefundFlow::RefundFlow() : BaseFlow() {
 }
 
 RefundFlow::~RefundFlow() {
+
 	if(m_ptr_refund)
 	{
 		delete m_ptr_refund;

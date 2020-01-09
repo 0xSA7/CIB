@@ -70,7 +70,7 @@ namespace vfiafc {
 #define EMV_INIT_ERR_APPLY_CFG        0x080000
 
 Application::Application() /*: mConfigProvider(NULL)*/ {
-	//initPM();
+	initPM();
 	scanApps();
 }
 
@@ -244,18 +244,20 @@ int Application::initPM() {
 
 	//get application id from the manifest
 	vfiipc::ipcSetAppID("CIB_APP");	//
-	vfisyspm::sys_CriticalSectionExit();
-	vfisyspm::sys_Active();	//some times returns -1 at start up
-	if (vfisyspm::vfisyspmError err= vfisyspm::sys_Init() )
-			 {
+	vfisyspm::vfisyspmError err= vfisyspm::SYS_PM_ERR_OK;
+	do{
+		err= vfisyspm::sys_Init();
+		if (err  )
+				 {
 
-		DBGF_TRACE("sys_Init returned %d", err);
-		return -1;
-	}
+			DBGF_TRACE("sys_Init returned %d", err);
+			return -1;
+		}
+			DBGF_TRACE("sys_Init returned vfisyspm::SYS_PM_ERR_OK");
+	}while(err==vfisyspm::SYS_PM_ERR_NOT_RUNNING);
 
-
-	vfisyspm::sys_CriticalSectionEnter();
-	DBGF_TRACE("sys_Init returned vfisyspm::SYS_PM_ERR_OK");
+//	err=vfisyspm::sys_CriticalSectionEnter();
+	DBGF_TRACE("initPM enter critical section ret:%d",err);
 	return SUCCESS;
 }
 struct TID_APP{

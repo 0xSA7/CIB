@@ -20,6 +20,7 @@
 #include "Framework/Presentation/UI/Translation.h"
 #include "Framework/Presentation/UI/Translation.h"
 #include "Framework/Presentation/UI/UIDefines.h"
+
 namespace RefPayApp {
 
 VoidFlow::VoidFlow() : BaseFlow() {

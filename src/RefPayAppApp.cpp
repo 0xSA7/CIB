@@ -51,6 +51,8 @@ vfiafc::AppResult RefPayAppApp::onStart(bool firstLaunch) {
 
 	//vfisyspm::vfisyspmError vfisyspmErrorRetval=vfisyspm::sys_CriticalSectionEnter(vfisyspm::PM_CRIT_SUPRESS_STANDBY);
 		//	DBGF_TRACE("sys_CriticalSectionEnter retval: %d",vfisyspmErrorRetval);
+
+	delete bootFlow;
 	return vfiafc::APP_SUCCESS;
 }
 

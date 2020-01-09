@@ -13,6 +13,7 @@
 #include "BaseFlow.h"
 #include "Framework\AppComponents\FinancialTransactions\Installment.h"
 #include "InstallmentPlanes.h"
+#include "sysinfo/vfisyspm.h"
 namespace RefPayApp {
 
 /*

@@ -6,7 +6,7 @@
 #include "Framework\AppComponents\AppComponents.h"//HSHM--071117--
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework\AppComponents\FinancialTransactions\Transaction.h"
-
+#include "sysinfo/vfisyspm.h"
 namespace RefPayApp
 {
 	enum FlowReturn
@@ -42,8 +42,30 @@ namespace RefPayApp
 	class BaseFlow
 	{
 	public:
-		BaseFlow() {mConfigProvider = AppComponents::getInstance()->getConfig();/*//--HSHM--071117--*/}
-		virtual ~BaseFlow() {}
+		BaseFlow() {mConfigProvider = AppComponents::getInstance()->getConfig();/*//--HSHM--071117--*/
+		vfisyspm::vfisyspmError returnCode = vfisyspm::SYS_PM_ERR_OK;
+		returnCode = vfisyspm::sys_CriticalSectionEnter(vfisyspm::PM_CRIT_SUPRESS_STANDBY);
+		if(vfisyspm::SYS_PM_ERR_OK==returnCode)
+		{
+		   LOGF_TRACE("BaseFlow() : Critical Section starts");
+		}
+		else{
+			LOGF_TRACE("BaseFlow() : Critical Section start failed:%d",returnCode);
+		}
+
+		}
+		virtual ~BaseFlow() {
+			vfisyspm::vfisyspmError returnCode = vfisyspm::SYS_PM_ERR_OK;
+			returnCode = vfisyspm::sys_CriticalSectionExit();
+			if(vfisyspm::SYS_PM_ERR_OK==returnCode)
+			{
+			   LOGF_TRACE("Critical Section ended");
+			}
+			else
+			{
+				LOGF_TRACE("Critical Section end failed:%d",returnCode);
+			}
+		}
 
 		virtual FlowReturn execute() { return FLOW_RET_OK; }
 
