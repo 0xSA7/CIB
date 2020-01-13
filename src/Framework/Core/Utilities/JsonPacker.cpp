@@ -23,7 +23,7 @@ JsonPacker::~JsonPacker()
     // TODO Auto-generated destructor stub
 }
 
-std::string JsonPacker::ConvertToJson(const std::vector<IConvertableToMap *> &items)
+std::string JsonPacker::ConvertToJson(const std::vector<IConvertableToMap *> &items,bool numkeyOnlyFirst9)
 {
 
         vfigui::JSObject finalJson;
@@ -32,8 +32,15 @@ std::string JsonPacker::ConvertToJson(const std::vector<IConvertableToMap *> &it
             vfigui::JSObject item_obj;
 
             item_obj("idx") = i;
+            if(numkeyOnlyFirst9){
             if(i < 9) // assign a numeric hot-key to 1st 9 items
                 item_obj("num_key") = i + 1;
+
+            }
+            else
+            {
+            	  item_obj("num_key") = i + 1;
+            }
 
             StringsMap objMap = items[i]->toMap();
             StringsMap::iterator it = objMap.begin();

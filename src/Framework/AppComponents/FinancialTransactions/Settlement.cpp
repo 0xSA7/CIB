@@ -15,6 +15,8 @@
 #include "Framework\AppComponents\Journal\VFIJournal.h"
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 #include "Framework\AppComponents\Acquirer\ProtocolError.h"
+#include "Framework\Presentation\Controllers\StatusVC.h"
+
 namespace vfiafc {
 
 Settlement::Settlement(const TransactionParams& params, std::string bNumber) : Transaction(params) {
@@ -130,6 +132,7 @@ bool Settlement::PrintSettlement(std::string MID, std::string BatchNumber){
 }
 bool Settlement::PrintSettlement(transaction::GenericDataContainer *transactionDataParam)
 {
+	generic::StatusVC::displayWaitingStatus("Settlement","Print Report",tr(UI_STR_PRINTING_MESSAGE));
 	transaction::GenericDataContainer *transactionData = transactionDataParam;
 
 	transactionData->SetDataString(TAG_TXN_RECEIPT_FOOTER, "THANK YOU FOR USING CIB NETWORK");

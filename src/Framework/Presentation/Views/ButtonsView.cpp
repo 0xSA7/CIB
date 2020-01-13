@@ -21,8 +21,8 @@ int MaxButtonsPerPageVX820[MAX_BUTTONS_STYLE] = {
         4, // LIMITED_LIST_STYLE                5, 6
         3, // PAGINATED_LIST_STYLE,             12, 13-14 (filtered)
         4, // PAGINATED_KEY_VALUE_BTTN_LIST     19
-        4,  // FLAT_MENU_STYLE
-		4  //SCROLL_LIST_STYLE
+        40,  // FLAT_MENU_STYLE
+		40  //SCROLL_LIST_STYLE
 };
 }
 
@@ -171,9 +171,9 @@ void ButtonsView::pickHtml() {
 void ButtonsView::prepareButtonsList() {
 	std::list<Button *>::iterator it = buttons.begin();
 
-	if (buttons.size() > pageSize) {
-		std::advance(it, offset);
-	}
+//	if (buttons.size() > pageSize) {
+//		std::advance(it, offset);
+//	}
 
 	std::vector<utility::IConvertableToMap *> itemVec;
 	while (it != buttons.end()) {
@@ -182,15 +182,15 @@ void ButtonsView::prepareButtonsList() {
 		utility::StringsMap objPropertyMap = button->toMap();
 
 		itemVec.push_back(button);
-		if (itemVec.size() >= pageSize)
-		{
-			break;
-		}
+//		if (itemVec.size() >= pageSize)
+//		{
+//			break;
+//		}
 
 		++it;
 	}
 
-	std::string jsonString = utility::JsonPacker::ConvertToJson(itemVec);
+	std::string jsonString = utility::JsonPacker::ConvertToJson(itemVec,false);
 	DBGF_TRACE("ButtonsView:: prepareButtonsList: %s %d", jsonString.c_str(), buttons.size());
 
 	setHtmlVariables("select_items", jsonString);

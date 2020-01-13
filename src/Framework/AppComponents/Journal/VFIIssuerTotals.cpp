@@ -61,6 +61,9 @@ void VFIIssuerTotals::Reset()
 //Installment
 	installmentCount = 0;
 	voidInstallmentCount = 0;
+
+	installmentCountCID = 0;
+	voidInstallmentCountCID = 0;
 ///////////
 
 //Tip
@@ -333,6 +336,42 @@ int VFIIssuerTotals::GetVoidInstallmentCount()
     return voidInstallmentCount;
 }
 ///////////
+
+//InstallmentCID
+void VFIIssuerTotals::SetInstallmentCountCID(int installmentCount)
+{
+    this->installmentCountCID = installmentCount;
+}
+void VFIIssuerTotals::SetInstallmentAmountCID(common::Amount installmentAmount)
+{
+    this->installmentAmountCID = installmentAmount;
+}
+common::Amount VFIIssuerTotals::GetInstallmentAmountCID()
+{
+    return installmentAmountCID;
+}
+void VFIIssuerTotals::SetVoidInstallmentCountCID(int voidInstallmentCount)
+{
+    this->voidInstallmentCountCID = voidInstallmentCount;
+}
+common::Amount VFIIssuerTotals::GetVoidInstallmentAmountCID()
+{
+    return voidInstallmentAmountCID;
+}
+void VFIIssuerTotals::SetVoidInstallmentAmountCID(common::Amount voidInstallmentAmount)
+{
+    this->voidInstallmentAmountCID = voidInstallmentAmount;
+}
+int VFIIssuerTotals::GetInstallmentCountCID()
+{
+    return installmentCountCID;
+}
+int VFIIssuerTotals::GetVoidInstallmentCountCID()
+{
+    return voidInstallmentCountCID;
+}
+///////////
+
 
 //Tip
 void VFIIssuerTotals::SetTipCount(int tipCount)

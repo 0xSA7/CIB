@@ -124,7 +124,7 @@ protected:
     /* REWORK: showPage - Why is this protected? It should be private, we don't want to let the children
      * call this directly, nor override, as we call uiInvokeURLAsync in this function.
      */
-    void showPage();
+    virtual void showPage();
 
     virtual void preparePage();
     virtual void adjustNavigation(unsigned int itemCnt);

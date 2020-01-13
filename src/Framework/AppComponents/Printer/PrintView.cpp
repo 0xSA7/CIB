@@ -658,6 +658,43 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals  &aIssuerTotals)
 
 
 
+	//installment CID
+	if(0<aIssuerTotals.GetInstallmentCountCID() && (issuerLabel != "DCC Grand Totals" &&
+			issuerLabel != "MASTERCARD" &&
+			issuerLabel != "VISA" &&
+			issuerLabel != "MEEZA" &&
+			issuerLabel != "AMEX" &&
+			issuerLabel != "DINERS"))
+		{
+		amount = aIssuerTotals.GetInstallmentAmountCID();
+		lIssuerData.push_back(std::make_pair("Installment",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetInstallmentCountCID(),0),
+													 amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+		lpair=std::make_pair("Installment",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetInstallmentCountCID(),0),
+													amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		DBGF_TRACE("AddssuersTotals Installment lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+		}
+
+	if(0<aIssuerTotals.GetVoidInstallmentCountCID() && (issuerLabel != "DCC Grand Totals" &&
+			issuerLabel != "MASTERCARD" &&
+			issuerLabel != "VISA" &&
+			issuerLabel != "MEEZA" &&
+			issuerLabel != "AMEX" &&
+			issuerLabel != "DINERS"))
+		{
+			long long amountValue=0LL;
+			aIssuerTotals.GetVoidInstallmentAmountCID().GetValue(amountValue);
+			amount = common::Amount((long long) (-1) * amountValue);
+			lIssuerData.push_back(std::make_pair("Void Installment",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidInstallmentCountCID(),0),
+																			amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+			lpair=std::make_pair("Void Installment",std::make_pair(utility::util::intToString((int32_t)aIssuerTotals.GetVoidInstallmentCountCID(),0),
+															std::string("-")+amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+			DBGF_TRACE("AddssuersTotals Void Installment lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+		}
+
+
 
 	if(0<aIssuerTotals.GetRefundCount() && issuerLabel != "DCC Grand Totals")
 	{
@@ -741,7 +778,12 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals  &aIssuerTotals)
 							 (aIssuerTotals.GetVoidSaleDCCCount()+
 							  aIssuerTotals.GetVoidOfflineDCCCount()+
 							  aIssuerTotals.GetVoidRefundDCCCount());
-	}else{
+	}else if (issuerLabel =="MASTERCARD" ||
+			issuerLabel == "VISA" ||
+			issuerLabel == "MEEZA" ||
+			issuerLabel == "AMEX" ||
+			issuerLabel == "DINERS" ||
+			issuerLabel =="General Grand Totals"){
 		amount 				=(aIssuerTotals.GetSaleAmount()+
 							  aIssuerTotals.GetSaleDCCAmount()+
 							  aIssuerTotals.GetOfflineAmount()+
@@ -773,6 +815,14 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals  &aIssuerTotals)
 							  aIssuerTotals.GetVoidInstallmentCount()+
 							  aIssuerTotals.GetVoidRefundCount()+
 							  aIssuerTotals.GetVoidRefundDCCCount());
+	}else{
+		amount 				=(aIssuerTotals.GetInstallmentAmountCID())
+							 -
+							 (aIssuerTotals.GetVoidInstallmentAmountCID());
+
+		totalTransactions =	 (aIssuerTotals.GetInstallmentCountCID())
+							 -
+							 (aIssuerTotals.GetVoidInstallmentCountCID());
 	}
 
 

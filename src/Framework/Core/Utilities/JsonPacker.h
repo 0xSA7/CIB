@@ -31,7 +31,7 @@ public:
     JsonPacker();
     virtual ~JsonPacker();
 
-    static std::string ConvertToJson(const std::vector<IConvertableToMap *> &items);
+    static std::string ConvertToJson(const std::vector<IConvertableToMap *> &items,bool numkeyOnlyFirst9=true);
     static std::string ConvertToJson(const std::list<IConvertableToMap *> &items);
 };
 

@@ -158,6 +158,14 @@ void Duplicate::initFields()
 						{TAG_TXN_DCC_CURRENCY_CODE,TAG_TXN_DCC_CURRENCY_CODE,journal::BaseJournal::Text},
 						{TAG_TXN_DCC_DECIMAL,TAG_TXN_DCC_DECIMAL,journal::BaseJournal::Text},
 
+
+						//installment
+						{TAG_TXN_INSTALLMENT_NAME,TAG_TXN_INSTALLMENT_NAME,journal::BaseJournal::Text},
+						{TAG_TXN_INSTALLMENT_FEES,TAG_TXN_INSTALLMENT_FEES,journal::BaseJournal::Text},
+						{TAG_TXN_INSTALLMENT_PERIOD,TAG_TXN_INSTALLMENT_PERIOD,journal::BaseJournal::Text},
+						{TAG_TXN_INSTALLMENT_BENEFICIARY,TAG_TXN_INSTALLMENT_BENEFICIARY,journal::BaseJournal::Text},
+						//
+
 						{TAG_TXN_TRN_TYPE,TAG_TXN_PARENT_TXN_TYPE,journal::BaseJournal::Integer},
 					    {TAG_TXN_ACCOUNT_TYPE,TAG_TXN_ACCOUNT_TYPE,journal::BaseJournal::Character},
 					    {TAG_TXN_TIP_AMOUNT,TAG_TXN_TIP_AMOUNT,journal::BaseJournal::Amount},

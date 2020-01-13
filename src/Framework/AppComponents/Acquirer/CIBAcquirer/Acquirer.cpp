@@ -2227,7 +2227,8 @@ int Acquirer::SetHostResponseText(GenericDataContainer& /*[out]*/TxnDataContaine
         TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, responseMessage);
         TxnDataContainer.SetDataString(TAG_TXN_ISO_RESPONSE_CODE, RespCode);
 
-        TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,RespCode + " "+ responseMessage);
+        if(RespCode != "00" && RespCode != "01")
+        	TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,RespCode + " "+ responseMessage);
     }
     /*else
 	{

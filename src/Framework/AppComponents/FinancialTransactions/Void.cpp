@@ -285,7 +285,12 @@ void Void::initFields()
 				{TAG_TXN_DCC_CURRENCY_CODE,TAG_TXN_DCC_CURRENCY_CODE,journal::BaseJournal::Text},
 				{TAG_TXN_DCC_DECIMAL,TAG_TXN_DCC_DECIMAL,journal::BaseJournal::Text},
 
-
+				//installment
+				{TAG_TXN_INSTALLMENT_NAME,TAG_TXN_INSTALLMENT_NAME,journal::BaseJournal::Text},
+				{TAG_TXN_INSTALLMENT_FEES,TAG_TXN_INSTALLMENT_FEES,journal::BaseJournal::Text},
+				{TAG_TXN_INSTALLMENT_PERIOD,TAG_TXN_INSTALLMENT_PERIOD,journal::BaseJournal::Text},
+				{TAG_TXN_INSTALLMENT_BENEFICIARY,TAG_TXN_INSTALLMENT_BENEFICIARY,journal::BaseJournal::Text},
+				//
 						//{TAG_TXN_ID, BaseJournal::Text},
 						//{TAG_TXN_PARENT_ID, BaseJournal::Text},
 						//{TAG_TXN_CHILD_ID, BaseJournal::Text},

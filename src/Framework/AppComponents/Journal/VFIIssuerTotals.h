@@ -103,6 +103,18 @@ namespace journal
 		void SetVoidInstallmentAmount(common::Amount voidInstallmentAmount);
 ////////////////
 
+//Installment CID
+		int GetInstallmentCountCID();
+		void SetInstallmentCountCID(int installmentCount);
+		int GetVoidInstallmentCountCID();
+		void SetVoidInstallmentCountCID(int voidInstallmentCount);
+		common::Amount GetInstallmentAmountCID();
+		void SetInstallmentAmountCID(common::Amount installmentAmount);
+		common::Amount GetVoidInstallmentAmountCID();
+		void SetVoidInstallmentAmountCID(common::Amount voidInstallmentAmount);
+////////////////
+
+
 //Tip
 		int GetTipCount();
 		void SetTipCount(int tipCount);
@@ -167,6 +179,13 @@ namespace journal
 		common::Amount installmentAmount;
 		int voidInstallmentCount;
 		common::Amount voidInstallmentAmount;
+////////////////
+
+//Installment CID
+		int installmentCountCID;
+		common::Amount installmentAmountCID;
+		int voidInstallmentCountCID;
+		common::Amount voidInstallmentAmountCID;
 ////////////////
 
 //Tip

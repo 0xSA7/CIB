@@ -51,7 +51,7 @@ public:
      */
     common::TransactionType getTransactionType();
 
-protected:
+
 
     /**
      * Function adds a flatmenu item
@@ -60,7 +60,7 @@ protected:
      * @param[in] Flatmenu menu type as TransactionType
      */
     void addFlatMenuItem(const std::string &name, const std::string &code, common::TransactionType type);
-
+protected:
     /**
      * This function handles view events appropriately
      * @param[in]  return code

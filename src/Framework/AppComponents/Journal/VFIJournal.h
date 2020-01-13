@@ -119,6 +119,7 @@ private:
     int ComputeIssuerOfflineSale(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerOfflineSaleDCC(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerInstallment(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerInstallmentByCID(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerTip(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerCashBack(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerRefund(std::vector<VFIIssuerTotals> &issuerTotals);
@@ -130,6 +131,7 @@ private:
     int ComputeIssuerVoidOffline(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerVoidOfflineDCC(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerVoidInstallment(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerVoidInstallmentCID(std::vector<VFIIssuerTotals> &issuerTotals);
 
     int ComputeDebitIssuer(std::vector<VFIIssuerTotals> &issuerTotals);
 
