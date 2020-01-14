@@ -16,7 +16,7 @@
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
-
+#include <string.h>
 #include "Framework\Presentation\UI\UIDefines.h"
 
 #include "Framework\Presentation\UI\Translation.h"
@@ -539,5 +539,121 @@ bool NetworkProfile::SaveConnProfileXML()
 
 	ofile.close();
 
+	return true;
+}
+
+std::string NetworkProfile::gitProfileProp(std::string profile,common::ProfileProps prop){
+	std::string value ="";
+	int index = 0;
+	index = profile.find("com/");
+	if (index != std::string::npos) {
+		std::string c = profile.substr(index);
+		profile =c ;
+	}
+
+	switch (prop){
+	case common::ProfileProps::PRIMARY_IP:
+		AppComponents::getInstance()->getConfig()->get(profile+"/0/address", value);
+		break;
+	case common::ProfileProps::PRIMARY_PORT:
+		AppComponents::getInstance()->getConfig()->get(profile+"/0/port", value);
+		break;
+	case common::ProfileProps::SECONDRY_IP:
+		AppComponents::getInstance()->getConfig()->get(profile+"/1/address", value);
+		break;
+	case common::ProfileProps::SECONDRY_PORT:
+		AppComponents::getInstance()->getConfig()->get(profile+"/1/port", value);
+		break;
+	case common::ProfileProps::NETWORK:
+		AppComponents::getInstance()->getConfig()->get(profile+"/0/network", value);
+		break;
+	default:
+		break;
+	}
+	return value;
+}
+
+bool NetworkProfile::SwitchSIM(std::string profile,int currentSIM){
+	int targetSIMStatus=0;
+	int currentSIMStatus=0;
+	com_ErrorCodes L_attachError;
+	com_ErrorCodes com_errno;
+	int retVal,features,res = -2,targetSIM;
+
+	retVal = com_GetDevicePropertyInt(COM_PROP_SUPPORTED_FEATURES_1 ,&features,&com_errno);
+	if(retVal <0 ){
+		DBGF_TRACE("Failed to get Terminal Features");
+		return false;
+	}
+
+	if(!( features & COM_FEATURE1_DUAL_SIM)){return false;}
+
+	if(currentSIM == COM_SIM_SLOT_CURRENT){
+		retVal = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&currentSIM,&com_errno);
+		DBGF_TRACE("Current SIM %d, %d",currentSIM,com_errno);
+		if(retVal <0)
+			return false;
+	}
+
+	targetSIM=(currentSIM==COM_SIM_SLOT_2)?COM_SIM_SLOT_1:COM_SIM_SLOT_2;
+
+	generic::StatusVC::displayWaitingStatus("SWITCHING",
+	tr(UI_STR_PLEASE_WAIT),
+	"Switching from SIM "+utility::inttostr(currentSIM)+" to SIM "+utility::inttostr(targetSIM));
+
+
+	int lCounter=0;
+	do{
+		if(COM_GPRS_SIM_BUSY==currentSIMStatus)
+		{
+			if((lCounter*500)>40000){
+				return false;
+			}
+			lCounter++;
+			platform::PlatformDependencyOwner::getStub().sleep(500);
+		}
+		retVal =com_GetDevicePropertyInt(COM_PROP_GSM_GET_SIM_STATUS ,&currentSIMStatus,&com_errno);
+		DBGF_TRACE("Current SIM %d status %d=>  %d, res %d",currentSIM,currentSIMStatus,com_errno,retVal);
+
+		if(retVal <0)
+				return false;
+
+	}while(COM_GPRS_SIM_BUSY==currentSIMStatus);
+
+	com_DetachNetwork(gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&L_attachError);
+	retVal  = com_SetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,targetSIM,&com_errno);
+	DBGF_TRACE("Switch from SIM %d to %d=>  %d, res %d",currentSIM,targetSIM,com_errno,retVal);
+	if(retVal <0){
+		com_AttachNetwork(gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&L_attachError);
+		return false;
+	}
+
+	lCounter=0;
+	do{
+		if(COM_GPRS_SIM_BUSY==targetSIMStatus)
+		{
+			if((lCounter*500)>40000){
+							return false;
+						}
+			lCounter++;
+			platform::PlatformDependencyOwner::getStub().sleep(500);
+		}
+		retVal  = com_GetDevicePropertyInt(COM_PROP_GSM_GET_SIM_STATUS ,&targetSIMStatus,&com_errno);
+		DBGF_TRACE("Target SIM %d status %d=>  %d, res %d",targetSIM,targetSIMStatus,com_errno,retVal);
+		if(retVal <0){
+
+			com_AttachNetwork(gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&L_attachError);//??
+				return false;
+		}
+	}while(COM_GPRS_SIM_BUSY==targetSIMStatus);
+
+
+	if((COM_GPRS_SIM_NOT_PRESENT==targetSIMStatus)&&(COM_GPRS_SIM_NOT_PRESENT!=currentSIMStatus))		{
+		//target sim not present switch back to original sim
+		com_SetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,currentSIM,&com_errno);
+
+		com_AttachNetwork(gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&L_attachError);//??
+		return false;
+	}
 	return true;
 }

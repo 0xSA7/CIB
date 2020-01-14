@@ -86,6 +86,9 @@ public:
 	std::string GetDeviceName();
 
 	bool CheckConnection();
+
+	std::string gitProfileProp(std::string profile,common::ProfileProps prop);
+	bool SwitchSIM(std::string profile,int currentSIM);
 private:
 
 	bool setCFGParam(const char *key, const char *val); 

@@ -2700,82 +2700,50 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer,c
 
 	std::string media;
 	InitConnectParamsDynamic(media,atciveMode);
+	std::string profile ="";
+	profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
 
+	generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 	if(media.find("ETH") != std::string::npos){
-		AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
-		generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 		result = ConnectAsync(TxnDataContainer);
 		result = ConnectWait(TxnDataContainer);
 		DBGF_TRACE("ConnectWait %d", result);
 		return result;
-	}else{
+	}
 
-		AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
-		int selectedSIM =-1;
-		com_ErrorCodes com_errno;
 
-		for(int i = 0 ; i < 2;i++){
-			selectedSIM= COM_SIM_SLOT_CURRENT;
-			result = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
-			DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
+	int selectedSIM =-1;
+	com_ErrorCodes com_errno;
 
-			generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+	result = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
+	DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
 
-			ConnectAsync(TxnDataContainer);
+	ConnectAsync(TxnDataContainer);
 
-			DBGF_TRACE("Try to connect wait");
-			result = ConnectWait(TxnDataContainer);
-			DBGF_TRACE("ConnectWait %d", result);
-
-			if(result == common::commSuccess)
-			{
-				TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, "");
-				return result;
-			}
-
-			int retVal =-2 ,features = -2;
-			retVal = com_GetDevicePropertyInt(COM_PROP_SUPPORTED_FEATURES_1 ,&features,&com_errno);
-			if(retVal <0 ){
-				DBGF_TRACE("Failed to get Terminal Features");
-				return result;
-			}
-			if( features & COM_FEATURE1_DUAL_SIM){
-				if(selectedSIM == COM_SIM_SLOT_1){
-					generic::StatusVC::displayWaitingStatus("SWITCHING",tr(UI_STR_PLEASE_WAIT),"Switching from SIM 1 to SIM 2");
-
-					selectedSIM= COM_SIM_SLOT_2;
-					int res = -2;
-					res  = com_SetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,selectedSIM,&com_errno);
-					DBGF_TRACE("Switch from SIM 1 to 2=> %d, %d, res %d",selectedSIM,com_errno,res);
-					if(res <0)
-						return result;
-
-					AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
-
-				}
-				else if(selectedSIM == COM_SIM_SLOT_2){
-					generic::StatusVC::displayWaitingStatus("SWITCHING",tr(UI_STR_PLEASE_WAIT),"Switching from SIM 2 to SIM 1");
-					selectedSIM= COM_SIM_SLOT_1;
-					int res = -2;
-					res = com_SetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,selectedSIM,&com_errno);
-					DBGF_TRACE("Switch from SIM 2 to 1=> %d, %d, res %d",selectedSIM,com_errno,res);
-					if(res <0)
-						return result;
-
-					AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
-				}
-				else{
-					DBGF_TRACE("Select Failed");
-					return result;
-				}
-			}else{
-				DBGF_TRACE("Terminal Doesn't Support Dual SIM");
-				return result;
-			}
-
-		}
+	DBGF_TRACE("Try to connect wait");
+	result = ConnectWait(TxnDataContainer);
+	DBGF_TRACE("ConnectWait %d", result);
+	if(result == common::commSuccess){
+		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, "");
 		return result;
 	}
+	if(!AppComponents::getInstance()->getNetworkProfile()->SwitchSIM(profile,selectedSIM)){
+		DBGF_TRACE("Failed to Switch");
+		return result;
+	}
+	generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+	profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
+	com_AttachNetwork(AppComponents::getInstance()->getNetworkProfile()->gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&com_errno);
+
+	ConnectAsync(TxnDataContainer);
+	DBGF_TRACE("Try to connect wait");
+	result = ConnectWait(TxnDataContainer);
+	DBGF_TRACE("ConnectWait %d", result);
+	if(result == common::commSuccess){
+		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, "");
+		return result;
+	}
+	return result;
 }
 int Acquirer::Disconnect(void)
 {

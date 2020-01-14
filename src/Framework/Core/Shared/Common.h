@@ -17,6 +17,13 @@
 
 namespace common
 {
+	enum class ProfileProps{
+		PRIMARY_IP=0,
+		PRIMARY_PORT,
+		SECONDRY_IP,
+		SECONDRY_PORT,
+		NETWORK
+	};
 	enum class ActiveMediaModes{
 		AUTH= 0,
 		DCC,
