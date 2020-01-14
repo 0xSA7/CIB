@@ -319,6 +319,10 @@ protected:
 					break;
 				}
 			}
+
+			std::string swVer= "";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SW_VER,swVer);
+			_view->AddTransactionItem("TMS VERSION:",swVer);
     }
 
 	bool ConstructReport(){

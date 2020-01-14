@@ -46,6 +46,7 @@
 #include "Framework/Core/Utilities/string_utils.h"
 #include "Framework\AppComponents\FinancialTransactions\PasswordsReport.h"
 #include "Framework\AppComponents\FinancialTransactions\CommunicationsReport.h"
+#include "Framework\AppComponents\FinancialTransactions\ConfigurationReport.h"
 /*extern "C"
 {
 #include "Framework\Core\CARD\d3des.h"
@@ -327,6 +328,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->cleanButtonsList();
 						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
 						view->addButton(generic::Button("Communications Report",common::COMM_REPORT));
+						view->addButton(generic::Button("Configuration Report",common::CONFIG_REPORT));
 					//}
 					BViewController::scheduleRefreshView();
 					break;
@@ -335,6 +337,16 @@ int MainMenuVC::handleUIEvent(int retcode)
 				{
 					transaction::GenericDataContainer dataContainer;
 					PasswordsReport receipt("PasswordReport.html",&dataContainer);
+					receipt.SetTransactionDataContainer(&dataContainer);
+					receipt.execute();
+					BViewController::scheduleRefreshView();
+					break;
+				}
+			case common::CONFIG_REPORT:
+				{
+					transaction::GenericDataContainer dataContainer;
+					dataContainer.SetDataString(TAG_TXN_RECEIPT_FOOTER, "PLEASE SIGN BELOW");
+					ConfigReport receipt("ConFigurationReport.html",&dataContainer);
 					receipt.SetTransactionDataContainer(&dataContainer);
 					receipt.execute();
 					BViewController::scheduleRefreshView();
