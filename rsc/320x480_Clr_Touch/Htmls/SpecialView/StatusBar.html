@@ -16,7 +16,6 @@
                             border="0"
                             style="height: 100%;">
                             <tr>
-                                <td><span>&nbsp;</span></td>
                                 <td valign="top">
                                     <div class="img">
                                        <!-- <?ifeq sys_mob_netw_signal_level 0 (img src="Images/sb/WiFi_0.png")?>
@@ -33,7 +32,7 @@
                                         <img src="<?var img_path?>Images/sb/<?ifeq sys_mob_netw_signal_level 0 WiFi_0.png?><?ifeq sys_mob_netw_signal_level 1 WiFi_1.png?><?ifeq sys_mob_netw_signal_level 2 WiFi_2.png?><?ifeq sys_mob_netw_signal_level 3 WiFi_3.png?><?ifeq sys_mob_netw_signal_level 4 WiFi_4.png?><?ifeq sys_mob_netw_signal_level 5 WiFi_problem.png?><?ifeq sys_mob_netw_signal_level 6 bluetooth_active.png?><?ifeq sys_mob_netw_signal_level 7 bluetooth_inactive.png?><?ifeq sys_mob_netw_signal_level 8 bluetooth_problem.png?>">
                                     </div>
                                 </td>
-                                <td valign="top"><div class="status_date_time">&nbsp;<?var sys_mob_netw_type?></div></td>
+                                <td valign="top"><span class="status_date_time">&nbsp;<?var sys_mob_netw_type?></span></td>
                             </tr>
                         </table>
                         
@@ -49,7 +48,7 @@
                             style="height: 100%;">
                             <tr>
                                 <td align="right" class="bettery_percent" valign="top">
-                                    <div class="status_date_time" style="padding-right: 5px;"><?var sys_battery_percentage_2?></div>
+                                    <div style="padding-right: 5px;"><?var sys_battery_percentage_2?></div>
                                 </td>
                                 <td align="right" valign="top">
                                     <div class="img">

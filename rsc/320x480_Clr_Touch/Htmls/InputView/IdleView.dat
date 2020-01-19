@@ -6,3 +6,5 @@ body_message=Body Message
 bttn_negative=CLEAR
 bttn_positive=ENTER
 input_placeholder=0.00
+bttn_negative=Cancel
+bttn_positive=Enter

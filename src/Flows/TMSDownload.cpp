@@ -1296,6 +1296,9 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 	URL.append("&dld=");
 	URL.append(Type);
 
+
+
+
 	std::string FileName = mBaseDir+"params.xml";
 
 	std::map<std::string,std::string> params;

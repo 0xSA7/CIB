@@ -3,7 +3,7 @@
     <body>        
         
         <!--CONTENT-->
-        <div class="content" style="height: 250px;">
+        <div class="content">
             
             <div class="body_header"><?var body_header?></div>
             <div class="body_message"><?var body_message?></div>
@@ -18,7 +18,7 @@
                 mask="<?var input_mask ?>" 
                 autosize
                 nocaret
-                class="input"
+                class="big_input"
                 placeholder="<?var input_placeholder ?>"
                 action="return <?var input_retcode ?>"
                 value="<?var input_value ?>"
@@ -40,7 +40,7 @@
         
         
         <!--CANCEL ACTION-->
-        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_negative_retcode ?>"></button>
         
     </body>
 </html>

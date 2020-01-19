@@ -1717,7 +1717,7 @@
                             },
                             "content": [],
                             "terminalResources": [
-                                "V200t"
+                                "V240m"
                             ]
                         },
                         {
@@ -3043,12 +3043,6 @@
                     "comment": "Comment",
                     "source": "rsc\\Catalog\\en.ctlg",
                     "destination": "www\\V240m",
-                    "permission": "0755"
-                },
-                {
-                    "comment": "Comment",
-                    "source": "rsc\\Print\\Vrx",
-                    "destination": "www\\print",
                     "permission": "0755"
                 }
             ]

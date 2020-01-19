@@ -5,8 +5,26 @@ body {background-color: #fff;
 ==============================================================================*/
 .display_none {height: 0px;
     font-size: 0px;
+	font-weight: 900;
     line-height: 0px;
     overflow: hidden;}
+
+/*==============================================================================
+    STATUS BAR
+==============================================================================*/
+.status_wrapper {width: 320px;
+    height: 60px;
+    background-color: #000;
+    overflow: hidden;}
+div.status_date_time,
+span.status_date_time,
+div.bettery_percent{color: #fff;
+    font-size: 15px;
+	font-weight: 900;
+    line-height: 30px;}
+
+span.small_time {font-size: 9px;font-weight: 900;}
+.status_wrapper div.img {padding-top: 5px;}
 
 /*==============================================================================
     HEADER
@@ -15,6 +33,7 @@ div.header {height: 31px;
     padding: 0px 10px;
     width: 300px;
     font-size: 28px;
+	font-weight: 900;
     font-style: italic;
     overflow: hidden;
     text-align: center;
@@ -38,18 +57,19 @@ button.header:active div.dots {background-image: url('Images/menu_light.png');}
 div.header_title {height: 30px;
     background-color: #00adee;
     font-size: 21px;
+	font-weight: 900;
     text-align: center;
-    line-height: 15px;
+    line-height: 30px;
     padding-top: 15px;
     color: #fff;}
 div.body_header {font-size: 35px;
-    line-height: 20px;
+    line-height: 40px;
     text-align: center;
-    margin-top: 20px;
+    margin-top: 60px;
     color: #221e1f;}
 div.body_message {font-size: 19px;
     text-align: center;
-    line-height: 15px;
+    line-height: 25px;
     padding-top: 15px;
     padding-bottom: 20px;
     color: #221e1f;}
@@ -57,7 +77,8 @@ div.about_header {height: 45px;
     margin-top: 10px; 
     width: 300px; 
     padding: 0px 20px; 
-    font-size: 21px; 
+    font-size: 21px;
+	font-weight: 900;	
     color: #fff; 
     line-height:39px; 
     background-color: #00adee;}
@@ -72,15 +93,17 @@ div.header_title.attention_header_title {background-color: #f1bd19;}
     CONTENT
 ==============================================================================*/
 div.content {background-color: #fff;
-    height: 355px;
+    height: 360px;
     overflow: hidden;}
 
 /*==============================================================================
     ACTION BUTTONS
 ==============================================================================*/
 table.bottom_bttns {background-color: #fff;
-    height: 50px;
+    height: height: 100%;
     width: 100%;}
+button.regular_bttn:active {background-color: #cfd1d2;}
+button.regular_bttn:focus {background-color: #cfd1d2;}
 
 button.action_bttn {padding: 0px;
     margin: 0px;
@@ -90,6 +113,7 @@ button.action_bttn {padding: 0px;
     color: #fff;
     border: 0;
     font-size: 18px;
+	font-weight: 900;
     line-height: 41px;
     text-align: left;}
 
@@ -148,6 +172,13 @@ input.input {width: 280px;
     text-align: center;
     padding:5px 10px 9px 10px;}
 
+input.big_input {width: 240px;
+    background-color: #f0f0f1;
+    margin-left: 20px;
+    text-align: center;
+    border: 0px;
+    height: 66px;
+    padding: 3px 20px 6px 20px;}
 input.regular_input {width: 230px;
     height: 50px;
     padding: 9px 10px 7px 10px;
@@ -171,6 +202,7 @@ input.password_input {width: 280px;
     border: 0;
     text-align: center;
     font-size: 34px;
+	font-weight: 900;
     padding:0px 10px 7px 10px;}
 
 button.regular_clear_bttn {width: 50px;
@@ -223,6 +255,7 @@ div.progress_bar_div_empty {background-color: #158fc2;
 ==============================================================================*/
 div.key_value_list {color: #158fc2;
     font-size: 18px;
+	font-weight: 900;
     line-height: 30px;}
 td.key_value_list_l {border-bottom: 1px solid #eee;
     height: 71px;
@@ -233,6 +266,7 @@ td.key_value_list_img {width: 75px;
     border-bottom: 1px solid #eee;}
 div.key_value_list div {padding: 10px 20px;
     font-size: 18px;
+	font-weight: 900;
     line-height: 23px;}
 
 div.key_value_list_w_hdr {border-top: 1px solid #eee;}
@@ -246,6 +280,7 @@ button.regular_bttn {border-bottom: 1px solid #eee;
     padding: 0px;
     height: 71px;
     font-size: 18px;
+	font-weight: 900;
     background-color: #fff;}
 div.regular_bttn_text {padding-left: 20px;}
 div.regular_bttn_num {padding-left: 20px;
@@ -269,13 +304,14 @@ button.regular_bttn:disabled div.regular_bttn_num {color: #cfd1d2;}
     margin-left: 30px;
     width: 260px;
     font-size: 15px;
+	font-weight: 900;
     color: #fff;}
 div.solid_progress { height: 5px;
     overflow: hidden;
     background-color: #007faf;
     width: 260px;}
 div.solid_progress_div {height: 5px;
-    background-color: #158fc2;}
+    background-color: #00ff00;}
 
 /*==============================================================================
     PRESENT CARD
@@ -315,6 +351,7 @@ button.bttn_descr:active {}
 div.desc_header {height:28px;
     padding-left: 20px;
     font-size: 18px;
+	font-weight: 900;
     text-align: left;
     line-height: 15px;
     padding-top: 13px;
@@ -324,10 +361,12 @@ div.desc_body {font-size: 15px;
     color: #221e1f;
     text-align: left;
     line-height: 18px;
+	font-weight: 900;
     padding: 3px 20px;}
 div.desc_num {height: 28px;
     padding-left: 20px;
     font-size:18px;
+	font-weight: 900;
     text-align: right;
     line-height: 15px;
     padding-top: 13px;
@@ -335,19 +374,3 @@ div.desc_num {height: 28px;
     background-color: #00adee;}
 button.bttn_descr:active div.desc_header, 
 button.bttn_descr:active div.desc_num {background-color: #00adee;}
-
-/*==============================================================================
-    STATUS BAR
-==============================================================================*/
-.status_wrapper {width: 320px;
-    height: 30px;
-    background-color: #000;
-    overflow: hidden;}
-div.status_date_time,
-span.status_date_time,
-td.bettery_percent{color: #fff;
-    font-size: 14px;
-    line-height: 12px;
-    padding-top: 10px;}
-span.small_time {font-size: 10px;}
-.status_wrapper div.img {padding-top: 10px;}

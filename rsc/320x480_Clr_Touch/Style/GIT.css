@@ -9,6 +9,21 @@ body {background-color: #fff;
     overflow: hidden;}
 
 /*==============================================================================
+    STATUS BAR
+==============================================================================*/
+.status_wrapper {width: 320px;
+    height: 20px;
+    background-color: #000;
+    overflow: hidden;}
+div.status_date_time,
+span.status_date_time,
+td.bettery_percent{color: #fff;
+    font-size: 11px;
+    line-height: 18px;}
+span.small_time {font-size: 9px;}
+.status_wrapper div.img {padding-top: 5px;}
+
+/*==============================================================================
     HEADER
 ==============================================================================*/
 div.header {height: 31px;
@@ -343,7 +358,7 @@ button.bttn_descr:active div.desc_num {background-color: #00adee;}
     STATUS BAR
 ==============================================================================*/
 .status_wrapper {width: 320px;
-    height: 30px;
+    height: 60px;
     background-color: #000;
     overflow: hidden;}
 div.status_date_time,

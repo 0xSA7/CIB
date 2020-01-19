@@ -1,25 +1,43 @@
 <!DOCTYPE html>
 <html>
-    <body style="height:450px;>        
-        
-        <!--HEADER-->
-        
-        <!--CONTENT-->
-        <div class="content" style="height: 380px;">
-            
-            <img src="Images/CIB.png" style="width: 100%; height: 380px;"/>
+    <body style="height:415px;" style="height: 100%;">        
+                <div class="content" style="margin-top:60px;height: 75%;">
+            <img   src="<?var img_path?>Images/idle.png" style="width: 100%; height: 190px;"/>
         </div>
-		<div style="height: 50px;" align="right">
-
-           <button  style="margin-left:180px;border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 20px; align:right;"
-                
-                action="return <?var bttn_menu_retcode ?>">Menu
-            </button>
+		
+		<div style="height: 50px; width:100%;" align="right">
+            <table border="0" cellpadding="0" cellspacing="0" style="width: 100%;"> 
+                <tr>
+                    <td>
+                        <div style="height: 50px; <?var qr_overflow?>;" align="left">
+                            <button  style="margin-left:5px;border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 25px; align:left;"     
+                                action="return <?var bttn_qr_retcode ?>"> 
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="height: 50px; <?var dispname_overflow?>;" align="center">
+                            <div  style="border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 25px; align:center;;font-weight900">
+                                <?var dispname_var?>
+                           </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="height: 50px;" align="right"> 
+                            <button  style="margin-right:10px;border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 25px; align:right;font-weight900"
+                                action="return <?var bttn_menu_retcode ?>">Menu
+                            </button>
+                        </div>
+                    </td>
+                 </tr> 
+            </table> 
         </div>
-        
         <!--CANCEL ACTION-->
         <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
 		<button accesskey="&#13;" style="visibility: hidden;" action="return <?var bttn_positive_retcode ?>"></button>
-        
+        <button accesskey="&#139;" style="visibility: hidden;" action="return <?var bttn_config_retcode ?>"></button>
+		<button accesskey="&#138;" style="visibility: hidden;" action="return <?var bttn_select_retcode ?>"></button>
+		
+		<button accesskey="1" style="visibility: hidden;" action="return <?var bttn_working_retcode ?>"></button>
     </body>
 </html>
