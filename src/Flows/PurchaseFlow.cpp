@@ -25,7 +25,7 @@
 #include "Framework\Core\Utilities\string_utils.h"//--HSHM--190418--
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
 #include "Framework\Core\Card\CardTags.h"
-
+#include "Framework\Core\Utilities\util.h"
 namespace RefPayApp {
 
 PurchaseFlow::PurchaseFlow(bool bOffline) : BaseFlow(), allowedCashback(false), allowedTips(false) {
@@ -102,7 +102,11 @@ FlowReturn PurchaseFlow::execute() {
 	m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
 	m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
 
-	if(CheckSettelmentStatus()){
+	if(CheckTMSStatus()){
+		return FLOW_RET_FAIL;
+	}
+
+	if(utility::util::CheckSettelmentStatus()){
 		return FLOW_RET_FAIL;
 	}
 

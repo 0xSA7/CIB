@@ -69,6 +69,7 @@ const char* const CONFIG_TERMINAL_CTLSCVM = "CONFIG.TERMINAL.CTLSCVM";
 const char* const CONFIG_TERMINAL_INS = "CONFIG.TERMINAL.INS";
 const char* const CONFIG_TERMINAL_DEFTRX = "CONFIG.TERMINAL.DEFTRX";
 const char* const CONFIG_TERMINAL_TMSON = "CONFIG.TERMINAL.TMSON";
+const char* const CONFIG_TERMINAL_HS = "CONFIG.TERMINAL.HS";
 /********************AcquirerTable************************************/
 const char* const CONFIG_ACQUIRER = "CONFIG.ACQUIRER";
 const char* const CONFIG_ACQUIRER_ID = "CONFIG.ACQUIRER.ID";

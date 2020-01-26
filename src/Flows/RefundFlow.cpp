@@ -24,7 +24,7 @@
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
 #include "Framework\Core\Card\CardTags.h"
-
+#include "Framework\Core\Utilities\util.h"
 
 namespace RefPayApp {
 
@@ -103,9 +103,13 @@ FlowReturn RefundFlow::execute() {
 
 	m_FlowContainer.SetDataLong(TAG_TXN_INFO,  0L);
 
-	if(CheckSettelmentStatus()){
-			return FLOW_RET_FAIL;
-		}
+	if(CheckTMSStatus()){
+		return FLOW_RET_FAIL;
+	}
+
+	if(utility::util::CheckSettelmentStatus()){
+		return FLOW_RET_FAIL;
+	}
 
 	if(false==PrepareFlowExecution())
 	{

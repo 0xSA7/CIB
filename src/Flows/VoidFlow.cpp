@@ -20,7 +20,7 @@
 #include "Framework/Presentation/UI/Translation.h"
 #include "Framework/Presentation/UI/Translation.h"
 #include "Framework/Presentation/UI/UIDefines.h"
-
+#include "Framework\Core\Utilities\util.h"
 namespace RefPayApp {
 
 VoidFlow::VoidFlow() : BaseFlow() {
@@ -92,9 +92,14 @@ VoidFlow::~VoidFlow() {
 
 FlowReturn VoidFlow::execute() {
 
-	if(CheckSettelmentStatus()){
-			return FLOW_RET_FAIL;
+	if(CheckTMSStatus()){
+		return FLOW_RET_FAIL;
 	}
+
+	if(utility::util::CheckSettelmentStatus()){
+		return FLOW_RET_FAIL;
+	}
+
 	if(false==PrepareFlowExecution())
 	{
 		DBGF_ERROR("Failed to start Void");

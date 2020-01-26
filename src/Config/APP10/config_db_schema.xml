@@ -102,6 +102,7 @@
 <column default="NA" name="INS19" type="TEXT"/>
 <column default="0" name="DEFTRX" type="TEXT"/>
 <column default="1" name="TMSON" type="TEXT"/>
+<column default="0" name="HS" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

@@ -30,6 +30,8 @@
 #include "Framework/AppComponents/Config/keys_config.h"//--HSHM--071117--
 #include <iomanip>
 #include "Framework/Core/TMS/DBParams.h"
+
+#include "Framework\Core\Utilities\util.h"
 namespace RefPayApp {
 
 #define MAX_INSTALLMENT 20
@@ -102,9 +104,13 @@ InstallmentFlow::~InstallmentFlow() {
 
 FlowReturn InstallmentFlow::execute() {
 
-	if(CheckSettelmentStatus()){
+	if(CheckTMSStatus()){
+		return FLOW_RET_FAIL;
+	}
+
+	if(utility::util::CheckSettelmentStatus()){
 			return FLOW_RET_FAIL;
-		}
+	}
 
 	if(false==PrepareFlowExecution())
 	{

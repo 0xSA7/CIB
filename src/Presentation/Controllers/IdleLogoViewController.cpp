@@ -41,9 +41,9 @@
 #include "RefPayAppApp.h"
 #include "MainMenuVC.h"
 #include "Framework\AppComponents\FinancialTransactions\ConfigurationReport.h"
-
+#include "Framework\Core\Utilities\util.h"
 #include "AppSelectionList.h"
-
+#include "Flows\SettlementFlow.h"
 using namespace RefPayApp;
 namespace RefPayAppLogo {
 RefPayAppLogoViewController::RefPayAppLogoViewController() {
@@ -72,7 +72,10 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 	if(viewRetunValue == VC_EVT_RET_TIMEOUT)
 		{
-		//AppComponents::getInstance()->getNetworkProfile()->Ping();
+		if(utility::util::CheckSettelmentStatus(0)){
+			SettlementFlow SettlFlow(0) ;
+			SettlFlow.execute();
+		}
 		view->setIdleData();
 				BViewController::scheduleRefreshView();
 		}
@@ -182,6 +185,11 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 			}
 		}
 	}
+
+		if(utility::util::CheckSettelmentStatus(0)){
+			SettlementFlow SettlFlow(0) ;
+			SettlFlow.execute();
+		}
 
 		IdleViewController::BViewController::scheduleRefreshView();
 	}

@@ -88,158 +88,20 @@ namespace RefPayApp {
 		}
 
 		return false;
-	}
-bool BaseFlow::CheckSettelmentStatus(){
+}
 
+bool BaseFlow::CheckTMSStatus(){
 	std::string strConfigParam;
 	strConfigParam.clear();
 	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)==true))
 	{
 		if(strConfigParam == "1"){
-//			RefPayApp::TMSDownloadFlow flow;
-//			flow.ApplyConfigtoDB();
 			generic::AlertMessageViewController::displayDetailedWarning("TMS", "Check For Update First.","need to update parapmeters");
 			return true;
 		}
 	}
-
-
-
-//check
-	long lConfigParam = 0L ;
-	if ((this->mConfigProvider->get( config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, lConfigParam)==true)){
-		if(lConfigParam & TXN_SETTLEMENT_INFO_REPEAT_SETTLEMENT  ){ //UI
-			generic::AlertMessageViewController::displayDetailedWarning("Settlement Failed", "The transaction cannot be completed","terminal need to complete settlement.");
-			return true;
-		}
-	}
-
-	////--HSHM-- get batch open time YYYYMMDDHHMM after each settlement it should be set to 000000000000
-	//if current date >
-	std::string currTime;
-    std::string batchOpenTime;
-    long long ll_batchOpenTime=0L;
-    std:string currentDateTime;
-	if ((this->mConfigProvider->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime)==false) ||
-			batchOpenTime.empty()||("00000000000000"==batchOpenTime))
-    {
-		LOGF_TRACE("Failed to get  Batch open time: %s",batchOpenTime.c_str());
-		return false;
-    }
-
-	LOGF_TRACE("Get Batch open time: %s",batchOpenTime.c_str());
-	utility::getCurrentDateTime(utility::YYYYMMDD,currentDateTime);
-	utility::getCurrentDateTime(utility::HHMMSS, currTime);
-	currentDateTime=currentDateTime+currTime;
-	long long ll_currentDateTime=0L;
-
-	LOGF_TRACE("currentDateTime:%s , batchOpenTime:%s",currentDateTime.c_str(),batchOpenTime.c_str());
-	if(currentDateTime.compare(batchOpenTime)<0)
-    {
-		LOGF_TRACE("currentDateTime < batchOpenTime");
-		return false;
-    }
-
-//	if((!utility::strtoll(batchOpenTime.c_str(),ll_batchOpenTime,10))||(0L==ll_batchOpenTime))
-//	{
-//		LOGF_TRACE("failed to get batch open time long or no batch exists");
-//		ERROR_RETURN(NULL);
-//	}
-//	if(!utility::strtoll(currentDateTime.c_str(),ll_currentDateTime,10))
-//	{
-//		LOGF_TRACE("failed to get batch current time long");
-//		ERROR_RETURN(NULL);
-//	}
-
-	/*if(
-		  (
-				  (!strtoll(batchOpenTime.c_str(),ll_batchOpenTime,10))||
-				  (0L==ll_batchOpenTime)
-		   )||
-		   (
-				   0==(ll_batchOpenTime=utility::getTimeinSecs(batchOpenTime))
-		   )
-	   )
-	{
-		LOGF_TRACE("failed to get batch open time long or no batch exists");
-		return false;
-	}*/
-
-	if(0==(ll_batchOpenTime=utility::getTimeinSecs(batchOpenTime)))
-	{
-		LOGF_TRACE("failed to get batch open time long or no batch exists");
-		return false;
-	}
-	if(0==(ll_currentDateTime=utility::getTimeinSecs(currentDateTime)))
-	{
-		LOGF_TRACE("failed to get batch current time long");
-		return false;
-	}
-
-
-	if(/*1000000L*/(24*60*60)>(ll_currentDateTime-ll_batchOpenTime))//will fail for last day in month or last day in year so we use seconds instead
-	{
-		//diff is less than one day
-		LOGF_TRACE("diff is less than one day: %d",(ll_currentDateTime-ll_batchOpenTime));
-
-
-		std::string settleDateTime=batchOpenTime.substr(0,8);
-
-		long long ll_SettlDateTime=0L;
-
-	   std::string settelTime = GetSettelTime();
-
-		if(settelTime.empty())
-		{
-			LOGF_TRACE("Failed to get Batch open time");
-			return false;
-		}
-		settleDateTime=settleDateTime+settelTime;
-		ll_SettlDateTime=utility::getTimeinSecs(settleDateTime);
-		if(ll_batchOpenTime>=ll_SettlDateTime){
-			//batch was opened after settlement time
-			ll_SettlDateTime+=(24*60*60);
-		}
-
-		if(ll_currentDateTime>=ll_SettlDateTime)
-		{
-
-			generic::AlertMessageViewController::displayDetailedWarning("Auto Settlement", "The transaction cannot be completed","Close Batch First");
-			return true;
-		}
-		else
-		    return false;
-
-	}
-	else{
-		generic::AlertMessageViewController::displayDetailedWarning("Auto Settlement", "The transaction cannot be completed","Close Batch First");
-		return true;
-	}
-   //return false;
+	return false;
 }
-std::string BaseFlow::GetSettelTime()
-{
-	config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
-	if(!configProvider)
-	{
-		DBGF_TRACE("Instance of configManager is not available");
-		ERROR_RETURN(NULL);
-	}
-
-   std::string settelTime;
-   if ((configProvider->get(config::CONFIG_TERMINAL_AUTO_SETTLE_TIME, settelTime)==false) || (settelTime == "NA"))
-   {
-	LOGF_TRACE("Failed to get if purchase enabled");
-	// ERROR_RETURN(NULL);
-	return "";
-   }
-
-  // if(!utility::util::ValidateTime(settelTime))
-//   ERROR_RETURN(NULL);
-
-   return settelTime;
-}
-
 bool BaseFlow::isConsecutive(std::string pan){
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 

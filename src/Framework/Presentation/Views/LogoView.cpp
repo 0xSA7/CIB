@@ -5,9 +5,10 @@
 #include "Framework\AppComponents\AppComponents.h"
 #include <log/liblog.h>
 #include <html/gui.h>
-
+#include <com/libcom.h>
 #include "sysinfo/sysbar.h"
-
+#include "sysinfo/syspm.h"
+#include "sysinfo/vfisyspm.h"
 
 namespace presentation
 {
@@ -76,6 +77,8 @@ using namespace LogoViewNS;
            sprintf(buf,"%d",battery_level);
            values["sys_battery_level"]=buf;
            values["sys_battery_percentage_2"]="100%";
+
+
     	vfisysinfo::sysStartStatusbarURL(1,"StatusBarView.html",values,statusbar_callback,this);
         vfisysinfo::sysSetRefreshTime(1,60000);// aelshal to reduce drain battery life
     }
@@ -97,7 +100,7 @@ using namespace LogoViewNS;
     	setSIMData(AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM());
     	setSIMSignal(AppComponents::getInstance()->getNetworkProfile()->GetSIMSignal());
     	setCurrentDate(utility::util::getCurrentDate());
-    }
+	}
     void LogoView::setSIMData(std::string s){
     	setHtmlVariables(VAR_OPERATOR_NAME, s);
 
@@ -453,6 +456,33 @@ using namespace LogoViewNS;
 
     	  ((LogoView*) data)->setIdleData();
 
+    	   /* int tech = -1;
+			std::string netTech ="";
+			int retVal = -1;
+			com_ErrorCodes com_errno = COM_ERR_NONE;
+			retVal = com_GetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,&tech,&com_errno);
+			DBGF_TRACE("GET SIM TECH %d, error %d",retVal,com_errno);
+			switch(tech){
+			case COM_RADIO_ACCESS_TECHNOLOGY_2G:
+				netTech ="2G";
+				break;
+			case COM_RADIO_ACCESS_TECHNOLOGY_3G :
+				netTech ="3G";
+				break;
+			case COM_RADIO_ACCESS_TECHNOLOGY_4G:
+				netTech ="4G";
+				break;
+			case COM_RADIO_ACCESS_TECHNOLOGY_AUTO :
+				netTech ="A";
+				break;
+			default:
+				netTech ="U";
+				break;
+			}
+			DBGF_TRACE("Net Tech %s",netTech.c_str());*/
+
+
+
     	  std::string lSignal=AppComponents::getInstance()->getNetworkProfile()->GetSIMSignal();
     	  lSignal=lSignal.substr(0,lSignal.find(" "));
     	  int signal_level=((atoi(lSignal.c_str()))/20.0)+0.5; // 0..5, update level value for next refresh
@@ -461,10 +491,9 @@ using namespace LogoViewNS;
     	  sprintf(sigstr,"%d",signal_level);
 		  values["sys_mob_netw_signal_level"]=sigstr;
 		  values["mob_sim_slot"]=AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM()[0];
-    	  values["mob_netw_oper"]=AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM().substr(2);
-
+    	  //values["mob_netw_oper"]=netTech;//AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM().substr(2);
+		  values["mob_netw_oper"]=AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM().substr(2);
     	  DBGF_TRACE("Status Bar Refresh");
       }
     }
-
 }

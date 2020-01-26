@@ -282,6 +282,9 @@
 <field name="TMSON" type="TEXT">
 <xattr name="path" value="TMSON"/>
 </field>
+<field name="HS" type="TEXT">
+<xattr name="path" value="HS"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

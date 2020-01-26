@@ -13,7 +13,7 @@ namespace RefPayApp {
  */
 class SettlementFlow : public BaseFlow {
 public:
-	SettlementFlow();
+	SettlementFlow(int showMessage =1);
     virtual ~SettlementFlow();
 
     virtual FlowReturn execute();
@@ -22,6 +22,7 @@ private:
 	bool confirmTxn(vfiafc::Transaction &txn);
 	int GetOnlineCount(int &nTotalCount);
 	int GetAdviceCount(int &nAdviceCount);
+	int showMessage;
 };
 
 } /* namespace RefPayApp */

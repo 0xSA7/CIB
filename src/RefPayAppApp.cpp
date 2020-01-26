@@ -19,6 +19,8 @@
 #include "Flows\TMSDownload.h"
 #include "Framework\AppComponents\Config\keys_config.h"
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
+#include "Framework\Core\Utilities\util.h"
+#include "Flows\SettlementFlow.h"
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
 	if (!ptr) {
@@ -100,6 +102,11 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 				generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 			}
 		}
+	 }
+
+	 if(utility::util::CheckSettelmentStatus(0)){
+		 RefPayApp::SettlementFlow SettlFlow(0) ;
+		 SettlFlow.execute();
 	 }
 
 	RefPayAppLogo::RefPayAppLogoViewController vc;

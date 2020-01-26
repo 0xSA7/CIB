@@ -15,10 +15,11 @@
 
 namespace RefPayApp {
 
-SettlementFlow::SettlementFlow()  : BaseFlow() {
+SettlementFlow::SettlementFlow(int show)  : BaseFlow() {
 
 	params.type = common::MANUAL_SETTLEMENT;
 	params.name = "Settlement";
+	this->showMessage = show;
 }
 
 SettlementFlow::~SettlementFlow() {
@@ -37,8 +38,9 @@ FlowReturn SettlementFlow::execute() {
 	vfiafc::Settlement s(params,strm.str());
 
 	LOGF_TRACE("Getting Confirmation");
-	if(!confirmTxn(s))
-		return FLOW_RET_CANCEL;
+	if(showMessage == 1)
+		if(!confirmTxn(s))
+			return FLOW_RET_CANCEL;
 
 
 	int totalOnlineApproved = 0;

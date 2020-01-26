@@ -25,7 +25,7 @@
 
 #include "Framework/AppComponents/Config/keys_config.h"//--HSHM--071117--
 #include "Framework\Core\Card\CardTags.h"
-
+#include "Framework\Core\Utilities\util.h"
 namespace RefPayApp {
 
 PreAuthFlow::PreAuthFlow() : BaseFlow() {
@@ -58,9 +58,13 @@ PreAuthFlow::~PreAuthFlow() {
 }
 
 FlowReturn PreAuthFlow::execute() {
+	if(CheckTMSStatus()){
+		return FLOW_RET_FAIL;
+	}
 
-	if(CheckSettelmentStatus())
-			{return FLOW_RET_FAIL;}
+	if(utility::util::CheckSettelmentStatus()){
+			return FLOW_RET_FAIL;
+	}
 	if(!GetBaseAmount())
 		return FLOW_RET_CANCEL;
 

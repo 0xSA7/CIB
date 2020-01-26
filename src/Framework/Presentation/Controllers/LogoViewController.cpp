@@ -76,12 +76,12 @@ void LogoViewController::init() {
     view->setInputSize(8);
 
 
-    std::string val ="";
-	int timeout=3000;
-	mConfigProvider->get(std::string(config::CONFIG_TERMINAL_IDLE_TIMEOUT), val);
-	if(val != "")
-		timeout = std::stoi(val)*1000;
-    view->SetTimeoutInMillisecs(timeout);
+    //std::string val ="";
+	//int timeout=3000;
+	//mConfigProvider->get(std::string(config::CONFIG_TERMINAL_IDLE_TIMEOUT), val);
+	//if(val != "")
+		//timeout = std::stoi(val)*1000;
+    view->SetTimeoutInMillisecs(30000);//for auto settlement
 
     std::string lData;
     lData.clear();

@@ -21,6 +21,7 @@
 #include <html/gui.h>
 #include <sysinfo/sysbar.h>
 #include "Framework\Core\Utilities\util.h"
+#include "Framework\Core\Utilities\SystemUtils.h"
 #include "Framework\AppComponents\Config\keys_comms.h"
 
 // for emv
@@ -52,6 +53,7 @@
 #include <algorithm>
 #include <vector>
 #include <iterator>
+#include <fstream>
 
 #define MAx_APPS 20
 #define APPS_BASEDIR "flash/APPS/"
@@ -179,11 +181,57 @@ void Application::initADK()
 //	unsigned char msr_options[] = { MSR_UX_ENHANCEMENTS };
 //	MSR_SetOptions(msr_options, sizeof(msr_options));
 }
+void netw_cb (enum com_NetworkEvent event, enum com_NetworkType type, const void *data, void* priv, enum com_ErrorCodes com_errno)
+{
+	DBGF_TRACE("inside netw_cb");
+	if(event == COM_EVENT_NETWORK_SIGNAL_EXT ){
+		DBGF_TRACE("inside netw_cb COM_EVENT_NETWORK_SIGNAL_EXT");
 
+		utility::BinFile bFile;
+		if (bFile.Open("flash/signal.dat", false))
+		{
+			int bytesWritten = bFile.Write(data, 1000);
+			bFile.Close();
+		}
+	}else if(event == COM_EVENT_REG_STATUS_CHANGE  ){
+		DBGF_TRACE("inside netw_cb COM_EVENT_REG_STATUS_CHANGE");
+		utility::BinFile bFile;
+		if (bFile.Open("flash/change.dat", false))
+		{
+			int bytesWritten = bFile.Write(data, 1000);
+			bFile.Close();
+		}
+	}else{
+		DBGF_TRACE("inside netw_cb event %d", event);
+	}
+  //do your callback actions here
+}
 bool Application::initComDaemon(int retries)
 {
-	int attempt = 0;
-	com_ErrorCodes errorCode = COM_ERR_NONE;
+	int attempt = 0,hsAttempt=0;
+	com_ErrorCodes errorCode = COM_ERR_NONE,com_errno =COM_ERR_NONE;
+
+	/*int retVal = -1;
+	AppComponents* appComponents = AppComponents::getInstance();
+	std::string hs ="";
+	appComponents->getConfig()->get(config::CONFIG_TERMINAL_HS,hs);
+	do{
+		if(hs == "2"){
+			retVal = com_SetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_2G,&com_errno);
+		}else if(hs == "3"){
+			retVal = com_SetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_3G,&com_errno);
+		}else if(hs == "4"){
+			retVal = com_SetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_4G,&com_errno);
+		}else{
+			retVal = com_SetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_AUTO,&com_errno);
+		}
+		DBGF_TRACE("SIM TECH %d, error %d",retVal,com_errno);
+		if (errorCode == COM_ERR_NONE)
+			break;
+		platform::PlatformDependencyOwner::getStub().sleep(2000);
+		hsAttempt++;
+	}while(hsAttempt<10);*/
+
 	do
 	{
 		int ret = com_Init(&errorCode);
@@ -201,6 +249,11 @@ bool Application::initComDaemon(int retries)
 
 	} while (errorCode==COM_ERR_DAEMON_COM && attempt<retries);
 
+
+	/*retVal = -1;
+	com_errno =COM_ERR_NONE;
+	retVal = com_NetworkAddCallback(netw_cb, NULL, 0,NULL,&com_errno);
+	DBGF_TRACE("com_NetworkSetCallback %d",retVal);*/
 	return (errorCode == COM_ERR_NONE);
 }
 

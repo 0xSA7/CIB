@@ -111,6 +111,7 @@ bool Settlement::execute(int& extendedError) {
 				return false;
 		}
 
+		journal ->DeleteJournal();
 	}
 
 	return true;

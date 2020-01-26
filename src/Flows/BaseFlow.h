@@ -78,13 +78,13 @@ namespace RefPayApp
 		bool confirmContinueOffline();
 		bool processAuthCode(std::string &strCode);
 		bool processSignature(vfiafc::Transaction *txn);
-		bool CheckSettelmentStatus() ;
+		bool CheckTMSStatus();
 		bool isConsecutive(std::string pan);
 		vfiafc::TransactionParams params;
 	    transaction::GenericDataContainer m_FlowContainer;//--HSHM--07117-- need to use container to share data with card object and the transaction object
 	    config::IConfigProvider* mConfigProvider;//--HSHM--07117-- needed to validate the flow availability
 	private:
-	    std::string GetSettelTime();
+
 	};
 
 } // namespace RefPayApp

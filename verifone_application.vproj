@@ -1717,7 +1717,8 @@
                             },
                             "content": [],
                             "terminalResources": [
-                                "V240m"
+                                "V240m",
+                                "V200t"
                             ]
                         },
                         {
