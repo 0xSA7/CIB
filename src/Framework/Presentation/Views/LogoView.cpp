@@ -456,7 +456,7 @@ using namespace LogoViewNS;
 
     	  ((LogoView*) data)->setIdleData();
 
-    	   /* int tech = -1;
+    	    int tech = -1;
 			std::string netTech ="";
 			int retVal = -1;
 			com_ErrorCodes com_errno = COM_ERR_NONE;
@@ -464,13 +464,13 @@ using namespace LogoViewNS;
 			DBGF_TRACE("GET SIM TECH %d, error %d",retVal,com_errno);
 			switch(tech){
 			case COM_RADIO_ACCESS_TECHNOLOGY_2G:
-				netTech ="2G";
+				netTech ="E";
 				break;
 			case COM_RADIO_ACCESS_TECHNOLOGY_3G :
 				netTech ="3G";
 				break;
 			case COM_RADIO_ACCESS_TECHNOLOGY_4G:
-				netTech ="4G";
+				netTech ="LTE";
 				break;
 			case COM_RADIO_ACCESS_TECHNOLOGY_AUTO :
 				netTech ="A";
@@ -479,7 +479,7 @@ using namespace LogoViewNS;
 				netTech ="U";
 				break;
 			}
-			DBGF_TRACE("Net Tech %s",netTech.c_str());*/
+			DBGF_TRACE("Net Tech %s",netTech.c_str());
 
 
 
@@ -491,7 +491,7 @@ using namespace LogoViewNS;
     	  sprintf(sigstr,"%d",signal_level);
 		  values["sys_mob_netw_signal_level"]=sigstr;
 		  values["mob_sim_slot"]=AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM()[0];
-    	  //values["mob_netw_oper"]=netTech;//AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM().substr(2);
+		  values["mob_sim_tech"] =netTech;
 		  values["mob_netw_oper"]=AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM().substr(2);
     	  DBGF_TRACE("Status Bar Refresh");
       }

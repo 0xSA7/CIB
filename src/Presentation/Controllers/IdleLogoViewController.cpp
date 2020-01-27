@@ -181,7 +181,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 				acquirer->Disconnect();
 			}else{
-				generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
+				//generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 			}
 		}
 	}

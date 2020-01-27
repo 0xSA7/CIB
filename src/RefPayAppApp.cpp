@@ -99,7 +99,7 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 
 				acquirer->Disconnect();
 			}else{
-				generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
+				//generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 			}
 		}
 	 }

@@ -1,8 +1,15 @@
 [value]
 img_path=../../
+sys_mob_netw_type=GPRS
 sys_mob_netw_signal_level=4
-sys_battery_percentage_2=35%
-sys_battery_level=103
+mob_sim_slot=2
+mob_netw_oper=Etisalat
+sys_battery_percentage_2=40%
+sys_battery_level=111
 sys_time_12h=9
 sys_time_min=30
 sys_time_am_pm=AM
+sys_time_day=15
+sys_time_month=01
+sys_time_year=2020
+mob_sim_tech=E

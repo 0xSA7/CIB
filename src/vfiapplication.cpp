@@ -211,10 +211,11 @@ bool Application::initComDaemon(int retries)
 	int attempt = 0,hsAttempt=0;
 	com_ErrorCodes errorCode = COM_ERR_NONE,com_errno =COM_ERR_NONE;
 
-	/*int retVal = -1;
+	int retVal = -1;
 	AppComponents* appComponents = AppComponents::getInstance();
 	std::string hs ="";
 	appComponents->getConfig()->get(config::CONFIG_TERMINAL_HS,hs);
+	DBGF_TRACE("SIM HS %s ",hs.c_str());
 	do{
 		if(hs == "2"){
 			retVal = com_SetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_2G,&com_errno);
@@ -230,7 +231,7 @@ bool Application::initComDaemon(int retries)
 			break;
 		platform::PlatformDependencyOwner::getStub().sleep(2000);
 		hsAttempt++;
-	}while(hsAttempt<10);*/
+	}while(hsAttempt<10);
 
 	do
 	{
