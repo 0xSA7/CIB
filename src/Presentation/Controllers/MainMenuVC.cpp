@@ -35,6 +35,7 @@
 #include "Flows\SettlementFlow.h"
 #include "Flows\UploadAdviceFlow.h"
 #include "Flows\ClearBatchFlow.h"
+#include "Flows\WorkingKeyFlow.h"
 //#include "Flows\KeyManager.h"
 #include "Flows\TMSDownload.h"
 #include "AppSelectionList.h"
@@ -598,7 +599,10 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::RKI:
 				{
 					backTrx = common::UNDEFINED;
-					generic::StatusVC::displayWaitingStatus("Working Key",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+
+					WorkingKeyFlow Flow;
+					Flow.execute();
+					/*generic::StatusVC::displayWaitingStatus("Working Key",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 
 					int workingKeyResult =-1;
 					workingKeyResult = CheckWorkingKey();
@@ -606,7 +610,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 						generic::AlertMessageViewController::displayNotification("Working Key", "Success To Download Working Key");
 					else
 						generic::AlertMessageViewController::displayError("Working Key", "Failed To Download Working Key");
-
+*/
 					BViewController::scheduleRefreshView();
 					break;
 				}

@@ -1006,20 +1006,6 @@ FlowReturn TMSDownloadFlow::CheckForUpdates()
 		generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
 		return FLOW_RET_FAIL;
 	}
-
-//new*
-   /*
-	transaction::GenericDataContainer m_pTxnDC;
-	int result = acquirer->ConnectAsyncWaitTMS(m_pTxnDC);
-	if(result != common::commSuccess)
-	{
-		generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
-		return FLOW_RET_FAIL;
-	}
-	*/
-//
-
-
 	// Download
 	if(ProcessUpdateCheck(IP,sPort,TID))
 		return FLOW_RET_OK;
@@ -1048,7 +1034,9 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 	result = vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_SERIALNO,POSSerial);
 	LOGF_INFO("SYS_PROP_HW_SERIALNO returns %s", POSSerial.c_str());
 	utility::getCurrentDateTime(utility::YYYYMMDDHHMMSS,DateTime);
-
+	for(size_t index = term_model.find(' ');index != std::string::npos;index = term_model.find(' ')){
+		term_model.replace(index,1,"%20");
+	}
 
 	std::string URL = "http://";
 	URL.append(IP);
@@ -1080,6 +1068,7 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 			int endPos = rsp.find("</ErrorMessage>");
 			std::string errorMessage = rsp.substr(startPos,endPos- startPos);
 			generic::AlertMessageViewController::displayError("Update Check",errorMessage);
+			svcRestart();
 			return 0;
 		}
 		else
@@ -1087,6 +1076,9 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 			//generic::AlertMessageViewController::displayNotification("Update Check","Application Update Available");
 			return 1;
 		}
+	}else{
+		generic::AlertMessageViewController::displayError("Update Check","Failed to Check Update");
+		svcRestart();
 	}
 
 	return 0;
@@ -1115,12 +1107,14 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		retVal = ApplyConfigtoDB();
 		if(retVal <0){
 				generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
+				svcRestart();
 			return FLOW_RET_FAIL;
 		}else{
 			std::string disName ="";
 			AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
 			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+			svcRestart();
 			return FLOW_RET_OK;
 		}
 	}
@@ -1282,7 +1276,9 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 
 	std::string term_model="";
 	int result = vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_MODEL_NAME , term_model);
-
+	for(size_t index = term_model.find(' ');index != std::string::npos;index = term_model.find(' ')){
+			term_model.replace(index,1,"%20");
+	}
 	std::string URL = "http://";
 	URL.append(IP);
 	URL.append(":");

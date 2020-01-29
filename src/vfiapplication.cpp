@@ -218,13 +218,13 @@ bool Application::initComDaemon(int retries)
 	DBGF_TRACE("SIM HS %s ",hs.c_str());
 	do{
 		if(hs == "2"){
-			retVal = com_SetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_2G,&com_errno);
+			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_2G,&com_errno);
 		}else if(hs == "3"){
-			retVal = com_SetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_3G,&com_errno);
+			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_3G,&com_errno);
 		}else if(hs == "4"){
-			retVal = com_SetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_4G,&com_errno);
+			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_4G,&com_errno);
 		}else{
-			retVal = com_SetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_AUTO,&com_errno);
+			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_AUTO,&com_errno);
 		}
 		DBGF_TRACE("SIM TECH %d, error %d",retVal,com_errno);
 		if (errorCode == COM_ERR_NONE)

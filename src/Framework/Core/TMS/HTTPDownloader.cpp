@@ -60,7 +60,7 @@ curl_socket_t opensocket_callback(void *clientp,curlsocktype purpose,struct curl
 	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
 	int result = 0;//acquirer->ConnectAsync(*pGenericDataContainer);
 	result = acquirer->ConnectAsyncWait(*pGenericDataContainer,common::ActiveMediaModes::TMS);
-	if(result != common::commSuccess){
+	if (result != SUCCESS){//(result == HOST_COMM_CONNECT_ERROR) {
 		generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 		return CURL_SOCKET_BAD;
 	}

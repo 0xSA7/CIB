@@ -460,7 +460,7 @@ using namespace LogoViewNS;
 			std::string netTech ="";
 			int retVal = -1;
 			com_ErrorCodes com_errno = COM_ERR_NONE;
-			retVal = com_GetDevicePropertyInt(COM_PROP_GSM_RADIO_ACCESS_TECH ,&tech,&com_errno);
+			retVal = com_GetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,&tech,&com_errno);
 			DBGF_TRACE("GET SIM TECH %d, error %d",retVal,com_errno);
 			switch(tech){
 			case COM_RADIO_ACCESS_TECHNOLOGY_2G:

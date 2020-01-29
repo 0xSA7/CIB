@@ -2750,10 +2750,12 @@ int Acquirer::Disconnect(void)
 	int retVal;
 	if((retVal= Host->HostDisconnect("CIB")) != common::commSuccess)
 	{
+		DBGF_TRACE("Disconnect Failed %d", retVal);
 		ERROR_RETURN(retVal);
+   	}else{
+   		DBGF_TRACE("Disconnect Success %d", retVal);
+   		return SUCCESS;
    	}
-	else
-		return SUCCESS;
 }
 
 void Acquirer::InitConnectParams()

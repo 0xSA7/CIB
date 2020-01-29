@@ -21,6 +21,8 @@
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 #include "Framework\Core\Utilities\util.h"
 #include "Flows\SettlementFlow.h"
+#include "Flows\WorkingKeyFlow.h"
+
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
 	if (!ptr) {
@@ -85,7 +87,10 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 	 AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
 	 if(wkey =="" || wkey =="NA"){
 
-		 IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		 RefPayApp::WorkingKeyFlow Flow(false);
+		 Flow.execute();
+
+		 /*IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 		if (acquirer != NULL) {
 			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
 			DBGF_TRACE("Try to connect");
@@ -101,7 +106,7 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 			}else{
 				//generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 			}
-		}
+		}*/
 	 }
 
 	 if(utility::util::CheckSettelmentStatus(0)){

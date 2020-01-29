@@ -46,7 +46,7 @@ Protocol* Protocol::GetInstance()
 
 void Protocol::DestroyProtocol()
 {
-	if (!ptrProtocolInstance)		
+	if (ptrProtocolInstance)
 		delete ptrProtocolInstance;
 	
 	ptrProtocolInstance = NULL;
@@ -193,19 +193,18 @@ int Protocol::HostConnectAsync(std::string /*[in]*/ConnectionProfile)
     DBGF_TRACE("HostConnectAsync done");
 
     prvConnectionProfil = ConnectionProfile;
-    struct com_IPConfig com_config;
-	enum com_ErrorCodes com_errno;
-	memset(&com_config, 0x00, sizeof(com_config));
-	com_GetNetworkInfo(ConnectionProfile.c_str(), &com_config, &com_errno);
-	{
-		 DBGF_TRACE("local_ip = %s ",com_config.ip_addr);
-		 DBGF_TRACE("netmask = %s ",com_config.netmask);
-		 DBGF_TRACE("gateway = %s ",com_config.gateway);
-		 DBGF_TRACE("dns1 = %s ",com_config.dns1);
-		 DBGF_TRACE("dns2 = %s ",com_config.dns2);
-		 DBGF_TRACE("mac = %s ",com_config.mac);
-		 DBGF_TRACE("com_errno = %d ",com_errno);
-	}
+//    struct com_IPConfig com_config;
+//	enum com_ErrorCodes com_errno;
+//	memset(&com_config, 0x00, sizeof(com_config));
+//	if (com_GetNetworkInfo(stPath, &com_config, &com_errno) == 0)//HSHM need to get the network profile from the connection profile
+//	{
+//		 DBGF_TRACE("local_ip = %s ",com_config.ip_addr);
+//		 DBGF_TRACE("netmask = %s ",com_config.netmask);
+//		 DBGF_TRACE("gateway = %s ",com_config.gateway);
+//		 DBGF_TRACE("dns1 = %s ",com_config.dns1);
+//		 DBGF_TRACE("dns2 = %s ",com_config.dns2);
+//		 DBGF_TRACE("mac = %s ",com_config.mac);
+//	}
 
     return SUCCESS;
 

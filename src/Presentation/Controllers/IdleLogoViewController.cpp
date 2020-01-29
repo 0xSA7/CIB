@@ -32,6 +32,7 @@
 //#include "Flows\MIGSVoidFlow.h"
 #include "OptionsViewContoller.h"
 #include "Flows\LogonFlow.h"
+#include "Flows\WorkingKeyFlow.h"
 #include "Flows\SettlementFlow.h"
 #include "Flows\UploadAdviceFlow.h"
 #include "Flows\ClearBatchFlow.h"
@@ -123,7 +124,9 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 		DBGF_TRACE("Check acquirer");
 		if (acquirer != NULL) {
-			transaction::GenericDataContainer m_pTxnDC;
+			WorkingKeyFlow Flow;
+			Flow.execute();
+			/*transaction::GenericDataContainer m_pTxnDC;
 			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
 			DBGF_TRACE("Try to connect");
 			int result = acquirer->ConnectAsyncWait(m_pTxnDC);
@@ -138,7 +141,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 			}else{
 				generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
-			}
+			}*/
 		}
 		view->setIdleData();
 		IdleViewController::BViewController::scheduleRefreshView();
@@ -167,7 +170,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
 		if(wkey =="" || wkey =="NA"){
 
-		 IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		/* IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 		if (acquirer != NULL) {
 			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
 			DBGF_TRACE("Try to connect");
@@ -183,7 +186,10 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 			}else{
 				//generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 			}
-		}
+		}*/
+
+			WorkingKeyFlow Flow(false);
+			Flow.execute();
 	}
 
 		if(utility::util::CheckSettelmentStatus(0)){
