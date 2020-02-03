@@ -70,6 +70,8 @@ const char* const CONFIG_TERMINAL_INS = "CONFIG.TERMINAL.INS";
 const char* const CONFIG_TERMINAL_DEFTRX = "CONFIG.TERMINAL.DEFTRX";
 const char* const CONFIG_TERMINAL_TMSON = "CONFIG.TERMINAL.TMSON";
 const char* const CONFIG_TERMINAL_HS = "CONFIG.TERMINAL.HS";
+const char* const CONFIG_TERMINAL_SIGBAR = "CONFIG.TERMINAL.SIGBAR";
+const char* const CONFIG_TERMINAL_BATBAR = "CONFIG.TERMINAL.BATBAR";
 /********************AcquirerTable************************************/
 const char* const CONFIG_ACQUIRER = "CONFIG.ACQUIRER";
 const char* const CONFIG_ACQUIRER_ID = "CONFIG.ACQUIRER.ID";

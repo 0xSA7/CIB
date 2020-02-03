@@ -1502,7 +1502,7 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP1.ini",
+                                    "source": "src\\Config\\APP2.ini",
                                     "destination": "flash/APPS",
                                     "permission": "755"
                                 }

@@ -55,9 +55,11 @@ FlowReturn WorkingKeyFlow::execute() {
 
 	if(result ==  SUCCESS)
 		generic::AlertMessageViewController::displayNotification("Working Key", "Success To Download Working Key");
-	else
-		generic::AlertMessageViewController::displayError("Working Key", "Failed To Download Working Key");
-
+	else{
+		std::string response ="";
+		m_pTxnDC.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, response);
+		generic::AlertMessageViewController::displayError("Working Key", "Failed To Download Working Key\n"+response);
+	}
 	return FLOW_RET_OK;
 }
 } /* namespace RefPayApp */

@@ -70,6 +70,8 @@ extern const char* const CONFIG_TERMINAL_INS;
 extern const char* const CONFIG_TERMINAL_DEFTRX;
 extern const char* const CONFIG_TERMINAL_TMSON;
 extern const char* const CONFIG_TERMINAL_HS;
+extern const char* const CONFIG_TERMINAL_SIGBAR;
+extern const char* const CONFIG_TERMINAL_BATBAR;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;
