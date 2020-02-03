@@ -19,6 +19,7 @@ public:
 
 	std::string GetCurrentSIM();
 	std::string GetSIMSignal();
+	int GetIntSIMSignal();
 
 	bool Ping();
 	std::string ApplyCurrentProfile();

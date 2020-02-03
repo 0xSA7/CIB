@@ -103,6 +103,10 @@ FlowReturn RefundFlow::execute() {
 
 	m_FlowContainer.SetDataLong(TAG_TXN_INFO,  0L);
 
+	if(CheckSIMandBATBar()){
+		return FLOW_RET_FAIL;
+	}
+
 	if(CheckTMSStatus()){
 		return FLOW_RET_FAIL;
 	}

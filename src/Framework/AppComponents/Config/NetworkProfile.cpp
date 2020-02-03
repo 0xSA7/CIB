@@ -350,6 +350,18 @@ std::string NetworkProfile::GetSIMSignal()
 	s.append(std::to_string(signal)).append(" %");
 	return s;
 }
+int NetworkProfile::GetIntSIMSignal()
+{
+	com_ErrorCodes com_errno;
+	int result = -2;
+	int signal = 0;
+	result = com_GetDevicePropertyInt(COM_PROP_GSM_SIGNAL_PERCENTAGE ,&signal,&com_errno);
+//	DBGF_TRACE("SIM SIgnal %d, %d",signal,com_errno);
+
+	//std::string s="";
+	//s.append(std::to_string(signal)).append(" %");
+	return signal;
+}
 
 bool NetworkProfile::Ping()
 {/*

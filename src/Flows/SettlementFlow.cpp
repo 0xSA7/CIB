@@ -28,6 +28,12 @@ SettlementFlow::~SettlementFlow() {
 }
 
 FlowReturn SettlementFlow::execute() {
+
+	if(CheckSIMandBATBar()){
+		return FLOW_RET_FAIL;
+	}
+
+
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
 	long batchNumber=0;
 	acquirer->GetBatchNumber(batchNumber);

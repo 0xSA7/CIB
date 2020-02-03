@@ -9,7 +9,7 @@
 #include "Framework\Presentation\UI\Translation.h"
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework\Core\Card\CardTags.h"
-
+#include <sysinfo/sysinfo.h>
 namespace RefPayApp {
 
     void BaseFlow::showProgress(const std::string &strHeader, const std::string &strMessage)
@@ -90,6 +90,49 @@ namespace RefPayApp {
 		return false;
 }
 
+bool BaseFlow::CheckSIMandBATBar(){
+	std::string strConfigParam;
+	strConfigParam.clear();
+	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_SIGBAR, strConfigParam)==true))
+	{
+		int Signal =0;
+		Signal = AppComponents::getInstance()->getNetworkProfile()->GetIntSIMSignal();
+
+		int SigBar =0;
+		SigBar = atoi(strConfigParam.c_str());
+		if(Signal <= SigBar){
+			generic::AlertMessageViewController::displayDetailedWarning("Signal Alert", "Weak Signal Strength","Can't Start Transaction");
+			return true;
+		}
+	}
+
+	int isBatteryCharging = 0;
+	vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_BATTERY_CHARGING ,&isBatteryCharging);
+	if(isBatteryCharging == 1)
+		return false;
+
+	int isBatteryAvailable = 0;
+	vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_BATTERY_AVAILABLE ,&isBatteryAvailable);
+	if(isBatteryAvailable == 0)
+		return false;
+
+
+	strConfigParam.clear();
+	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_BATBAR, strConfigParam)==true))
+	{
+		int isBatteryLevel = 0;
+		vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_BATTERY_CHARGE_LEVEL ,&isBatteryLevel);
+
+		int BatBar =0;
+		BatBar = atoi(strConfigParam.c_str());
+		if(isBatteryLevel <= BatBar){
+			generic::AlertMessageViewController::displayDetailedWarning("Battery Alert", "Low Battery","Can't Start Transaction");
+			return true;
+		}
+	}
+
+	return false;
+}
 bool BaseFlow::CheckTMSStatus(){
 	std::string strConfigParam;
 	strConfigParam.clear();

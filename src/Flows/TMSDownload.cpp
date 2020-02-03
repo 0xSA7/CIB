@@ -1086,6 +1086,10 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 }
 FlowReturn TMSDownloadFlow::Execute_PartialDld()
 {
+	if(CheckSIMandBATBar()){
+		return FLOW_RET_FAIL;
+	}
+
 	std::string checkUpdate ="";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, checkUpdate);
 	if(checkUpdate != "1"){

@@ -58,6 +58,10 @@ PreAuthFlow::~PreAuthFlow() {
 }
 
 FlowReturn PreAuthFlow::execute() {
+	if(CheckSIMandBATBar()){
+		return FLOW_RET_FAIL;
+	}
+
 	if(CheckTMSStatus()){
 		return FLOW_RET_FAIL;
 	}

@@ -27,6 +27,10 @@ WorkingKeyFlow::~WorkingKeyFlow() {
 }
 
 FlowReturn WorkingKeyFlow::execute() {
+
+	if(CheckSIMandBATBar()){
+		return FLOW_RET_FAIL;
+	}
 	generic::StatusVC::displayWaitingStatus("Working Key",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();

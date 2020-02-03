@@ -285,6 +285,12 @@
 <field name="HS" type="TEXT">
 <xattr name="path" value="HS"/>
 </field>
+<field name="SIGBAR" type="TEXT">
+<xattr name="path" value="SIGBAR"/>
+</field>
+<field name="BATBAR" type="TEXT">
+<xattr name="path" value="BATBAR"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
