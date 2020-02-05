@@ -94,7 +94,8 @@ div.header_title.attention_header_title {background-color: #f1bd19;}
 ==============================================================================*/
 div.content {background-color: #fff;
     height: 360px;
-    overflow: hidden;}
+    overflow: hidden;
+	background-image:url('Images/CIBBACK.PNG');}
 
 /*==============================================================================
     ACTION BUTTONS
@@ -281,7 +282,8 @@ button.regular_bttn {border-bottom: 1px solid #eee;
     height: 71px;
     font-size: 18px;
 	font-weight: 900;
-    background-color: #fff;}
+    background-color: #fff;
+	background-image:url('Images/CIBBACK.PNG');}
 div.regular_bttn_text {padding-left: 20px;}
 div.regular_bttn_num {padding-left: 20px;
     color: #6c6d6f;}

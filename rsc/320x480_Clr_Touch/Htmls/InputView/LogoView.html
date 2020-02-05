@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html>
-    <body style="height:415px;" style="height: 100%;">        
-                <div class="content" style="margin-top:60px;height: 75%;">
-            <img   src="<?var img_path?>Images/idle.png" style="width: 100%; height: 190px;"/>
+    <body style="height:400px;" style="height: 100%;">  
+		<div style="height: 50px; <?var dispname_overflow?>;" align="center">
+			<div  style="border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 25px; align:center;;font-weight900">
+				<?var dispname_var?>
+		   </div>
+		</div>	
+		<div class="content" style="height: 60%;background-image:none;">
+            <img   src="<?var img_path?>Images/idle.png" style="width: 100%; height: 235px;"/>
         </div>
 		
 		<div style="height: 50px; width:100%;" align="right">
@@ -14,17 +19,10 @@
                                 action="return <?var bttn_qr_retcode ?>"> 
                             </button>
                         </div>
-                    </td>
+                    </td>                    
                     <td>
-                        <div style="height: 50px; <?var dispname_overflow?>;" align="center">
-                            <div  style="border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 25px; align:center;;font-weight900">
-                                <?var dispname_var?>
-                           </div>
-                        </div>
-                    </td>
-                    <td>
-                        <div style="height: 50px;" align="right"> 
-                            <button  style="margin-right:10px;border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 25px; align:right;font-weight900"
+                        <div style="height: 50px;" align="center"> 
+                            <button  style="width:150px;height:100px;border: 1;background-color: #ECF0F1; color: #000000; font-size: 25px; align:right;font-weight900"
                                 action="return <?var bttn_menu_retcode ?>">Menu
                             </button>
                         </div>
