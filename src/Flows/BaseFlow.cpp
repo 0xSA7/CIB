@@ -57,17 +57,18 @@ namespace RefPayApp {
 	}
 
 	bool BaseFlow::processAuthCode(std::string &strCode) {
-		generic::TextInputViewController authCodeVC;
-
-		authCodeVC.setHeader("Auth ID");
-		//authCodeVC.setInputType(presentation::INPUT_NUMBERS);
-		authCodeVC.execute();
-		if(authCodeVC.getReturnType() == VC_EVT_RET_YES)
-		{
-			strCode = authCodeVC.getData();
-			return true;
-		}
-
+		do{
+			generic::TextInputViewController authCodeVC;
+			authCodeVC.setInputMinlength(3);
+			authCodeVC.setHeader("Auth ID");
+			//authCodeVC.setInputType(presentation::INPUT_NUMBERS);
+			authCodeVC.execute();
+			if(authCodeVC.getReturnType() == VC_EVT_RET_YES)
+			{
+				strCode = authCodeVC.getData();
+				return true;
+			}
+		}while(strCode.length()<=0);
 		return false;
 	}
 

@@ -20,6 +20,8 @@
 #include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
 #include <html/gui.h>
 #include <sysinfo/sysbar.h>
+#include <sysinfo/sysbeep.h>
+#include <sysinfo/leds.h>
 #include "Framework\Core\Utilities\util.h"
 #include "Framework\Core\Utilities\SystemUtils.h"
 #include "Framework\AppComponents\Config\keys_comms.h"
@@ -293,8 +295,14 @@ bool Application::initEMVCTLS()
 }
 
 int Application::initPM() {
+
+	vfisysinfo::sysSetPropertyInt(vfisysinfo::SYS_PROP_KEYBOARD_BEEP,1);
+	vfisysinfo::sysSetPropertyInt(vfisysinfo::SYS_PROP_KEYB_BACKLIGHT,1);
+
 	// exit critical section
 	// set to active state
+
+
 
 	//get application id from the manifest
 	vfiipc::ipcSetAppID("CIB_APP");	//
