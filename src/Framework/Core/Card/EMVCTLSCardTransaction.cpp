@@ -1630,8 +1630,23 @@ int EMVCTLSCardTransaction::GetOnlinePin()
     {
         DBGF_TRACE("EMVCTLSCardTransaction:Skipping PIN Entry [%08X]", txnInfo);
 
-        txnInfo |= (TXN_INFO_CVM_SIGNATURE );
-        m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+        std::string ctlsCVMLimit ="";
+
+		bool getSuccess = false;
+		getSuccess = AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CTLSCVM,ctlsCVMLimit);
+		if(!getSuccess){
+			ctlsCVMLimit = "30000";
+		}
+		 common::Amount totalAmt;
+		m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, totalAmt);
+		long long int amt = 0;
+		totalAmt.GetValue(amt);
+		long long int cmvLimit = atoll(ctlsCVMLimit.c_str());
+		if(amt>cmvLimit){
+			txnInfo |= (TXN_INFO_CVM_SIGNATURE );
+			m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+		}
+
 
 
         return CARD_SUCCESS;
