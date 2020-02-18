@@ -27,6 +27,7 @@
 #include "Framework\Core\Shared\Common.h"
 #include "Flows\PurchaseFlow.h"
 #include "Flows\RefundFlow.h"
+#include "Flows\UPGGenerateQRFlow.h"
 //#include "Flows\VoidFlow.h"
 //#include "Flows\MIGSPayFlow.h"
 //#include "Flows\MIGSVoidFlow.h"
@@ -236,6 +237,11 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		receipt.execute();
 	IdleViewController::BViewController::scheduleRefreshView();
 	}
+	else if(viewRetunValue == LogoViewController::QR){
+			UPG_GenerateQR_Flow lUPG_GenerateQR_Flow;
+			lUPG_GenerateQR_Flow.execute();
+			IdleViewController::BViewController::scheduleRefreshView();
+		}
 	else {
 		view->setSIMData(AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM());
 		BViewController::scheduleRefreshView();

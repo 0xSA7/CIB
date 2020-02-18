@@ -1223,4 +1223,13 @@
 #define UI_STR_PAPER_END					"paper_roll_empty"
 #define UI_STR_OUT_OF_BALANCE               "out_of_balance"
 
+#define UI_STR_UPG_MEEZA "transaction_upg_meeza"
+#define UI_STR_UPG_MVISA "transaction_upg_mvisa"
+
+#define UI_STR_TRANSACTION_UPG_GEN_QR               "transaction_upg_qr_gen"
+#define UI_STR_TRANSACTION_UPG_CHCK_PAYMENT         "transaction_upg_chck_payment"
+#define UI_STR_TRANSACTION_UPG_REFUND               "transaction_upg_refund"
+#define UI_STR_TRANSACTION_UPG_DETAILS               "transaction_upg_details"
+#define UI_STR_QR_SALE_APPROVED "tran_qr_sale_approved"
+#define UI_STR_QR_REFUND_APPROVED "tran_qr_refund_approved"
 #endif /* UIDEFINES_H_ */

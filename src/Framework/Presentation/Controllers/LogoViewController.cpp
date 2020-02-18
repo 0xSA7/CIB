@@ -41,6 +41,7 @@ const int LogoViewController::MENU = 7;
 const int LogoViewController::CONFIGURATION = 8;
 const int LogoViewController::WORKINGKEY = 9;
 const int LogoViewController::SELECTAPP = 10;
+const int LogoViewController::QR = 11;
 LogoViewController::LogoViewController() :
     BViewController(view_controller::vcIDIdle) {
 	mConfigProvider = AppComponents::getInstance()->getConfig();
@@ -61,6 +62,7 @@ void LogoViewController::init() {
     view->setPositiveButtonRetcode(OK);
     view->setMenuButtonRetcode(MENU);
     view->setConfigurationButtonRetcode(CONFIGURATION);
+    view->setQRButtonRetcode(QR);
     view->setSelectAPPButtonRetcode(SELECTAPP);
     view->setWorkingButtonRetcode(WORKINGKEY);
     view->setMenuButtonCaption(tr(UI_STR_BUTTON_MENU)/* "OK"*/);

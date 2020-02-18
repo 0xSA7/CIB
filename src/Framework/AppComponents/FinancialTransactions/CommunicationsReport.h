@@ -128,6 +128,11 @@ protected:
 		AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/TMSAPP/0/port",port);
 		_view->AddTransactionItem("TMS",":"+IP+":"+port);
 
+		//UPG
+    	IP="";port="";
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/UPG/SSL/0/address",IP);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/UPG/SSL/0/port",port);
+    	_view->AddTransactionItem("UPG",":"+IP+":"+port);
 
 		_view->AddTransactionItem("","--------------");
 
@@ -173,6 +178,11 @@ protected:
 		AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/TMSAPP/0/port",port);
 		_view->AddTransactionItem("TMS",":"+IP+":"+port);
 
+		//UPG
+    	IP="";port="";
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/UPG/SSL/0/address",IP);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/UPG/SSL/0/port",port);
+    	_view->AddTransactionItem("UPG",":"+IP+":"+port);
 
 		_view->AddTransactionItem("","--------------");
 
@@ -218,6 +228,11 @@ protected:
 		AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/TMSAPP/0/port",port);
 		_view->AddTransactionItem("TMS",":"+IP+":"+port);
 
+		//UPG
+    	IP="";port="";
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/UPG/SSL/0/address",IP);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/UPG/SSL/0/port",port);
+    	_view->AddTransactionItem("UPG",":"+IP+":"+port);
     }
 
 	bool ConstructReport(){

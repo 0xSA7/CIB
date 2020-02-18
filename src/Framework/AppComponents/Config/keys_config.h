@@ -16,6 +16,7 @@ extern const char* const CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER;
 //search
 extern const char* const CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME;
 //
+extern const char* const CONFIG_HOST_MERCHANT_CONFIG_UPGMERID;
 /********************MerchantTable************************************/
 extern const char* const CONFIG_MERCHANT;
 extern const char* const CONFIG_MERCHANT_ID;
@@ -72,6 +73,8 @@ extern const char* const CONFIG_TERMINAL_TMSON;
 extern const char* const CONFIG_TERMINAL_HS;
 extern const char* const CONFIG_TERMINAL_SIGBAR;
 extern const char* const CONFIG_TERMINAL_BATBAR;
+extern const char* const CONFIG_TERMINAL_UPGON;
+extern const char* const CONFIG_TERMINAL_UPGHASHKEY;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;
@@ -97,6 +100,8 @@ extern const char* const CONFIG_ACQUIRER_MASTER_KEY;
 extern const char* const CONFIG_ACQUIRER_INVOICE;
 extern const char* const CONFIG_ACQUIRER_DISPNAME;
 extern const char* const CONFIG_ACQUIRER_MAPPS;
+extern const char* const CONFIG_ACQUIRER_UPGTERMID;
+extern const char* const CONFIG_ACQUIRER_ACTIVE_MEDIA_UPG;
 /*extern const char* const CONFIG_ACQUIRER_MAPPS1;
 extern const char* const CONFIG_ACQUIRER_MAPPS2;
 extern const char* const CONFIG_ACQUIRER_MAPPS3;
@@ -152,12 +157,5 @@ extern const char* const CONFIG_ISSUER_PAN_TRUNC_FORMAT_CTLS_MC;
 extern const char* const CONFIG_ISSUER_PAN_TRUNC_FORMAT_CTLS_CC;
 extern const char* const CONFIG_ISSUER_PIN_BYPASS_ENABLED;
 extern const char* const CONFIG_ISSUER_CVV_ON_MANUAL_ENTRY_ENABLED;
-/********************InstallmentTable*********************************/
-extern const char* const CONFIG_INSTALLMENT;
-extern const char* const CONFIG_INSTALLMENT_ID;
-extern const char* const CONFIG_INSTALLMENT_NAME;
-extern const char* const CONFIG_INSTALLMENT_FEES;
-extern const char* const CONFIG_INSTALLMENT_PERIOD;
-extern const char* const CONFIG_INSTALLMENT_BENEFICIARY;
 /*********************************************************************/
 }

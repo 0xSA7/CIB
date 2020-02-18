@@ -24,6 +24,7 @@
 #include "AcquirerTags.h"
 #include "Framework\Core\Shared\AppException.h"
 #include "Framework\AppComponents\MessagePacker\ISO8583MessagePacker.h"
+#include "Framework\AppComponents\MessagePacker\JSONMessagePacker.h"
 #include "AcquirerMessageDataError.h"
 #include "Framework\AppComponents\Journal\IJournal.h"
 
@@ -475,5 +476,355 @@ private:
     std::vector<std::string> InitializeTagListCtls(transaction::GenericDataContainer & txnData);
     bool AppendTLV(std::string tag, std::string & tlv, transaction::GenericDataContainer & txnData);
     int DeserializeSchemeAdditionalTags(transaction::GenericDataContainer & txnData);
+};
+class QRMessageData : public _MessagePacker::JSONMessagePacker::IAcquirerMessageData{
+public:
+	QRMessageData(const AcquirerMessageDataConfigParams& configParams);
+	virtual ~QRMessageData();
+	// get the value of a Field
+	virtual void GetFieldValue ( uint16_t fieldNum, std::string& fieldValue, uint16_t& fieldLength );
+	// set the value of a Field
+	virtual void SetFieldValue (  uint16_t fieldNum, std::string fieldValue, uint16_t fieldLength );
+
+	void setTransactionDataContainer(transaction::GenericDataContainer* /*[in]*/TxnDataContainer);
+
+	transaction::GenericDataContainer* getTransactionDataContainer(void);
+
+//	void setMessageParams(MessageParams* /*[in]*/MsgDef);
+
+	void Initialize(void);
+
+	void GetRequestData(std::map<std::string, std::string> &ReqData);
+
+	void GetResponseData(std::map<std::string, std::string> &RespData);
+
+
+private:
+	common::TransactionType m_Type;
+	transaction::GenericDataContainer *m_dataContainer;
+
+	AcquirerMessageDataConfigParams m_configParams;
+
+	std::map<std::string, std::string> RequestData;
+	std::map<std::string, std::string> ResponseData;
+
+	/*
+ 	 *	 |           		  |         |     	|    |
+			AmountTrxn 		  | Integer | 1-15	| M  | The amount in piasters to be
+	                            		|     	|    |encoded at QR data and should
+							    		|     	|    |be greater than zero
+ 	 */
+	void GetField_AmountTrxn_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_AmountTrxn_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*--------------------------------------------------------------------
+	Currency   		  | Integer | 3-3 	| M  | The Transaction Currency shall
+	           	   	  |         |     	|    | conform to [ISO 4217] and shall
+							    |	  	|    | contain the 3-digit numeric
+							    |	  	|    | representation of the currency.
+							    |	  	|    | For example, EGP is
+							    |	  	|    | represented by the value "818"
+	 */
+	void GetField_Currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_Currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*--------------------------------------------------------------------
+	MerchantReference | String  | 0-300 | O  | Merchant Reference for this
+	 */
+	void GetField_MerchantReference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_MerchantReference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*
+	-------------------------------------------------------------------						 					 | transaction
+	TahweelQR 		  | Boolean | 4-5   | M  | QR to contain Tahweel
+											 | merchant data
+	 */
+	void GetField_TahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_TahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*--------------------------------------------------------------------
+	mVisaQR 		  | Boolean | 4-5   | M  | QR to contain mVisa merchant
+	 */
+	void GetField_mVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_mVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*												data
+	--------------------------------------------------------------------
+	MerchantId 		  | String 	| 11-18 | M  | The UPG merchant ID
+	 */
+	void GetField_MerchantId_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*--------------------------------------------------------------------
+	TerminalId 		  | String  | 6-8   | M  | The UPG terminal ID
+	 */
+	void GetField_TerminalId_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*--------------------------------------------------------------------
+	DateTimeLocalTrxn | String  | 12-12 | M  | The request execution date and
+											   time with format
+											   �YYMMDDHHMMSS� and it
+											   should be unique per terminal
+											   requests
+	 */
+	void GetField_DateTimeLocalTrxn_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*--------------------------------------------------------------------
+	Validity 		  | String  | 0-15   | O |Transaction validity in minutes.
+											  If not provided, defaults to
+									    	  system default configuration
+									          ConsumerMobileNumber String 0-25 O Encode consumer mobile
+											  number at QR data. To prompt
+											  the consumer for this value,
+											  please set field value with
+											  "***".
+	 */
+	void GetField_Validity_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_Validity_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*--------------------------------------------------------------------
+	LoyaltyNumber     | String  | 0-25   | O |Encode loyalty number at QR
+											  data. To prompt the consumer
+											  for this value, please set field
+											  value with "***".
+	 */
+	void GetField_LoyaltyNumber_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*--------------------------------------------------------------------
+	CustomerLabel 	  | String  | 0-25   | O | Encode customer label at QR
+											   data. To prompt the consumer
+												for this value, please set field
+												value with "***".
+    */
+	void GetField_CustomerLabel_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*--------------------------------------------------------------------
+	PurposeOfTransaction | String  | 0-25  | O |Encode purpose of transaction
+												at QR data. To prompt the
+												consumer for this value, please
+												set field value with "***".
+	 */
+	void GetField_PurposeOfTransaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*--------------------------------------------------------------------
+	BillNumber 	       | String  | 0-25   | O | Encode bill number at QR data.
+												To prompt the consumer for
+												this value, please set field value
+												with "***".
+	 */
+	void GetField_BillNumber_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*--------------------------------------------------------------------
+	Tip				   |  Boolean| 4-5    | C | Encode special value at QR to
+												have mobile application to
+												prompt the consumer to input
+												tip amount. Absent if the
+												request has
+												ConvenienceFeeFixed or
+												ConvenienceFeePercentage
+	 */
+	void GetField_Tip_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*--------------------------------------------------------------------
+	ConvenienceFeeFixed |Decimal | 1-15  | C  |The convenience fee fixed
+												amount in piasters to be
+												encoded at QR data. Absent if
+												the request Tip enabled or has
+												ConvenienceFeePercentage
+	 */
+	void GetField_ConvenienceFeeFixed_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*--------------------------------------------------------------------
+	ConvenienceFeePercentage | Decimal | 1-5  | C  |The convenience fee
+													percentage to be encoded at
+													QR data. Only two decimal
+													places allowed. Absent if the
+													request Tip enabled or has
+													ConvenienceFeeFixed
+	 */
+	void GetField_ConvenienceFeePercentage_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*
+	--------------------------------------------------------------------
+	SecureHash  			| String  | 20-250  | M  |	A keyed hash message
+														authorization code (HMAC) is aD
+	 */
+	void GetField_SecureHash_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*
+	--------------------------------------------------------------------
+
+	Message 				  String     0-250   M  The message describes the
+								 	 	 	 	 	 transaction execution result
+	 */
+	void GetField_Message_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_Message_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*
+	TxnDate 				  String      12-12   O The QR transaction initiation
+								 	 	 	 	     datetime
+	 */
+	void SetField_TxnDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*
+	Success     			  Boolean      4-5    M  True, if the QR transaction initiated
+													 successfully
+	 */
+	void SetField_Success_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*
+	ISOQR 	                  String     150-500  M  The QR code formatted in ISO.
+	*/
+	void GetField_ISOQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_ISOQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*
+	MName       			  String      1-250   M The UPG merchant name
+	 */
+	void SetField_MName_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*
+	SystemReference 		  Integer     1-10    M  QR initiated UPG transaction ID.
+												  This fields will be used at check
+												   payment status request so that in
+													success payment it enables you to
+													replace QR with transaction
+													receipt. Also, this field value is
+													encoded at QR data as Reference
+													label and consumer mobile
+													application send it back to backend
+													server for transaction
+													confirmation.
+	*/
+	void GetField_SystemReference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_SystemReference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*----------------------------------------------------------------------
+	NetworkReference 		  String 		10-36 M Tahweel transaction ID in case of
+													original transaction is Tahweel
+													transaction. Or mVisa reference
+													number in case of original
+													transaction is mVisa transaction.
+													Absent if the request includes value
+													for TxnId
+	*/
+	void GetField_NetworkReference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_NetworkReference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+	RefundReason    		String          0-250 O The refund reason
+	*/
+	void GetField_RefundReason_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+	ReceiverAccountNumber   String           9-14 O Registered
+													Consumer/Merchant Mobile
+													Number or Merchant Id for
+													Tahweel transactions and
+													masked mVisa card number
+													for mVisa transactions
+	*/
+	void SetField_ReceiverAccountNumber_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	ReceiverName 			String 			1-64 O Receiver consumer name as
+													per receiver scheme response
+													for Tahweel transactions or
+													receiver name for mVisa
+													transactions
+	 */
+	void SetField_ReceiverName_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	ReceiverScheme 			String 			3-20 O Receiver Tahweel Scheme
+													Name
+	 */
+	void SetField_ReceiverScheme_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	MobileNumber 			String 			9-14 M (consumer mobile number,
+													or merchant mobile
+													number, or Tahweel
+													merchant ID) registered at
+													Tahweel to receive the R2P
+													request
+	*/
+	void GetField_MobileNumber_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_MobileNumber_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	IsPaid 					Boolean          4-5 M Transaction payment
+													status
+	*/
+	void SetField_IsPaid_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	PaidThrough 			String 			4-50 M The source of transaction
+							  	  	  	  	  	  	  execution (Card, Tahweel,
+							  	  	  	  	  	  	  mVisa)
+
+	*/
+	void GetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	Payer 					String 			9-16 O Masked card number in
+							 	 	 	 	 	   case of (card or mVisa)
+												  transaction or (mobile
+													number or Tahweel
+													merchant ID) in case of
+													Tahweel transaction
+	*/
+	void SetField_Payer_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	PayerName 				String        0-100 O payer name that
+												  confirmed/paid the
+												  transaction
+	*/
+	void SetField_PayerName_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	Scheme 					String 		  3-20  O  payer Tahweel Scheme
+													Name for Tahweel
+													transactions
+	*/
+	void SetField_Scheme_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	SystemTxnId 			String 		  10-14 O The transaction Id in UPG.
+
+	*/
+	void SetField_SystemTxnId_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*-----------------------------------------------------------------------
+
+	IsTahweelQR 			Boolean		 4-5 M True if the returned QR contain
+												Tahweel block
+	*/
+	void SetField_IsTahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	/*-----------------------------------------------------------------------
+
+	IsmVisaQR 				Boolean 	4-5 M True if the returned QR contain
+													mVisa block
+	*/
+	void SetField_IsmVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
 };
 #endif /* defined(AcquirerMessageData_) */

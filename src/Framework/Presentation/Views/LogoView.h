@@ -113,6 +113,7 @@ class LogoView : public BaseView
 
 	void setMenuButtonRetcode(int retcode);
 	void setConfigurationButtonRetcode(int retcode);
+	void setQRButtonRetcode(int retcode);
 	void setWorkingButtonRetcode(int retcode);
 	void setSelectAPPButtonRetcode(int retcode);
     /**
@@ -214,6 +215,7 @@ private:
 	static const std::string VAR_MENU_BUTTON_NAME;
 	static const std::string VAR_MENU_BUTTON_RETCODE;
 	static const std::string VAR_CONFIGURATION_BUTTON_RETCODE;
+	static const std::string VAR_QR_BUTTON_RETCODE;
 	static const std::string VAR_SELECTAPP_BUTTON_RETCODE;
 	static const std::string VAR_WORKING_BUTTON_RETCODE;
 	static const std::string VAR_NEGATIVE_BUTTON_NAME;

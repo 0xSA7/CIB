@@ -10,6 +10,7 @@
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework\Core\Card\CardTags.h"
 #include <sysinfo/sysinfo.h>
+#include "Framework\Presentation\Controllers\AmountEntryViewController.h"
 namespace RefPayApp {
 
     void BaseFlow::showProgress(const std::string &strHeader, const std::string &strMessage)
@@ -195,6 +196,31 @@ bool BaseFlow::isConsecutive(std::string pan){
 	}
 
 	return false;
+}
+bool BaseFlow::GetBaseAmount() {
+
+	AmountEntryViewController avc;
+
+	avc.setMinAmount(1L);
+	avc.setMaxAmount(MAX_AMOUNT);
+	avc.setTitle(params.name);
+
+	avc.execute();
+
+	bool bRet = false;
+
+	switch(avc.getReturnType()) {
+	case VC_EVT_RET_VALUE: {
+			setBaseAmount(avc.getAmount());
+			bRet = true;
+		}
+	case VC_EVT_RET_CANCEL:
+	case VC_EVT_RET_TIMEOUT:
+	default:
+		break;
+	}
+
+	return bRet;
 }
 } // namespace RefPayApp
 

@@ -14,6 +14,7 @@
 #include "Framework\AppComponents\MessagePacker\IMessagePackerFactory.h"
 #include "Framework\AppComponents\Acquirer\CIBAcquirerMessageData.h"
 #include "Framework\AppComponents\MessagePacker\ISO8583MessagePacker.h"
+#include "Framework\AppComponents\MessagePacker\JSONMessagePacker.h"
 #include "Framework\Core\Shared\AppException.h"
 #include "Framework\Core\Shared\TransactionTags.h"
 #include "Framework\Core\Card\CardTags.h"
@@ -24,6 +25,8 @@
 
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
+#include "Framework\AppComponents\Journal\UPGBatchTotals.h"
+#include "Framework\AppComponents\Journal\UPGJournal.h"
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include "Framework\Presentation\Controllers\SelectCurrencyViewController.h"
@@ -31,7 +34,13 @@
 #include "Framework\AppComponents\FinancialTransactions\NoBatch.h"
 #include "Framework\AppComponents\FinancialTransactions\Transaction.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
+#include "Framework\AppComponents\Acquirer\UPG_Tags.h"
+#include "curl/curl.h"
+#include <com/libcom.h>
 #include <fstream>
+#include <istream>
+#include <iterator>
+
 #ifdef _VRXEVO
 #include <sys/time.h>
 #endif
@@ -1035,6 +1044,303 @@ DL_MSG_PARAM CIBRspParams[] = {
 	{914,  "0000000000000000", _fields0914_DCC, (sizeof(_fields0914_DCC)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
     {0000, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
+
+///UPG
+
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_GenerateQR_req[] =
+{ 		{ QR_AmountTrxn, 1 },		    /*
+										  AmountTrxn Integer 1-15 M The amount in piasters to be
+																	encoded at QR data and should
+																	be greater than zero
+										 */
+		 { QR_Currency, 1 }, 			/*
+											Currency Integer 3-3 M The Transaction Currency shall
+																conform to [ISO 4217] and shall
+																contain the 3-digit numeric
+																representation of the currency.
+																For example, EGP is
+																represented by the value "818"
+										  */
+		{ QR_MerchantReference, 0 },	/*
+									 	 * MerchantReference String 0-300 O Merchant Reference for this
+																	transaction
+									 	 */
+
+		{ QR_TahweelQR, 1 },			/*
+										TahweelQR Boolean 4-5 M QR to contain Tahweel
+												merchant data
+										*/
+		{ QR_mVisaQR, 1 },				/*
+							 	 	 	 * mVisaQR Boolean 4-5 M QR to contain mVisa merchant
+							 	 	 	 * 						 data
+							 	 	 	 */
+		{ QR_MerchantId, 1 },			/*
+							 	 	 	 * MerchantId String 11-18 M The UPG merchant ID
+							 	 	 	 */
+		{ QR_TerminalId, 1 },			/*TerminalId String 6-8 M The UPG terminal ID*/
+		{ QR_DateTimeLocalTrxn, 1 },	/*DateTimeLocalTrxn String 12-12 M The request execution date and
+																 time with format
+																“YYMMDDHHMMSS” and it
+																should be unique per terminal
+																requests*/
+		{ QR_Validity, 0 },				/*Validity String 0-15 O Transaction validity in minutes.
+															If not provided, defaults to
+															system default configuration
+															ConsumerMobileNumber String 0-25 O Encode consumer mobile
+															number at QR data. To prompt
+															the consumer for this value,
+															please set field value with
+															"***".
+															*/
+		{ QR_LoyaltyNumber, 0 },		/*LoyaltyNumber String 0-25 O Encode loyalty number at QR
+										data. To prompt the consumer
+										for this value, please set field
+										value with "***".
+										*/
+		{ QR_CustomerLabel, 0 },		/*CustomerLabel String 0-25 O Encode customer label at QR
+											data. To prompt the consumer
+											for this value, please set field
+											value with "***".*/
+		{ QR_PurposeOfTransaction, 0 },/*PurposeOfTransaction String 0-25 O Encode purpose of transaction
+											at QR data. To prompt the
+											consumer for this value, please
+											set field value with "***".*/
+		{ QR_BillNumber, 0 },			/*BillNumber String 0-25 O Encode bill number at QR data.
+											To prompt the consumer for
+											this value, please set field value
+											with "***".*/
+		{ QR_Tip, 0 },       			/*Tip Boolean 4-5 C Encode special value at QR to
+											have mobile application to
+											prompt the consumer to input
+											tip amount. Absent if the
+											request has
+											ConvenienceFeeFixed or
+											ConvenienceFeePercentage*/
+		{ QR_ConvenienceFeeFixed, 0 },	/*ConvenienceFeeFixed Decimal 1-15 C The convenience fee fixed
+											amount in piasters to be
+											encoded at QR data. Absent if
+											the request Tip enabled or has
+											ConvenienceFeePercentage*/
+		{ QR_ConvenienceFeePercentage, 0 },/*ConvenienceFeePercentage Decimal 1-5 C The convenience fee
+												percentage to be encoded at
+												QR data. Only two decimal
+												places allowed. Absent if the
+												request Tip enabled or has
+												ConvenienceFeeFixed*/
+		{ QR_SecureHash, 1 },/*
+											SecureHash String 20-250 M A keyed hash message
+																		authorization code (HMAC) is a
+																		specific type of message
+																		authorization code (MAC)
+																		involving a cryptographic hash
+																		function and a secret
+																		cryptographic key. It is used to
+																		verify both the data integrity
+																		and the authorization of a
+																		message.
+											*/
+
+  };
+//check payment status request
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_CheckPaymentStatus_req[] =
+{ 		{ QR_SystemReference, 1 },/*SystemReference Integer 1-10 M The initiated UPG transaction
+																	ID from generate QR
+																	response*/
+		{ QR_MerchantReference, 0 },/*MerchantReference String 0-300 O Merchant Reference for the
+																		transaction*/
+		{ QR_SecureHash, 1 },/*SecureHash String 20-250 M A keyed hash message
+															authorization code (HMAC) is
+															a specific type of message
+															authorization code (MAC)
+															involving a cryptographic
+															hash function and a secret
+															cryptographic key. It is used
+															to verify both the data
+															integrity and the
+															authorization of a message.
+															-Crypto key is created per
+															merchant.
+															For more information on
+															how to generate secure hash
+															read Appendix C*/
+		{ QR_DateTimeLocalTrxn, 1 },/*DateTimeLocalTrxn String 12-12 M The request execution date
+									                                   and time with format
+									                                   “YYMMDDHHMMSS” and it
+																	  should be unique per
+																	  terminal requests*/
+		{ QR_MerchantId, 1 },        /*MerchantId String 11-18 M The UPG merchant ID*/
+		{ QR_TerminalId, 1 }  	  	 /*TerminalId string 6-8 M The UPG terminal ID*/
+};
+// Refund QR request
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Refund_req[] =
+{ 		{ QR_NetworkReference, 0 },	/*NetworkReference String 10-36 M Tahweel transaction ID in case of
+																	   original transaction is Tahweel
+																	 	 transaction. Or mVisa reference
+																		number in case of original
+																		transaction is mVisa transaction.
+																		Absent if the request includes value
+																		for TxnId*/
+		{ QR_MerchantReference, 0 },/*MerchantReference String 0-300 O Merchant Reference for this
+																		transaction*/
+		{ QR_SystemReference, 1 },	/*SystemReference Integer 1-10 C The original UPG transaction ID to be
+																			refunded, Absent if the request
+																			includes value for NetworkReference
+																			(Refund transaction must me
+																			originated by the same merchant
+																			who as submitted the Original
+																			transaction)*/
+		{ QR_AmountTrxn, 1 },		/*AmountTrxn Integer 1-15 M The refund amount in piasters.
+																Amount must be less or equal to the
+																original transaction amount*/
+		{ QR_RefundReason, 0 },		/*RefundReason String 0-250 O The refund reason*/
+		{ QR_MerchantId, 1 },		/*MerchantId String 11-18 M The UPG merchant ID*/
+		{ QR_TerminalId, 1 },		/*TerminalId String 6-8 M The UPG terminal ID*/
+		{ QR_DateTimeLocalTrxn, 1 },/*DateTimeLocalTrxn String 12-12 M The request execution date and time
+																		with format “YYMMDDHHMMSS”
+																		and it should be unique per terminal
+																		requests*/
+		{ QR_SecureHash, 1 }		/*SecureHash String 20-250	M A keyed hash message authorization
+																	code (HMAC) is a specific type of
+																	message authorization code (MAC)
+																	involving a cryptographic hash
+																	function and a secret cryptographic
+																	key. It is used to verify both the data
+																	integrity and the authorization of a
+																	message.
+																	-Crypto key is created per merchant.*/
+};
+
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_GenerateQR_res[] = {
+		{QR_Message, 1 },			/*Message String 0-250 M The message describes the
+																transaction execution result
+																TxnDate String 12-12 O The QR transaction initiation
+																datetime*/
+		 { QR_Success, 1 },			/*Success Boolean 4-5 M True, if the QR transaction initiated
+																successfully*/
+		  { QR_ISOQR, 1 },			/*ISOQR String 150-500 M The QR code formatted in ISO.*/
+		  {QR_MName,1},				/*MName String 1-250 M The UPG merchant name*/
+		  { QR_SystemReference, 1 },/*SystemReference Integer 1-10 M QR initiated UPG transaction ID.
+																	This fields will be used at check
+																	payment status request so that in
+																	success payment it enables you to
+																	replace QR with transaction
+																	receipt. Also, this field value is
+																	encoded at QR data as Reference
+																	label and consumer mobile
+																	application send it back to backend
+																	server for transaction
+																	confirmation.*/
+		   { QR_IsTahweelQR, 1 },		/*IsTahweelQR Boolean 4-5 M True if the returned QR contain
+																	Tahweel block*/
+		   { QR_IsmVisaQR, 1 },		//IsmVisaQR Boolean 4-5 M True if the returned QR contain
+		   	   	   	   	   	   	   //							mVisa block
+		  { QR_Validity, 0 }		/*Validity String 0-15 O Transaction validity in minutes. If
+															not provided, defaults to system
+															default configuration
+															MerchantReference String 0-300 O Merchant Reference for this
+															transaction
+									*/
+};
+
+//Check payment status res
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_CheckPaymentStatus_res[] = {
+		{QR_Message, 1 },			/*Message String 0-250 M The message describes the
+															transaction execution
+															status*/
+		{QR_Success, 1 },			/*Success Boolean 4-5 M True, if the transaction
+															initiated successfully*/
+		{QR_IsPaid, 1 },			/*IsPaid Boolean 4-5 M Transaction payment
+															status*/
+		{QR_PaidThrough, 1 },		/*PaidThrough String 4-50 M The source of transaction
+													execution (Card, Tahweel,
+													mVisa)*/
+		{QR_SystemReference, 1 },	/*SystemReference Integer 1-10 M The UPG Transactions ID*/
+		{QR_NetworkReference, 1 },	/*NetworkReference String 10-36 M Tahweel reference number
+																in case of a Tahweel
+																transaction. mVisa
+																reference in case of mVisa
+																Transaction.*/
+		{QR_MerchantReference, 0 },	/*MerchantReference String 0-300 O Merchant Reference for
+																	this transaction*/
+		{QR_Payer, 0 },				/*Payer String 9-16 O Masked card number in
+																	case of (card or mVisa)
+																	transaction or (mobile
+																	number or Tahweel
+																	merchant ID) in case of
+																	Tahweel transaction*/
+		{QR_PayerName, 0 },			/*PayerName String 0-100 O payer name that
+																confirmed/paid the
+																transaction*/
+		{QR_Scheme, 0 },			/*Scheme String 3-20 O payer Tahweel Scheme
+																Name for Tahweel
+																transactions*/
+		{QR_TxnDate, 0 },			/*TxnDate String 12-12 O The transaction execution
+															date and time with format
+															“YYMMDDHHMMSS”*/
+		{QR_AmountTrxn, 0 },		/*AmountTrxn Integer 1-15 O The transaction amount in
+													 	 	 	 piasters.*/
+		{QR_SystemTxnId, 0 }		/*SystemTxnId String 10-14 O The transaction Id in UPG.*/
+};
+// Refund QR response
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Refund_res[] = {
+		{QR_Success, 1 },		  		/*Success Boolean 4-5 M True, if the transaction
+																	executed successfully*/
+		{QR_Message, 1 },		  		/*Message String 0-250 M The message describes the
+												  	  	  	  	  	  	  transaction execution result*/
+		{QR_NetworkReference, 1 },		/*NetworkReference String 10-36 M Refund Tahweel transaction
+																		ID in case of Tahweel
+																		transaction. Or refund mVisa
+																		reference number in case of
+																		mVisa transaction.*/
+		{QR_SystemReference, 0 }, 	   /*SystemReference Integer 1-10 O The UPG Transactions ID*/
+		{QR_TxnDate, 1 },		  	   /*TxnDate String 12-12 M The original transaction
+																execution date and time with
+																format “YYMMDDHHMMSS”*/
+		{QR_ReceiverAccountNumber, 0 },/*ReceiverAccountNumber String 9-14 O Registered
+																			Consumer/Merchant Mobile
+																			Number or Merchant Id for
+																			Tahweel transactions and
+																			masked mVisa card number
+																			for mVisa transactions*/
+		{QR_ReceiverName, 0 },			/*ReceiverName String 1-64 O Receiver consumer name as
+																	per receiver scheme response
+																	for Tahweel transactions or
+																	receiver name for mVisa
+																	transactions*/
+		{QR_ReceiverScheme, 0 },		/*ReceiverScheme String 3-20 O Receiver Tahweel Scheme
+																				Name*/
+		{QR_MerchantReference, 0 }		/*MerchantReference String 0-300 O Merchant Reference for this
+																			transaction*/
+};
+/////
+DL_JSON_MSG_PARAM JSONReqParams[] =
+		{ { _CIBfields_UPG_GenerateQR_req, (sizeof(_CIBfields_UPG_GenerateQR_req)
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{ _CIBfields_UPG_CheckPaymentStatus_req, (sizeof(_CIBfields_UPG_CheckPaymentStatus_req)
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{ _CIBfields_UPG_Refund_req, (sizeof(_CIBfields_UPG_Refund_req)
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
+						};
+
+DL_JSON_MSG_PARAM JSONRspParams[] =
+		{ { _CIBfields_UPG_GenerateQR_res, (sizeof(_CIBfields_UPG_GenerateQR_res)
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{ _CIBfields_UPG_CheckPaymentStatus_res, (sizeof(_CIBfields_UPG_CheckPaymentStatus_res)
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{ _CIBfields_UPG_Refund_res, (sizeof(_CIBfields_UPG_Refund_res)
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) }};
+
+static CIBJSONBitmapDef JSONBitmapDef[] = {
+
+		{ CIBJSONMSGID_GENERATEQR,
+				&JSONReqParams[CIBJSONMSGID_GENERATEQR - 1],
+				&JSONRspParams[CIBJSONMSGID_GENERATEQR - 1] },
+		{ CIBJSONMSGID_CHCKPAYSTATUS,
+				&JSONReqParams[CIBJSONMSGID_CHCKPAYSTATUS - 1],
+				&JSONRspParams[CIBJSONMSGID_CHCKPAYSTATUS - 1] },
+		{ CIBJSONMSGID_REFUND,
+				&JSONReqParams[CIBJSONMSGID_REFUND - 1],
+				&JSONRspParams[CIBJSONMSGID_REFUND - 1] }};
 
 
 static CIBBitmapDef CIB[] = {
@@ -2576,6 +2882,24 @@ int Acquirer::GetBitmapDef(CIBMessageID /*[in]*/ ID, CIBBitmapDef **BmpDef )
         index++;
     }
     ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR);
+}
+int Acquirer::GetBitmapDef(CIBJSONMessageID /*[in]*/ID,
+		CIBJSONBitmapDef **BmpDef) {
+	int index = 0;
+
+	if (&JSONBitmapDef[index] == NULL)
+		ERROR_RETURN(BITMAP_NOT_DEFINED_ERROR);
+
+	DBGF_TRACE("GetBitmapDef searching for MsgID %d", ID);
+	while (&JSONBitmapDef[index] != NULL) {
+		if ((ID == JSONBitmapDef[index].MsgID)) {
+			*BmpDef = &JSONBitmapDef[index];
+			DBGF_TRACE("Found on index %d", index);
+			return SUCCESS;
+		}
+		index++;
+	}
+	ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR);
 }
 int Acquirer::GetTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer, CIBMessageID &ID)
 {
@@ -5062,4 +5386,790 @@ int Acquirer::SelectCurrency(const common::Amount& txnAmount, const common::Amou
 
 _protocol::Protocol* Acquirer::GetHost(){
 	return Host;
+}
+int Acquirer::ProcessQR(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer){
+	DBGF_TRACE("QNBAcquirer ProcessQR entry");
+
+	DBGF_TRACE("DisplayProcessing...");
+	generic::StatusVC statusMsg;
+
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PROCESSING_MESSAGE));
+//
+//	AppComponents::getInstance()->getNetworkProfile()->SetCurrentMedia(AppComponents::getInstance()->getNetworkProfile()->getCFGParam(config::CONFIG_ACQUIRER_QR_MEDIA).c_str());
+//
+//	AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
+	DL_UINT16 ReqMsgSize = 0;
+	int RespMsgSize = 0;
+
+	//DL_UINT8 RequestMessage[MSG_SIZE] = { 0 };
+	std::string RequestMessage;
+	std::string ResponseMessage;
+
+	int result = 0;
+
+	CIBJSONMessageID MsgID;
+
+	DBGF_TRACE("msg data initialize");
+	ptrAcqMsgData->Initialize();
+	//memset(RequestMessage, 0, sizeof(RequestMessage));
+	//memset(ResponseMessage, 0, sizeof(ResponseMessage));
+
+	DBGF_TRACE("GetTransactionMsgID");
+	if ((result = GetQRTransactionMsgID(TxnDataContainer, MsgID)) != SUCCESS)
+	{
+		DBGF_TRACE("Cant get msgId");
+		ERROR_RETURN(result);
+	}
+	//MsgID = QNBJSONMSGID_UPLOADRECEIPT;
+	DBGF_TRACE("MsgID %d", MsgID);
+
+	InitCurl();
+	if (NULL >= mptrCurlHnd) {
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+	DBGF_TRACE("QNB QR BuildMessage");
+	if ((result = BuildQRMessage(MsgID, RequestMessage, ReqMsgSize,
+			TxnDataContainer)) != SUCCESS) {
+		CleanCurl();
+
+		DBGF_TRACE("Cant build a message");
+
+		ERROR_RETURN(result);
+	}
+
+	DBGF_TRACE("FullMessageMIGS - MessageSize %d  Message : %s", ReqMsgSize,
+			RequestMessage.c_str());
+
+	DBGF_TRACE("msg size %d", ReqMsgSize);
+	if (ReqMsgSize <= 0) {
+		CleanCurl();
+		ERROR_RETURN(MSG_PACK_ERROR);
+	}
+
+	if (NULL >= mptrCurlHnd) {
+		CleanCurl();
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+#ifdef SIMULATE_QR_RESPONSE
+	setQRresponse(mCurl_Resp_data_buff,TxnDataContainer,MsgID);
+#else
+	struct curl_slist *list = NULL;
+	list = curl_slist_append(list, "Content-Type: application/json");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPHEADER, list);
+	mCurl_Resp_data_buff.clear();
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDS, RequestMessage.c_str());
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDSIZE_LARGE,
+			(curl_off_t) RequestMessage.length());
+	CURLcode ret = curl_easy_perform(mptrCurlHnd);
+	DBGF_TRACE("curl_easy_perform retval:%d", ret);
+	curl_slist_free_all(list); /* free the list again */
+
+	CleanCurl();
+	//statusMsg.executeAsMessage();
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PROCESSING_MESSAGE));
+	if (CURLE_OK != ret) {
+		ProcessProtocolException(TxnDataContainer, ret);
+
+		ERROR_RETURN(ret);
+	}
+#endif
+	DBGF_TRACE("QR ParseResponse");
+	std::map<string, std::string> lResData;
+	if ((result = ParseQRResponse(MsgID, mCurl_Resp_data_buff,TxnDataContainer,lResData)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	//   DBGF_TRACE("AnalysePaymentResponse");
+
+	if ((result = AnalyseQRResponse(TxnDataContainer,lResData)) != SUCCESS) {
+		DBGF_TRACE("QR AnalysePaymentResponse failed ");
+//		   TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, "TRANSACTION DECLINED");
+//		   TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, "TRANSACTION DECLINED");
+		std: string addtext;
+		TxnDataContainer.GetDataString(TAG_UPG_Message,
+				addtext);
+		if(addtext!="null")
+		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,
+				addtext);
+		//--moved to financialtransactionreceipt class
+//		   std::string ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED);
+//		   Translation::setLocale(1);
+//		   ReceiptStatusTXT+="\r\n";
+//		   ReceiptStatusTXT+=tr(UI_STR_TRAN_DECLINED);
+//		   Translation::setLocale(0);
+//		   TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);
+		ERROR_RETURN(result);
+	}
+	DBGF_TRACE("QR ProcessQR done");
+	return SUCCESS;
+}
+int CURL_debug_callback(CURL *handle, curl_infotype type, char *data,
+		size_t size, void *userdata) {
+	DBGF_TRACE("libcurl debug_callback start");
+	char* data_buff = (char*) malloc(size + 1);
+	memset(data_buff, 0, size + 1);
+	memcpy(data_buff, data, size);
+	switch (type) {
+	case CURLINFO_HEADER_IN: /* 1 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_HEADER_IN");
+		break;
+	case CURLINFO_HEADER_OUT: /* 2 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_HEADER_OUT");
+		break;
+	case CURLINFO_DATA_IN: /* 3 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_DATA_IN");
+		((Acquirer*) userdata)->SetCurlRespData(std::string(data_buff));
+		break;
+	case CURLINFO_DATA_OUT: /* 4 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_DATA_OUT");
+		break;
+	case CURLINFO_SSL_DATA_IN: /* 5 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_SSL_DATA_IN");
+		break;
+	case CURLINFO_SSL_DATA_OUT: /* 6 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_SSL_DATA_OUT");
+		break;
+	case CURLINFO_TEXT:
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_TEXT");
+		//generic::AlertMessageViewController::displayStatus("Uploading Receipt image", data_buff);
+		break;
+	}
+
+	DBGF_TRACE("data  :%s", data_buff);
+	free(data_buff);
+
+	DBGF_TRACE("libcurl debug_callback end");
+	return 0;
+}
+curl_socket_t QR_opensocket_callback(void *clientp,//datacontainer
+curlsocktype purpose,
+struct curl_sockaddr *address){
+
+	Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+	if((!acquirer) || (!clientp))
+		return CURL_SOCKET_BAD;
+	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
+//	int result = acquirer->ConnectAsync(*pGenericDataContainer);
+	int result = acquirer->ConnectAsyncWait(*pGenericDataContainer,common::ActiveMediaModes::UPG);
+	if (result != SUCCESS){//(result == HOST_COMM_CONNECT_ERROR) {
+
+		return CURL_SOCKET_BAD;
+	}
+	int lSocket=acquirer->Host->GetSocketID();
+	if(-1== lSocket)
+		return CURL_SOCKET_BAD;
+	return lSocket;
+
+}
+int QR_closesocket_callback(void *clientp, curl_socket_t item){
+
+	Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+	if((!acquirer) || (!clientp))
+		return 0;
+	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
+	int result = acquirer->Disconnect();
+
+	return 0;
+
+}
+int QR_sockopt_callback(void *clientp,
+curl_socket_t curlfd,
+curlsocktype purpose){
+	return CURL_SOCKOPT_OK;
+}
+size_t CURL_write_callback(char *ptr, size_t size, size_t nmemb,
+		void *userdata) {
+
+	DBGF_TRACE("libcurl write_callback start");
+	char* data_buff = (char*) malloc((size * nmemb) + 1);
+	memset(data_buff, 0, size + 1);
+	memcpy(data_buff, ptr, size * nmemb);
+
+	DBGF_TRACE("************data  :%s", data_buff);
+	free(data_buff);
+
+	DBGF_TRACE("libcurl write_callback end");
+	// tell curl how many bytes we handled
+	return size * nmemb;
+}
+int Acquirer::InitCurl() {
+	CURL *hnd = NULL;
+	hnd = curl_easy_init();
+	if (hnd <= 0) {
+		DBGF_TRACE("curl_easy_init Failed!!!!");
+		ERROR_RETURN(common::commInitError);
+	}
+	mptrCurlHnd = hnd;
+	DBGF_TRACE("curl_easy_init done");
+}
+int Acquirer::CleanCurl() {
+	if (NULL != mptrCurlHnd)
+		curl_easy_cleanup(mptrCurlHnd);
+	mptrCurlHnd = NULL;
+}
+int Acquirer::GetQRTransactionMsgID(
+		GenericDataContainer /*[in]*/TxnDataContainer, CIBJSONMessageID &ID) {
+	int txnType = common::UNDEFINED;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	switch (txnType) {
+	case common::UPG_GEN_QR:
+		ID = CIBJSONMSGID_GENERATEQR;
+		break;
+	case common::UPG_CHCKPAYMENT:
+		ID = CIBJSONMSGID_CHCKPAYSTATUS;
+		break;
+	case common::UPG_REFUND:
+		ID = CIBJSONMSGID_REFUND;
+		break;
+	default:
+		ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR);
+		;
+	}
+	return SUCCESS;
+}
+int Acquirer::BuildQRMessage(CIBJSONMessageID MsgID,
+		std::string& MessageBuf, DL_UINT16& MessageSize,
+		GenericDataContainer& /*[in,out]*/TxnDataContainer) {
+	DBGF_TRACE("inside BuildUploadReceiptMessage");
+	CIBJSONBitmapDef* BmpDef = NULL;
+	int result = 0;
+	DL_UINT16 HeaderSize = 0;
+	bool EncryptionEnabled = false;
+
+	AcquirerMessageDataConfigParams defaultConfigParams; // Sets default config data in constructor
+	defaultConfigParams.FetchAcquirerMessageDataConfigParams(); //--HSHM--190418--
+
+	_MessagePacker::JSONMessagePacker lMsgPacker(QR_FIELDS_STR);
+
+	QRMessageData lMsgData(defaultConfigParams);
+
+	lMsgData.setTransactionDataContainer(&TxnDataContainer);
+	lMsgPacker.SetAcquirerMessageData(
+			(_MessagePacker::JSONMessagePacker::IAcquirerMessageData*) &lMsgData);
+
+	DBGF_TRACE("GetBitmapDef...");
+	if ((result = GetBitmapDef(MsgID, &BmpDef)) != SUCCESS) {
+		DBGF_TRACE("GetBitmapDef failed");
+		ERROR_RETURN(result);
+	}
+
+//	std::string privacyLevel = "N";
+//	privacyLevel = m_configParams.privacyLevel;
+//	if ("F" == privacyLevel) {
+//		EncryptionEnabled = true;
+//	}
+
+	//  ptrAcqMsgData->setMessageParams(&MessageDef);
+
+
+
+	EncryptionEnabled = false;
+	//curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, "https://192.168.160.231:8081/portal/API/Portal/Start");
+	//curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, "https://196.219.199.83:8081/portal/API/Portal/Start");
+	//std::string lUPG_Url("https://196.43.201.47:4006/cube/paylink.svc/api/");
+	std::string lUPG_Url("https://10.224.246.237:3003/cube/paylink.svc/api/");
+	switch(MsgID)
+	{
+	case CIBJSONMSGID_GENERATEQR:
+		lUPG_Url+="GenerateQR";
+		break;
+	case CIBJSONMSGID_CHCKPAYSTATUS:
+		lUPG_Url+="CheckTxnStatus";
+		break;
+	case CIBJSONMSGID_REFUND:
+		lUPG_Url+="RefundTransaction";
+		break;
+
+	}
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL,lUPG_Url.c_str());
+			//"https://196.43.201.47:4006/cube/paylink.svc/api/GenerateQR");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_USERAGENT, "POS");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_MAXREDIRS, 50L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTP_VERSION,
+			(long) CURL_HTTP_VERSION_2_0);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_USE_SSL, CURLUSESSL_TRY);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYPEER, 0L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYHOST, 0L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYSTATUS, 0L);
+
+//	curl_easy_setopt(mptrCurlHnd, CURLOPT_INTERFACE, "ppp1");
+//	std::string lGPRS_IP;
+//	Asq_getGPRSIP(lGPRS_IP);
+//	if(lGPRS_IP.length()>0)
+//	{
+//		curl_easy_setopt(mptrCurlHnd, CURLOPT_INTERFACE, lGPRS_IP.c_str());
+//	}
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETFUNCTION, QR_opensocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION, QR_closesocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION, QR_sockopt_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_VERBOSE, 1L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_TCP_KEEPALIVE, 0L);
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGDATA, this);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGFUNCTION, CURL_debug_callback);
+//	curl_easy_setopt(mptrCurlHnd, CURLOPT_WRITEFUNCTION, CURL_write_callback);
+//	curl_easy_setopt(mptrCurlHnd, CURLOPT_WRITEDATA, this);
+
+	result = lMsgPacker.Pack(*BmpDef->ReqParams, MessageBuf, &MessageSize);
+	if (result != SUCCESS) {
+		DBGF_TRACE("Pack failed");
+		MessageSize = 0;
+		ERROR_RETURN(result);
+	}
+
+/*
+	//-is flow allowed for card
+		std::string lisLogON="0";
+	//	unsigned char ch_hex=0;
+	AppComponents::getInstance()->getConfig()->get(CONFIG_TERMINAL_LOGGING_ENABLED,lisLogON);
+
+		//ISO log of request
+		std::map<string, std::string> lReqData;
+		std::string lTrxName;
+		lMsgData.GetRequestData(lReqData);
+		TxnDataContainer.GetDataString(TAG_TXN_TRN_NAME,lTrxName);
+		if ("1"==lisLogON)
+			{
+		lMsgPacker.DumpQRLog(lReqData,lTrxName);
+	   }*/
+	MessageSize += HeaderSize;
+
+	return SUCCESS;
+
+}
+int Acquirer::ParseQRResponse(CIBJSONMessageID ID, std::string aMessageBuf,
+		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData) {
+	int result = 0;
+	std::string lTrxName;
+	CIBJSONBitmapDef* BmpDef = NULL;
+	bool EncryptionEnabled = false;
+
+	if ((aMessageBuf.length() == 0) || (ptrMsgPacker == NULL)
+			|| (ptrAcqMsgData == NULL)) {
+		DBGF_TRACE("Parse Response Failure - NULL pointer");
+		ERROR_RETURN(MSG_BUFFER_NULL_ERROR);
+	}
+
+	if ((result = GetBitmapDef(ID, &BmpDef)) != SUCCESS)
+		ERROR_RETURN(result);
+
+//	std::string privacyLevel = "N";
+//	privacyLevel = m_configParams.privacyLevel;
+//	if ("F" == privacyLevel) {
+//		EncryptionEnabled = true;
+//	}
+	EncryptionEnabled = false;
+
+	/*((EncryptionEnabled) &&((result = DecryptData(MessageBuf, MessageSize)) != SUCCESS))
+	 ERROR_RETURN(result);
+	 */
+	DBGF_TRACE("Message After Decryption: %d", aMessageBuf.length());
+	utility::util::printHexLog((unsigned char*) aMessageBuf.c_str(), aMessageBuf.length());
+	/*
+	 if (!kiReady)
+	 {
+	 DBGF_WARN("Missing KI. Skip verifying MAC...");
+	 }
+	 else
+	 {
+	 DBGF_TRACE("Verifying MAC...");
+	 if((BmpDef->MACEnabled) &&
+	 ((result = VerifyMAC(&MessageBuf[MSG_HEADER_LENGTH], MessageSize - MSG_HEADER_LENGTH)) !=SUCCESS))
+	 ERROR_RETURN(result);
+	 }
+	 */
+	AcquirerMessageDataConfigParams defaultConfigParams; // Sets default config data in constructor
+	defaultConfigParams.FetchAcquirerMessageDataConfigParams(); //--HSHM--190418--
+
+	_MessagePacker::JSONMessagePacker lMsgPacker(QR_FIELDS_STR);
+
+	QRMessageData lMsgData(defaultConfigParams);
+
+	lMsgData.setTransactionDataContainer(&TxnDataContainer);
+	lMsgPacker.SetAcquirerMessageData(
+			(_MessagePacker::JSONMessagePacker::IAcquirerMessageData*) &lMsgData);
+
+	if ((result = lMsgPacker.UnPack(*BmpDef->RspParams,
+			(uint8_t*)aMessageBuf.c_str(),
+			(uint16_t)aMessageBuf.length())) != SUCCESS)
+		ERROR_RETURN(result);
+
+	return SUCCESS;
+}
+int Acquirer::AnalyseQRResponse(
+		GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData) {
+	int result = 0;
+	std::map<std::string, std::string>::iterator respIter;
+
+	DBGF_TRACE("CIB AnalyseQRResponse...");
+
+	std::string aDatabuff;
+
+///////////////////////////////////////////////////////////////////////////////////////////
+	if((respIter=aResData.find(QR_FIELDS_STR[QR_Message])) == aResData.end())
+		{
+			DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_Message].c_str());
+
+		}
+	else{
+		TxnDataContainer.SetDataString(TAG_UPG_Message, respIter->second);
+	}
+///////////////////////////////////////////////////////////////////////////////////////////
+	if((respIter=aResData.find(QR_FIELDS_STR[QR_Success])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(TAG_UPG_Success)");
+					ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+//	for (std::map<std::string, std::string>::iterator Iter=aResData.begin();Iter!=aResData.end();Iter++)
+//	{
+//		aDatabuff.clear();
+//		if((TAG_FOUND==TxnDataContainer.GetDataString(Iter->first, aDatabuff))&&(Iter->second!=aDatabuff))
+//		{
+//
+//			DBGF_TRACE("QNB AnalyseQRResponse...  field %s req value:%s  doesn't match res value:%s",Iter->first.c_str(),aDatabuff.c_str(),Iter->second.c_str());
+//
+//			//IGNORE FOR NOW
+//		//	ERROR_RETURN(QNB_BASE_RESPONSE_VALIDATION_ERROR);
+//		}
+//		//else{
+//		DBGF_TRACE("QNB AnalyseQRResponse...  set field %s to container value:%s res value:%s",Iter->first.c_str(),aDatabuff.c_str(),Iter->second.c_str());
+//
+//			TxnDataContainer.SetDataString(Iter->first, Iter->second);
+//		//}
+//	}
+
+	    TxnDataContainer.SetDataString(TAG_UPG_Success, respIter->second);
+		if(respIter->second=="true")
+		{
+			DBGF_TRACE("case 00");
+			DBGF_TRACE("In AnalyseTransactionResponse with success Code:%s", respIter->second.c_str());
+			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED); //Success
+			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
+		}
+		else
+		{
+			DBGF_TRACE("declined");
+			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED); //Failure
+			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::DECLINED);
+		}
+
+
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_AmountTrxn])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_AmountTrxn].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_AmountTrxn, respIter->second);
+		}
+
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_Currency])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_Currency].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_Currency, respIter->second);
+		}
+
+
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_MerchantReference])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_MerchantReference].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_MerchantReference, respIter->second);
+		}
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_TahweelQR])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_TahweelQR].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_TahweelQR, respIter->second);
+		}
+//////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_mVisaQR])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_mVisaQR].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_mVisaQR, respIter->second);
+		}
+//////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_MerchantId])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_MerchantId].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_MerchantId, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_TerminalId])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_TerminalId].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_TerminalId, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_Validity])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_Validity].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_Validity, respIter->second);
+		}
+////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_LoyaltyNumber])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_LoyaltyNumber].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_LoyaltyNumber, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_CustomerLabel])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_CustomerLabel].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_CustomerLabel, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_PurposeOfTransaction])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_PurposeOfTransaction].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_PurposeOfTransaction, respIter->second);
+		}
+//////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_BillNumber])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_BillNumber].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_BillNumber, respIter->second);
+		}
+//////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_TxnDate])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_TxnDate].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_TxnDate, respIter->second);
+		}
+
+///////////////////////////////////////////////////////////////////////////////////////////
+
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_ISOQR])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_ISOQR].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_ISOQR, respIter->second);
+		}
+///////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_MName])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_MName].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_MName, respIter->second);
+		}
+///////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_SystemReference])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_SystemReference].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_SystemReference, respIter->second);
+		}
+///////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_NetworkReference])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_NetworkReference].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_NetworkReference, respIter->second);
+		}
+//////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_RefundReason])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_RefundReason].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_RefundReason, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_ReceiverAccountNumber])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_ReceiverAccountNumber].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_ReceiverAccountNumber, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_ReceiverName])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_ReceiverName].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_ReceiverName, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_ReceiverScheme])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_ReceiverScheme].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_ReceiverScheme, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_MobileNumber])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_MobileNumber].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_MobileNumber, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_IsPaid])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_IsPaid].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_IsPaid, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_PaidThrough])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_PaidThrough].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_PaidThrough, respIter->second);
+			std::string lTxnName;
+			TxnDataContainer.GetDataString(TAG_TXN_TRN_NAME,lTxnName);
+			if(respIter->second=="Tahweel")
+			{
+				TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,tr(UI_STR_UPG_MEEZA)+" "+lTxnName);
+			}
+			else if(respIter->second=="mVisa")
+			{
+				TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,tr(UI_STR_UPG_MVISA)+" "+lTxnName);
+			}
+		}
+////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_Payer])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_Payer].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_Payer, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_PayerName])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_PayerName].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_PayerName, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_Scheme])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_Scheme].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_Scheme, respIter->second);
+		}
+/////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_SystemTxnId])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_SystemTxnId].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_SystemTxnId, respIter->second);
+		}
+////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_IsTahweelQR])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_IsTahweelQR].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_QR_IsTahweelQR, respIter->second);
+		}
+//////////////////////////////////////////////////////////////////////////////////////////
+		if((respIter=aResData.find(QR_FIELDS_STR[QR_IsmVisaQR])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_IsmVisaQR].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_UPG_QR_IsmVisaQR, respIter->second);
+		}
+
+	//UpdateConfigState();
+
+	//UpdateRKILogonState();
+
+	int txnStatus = common::UNKNOWN;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_STATUS, txnStatus);
+	bool failed = false;
+	if (txnStatus != common::DECLINED) {
+		failed = false;
+	} else {
+		failed = true;
+	}
+
+	// Reset reversal flag
+	long txnInfo = 0L;
+	TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+	txnInfo &= ~TXN_INFO_REVERSAL;
+	TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE, common::HOST_COMM_COMPLETE);
+
+	if (failed)
+		return 3;
+
+	return SUCCESS;
 }

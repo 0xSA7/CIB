@@ -27,6 +27,9 @@
 <field name="FIRST_LOGON_TIME" type="TEXT">
 <xattr name="path" value="FIRST_LOGON_TIME"/>
 </field>
+<field name="UPGMERID" type="TEXT">
+<xattr name="path" value="UPGMERID"/>
+</field>
 </record_type>
 <record_type name="HOST_MERCHANT_CONFIG_DEFINITION">
 <xattr name="path" value="/data/HOST_MERCHANT_CONFIG_DEFINITION/REC"/>
@@ -291,6 +294,12 @@
 <field name="BATBAR" type="TEXT">
 <xattr name="path" value="BATBAR"/>
 </field>
+<field name="UPGON" type="TEXT">
+<xattr name="path" value="UPGON"/>
+</field>
+<field name="UPGHASHKEY" type="TEXT">
+<xattr name="path" value="UPGHASHKEY"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
@@ -443,6 +452,12 @@
 </field>
 <field name="MAPPS20" type="TEXT">
 <xattr name="path" value="MAPPS20"/>
+</field>
+<field name="UPGTERMID" type="TEXT">
+<xattr name="path" value="UPGTERMID"/>
+</field>
+<field name="ACTIVE_MEDIA_UPG" type="TEXT">
+<xattr name="path" value="ACTIVE_MEDIA_UPG"/>
 </field>
 </record_type>
 <record_type name="ACQUIRER_DEFINITION">

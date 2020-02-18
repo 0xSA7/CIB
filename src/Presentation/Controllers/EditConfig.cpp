@@ -82,7 +82,7 @@ void EditConfig::displayTables(){
 	view->cleanButtonsList();
 	list.clear();
 
-	list.push_back(std::string(config::CONFIG_CARD));
+	/*list.push_back(std::string(config::CONFIG_CARD));
 	list.push_back(std::string(config::CONFIG_ISSUER));
 	list.push_back(std::string(config::CONFIG_ACQUIRER));
 	list.push_back(std::string(config::CONFIG_HOST_MERCHANT_CONFIG));
@@ -96,7 +96,7 @@ void EditConfig::displayTables(){
 	view->addButton(generic::Button("HOST MERCHANT CONFIG",3));
 	view->addButton(generic::Button("MERCHANT",4));
 	view->addButton(generic::Button("TERMINAL",5));
-	view->addButton(generic::Button("INSTALLMENT",6));
+	view->addButton(generic::Button("INSTALLMENT",6));*/
 }
 void EditConfig::displayTableRecords(){
 	configurationBack = "displayTables";
@@ -384,7 +384,7 @@ void EditConfig::displayTableParamters(){
 		view->addButton(generic::Button("Auto Settlement",index++));
 		list.push_back(std::string(config::CONFIG_TERMINAL_AUTO_SETTLE_TIME));
 
-	}	else if(this->TableName == std::string(config::CONFIG_INSTALLMENT)){
+	}/*	else if(this->TableName == std::string(config::CONFIG_INSTALLMENT)){
 
 		view->addButton(generic::Button("Name",index++));
 		list.push_back(std::string(config::CONFIG_INSTALLMENT_NAME));
@@ -397,7 +397,7 @@ void EditConfig::displayTableParamters(){
 
 		view->addButton(generic::Button("Beneficiary",index++));
 		list.push_back(std::string(config::CONFIG_INSTALLMENT_BENEFICIARY));
-	}
+	}*/
 }
 int EditConfig::getValue(int retCode, std::string &value){
 
@@ -406,8 +406,7 @@ int EditConfig::getValue(int retCode, std::string &value){
 	value = list[retCode];
 	if(value == std::string(config::CONFIG_CARD) || value == std::string(config::CONFIG_ISSUER) ||
 	   value == std::string(config::CONFIG_ACQUIRER) || value == std::string(config::CONFIG_HOST_MERCHANT_CONFIG) ||
-	   value == std::string(config::CONFIG_MERCHANT) || value == std::string(config::CONFIG_TERMINAL) ||
-	   value == std::string(config::CONFIG_INSTALLMENT))
+	   value == std::string(config::CONFIG_MERCHANT) || value == std::string(config::CONFIG_TERMINAL))
 		return 1;
 	else if(this->TableRecord== "" || configurationBack == "displayTables")
 		return 2;

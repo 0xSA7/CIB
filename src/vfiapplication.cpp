@@ -14,6 +14,7 @@
 #include "Framework\AppComponents\MessagePacker\DefaultMessagePackerFactory.h"
 #include "Framework\AppComponents\Journal\BaseJournal.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
+#include "Framework\AppComponents\Journal\UPGJournal.h"
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include <log/liblog.h>
 #include <com/libcom.h>
@@ -96,6 +97,11 @@ int Application::switchApplication(std::string aBaseDir){
 	}
 	appComponents->resetJournal();
 
+	if(SUCCESS!=journal::UPGJournal::DestroyJournalInstance())
+	{
+		return -1;
+	}
+	appComponents->resetUPGJournal();
 
 	//reset configuration
 	if(SUCCESS!=config::ConfigManager::DestroyConfigInstance())
@@ -134,6 +140,11 @@ void Application::initAppComponents(std::string aBaseDir) {
 	if (appComponents->getJournal() == NULL)
 	{
 		appComponents->registerJournal(journal::VFIJournal::GetVFIJournalInstance(aBaseDir));
+	}
+	//TODO check if UPG supported
+	if (appComponents->getUPGJournal() == NULL)
+	{
+		appComponents->registerUPGJournal(journal::UPGJournal::GetUPGJournalInstance(aBaseDir));
 	}
 
 //	if (appComponents->getAcquirer() == NULL)
@@ -229,7 +240,7 @@ bool Application::initComDaemon(int retries)
 			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_AUTO,&com_errno);
 		}
 		DBGF_TRACE("SIM TECH %d, error %d",retVal,com_errno);
-		if (errorCode == COM_ERR_NONE)
+		if (com_errno == COM_ERR_NONE)
 			break;
 		platform::PlatformDependencyOwner::getStub().sleep(2000);
 		hsAttempt++;

@@ -30,6 +30,7 @@
 #include "Framework\Core\Shared\Common.h"
 #include <sec/libseccmd.h>
 #include <fstream>
+#include "curl/curl.h"
 #define MSG_SIZE				1024
 
 #ifndef SUCCESS
@@ -75,6 +76,24 @@ struct CIBBitmapDef
     bool MACEnabled;
     bool EncryptionEnabled;
 };
+
+///JSON defs
+enum CIBJSONMessageID
+{
+	CIBJSONMSGID_UNDEFINED = 0,
+	//CIBJSONMSGID_UPLOADRECEIPT,
+	CIBJSONMSGID_GENERATEQR,
+	CIBJSONMSGID_CHCKPAYSTATUS,
+	CIBJSONMSGID_REFUND,
+	CIBJSONMSGID_END
+};
+struct CIBJSONBitmapDef
+{
+	CIBJSONMessageID MsgID;
+	DL_JSON_MSG_PARAM *ReqParams;
+	DL_JSON_MSG_PARAM *RspParams;
+};
+
 class AcquirerMessageData ;
 
 class AcquirerConfigParams
@@ -271,13 +290,24 @@ class Acquirer: public IAcquirer
     //--HSHM--190418-- Commit configuration to config.db
     void CommitAcquirerConfig();
     _protocol::Protocol* GetHost();
+    int InitCurl();
+    int CleanCurl();
+    void SetCurlRespData(std::string aCurl_Resp_data_buff){mCurl_Resp_data_buff=aCurl_Resp_data_buff;};
+    _protocol::Protocol *Host;
+
+    int ParseQRResponse(CIBJSONMessageID ID, std::string aMessageBuf,
+        		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData);
+    int AnalyseQRResponse(
+         		GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData);
   private:
     static Acquirer* ptrAcquirerInstance;
     _MessagePacker::ISO8583MessagePacker* ptrMsgPacker;
     AcquirerConfigParams m_configParams;
     CIBAcquirerMessageData *ptrAcqMsgData;
     common::TransactionType TransactionType;
-    _protocol::Protocol *Host;
+
+    CURL *mptrCurlHnd;
+    std::string mCurl_Resp_data_buff;
     journal::IJournal *journal;
     std::map<int, std::string> ReqData;
     std::map<int, std::string> RespData;
@@ -292,6 +322,7 @@ class Acquirer: public IAcquirer
     Acquirer(Acquirer const &Obj){};
     ~Acquirer();
     int GetBitmapDef(CIBMessageID /*[in]*/ ID, CIBBitmapDef **BmpDef );
+    int GetBitmapDef(CIBJSONMessageID /*[in]*/ ID, CIBJSONBitmapDef **BmpDef );
     int GetMessageHeader(DL_UINT8*  /*[out]*/MessageHeader, DL_UINT16& /*[out]*/ HeaderLength, bool EncryptionEnabled, GenericDataContainer& /*[in,out]*/TxnDataContainer);
     void InitConnectParams();
     void InitConnectParamsDynamic(std::string &media,common::ActiveMediaModes Mode);
@@ -301,7 +332,7 @@ class Acquirer: public IAcquirer
     void ProcessProtocolException(GenericDataContainer& /*[in, out]*/TxnDataContainer, int result);
     int ParseResponse(CIBMessageID MsgID, DL_UINT8* MessageBuf, DL_UINT16 MessageSize);
     int AnalysePaymentResponse(GenericDataContainer& /*[in,out]*/TxnDataContainer);
-
+    int ProcessQR(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
     void InitalizeCIBResponseCodeTable();
     int SetConnectionString(std::string &strConnectionString) { m_configParams.strConnectionString = strConnectionString; return 0; }
@@ -350,7 +381,9 @@ class Acquirer: public IAcquirer
     int ProcessFixco(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int AnalyseDCCResponse(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int SelectCurrency(const common::Amount& txnAmount, const common::Amount& dccAmount,const std::string& resMessage,std::string& margin, const std::string& exchRate );
-
+    int GetQRTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer, CIBJSONMessageID &ID);
+    int BuildQRMessage(CIBJSONMessageID MsgID, std::string& MessageBuf,
+        		 DL_UINT16& MessageSize, GenericDataContainer& /*[in,out]*/TxnDataContainer);
 };
 
 #endif /* _CIBACQUIRER_H_ */

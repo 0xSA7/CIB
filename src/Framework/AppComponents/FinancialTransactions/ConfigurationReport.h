@@ -29,18 +29,21 @@ class ConfigReport : public FinancialTransactionReceipt
 	std::string mcc;
 	std::string autoSettle;
 	std::string domestic;
+	std::string UPG;
 public:
 	ConfigReport(std::string aHTMLFile): FinancialTransactionReceipt(aHTMLFile){
 		currencySymbol="";
 		dccOn="";
 		autoSettle ="";
 		domestic="";
+		UPG = "";
 	};
 
 	ConfigReport(std::string aHTMLFile,transaction::GenericDataContainer *pTDC): FinancialTransactionReceipt(aHTMLFile){
 
 		currencySymbol="";
 		dccOn="";
+		UPG="";
 		config::IConfigProvider* mConfigProvider = AppComponents::getInstance()->getConfig();
 		std::string strConfigParam ="";
 		if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
@@ -110,6 +113,11 @@ public:
 			domestic = strConfigParam;
 		}
 
+		strConfigParam ="";
+		if ((mConfigProvider->get(config::CONFIG_TERMINAL_UPGON, strConfigParam)==true) && (strConfigParam != "NA"))
+		{
+			UPG = strConfigParam;
+		}
 	};
     virtual ~ConfigReport(){};
 
@@ -319,6 +327,18 @@ protected:
 					break;
 				}
 			}
+
+			if(UPG != "0"){
+				_view->AddTransactionItem("UPG:","ALLOWED");
+				std::string UPGTermID="", UPGMerID="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_UPGTERMID,UPGTermID);
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_HOST_MERCHANT_CONFIG_UPGMERID,UPGMerID);
+				_view->AddTransactionItem("UPG TERMID:",UPGTermID);
+				_view->AddTransactionItem("UPG MERID:",UPGMerID);
+			}else{
+				_view->AddTransactionItem("UPG:","NOT ALLOWED");
+			}
+
 
 			std::string swVer= "";
 			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SW_VER,swVer);

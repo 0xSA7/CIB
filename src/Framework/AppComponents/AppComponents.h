@@ -40,6 +40,10 @@ public:
 	void resetJournal();
 	void registerJournal(journal::IJournal* journal);
 
+	journal::IJournal* getUPGJournal();
+	void resetUPGJournal();
+	void registerUPGJournal(journal::IJournal* journal);
+
 	NetworkProfile *getNetworkProfile() { return &mNetworkProfile; }
 
 private:
@@ -53,6 +57,7 @@ private:
     IAcquirer* mAcquirer;
     IAcquirer* mCIBAcquirer;
     journal::IJournal* mJournal;
+    journal::IJournal* mUPGJournal;
 	NetworkProfile mNetworkProfile;
 };
 

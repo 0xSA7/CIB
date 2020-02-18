@@ -38,7 +38,7 @@
 #include <tlv-lite/Pool.hpp>
 
 #include <sec/libseccmd.h>
-
+#include "openssl/hmac.h"
 #include "CIBAcquirerMessageData.h"
 #include "version.h"
 #include "Framework\Core\Utilities\bcd_utils.h"
@@ -61,7 +61,7 @@
 #include "Framework\AppComponents\Config\keys_config.h"//--HSHM--190418--
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"//--HSHM--190418--
 #include "Framework\Core\Utilities\util.h"
-
+#include "Framework\AppComponents\Acquirer\UPG_Tags.h"
 using namespace std;
 using namespace com_verifone_TLVLite;
 using namespace common;
@@ -3085,3 +3085,1192 @@ void CIBAcquirerMessageData::FetchAcquirerMessageDataConfigParams()//--HSHM--190
 	defaultConfigParams.FetchAcquirerMessageDataConfigParams();//--HSHM--190418--
 	this->m_configParams = defaultConfigParams;
 }
+////QR Start
+
+QRMessageData::QRMessageData(
+		const AcquirerMessageDataConfigParams& configParams) {
+	this->m_Type = common::UNDEFINED;
+	this->m_dataContainer = NULL;
+	this->m_configParams = configParams;
+}
+QRMessageData::~QRMessageData() {
+
+}
+// get the value of a Field
+void QRMessageData::GetFieldValue(uint16_t fieldNum, std::string& fieldValue,
+		uint16_t& fieldLength) {
+	//	DBGF_TRACE("GetFieldValue %d", fieldNum);
+	switch (fieldNum) {
+	case QR_AmountTrxn: {
+		GetField_AmountTrxn_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_Currency: {
+		GetField_Currency_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_MerchantReference: {
+		GetField_MerchantReference_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_TahweelQR: {
+		GetField_TahweelQR_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_mVisaQR: {
+		GetField_mVisaQR_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_MerchantId: {
+		GetField_MerchantId_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_TerminalId: {
+		GetField_TerminalId_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_DateTimeLocalTrxn: {
+		GetField_DateTimeLocalTrxn_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_Validity: {
+		GetField_Validity_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_LoyaltyNumber: {
+		GetField_LoyaltyNumber_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_CustomerLabel: {
+		GetField_CustomerLabel_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_PurposeOfTransaction: {
+		GetField_PurposeOfTransaction_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_BillNumber: {
+		GetField_BillNumber_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_Tip: {
+		GetField_Tip_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_ConvenienceFeeFixed: {
+		GetField_ConvenienceFeeFixed_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_ConvenienceFeePercentage: {
+		GetField_ConvenienceFeePercentage_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_SecureHash: {
+		GetField_SecureHash_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_Message: {
+		GetField_Message_Value(fieldValue, fieldLength);
+	}
+		break;
+//				case QR_TxnDate: //Response only field
+//				{
+//					GetField_TxnDate_Value(fieldValue, fieldLength);
+//				}
+//					break;
+//				case QR_Success: //Response only field
+//				{
+//					GetField_Success_Value(fieldValue, fieldLength);
+//				}
+		break;
+	case QR_ISOQR: {
+		GetField_ISOQR_Value(fieldValue, fieldLength);
+	}
+		break;
+//				case QR_MName: //Response only field
+//				{
+//					GetField_MName_Value(fieldValue, fieldLength);
+//				}
+//					break;
+	case QR_SystemReference: {
+		GetField_SystemReference_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_NetworkReference: {
+		GetField_NetworkReference_Value(fieldValue, fieldLength);
+	}
+		break;
+//				case QR_RefundReason: //Response only field
+//				{
+//					GetField_RefundReason_Value(fieldValue, fieldLength);
+//				}
+//					break;
+//				case QR_ReceiverAccountNumber: //Response only field
+//				{
+//					GetField_ReceiverAccountNumber_Value(fieldValue, fieldLength);
+//				}
+//					break;
+//				case QR_ReceiverName:  //Response only field
+//				{
+//					GetField_ReceiverName_Value(fieldValue, fieldLength);
+//				}
+//					break;
+//				case QR_ReceiverScheme: //Response only field
+//				{
+//					GetField_ReceiverScheme_Value(fieldValue, fieldLength);
+//				}
+//					break;
+	case QR_MobileNumber: {
+		GetField_MobileNumber_Value(fieldValue, fieldLength);
+	}
+		break;
+//				case QR_IsPaid: //Response only field
+//				{
+//					GetField_IsPaid_Value(fieldValue, fieldLength);
+//				}
+//					break;
+	case QR_PaidThrough: {
+		GetField_PaidThrough_Value(fieldValue, fieldLength);
+	}
+		break;
+//				case QR_Payer:  //Response only field
+//				{
+//					GetField_Payer_Value(fieldValue, fieldLength);
+//				}
+//					break;
+//				case QR_PayerName:  //Response only field
+//				{
+//					GetField_PayerName_Value(fieldValue, fieldLength);
+//				}
+//					break;
+//				case QR_Scheme:  //Response only field
+//				{
+//					GetField_Scheme_Value(fieldValue, fieldLength);
+//				}
+//					break;
+//				case QR_SystemTxnId: //Response only field
+//				{
+//					GetField_SystemTxnId_Value(fieldValue, fieldLength);
+//				}
+		break;
+	default:
+		DBGF_TRACE("GetField[%2d] Failed (unknown Field)!!!", fieldNum);
+		return;
+
+	}
+
+	DBGF_TRACE("GetField[%2d] (%3d) %s", fieldNum, fieldLength,
+			fieldValue.c_str());
+
+}
+// set the value of a Field
+void QRMessageData::SetFieldValue(uint16_t fieldNum, std::string fieldValue,
+		uint16_t fieldLength) {
+	//	DBGF_TRACE("SetFieldValue %d", fieldNum);
+	switch (fieldNum) {
+	case QR_AmountTrxn: {
+		SetField_AmountTrxn_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_Currency: {
+		SetField_Currency_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_MerchantReference: {
+		SetField_MerchantReference_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_TahweelQR: {
+		SetField_TahweelQR_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_mVisaQR: {
+		SetField_mVisaQR_Value(fieldValue, fieldLength);
+	}
+		break;
+//			case QR_MerchantId: //Request only field
+//			{
+//				SetField_MerchantId_Value(fieldValue, fieldLength);
+//			}
+//				break;
+//			case QR_TerminalId: //Request only field
+//			{
+//				SetField_TerminalId_Value(fieldValue, fieldLength);
+//			}
+//				break;
+//			case QR_DateTimeLocalTrxn: //Request only field
+//			{
+//				SetField_DateTimeLocalTrxn_Value(fieldValue, fieldLength);
+//			}
+		break;
+	case QR_Validity: {
+		SetField_Validity_Value(fieldValue, fieldLength);
+	}
+		break;
+//			case QR_LoyaltyNumber://Request only field
+//			{
+//				SetField_LoyaltyNumber_Value(fieldValue, fieldLength);
+//			}
+//				break;
+//			case QR_CustomerLabel://Request only field
+//			{
+//				SetField_CustomerLabel_Value(fieldValue, fieldLength);
+//			}
+//				break;
+//			case QR_PurposeOfTransaction://Request only field
+//			{
+//				SetField_PurposeOfTransaction_Value(fieldValue, fieldLength);
+//			}
+//				break;
+//			case QR_BillNumber://Request only field
+//			{
+//				SetField_BillNumber_Value(fieldValue, fieldLength);
+//			}
+//				break;
+//			case QR_Tip://Request only field
+//			{
+//				SetField_Tip_Value(fieldValue, fieldLength);
+//			}
+//				break;
+//			case QR_ConvenienceFeeFixed://Request only field
+//			{
+//				SetField_ConvenienceFeeFixed_Value(fieldValue, fieldLength);
+//			}
+//				break;
+//			case QR_ConvenienceFeePercentage://Request only field
+//			{
+//				SetField_ConvenienceFeePercentage_Value(fieldValue, fieldLength);
+//			}
+//				break;
+//			case QR_SecureHash: //Request only field
+//			{
+//				SetField_SecureHash_Value(fieldValue, fieldLength);
+//			}
+//				break;
+	case QR_Message: {
+		SetField_Message_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_TxnDate: {
+		SetField_TxnDate_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_Success: {
+		SetField_Success_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_ISOQR: {
+		SetField_ISOQR_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_MName: {
+		SetField_MName_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_SystemReference: {
+		SetField_SystemReference_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_NetworkReference: {
+		SetField_NetworkReference_Value(fieldValue, fieldLength);
+	}
+		break;
+//			case QR_RefundReason: //Request only field
+//			{
+//				SetField_RefundReason_Value(fieldValue, fieldLength);
+//			}
+//				break;
+	case QR_ReceiverAccountNumber: {
+		SetField_ReceiverAccountNumber_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_ReceiverName: {
+		SetField_ReceiverName_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_ReceiverScheme: {
+		SetField_ReceiverScheme_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_MobileNumber: {
+		SetField_MobileNumber_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_IsPaid: {
+		SetField_IsPaid_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_PaidThrough: {
+		SetField_PaidThrough_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_Payer: {
+		SetField_Payer_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_PayerName: {
+		SetField_PayerName_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_Scheme: {
+		SetField_Scheme_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_SystemTxnId: {
+		SetField_SystemTxnId_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_IsTahweelQR: {
+		SetField_IsTahweelQR_Value(fieldValue, fieldLength);
+	}
+		break;
+	case QR_IsmVisaQR: {
+		SetField_IsmVisaQR_Value(fieldValue, fieldLength);
+	}
+		break;
+	default:
+		DBGF_TRACE("SetField[%2d] Failed (unknown Field)!!!", fieldNum);
+		return;
+
+	}
+
+	DBGF_TRACE("SetField[%2d] (%3d) %s", fieldNum, fieldLength,
+			fieldValue.c_str());
+
+}
+
+void QRMessageData::setTransactionDataContainer(
+		transaction::GenericDataContainer* /*[in]*/TxnDataContainer) {
+	m_dataContainer = TxnDataContainer;
+}
+
+transaction::GenericDataContainer* QRMessageData::getTransactionDataContainer(
+		void) {
+	return m_dataContainer;
+}
+
+//	void setMessageParams(MessageParams* /*[in]*/MsgDef){}
+
+void QRMessageData::Initialize(void) {
+}
+
+void QRMessageData::GetRequestData(
+		std::map<std::string, std::string> &ReqData) {
+	ReqData = RequestData;
+}
+
+void QRMessageData::GetResponseData(
+		std::map<std::string, std::string> &RespData) {
+	RespData = ResponseData;
+}
+
+/*
+ *	 |           		  |         |     	|    |
+ AmountTrxn 		  | Integer | 1-15	| M  | The amount in piasters to be
+ |     	|    |encoded at QR data and should
+ |     	|    |be greater than zero
+ */
+void QRMessageData::GetField_AmountTrxn_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_AmountTrxn,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_AmountTrxn]] = fieldValue;
+	DBGF_TRACE("GetField_AmountTrxn_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+
+}
+void QRMessageData::SetField_AmountTrxn_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if ((fieldValue.length() < 1) || (fieldValue.length() > 15)) {
+		DBGF_TRACE("SetField_AmountTrxn_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_AmountTrxn]] = fieldValue;
+
+	DBGF_TRACE("SetField_AmountTrxn_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ Currency   		  | Integer | 3-3 	| M  | The Transaction Currency shall
+ |    	|    | conform to [ISO 4217] and shall
+ |	  	|    | contain the 3-digit numeric
+ |	  	|    | representation of the currency.
+ |	  	|    | For example, EGP is
+ |	  	|    | represented by the value "818"
+ */
+void QRMessageData::GetField_Currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_Currency,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_Currency]] = fieldValue;
+	DBGF_TRACE("GetField_Currency_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_Currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if (fieldValue.length() != 3) {
+		DBGF_TRACE("SetField_Currency_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_Currency]] = fieldValue;
+
+	DBGF_TRACE("SetField_Currency_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ MerchantReference | String  | 0-300 | O  | Merchant Reference for this
+ | transaction
+ */
+void QRMessageData::GetField_MerchantReference_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_MerchantReference,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_MerchantReference]] = fieldValue;
+	DBGF_TRACE("GetField_MerchantReference_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_MerchantReference_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+
+	if (fieldValue.length() > 300) {
+		DBGF_TRACE(
+				"SetField_MerchantReference_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_MerchantReference]] = fieldValue;
+
+	DBGF_TRACE(
+			"SetField_MerchantReference_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*
+ -------------------------------------------------------------------
+ TahweelQR 		  | Boolean | 4-5   | M  | QR to contain Tahweel
+ | merchant data
+ */
+void QRMessageData::GetField_TahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_TahweelQR,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_TahweelQR]] = fieldValue;
+	DBGF_TRACE("GetField_TahweelQR_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_TahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if ((fieldValue.length() < 4) || (fieldValue.length() > 5)) {
+		DBGF_TRACE("SetField_TahweelQR_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_TahweelQR]] = fieldValue;
+
+	DBGF_TRACE("SetField_TahweelQR_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ mVisaQR 		  | Boolean | 4-5   | M  | QR to contain mVisa merchant
+ */
+void QRMessageData::GetField_mVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_mVisaQR,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_mVisaQR]] = fieldValue;
+	DBGF_TRACE("GetField_mVisaQR_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_mVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if ((fieldValue.length() < 4) || (fieldValue.length() > 5)) {
+		DBGF_TRACE("SetField_mVisaQR_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_mVisaQR]] = fieldValue;
+
+	DBGF_TRACE("SetField_mVisaQR_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*												data
+ --------------------------------------------------------------------
+ MerchantId 		  | String 	| 11-18 | M  | The UPG merchant ID
+ */
+void QRMessageData::GetField_MerchantId_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_MerchantId,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_MerchantId]] = fieldValue;
+	DBGF_TRACE("GetField_MerchantId_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ TerminalId 		  | String  | 6-8   | M  | The UPG terminal ID
+ */
+void QRMessageData::GetField_TerminalId_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+
+	m_dataContainer->GetDataString(TAG_UPG_TerminalId,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_TerminalId]] = fieldValue;
+	DBGF_TRACE("GetField_TerminalId_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ DateTimeLocalTrxn | String  | 12-12 | M  | The request execution date and
+ time with format
+ �YYMMDDHHMMSS� and it
+ should be unique per terminal
+ requests
+ */
+void QRMessageData::GetField_DateTimeLocalTrxn_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	DBGF_TRACE("GetField_AmountTrxn_Value");
+//		char buffer[12 + 1] = { 0 };
+//		memset(buffer,0,sizeof(buffer));
+//		struct tm UMTDateAndTime = { 0 };
+//
+//		time_t t = time(0);
+//		struct tm *dateTime = ::localtime(&t);
+//		assert(dateTime != NULL);
+//
+//		dateTime->tm_mon += 1;
+//		dateTime->tm_year += 1900;
+//
+//		DBGF_TRACE("Day:%d Mon:%d year:%d  HH:%d MM:%d SS:%d", dateTime->tm_mday, dateTime->tm_mon,
+//				dateTime->tm_year,dateTime->tm_hour,dateTime->tm_min,dateTime->tm_sec);
+//
+//
+//		strftime(buffer,sizeof(buffer),"%y%m%%d%H%M%S",dateTime);
+
+//	   fieldValue.clear();
+//		fieldValue.append(buffer);
+//		fieldLength = fieldValue.length();
+
+	m_dataContainer->GetDataString(TAG_UPG_DateTimeLocalTrxn,fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_DateTimeLocalTrxn]] = fieldValue;
+	DBGF_TRACE(
+			"GetField_DateTimeLocalTrxn_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ Validity 		  | String  | 0-15   | O |Transaction validity in minutes.
+ If not provided, defaults to
+ system default configuration
+ ConsumerMobileNumber String 0-25 O Encode consumer mobile
+ number at QR data. To prompt
+ the consumer for this value,
+ please set field value with
+ "***".
+ */
+void QRMessageData::GetField_Validity_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_Validity,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_Validity]] = fieldValue;
+	DBGF_TRACE("GetField_Validity_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_Validity_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if (fieldValue.length() > 15) {
+		DBGF_TRACE("SetField_Validity_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_Validity]] = fieldValue;
+
+	DBGF_TRACE("SetField_Validity_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ LoyaltyNumber     | String  | 0-25   | O |Encode loyalty number at QR
+ data. To prompt the consumer
+ for this value, please set field
+ value with "***".
+ */
+void QRMessageData::GetField_LoyaltyNumber_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_LoyaltyNumber,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_LoyaltyNumber]] = fieldValue;
+	DBGF_TRACE("GetField_LoyaltyNumber_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ CustomerLabel 	  | String  | 0-25   | O | Encode customer label at QR
+ data. To prompt the consumer
+ for this value, please set field
+ value with "***".
+ */
+void QRMessageData::GetField_CustomerLabel_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_CustomerLabel,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_CustomerLabel]] = fieldValue;
+	DBGF_TRACE("GetField_CustomerLabel_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ PurposeOfTransaction | String  | 0-25  | O |Encode purpose of transaction
+ at QR data. To prompt the
+ consumer for this value, please
+ set field value with "***".
+ */
+void QRMessageData::GetField_PurposeOfTransaction_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_PurposeOfTransaction,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_PurposeOfTransaction]] = fieldValue;
+	DBGF_TRACE("GetField_PurposeOfTransaction_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ BillNumber 	       | String  | 0-25   | O | Encode bill number at QR data.
+ To prompt the consumer for
+ this value, please set field value
+ with "***".
+ */
+void QRMessageData::GetField_BillNumber_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+
+	m_dataContainer->GetDataString(TAG_UPG_BillNumber,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_BillNumber]] = fieldValue;
+	DBGF_TRACE("GetField_BillNumber_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ Tip				   |  Boolean| 4-5    | C | Encode special value at QR to
+ have mobile application to
+ prompt the consumer to input
+ tip amount. Absent if the
+ request has
+ ConvenienceFeeFixed or
+ ConvenienceFeePercentage
+ */
+void QRMessageData::GetField_Tip_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+
+	m_dataContainer->GetDataString(TAG_UPG_Tip,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_Tip]] = fieldValue;
+	DBGF_TRACE("GetField_Tip_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ ConvenienceFeeFixed |Decimal | 1-15  | C  |The convenience fee fixed
+ amount in piasters to be
+ encoded at QR data. Absent if
+ the request Tip enabled or has
+ ConvenienceFeePercentage
+ */
+void QRMessageData::GetField_ConvenienceFeeFixed_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_ConvenienceFeeFixed,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_ConvenienceFeeFixed]] = fieldValue;
+	DBGF_TRACE("GetField_ConvenienceFeeFixed_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*--------------------------------------------------------------------
+ ConvenienceFeePercentage | Decimal | 1-5  | C  |The convenience fee
+ percentage to be encoded at
+ QR data. Only two decimal
+ places allowed. Absent if the
+ request Tip enabled or has
+ ConvenienceFeeFixed
+ */
+void QRMessageData::GetField_ConvenienceFeePercentage_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_ConvenienceFeePercentage,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_ConvenienceFeePercentage]] = fieldValue;
+	DBGF_TRACE("GetField_ConvenienceFeePercentage_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*
+ --------------------------------------------------------------------
+ SecureHash  			| String  | 20-250  | M  |	A keyed hash message
+ authorization code (HMAC) is aD
+ */
+void QRMessageData::GetField_SecureHash_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	std::string lLocalDateTime;
+	std::string lTerminal;
+	std::string lMerchant;
+	std::string lHashKeyAscii;
+	char lSecureHashAscii[100];
+
+	unsigned char SEC_HA_HEX[150];
+	memset(SEC_HA_HEX, '\0', sizeof(SEC_HA_HEX));
+	char lHashKeyBin[150];
+	std::string lFormattedValue_Ascii;
+	int lHashKeyBin_len = 0;
+	unsigned int SEC_HA_Len = 0;
+
+	memset(lHashKeyBin, 0, sizeof(lHashKeyBin));
+	memset(lSecureHashAscii, 0, sizeof(lSecureHashAscii));
+	m_dataContainer->GetDataString(TAG_UPG_DateTimeLocalTrxn,lLocalDateTime);
+	m_dataContainer->GetDataString(TAG_UPG_MerchantId,lMerchant);
+	m_dataContainer->GetDataString(TAG_UPG_TerminalId,lTerminal);
+	m_dataContainer->GetDataString(TAG_UPG_HASHKEY, lHashKeyAscii);
+	lFormattedValue_Ascii = "DateTimeLocalTrxn=" + lLocalDateTime
+			+ "&MerchantId=" + lMerchant + "&TerminalId=" + lTerminal;
+
+	utility::bcd::ascii_to_hex_buffer((unsigned char *) lHashKeyAscii.c_str(),
+			(unsigned char *) lHashKeyBin, &lHashKeyBin_len);
+
+	DBGF_TRACE("lHashKeyAscii - lHashKeyAscii: %s length %d  binLength : %d",
+			lHashKeyAscii.c_str(), lHashKeyAscii.length(), lHashKeyBin_len);
+
+	HMAC(EVP_sha256(), lHashKeyBin, lHashKeyBin_len,
+			(const unsigned char *) lFormattedValue_Ascii.c_str(),
+			lFormattedValue_Ascii.length(), SEC_HA_HEX, &SEC_HA_Len);
+	utility::hex2asc((unsigned char *) lSecureHashAscii,
+			(unsigned char *) SEC_HA_HEX, SEC_HA_Len);
+	fieldValue += lSecureHashAscii;
+	fieldLength = fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_SecureHash]] = fieldValue;
+	DBGF_TRACE("GetField_SecureHash_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+
+}
+
+/*
+ --------------------------------------------------------------------
+
+ Message 				  String     0-250   M  The message describes the
+ transaction execution result
+ */
+void QRMessageData::GetField_Message_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_Message,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_Message]] = fieldValue;
+	DBGF_TRACE("GetField_Message_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_Message_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if (fieldValue.length() > 250) {
+		DBGF_TRACE("SetField_Message_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_Message]] = fieldValue;
+
+	DBGF_TRACE("SetField_Message_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*
+ TxnDate 				  String      12-12   O The QR transaction initiation
+ datetime
+ */
+void QRMessageData::SetField_TxnDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if (fieldValue.length() != 12) {
+		DBGF_TRACE("SetField_TxnDate_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_TxnDate]] = fieldValue;
+
+	DBGF_TRACE("SetField_TxnDate_Value %s - fieldLength %d  fieldValue : %s",
+			QR_FIELDS_STR[QR_TxnDate].c_str(),fieldLength, fieldValue.c_str());
+}
+
+/*
+ Success     			  Boolean      4-5    M  True, if the QR transaction initiated
+ successfully
+ */
+void QRMessageData::SetField_Success_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+
+	if ((fieldValue.length() < 4) || (fieldValue.length() > 5)) {
+		DBGF_TRACE("SetField_Success_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_Success]] = fieldValue;
+
+	DBGF_TRACE("SetField_Success_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*
+ ISOQR 	                  String     150-500  M  The QR code formatted in ISO.
+ */
+void QRMessageData::GetField_ISOQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+
+	m_dataContainer->GetDataString(TAG_UPG_ISOQR,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_ISOQR]] = fieldValue;
+	DBGF_TRACE("GetField_ISOQR_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_ISOQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if ((fieldValue.length() < 150) || (fieldValue.length() > 500)) {
+		DBGF_TRACE("SetField_ISOQR_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_ISOQR]] = fieldValue;
+
+	DBGF_TRACE("SetField_ISOQR_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*
+ MName       			  String      1-250   M The UPG merchant name
+ */
+void QRMessageData::SetField_MName_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if ((fieldValue.length() < 1) || (fieldValue.length() > 250)) {
+		DBGF_TRACE("SetField_MName_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_MName]] = fieldValue;
+
+	DBGF_TRACE("SetField_MName_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*
+ SystemReference 		  Integer     1-10    M  QR initiated UPG transaction ID.
+ This fields will be used at check
+ payment status request so that in
+ success payment it enables you to
+ replace QR with transaction
+ receipt. Also, this field value is
+ encoded at QR data as Reference
+ label and consumer mobile
+ application send it back to backend
+ server for transaction
+ confirmation.
+ */
+void QRMessageData::GetField_SystemReference_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_SystemReference,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_SystemReference]] = fieldValue;
+	DBGF_TRACE("GetField_SystemReference_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_SystemReference_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	if ((fieldValue.length() < 1) || (fieldValue.length() > 10)) {
+		DBGF_TRACE(
+				"SetField_SystemReference_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_SystemReference]] = fieldValue;
+
+	DBGF_TRACE(
+			"SetField_SystemReference_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*----------------------------------------------------------------------
+ NetworkReference 		  String 		10-36 M Tahweel transaction ID in case of
+ original transaction is Tahweel
+ transaction. Or mVisa reference
+ number in case of original
+ transaction is mVisa transaction.
+ Absent if the request includes value
+ for TxnId
+ */
+void QRMessageData::GetField_NetworkReference_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_NetworkReference,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_NetworkReference]] = fieldValue;
+	DBGF_TRACE("GetField_NetworkReference_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_NetworkReference_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	if ((fieldValue.length() < 10) || (fieldValue.length() > 36)) {
+		DBGF_TRACE(
+				"SetField_NetworkReference_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_NetworkReference]] = fieldValue;
+
+	DBGF_TRACE(
+			"SetField_NetworkReference_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+ RefundReason    		String          0-250 O The refund reason
+ */
+void QRMessageData::GetField_RefundReason_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_RefundReason,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_RefundReason]] = fieldValue;
+	DBGF_TRACE("GetField_RefundReason_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+ ReceiverAccountNumber   String           9-14 O Registered
+ Consumer/Merchant Mobile
+ Number or Merchant Id for
+ Tahweel transactions and
+ masked mVisa card number
+ for mVisa transactions
+ */
+void QRMessageData::SetField_ReceiverAccountNumber_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+
+	if ((fieldValue.length() < 9) || (fieldValue.length() > 14)) {
+		DBGF_TRACE(
+				"SetField_ReceiverAccountNumber_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_ReceiverAccountNumber]] = fieldValue;
+
+	DBGF_TRACE(
+			"SetField_ReceiverAccountNumber_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+ ReceiverName 			String 			1-64 O Receiver consumer name as
+ per receiver scheme response
+ for Tahweel transactions or
+ receiver name for mVisa
+ transactions
+ */
+void QRMessageData::SetField_ReceiverName_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+
+	if ((fieldValue.length() == 0) || (fieldValue.length() > 64)) {
+		DBGF_TRACE(
+				"SetField_ReceiverName_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_ReceiverName]] = fieldValue;
+
+	DBGF_TRACE("SetField_ReceiverName_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+ ReceiverScheme 			String 			3-20 O Receiver Tahweel Scheme
+ Name
+ */
+void QRMessageData::SetField_ReceiverScheme_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+
+	if ((fieldValue.length() < 3) || (fieldValue.length() > 20)) {
+		DBGF_TRACE(
+				"SetField_ReceiverScheme_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_ReceiverScheme]] = fieldValue;
+
+	DBGF_TRACE(
+			"SetField_ReceiverScheme_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+ MobileNumber 			String 			9-14 M (consumer mobile number,
+ or merchant mobile
+ number, or Tahweel
+ merchant ID) registered at
+ Tahweel to receive the R2P
+ request
+ */
+void QRMessageData::GetField_MobileNumber_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_MobileNumber,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_MobileNumber]] = fieldValue;
+	DBGF_TRACE("GetField_MobileNumber_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_MobileNumber_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+
+	if ((fieldValue.length() < 9) || (fieldValue.length() > 14)) {
+		DBGF_TRACE(
+				"SetField_MobileNumber_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_MobileNumber]] = fieldValue;
+
+	DBGF_TRACE("SetField_MobileNumber_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+ IsPaid 					Boolean          4-5 M Transaction payment
+ status
+ */
+void QRMessageData::SetField_IsPaid_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if ((fieldValue.length() < 4) || (fieldValue.length() > 5)) {
+		DBGF_TRACE("SetField_IsPaid_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_IsPaid]] = fieldValue;
+
+	DBGF_TRACE("SetField_IsPaid_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+ PaidThrough 			String 			4-50 M The source of transaction
+ execution (Card, Tahweel,
+ mVisa)
+
+ */
+void QRMessageData::GetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_PaidThrough,fieldValue);
+	fieldLength=fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_PaidThrough]] = fieldValue;
+	DBGF_TRACE("GetField_PaidThrough_Value - fieldLength %d  fieldValue : %s",
+	fieldLength, fieldValue.c_str());
+}
+void QRMessageData::SetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if ((fieldValue.length() < 4) || (fieldValue.length() > 50)) {
+		DBGF_TRACE("SetField_PaidThrough_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_PaidThrough]] = fieldValue;
+
+	DBGF_TRACE("SetField_PaidThrough_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+ Payer 					String 			9-16 O Masked card number in
+ case of (card or mVisa)
+ transaction or (mobile
+ number or Tahweel
+ merchant ID) in case of
+ Tahweel transaction
+ */
+void QRMessageData::SetField_Payer_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+
+	if ((fieldValue.length() < 9) || (fieldValue.length() > 16)) {
+		DBGF_TRACE("SetField_Payer_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_Payer]] = fieldValue;
+
+	DBGF_TRACE("SetField_Payer_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+ PayerName 				String        0-100 O payer name that
+ confirmed/paid the
+ transaction
+ */
+void QRMessageData::SetField_PayerName_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if (fieldValue.length() > 100) {
+		DBGF_TRACE("SetField_PayerName_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_PayerName]] = fieldValue;
+
+	DBGF_TRACE("SetField_PayerName_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+ Scheme 					String 		  3-20  O  payer Tahweel Scheme
+ Name for Tahweel
+ transactions
+ */
+void QRMessageData::SetField_Scheme_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if ((fieldValue.length() < 3) || (fieldValue.length() > 20))
+		DBGF_TRACE("SetField_Scheme_Value - fieldLength %d out of range!!",
+				fieldLength);
+	ResponseData[QR_FIELDS_STR[QR_Scheme]] = fieldValue;
+
+	DBGF_TRACE("SetField_Scheme_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+ SystemTxnId 			String 		  10-14 O The transaction Id in UPG.
+
+ */
+void QRMessageData::SetField_SystemTxnId_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	if ((fieldValue.length() < 10) || (fieldValue.length() > 14))
+		DBGF_TRACE("SetField_SystemTxnId_Value - fieldLength %d out of range!!",
+				fieldLength);
+	ResponseData[QR_FIELDS_STR[QR_SystemTxnId]] = fieldValue;
+
+	DBGF_TRACE("SetField_SystemTxnId_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+/*-----------------------------------------------------------------------
+
+IsTahweelQR 			Boolean		 4-5 M True if the returned QR contain
+											Tahweel block
+*/
+void QRMessageData::SetField_IsTahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	if ((fieldValue.length() < 4) || (fieldValue.length() > 5)) {
+			DBGF_TRACE("SetField_IsTahweelQR_Value - fieldLength %d out of range!!",
+					fieldLength);
+		}
+		ResponseData[QR_FIELDS_STR[QR_IsTahweelQR]] = fieldValue;
+
+		DBGF_TRACE("SetField_IsTahweelQR_Value - fieldLength %d  fieldValue : %s",
+				fieldLength, fieldValue.c_str());
+}
+
+
+/*-----------------------------------------------------------------------
+
+IsmVisaQR 				Boolean 	4-5 M True if the returned QR contain
+												mVisa block
+*/
+void QRMessageData::SetField_IsmVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	if ((fieldValue.length() < 4) || (fieldValue.length() > 5)) {
+			DBGF_TRACE("SetField_IsmVisaQR_Value - fieldLength %d out of range!!",
+					fieldLength);
+		}
+		ResponseData[QR_FIELDS_STR[QR_IsmVisaQR]] = fieldValue;
+
+		DBGF_TRACE("SetField_IsmVisaQR_Value - fieldLength %d  fieldValue : %s",
+				fieldLength, fieldValue.c_str());
+}
+
+////QR End
+

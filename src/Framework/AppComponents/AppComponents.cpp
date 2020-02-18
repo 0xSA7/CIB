@@ -16,6 +16,7 @@ AppComponents::AppComponents()
     mConfigProvider = NULL;
     mAcquirer = NULL;
     mJournal = NULL;
+    mUPGJournal = NULL;
     mCIBAcquirer= NULL;
 };
 
@@ -38,6 +39,10 @@ void AppComponents::cleanup()
 	if (mJournal)
 		delete mJournal;
 	mJournal = NULL;
+
+	if(mUPGJournal)
+		delete mUPGJournal;
+	mUPGJournal=NULL;
 }
 
 AppComponents* AppComponents::getInstance()
@@ -123,4 +128,21 @@ void AppComponents::registerJournal(journal::IJournal* journal)
 void AppComponents::resetJournal()
 {
 	 mJournal=NULL;
+}
+
+journal::IJournal* AppComponents::getUPGJournal()
+{
+	return mUPGJournal;
+}
+void AppComponents::resetUPGJournal()
+{
+	mUPGJournal=NULL;
+}
+
+void AppComponents::registerUPGJournal(journal::IJournal* journal)
+{
+	DBGF_TRACE("Registered a UPGjournal %x", journal);
+	if (mUPGJournal)
+		delete mUPGJournal;
+	mUPGJournal = journal;
 }

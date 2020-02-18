@@ -12,6 +12,7 @@
 <column default="NA" name="BUSINESS_DAY_TERMINAL" type="TEXT"/>
 <column default="NA" name="BATCH_NUMBER" type="TEXT"/>
 <column default="NA" name="FIRST_LOGON_TIME" type="TEXT"/>
+<column default="NA" name="UPGMERID" type="TEXT"/>
 </table>
 <table create="true" name="HOST_MERCHANT_CONFIG_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
@@ -105,6 +106,8 @@
 <column default="0" name="HS" type="TEXT"/>
 <column default="0" name="SIGBAR" type="TEXT"/>
 <column default="0" name="BATBAR" type="TEXT"/>
+<column default="0" name="UPGON" type="TEXT"/>
+<column default="NA" name="UPGHASHKEY" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
@@ -158,6 +161,8 @@
 <column default="NA" name="MAPPS18" type="TEXT"/>
 <column default="NA" name="MAPPS19" type="TEXT"/>
 <column default="NA" name="MAPPS20" type="TEXT"/>
+<column default="NA" name="UPGTERMID" type="TEXT"/>
+<column default="NA" name="ACTIVE_MEDIA_UPG" type="TEXT"/>
 </table>
 <table create="true" name="ACQUIRER_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

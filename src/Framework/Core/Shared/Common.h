@@ -29,6 +29,7 @@ namespace common
 		DCC,
 		TMS,
 		TMSAPP,
+		UPG
 	};
 
 	enum AllowedServices{
@@ -209,6 +210,12 @@ namespace common
 
 		EDIT_APPNAME_MENU,		//Alhassan_271119
 		SELECTAPP,
+		//UPG
+		 UPG_GEN_QR,
+		 UPG_CHCKPAYMENT,
+		 UPG_REFUND,
+		 UPG_DETAILS,
+		 UPG_SUMMARY,
 		// Should be at last
 
 		CVV_NOT_PROVIDED,
