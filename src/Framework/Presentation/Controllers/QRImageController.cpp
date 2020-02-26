@@ -31,7 +31,7 @@ QRImageController::~QRImageController() {
 void QRImageController::init(std::string aQRISO,std::string aTitle){
 
 
-    timeoutSec = getIdleTerminalTimeout();
+    timeoutSec = -1;//getIdleTerminalTimeout();
     pressedButton = M_UNDEFINED_ALERT_BUTTON;
     view = new QRView(aQRISO);
     view->setCancelRetcode(VC_EVT_RET_CANCEL);

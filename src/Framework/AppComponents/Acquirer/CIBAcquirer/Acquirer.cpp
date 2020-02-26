@@ -5387,8 +5387,111 @@ int Acquirer::SelectCurrency(const common::Amount& txnAmount, const common::Amou
 _protocol::Protocol* Acquirer::GetHost(){
 	return Host;
 }
+int setGenerateQRresponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID){
+	vfiipc::JSObject lResp;
+	lResp("Message")="null";
+	lResp("Success")="true";
+    lResp("ISOQR")="0002010102120216111111000000017526380016A00000073229999101140020115811066152041761530381854032.05502015802EG5906TmV_M46012al-Gharbiyah62900111010019205500211011581106200311110000000250404100005061110310602CL07091234568090804Test63049ABF";
+    lResp("IsTahweelQR")="true";
+	lResp("IsmVisaQR")="true";
+	lResp("MName")="TmV_M4";
+	lResp("MerchantReference")="PS_UPG_Merchant";
+	lResp("ReceiverCountryId")="0";
+	lResp("ResCode")="null";
+	lResp("SystemReference")="111031";
+	lResp("TxnDate")="180829174502";
+	lResp("TxnId")="111031";
+	lResp("Validity")="11211";
+
+	aResp=lResp.dump();
+
+	return SUCCESS;
+}
+int setQRCheckStatusResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID){
+	vfiipc::JSObject lResp;
+	static int refnumgen=3000;
+	std::string lSysref=lltostr(refnumgen);
+
+	std::string ldata;
+	lResp("Message")= "";
+	lResp("Success")= "true";
+
+	TxnDataContainer.GetDataString(TAG_UPG_AmountTrxn,ldata);
+	lResp("AmountTrxn")= "123";
+
+	lResp("CubeTxnId")= "0";
+	ldata.clear();
+	TxnDataContainer.GetDataString(TAG_UPG_DateTimeLocalTrxn,ldata);
+	lResp("Date")= ldata;
+	ldata.clear();
+	lResp("ExternalTxnId")= "null";
+	lResp("IsMVisaPaid")= "false";
+	lResp("IsPaid")= "true";
+	lResp("IsTahweelPaid")= "false";
+	lResp("MerchantReference")= "test merchant";
+	lResp("NetworkReference")= "bb5ab4d26f75";
+	lResp("PaidThrough")= "Tahweel";
+	lResp("Payer")= "01006677123";
+	lResp("PayerName")= "Bassem";
+
+	lResp("Reference")= lSysref;
+	lResp("Scheme")= "scheme test";
+
+	lResp("SystemReference")= lSysref;
+	lResp("SystemTxnId")= "system id test";
+	lResp("TxnDate")= "transaction date test";
+
+	aResp=lResp.dump();
+	refnumgen++;
+	if(refnumgen>=9999)
+		refnumgen=3000;
+	return SUCCESS;
+}
+int setQRRefundResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID){
+	vfiipc::JSObject lResp;
+	std::string lSysref;
+	TxnDataContainer.GetDataString(TAG_UPG_SystemReference,lSysref);
+	lResp("Message")="null";
+	lResp("Success")= "true";
+	lResp("ActionCode")= "test action";
+	lResp("AuthCode")= "test auth";
+	lResp("ExternalTxnId")= "null";
+	lResp("MerchantReference")= "PS_UPG_Merchant";
+	lResp("NetworkReference")= "8dfb0b7a-6312-4cc4-aafe-4ba9cbbb5d0a";
+	lResp("ReceiptNumber")= "null";
+	lResp("ReceiverAccountNumber")= "null";
+	lResp("ReceiverName")= "null";
+	lResp("ReceiverScheme")= "null";
+	lResp("RefNumber")= "8dfb0b7a-6312-4cc4-aafe-4ba9cbbb5d0a";
+	lResp("SystemReference")= lSysref;
+	lResp("SystemTxnId")= "test txn id";
+	lResp("TxnDate")= "180829105047";
+
+	aResp=lResp.dump();
+	return SUCCESS;
+}
+int setQRresponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID)
+{
+
+	switch(aMsgID)
+	{
+		case CIBJSONMSGID_GENERATEQR:
+			setGenerateQRresponse(aResp,TxnDataContainer,aMsgID);
+		break;
+		case CIBJSONMSGID_CHCKPAYSTATUS:
+			setQRCheckStatusResponse(aResp,TxnDataContainer,aMsgID);
+
+		break;
+		case CIBJSONMSGID_REFUND:
+			setQRRefundResponse(aResp,TxnDataContainer,aMsgID);
+			break;
+		default:
+			break;
+	}
+	return SUCCESS;
+}
 int Acquirer::ProcessQR(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer){
-	DBGF_TRACE("QNBAcquirer ProcessQR entry");
+	DBGF_TRACE("CIBAcquirer ProcessQR entry");
 
 	DBGF_TRACE("DisplayProcessing...");
 	generic::StatusVC statusMsg;
@@ -5672,7 +5775,7 @@ int Acquirer::BuildQRMessage(CIBJSONMessageID MsgID,
 	//curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, "https://192.168.160.231:8081/portal/API/Portal/Start");
 	//curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, "https://196.219.199.83:8081/portal/API/Portal/Start");
 	//std::string lUPG_Url("https://196.43.201.47:4006/cube/paylink.svc/api/");
-	std::string lUPG_Url("https://10.224.246.237:3003/cube/paylink.svc/api/");
+	std::string lUPG_Url("https://196.168.160.10:1234/cube/paylink.svc/api/");
 	switch(MsgID)
 	{
 	case CIBJSONMSGID_GENERATEQR:
@@ -5801,6 +5904,8 @@ int Acquirer::ParseQRResponse(CIBJSONMessageID ID, std::string aMessageBuf,
 			(uint8_t*)aMessageBuf.c_str(),
 			(uint16_t)aMessageBuf.length())) != SUCCESS)
 		ERROR_RETURN(result);
+
+	lMsgData.GetResponseData(aResData);
 
 	return SUCCESS;
 }

@@ -221,8 +221,20 @@ void PrinterView::SetMerchantInfo(MerchantPrintInfo *pInfo)
 	if(!pInfo->_strMID.empty())
 		_vls[RFC_MERCH_ID_VAL] = pInfo->_strMID;
 
+	if(!pInfo->_str_QR_MID.empty())
+		{
+			_vls[RFC_QR_MERCH_ID_VAL] = pInfo->_str_QR_MID;
+			_vls[RFC_QR_MERCH_DETAILS_OVERFLOW]=OVFL_VISIBLE;
+		}
+
 	if(!pInfo->_strTID.empty())
 		_vls[RFC_TERM_ID_VAL] = pInfo->_strTID; 
+
+	if(!pInfo->_str_QR_TID.empty())
+	{
+		_vls[RFC_QR_TERM_ID_VAL] = pInfo->_str_QR_TID;
+		_vls[RFC_QR_MERCH_DETAILS_OVERFLOW]=OVFL_VISIBLE;
+	}
 
 	if(!pInfo->_strUserID.empty())
 	{
@@ -1065,3 +1077,43 @@ void PrinterView::SetDuplicate(bool isDuplicate)
 	//ShowTag(true, RFC_MRCH_CUST_COPY_HEIGHT, RFC_MRCH_CUST_COPY_OVERFLOW);
 	_vls[RFC_IS_DUPLICATE] = isDuplicate ? "Duplicate" : "";
 }
+//UPG
+void PrinterView::SetSysRef(const std::string &strVal)
+{
+	ShowTag(true, "", RFC_SYSTEM_REF_OVERFLOW);
+	_vls[RFC_SYSTEM_REF_VAL] = strVal;
+
+}
+void PrinterView::SetPayerNum(const std::string &strVal)
+{
+	ShowTag(true, "", RFC_PAYER_NUM_OVERFLOW);
+	_vls[RFC_PAYER_NUM_VAL] = strVal;
+
+}
+void PrinterView::SetPaidThrough(const std::string &strVal)
+{
+	ShowTag(true, "", RFC_PAIDTRHOUGH_OVERFLOW);
+	_vls[RFC_PAID_THROUGH_VAL] = strVal;
+
+}
+void PrinterView::SetRef(const std::string &strVal)
+{
+	ShowTag(true, "", RFC_REF_OVERFLOW);
+	_vls[RFC_REF_VAL] = strVal;
+
+}
+void PrinterView::SetPayerName(const std::string &strVal)
+{
+	if(strVal.length()>0){
+	ShowTag(true, "", RFC_PAYER_NAME_OVERFLOW);
+	_vls[RFC_PAYER_NAME_VAL] = strVal;
+	}
+
+}
+void PrinterView::SetMeezaTRXID(const std::string &strVal){
+	if(strVal.length()>0){
+		ShowTag(true, "", RFC_MEEZA_TRX_ID_OVERFLOW);
+		_vls[RFC_MEEZA_TRX_ID_VAL] = strVal;
+		}
+}
+//UPG

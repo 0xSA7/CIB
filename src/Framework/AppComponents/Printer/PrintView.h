@@ -23,6 +23,8 @@ struct MerchantPrintInfo
 	std::string _strSWVersion;
 	std::string _strBatchNum;
 
+	std::string _str_QR_MID;
+	std::string _str_QR_TID;
 	void Reset();
 
 };
@@ -110,6 +112,15 @@ public:
 	void PrintPNGReceipt(std::string RcptName,std::string html);
 	void SetReceiptPNGname(std::string RcptName){m_RcptPNG = RcptName;}
 	void SetDuplicate(bool isDuplicate);
+
+	//UPG
+	void SetSysRef(const std::string &strVal);
+	void SetPayerNum(const std::string &strVal);
+	void SetPaidThrough(const std::string &strVal);
+	void SetRef(const std::string &strVal);
+	void SetPayerName(const std::string &strVal);
+	void SetMeezaTRXID(const std::string &strVal);
+	//UPG end
 protected:
 	virtual void OnBeforePrint() {}
 	virtual void OnAfterPrint() {}

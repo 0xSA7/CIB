@@ -9,7 +9,7 @@
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework/Presentation/Controllers/AlertYesNoViewController.h"
 
-//#include "Framework\AppComponents\UPGTransactions\UPGTransactionReceipt.h"
+#include "Framework\AppComponents\UPGTransactions\UPGTransactionReceipt.h"
 #include <string>
 #include <cstring>
 
@@ -87,9 +87,9 @@ void UPGTransaction::InitDataContainer(transaction::GenericDataContainer * dataC
 bool UPGTransaction::PrintMerchantCopy(transaction::GenericDataContainer *transactionDataParam)
 {
 	transaction::GenericDataContainer *transactionData = transactionDataParam;
-	//UPGTransactionReceipt receiptMerchantCopy("UPG_TRX_RCPT.html");
-	//receiptMerchantCopy.SetTransactionDataContainer(transactionData);
-	//receiptMerchantCopy.execute();
+	UPGTransactionReceipt receiptMerchantCopy("UPG_TRX_RCPT.html");
+	receiptMerchantCopy.SetTransactionDataContainer(transactionData);
+	receiptMerchantCopy.execute();
 
 
 	return true;

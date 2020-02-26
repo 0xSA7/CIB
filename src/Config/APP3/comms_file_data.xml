@@ -467,12 +467,10 @@
 <key>
 <node_name>UPG</node_name>
 <key>
-<node_name>SSL</node_name>
-<key>
 <node_name>0</node_name>
 <key>
 <node_name>type</node_name>
-<value>SSL</value>
+<value>TCP</value>
 </key>
 <key>
 <node_name>network</node_name>
@@ -511,7 +509,7 @@
 <node_name>1</node_name>
 <key>
 <node_name>type</node_name>
-<value>SSL</value>
+<value>TCP</value>
 </key>
 <key>
 <node_name>network</node_name>
@@ -544,7 +542,6 @@
 <key>
 <node_name>bind</node_name>
 <value>1</value>
-</key>
 </key>
 </key>
 </key>
@@ -801,12 +798,10 @@
 <key>
 <node_name>UPG</node_name>
 <key>
-<node_name>SSL</node_name>
-<key>
 <node_name>0</node_name>
 <key>
 <node_name>type</node_name>
-<value>SSL</value>
+<value>TCP</value>
 </key>
 <key>
 <node_name>network</node_name>
@@ -845,7 +840,7 @@
 <node_name>1</node_name>
 <key>
 <node_name>type</node_name>
-<value>SSL</value>
+<value>TCP</value>
 </key>
 <key>
 <node_name>network</node_name>
@@ -878,7 +873,6 @@
 <key>
 <node_name>bind</node_name>
 <value>1</value>
-</key>
 </key>
 </key>
 </key>
@@ -1135,12 +1129,10 @@
 <key>
 <node_name>UPG</node_name>
 <key>
-<node_name>SSL</node_name>
-<key>
 <node_name>0</node_name>
 <key>
 <node_name>type</node_name>
-<value>SSL</value>
+<value>TCP</value>
 </key>
 <key>
 <node_name>network</node_name>
@@ -1179,7 +1171,7 @@
 <node_name>1</node_name>
 <key>
 <node_name>type</node_name>
-<value>SSL</value>
+<value>TCP</value>
 </key>
 <key>
 <node_name>network</node_name>
@@ -1212,7 +1204,6 @@
 <key>
 <node_name>bind</node_name>
 <value>1</value>
-</key>
 </key>
 </key>
 </key>

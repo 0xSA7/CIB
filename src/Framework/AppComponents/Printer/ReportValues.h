@@ -246,6 +246,24 @@ private:
 
 
 #define RFC_IS_DUPLICATE					"is_duplicate"
+#define RFC_QR_MERCH_DETAILS_OVERFLOW 		"qr_merch_details_overflow"
+#define RFC_QR_MERCH_ID_VAL					"qr_merch_id_val"
+#define RFC_QR_TERM_ID_VAL						"qr_term_id_val"
 
 
+//UPG
+
+#define RFC_SYSTEM_REF_OVERFLOW				"system_refrence_overflow"
+#define RFC_SYSTEM_REF_VAL 					"system_refrence_val"
+#define RFC_PAYER_NUM_OVERFLOW              "payer_num_overflow"
+#define RFC_PAYER_NUM_VAL					"payer_num_val"
+#define RFC_PAIDTRHOUGH_OVERFLOW			"paid_through_overflow"
+#define RFC_PAID_THROUGH_VAL				"paid_through_val"
+#define RFC_REF_OVERFLOW					"refrence_overflow"
+#define RFC_REF_VAL							"refnum_val"
+#define RFC_PAYER_NAME_OVERFLOW             "payername_overflow"
+#define RFC_PAYER_NAME_VAL					"payername_val"
+///UPG end
+#define RFC_MEEZA_TRX_ID_OVERFLOW           "meeza_trxid_overflow"
+#define RFC_MEEZA_TRX_ID_VAL                "meeza_trxid_val"
 

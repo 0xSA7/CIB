@@ -64,31 +64,13 @@ bool GenerateQR::execute(int& extendedError){
 		    DBGF_TRACE("Acquirer is not setup");
 		    return false;
 		}
-		DBGF_TRACE("Try to connect");
-		result = acquirer->ConnectAsyncWait(*m_pTxnDC,common::ActiveMediaModes::UPG);
-		if(result != common::commSuccess){
-			generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
-			extendedError = -1;
-			return (result == SUCCESS);//return HOST_COMM_CONNECT_ERROR;
-		}
-		/*DBGF_TRACE("Try to connect");
-		acquirer->ConnectAsync(*m_pTxnDC);
-
-		DBGF_TRACE("Try to connect wait");
-		result = acquirer->ConnectWait(*m_pTxnDC);
-
-		DBGF_TRACE("ConnectWait %d", result);*/
-
-
-
-
-//	    result = acquirer->ConnectAsyncWait(*m_pTxnDC);
-//
-//		if(result == HOST_COMM_CONNECT_ERROR)
-//		{
-//			extendedError = -1;
-//			return false;
-//		}
+		//DBGF_TRACE("Try to connect");
+		//result = acquirer->ConnectAsyncWait(*m_pTxnDC,common::ActiveMediaModes::UPG);
+		//if(result != common::commSuccess){
+			//generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
+			//extendedError = -1;
+			//return (result == SUCCESS);//return HOST_COMM_CONNECT_ERROR;
+		//}
 
 		m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 

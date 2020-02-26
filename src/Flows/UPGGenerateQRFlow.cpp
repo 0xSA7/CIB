@@ -24,7 +24,7 @@
 
 #include "Framework\AppComponents\UPGTransactions\GenerateQR.h"
 //#include "Framework\AppComponents\UPGTransactions\UPGTransactionReceipt.h"
-//#include "Framework\AppComponents\UPGTransactions\CheckPayment.h"
+#include "Framework\AppComponents\UPGTransactions\CheckPayment.h"
 namespace RefPayApp {
 
 UPG_GenerateQR_Flow::UPG_GenerateQR_Flow() : BaseFlow() {
@@ -102,7 +102,7 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 		flowResult = FLOW_RET_FAIL;
 
 	}
-	/*else
+	else
 	{
 		//show QR
 		std::string lQRISO;
@@ -116,25 +116,10 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 		{
 
 			m_FlowContainer.GetDataString(TAG_UPG_MName,lMerchant);
-			  int l_QR_INQ_INTEVAL_int=5;
-			std::string l_QR_INQ_INTERVAL;
-			l_QR_INQ_INTERVAL.clear();
 			std::string lData;
 			lData.clear();
-			/*AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_UPG_QR_IDLE_TIME_OUT), lData);
-			 int l_QR_IDLE_TIME_OUT_int=30;
-			 if(lData.length()>0 && (std::atoi(lData.c_str())>30))
-			 {
-				 l_QR_IDLE_TIME_OUT_int=std::atoi(lData.c_str());
-			 }
-			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_UPG_QR_INQ_INTERVAL), l_QR_INQ_INTERVAL);
-			if(l_QR_INQ_INTERVAL.length()>0 && std::atoi(l_QR_INQ_INTERVAL.c_str())>5)
-			{
-				l_QR_INQ_INTEVAL_int=std::atoi(l_QR_INQ_INTERVAL.c_str());
-			}*/
 
-		/*	generic::QRImageController lQRImageController(lQRISO,lMerchant);
-			//lQRImageController.setTimeout(l_QR_IDLE_TIME_OUT_int);
+			generic::QRImageController lQRImageController(lQRISO,lMerchant);
 			lQRImageController.execute();
 		 	if(lQRImageController.getReturnType()==VC_EVT_RET_NO)
 		 		return FLOW_RET_FAIL;
@@ -152,12 +137,8 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 			 }
 			 else
 			 {
-
-
 				 std::string lisPaid;
 				 std::string lMsg;
-
-
 				 do{
 				 lCheckPaymentFlowContainer.Reset();
 				 lCheckPaymentFlowContainer.SetDataString(TAG_UPG_SystemReference,lQR_TRX_SystemReference);
@@ -197,8 +178,8 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 						}
 						flowResult = FLOW_RET_OK;
 					}
-				    lQRImageController.setTimeout(l_QR_INQ_INTEVAL_int);
-				 	lQRImageController.execute();
+				   // lQRImageController.setTimeout(l_QR_INQ_INTEVAL_int);
+				 	 lQRImageController.execute();
 				 	if(lQRImageController.getReturnType()==VC_EVT_RET_NO)
 				 		break;
 				 }while(lisPaid!="true");
@@ -206,7 +187,7 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 
 
 		}
-	}*/
+	}
 
 	return flowResult;
 }
