@@ -23,14 +23,16 @@
 #include "Framework\AppComponents\Acquirer\IAcquirer.h"
 
 #include "Framework\AppComponents\UPGTransactions\GenerateQR.h"
+#include "Framework\AppComponents\UPGTransactions\Request2Pay.h"
 //#include "Framework\AppComponents\UPGTransactions\UPGTransactionReceipt.h"
 #include "Framework\AppComponents\UPGTransactions\CheckPayment.h"
+#include "Framework\Presentation\Controllers\TextInputViewController.h"
 namespace RefPayApp {
 
-UPG_GenerateQR_Flow::UPG_GenerateQR_Flow() : BaseFlow() {
+/*UPG_GenerateQR_Flow::UPG_GenerateQR_Flow() : BaseFlow() {
 //	m_ptr_GenerateQR=NULL;
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::UPG_GEN_QR);//--HSHM--071117--use container
-
+    isReq2Pay = false;
     config::IConfigProvider* mConfigProvider=AppComponents::getInstance()->getConfig();
     std::string strConfigParam;
 	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
@@ -55,8 +57,33 @@ UPG_GenerateQR_Flow::UPG_GenerateQR_Flow() : BaseFlow() {
 
 
 
-}
+}*/
+UPG_GenerateQR_Flow::UPG_GenerateQR_Flow(bool _isReq2Pay) : BaseFlow() {
+//	m_ptr_GenerateQR=NULL;
+    m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::UPG_GEN_QR);//--HSHM--071117--use container
+    isReq2Pay = _isReq2Pay;
+    config::IConfigProvider* mConfigProvider=AppComponents::getInstance()->getConfig();
+    std::string strConfigParam;
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
 
+		m_FlowContainer.SetDataString(TAG_MER_NAME, strConfigParam);
+		// CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
+	strConfigParam.clear();
+	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	{
+
+		m_FlowContainer.SetDataString(TAG_MER_ADDRESS,strConfigParam); // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
+
+	}
+
+    m_FlowContainer.SetDataString(TAG_TXN_RECEIPT_FOOTER, tr(UI_STR_RECEIPTFOOTER));
+
+    m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_UPG_GEN_QR));//--HSHM--071117--use container
+    params.name=tr(UI_STR_TRANSACTION_UPG_GEN_QR);
+}
 UPG_GenerateQR_Flow::~UPG_GenerateQR_Flow() {
 //	if(m_ptr_GenerateQR)
 //	{
@@ -72,6 +99,17 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 
 		showError("Failed to start Transaction");
 		return FLOW_RET_FAIL;
+	}
+
+
+	if(isReq2Pay){
+		//get Mobile Number
+		std::string mobileNum;
+		if(!processMobileNumber(mobileNum))
+			return FLOW_RET_FAIL;
+
+
+		m_FlowContainer.SetDataString(TAG_UPG_MobileNumber, mobileNum);
 	}
 
 	if(!GetBaseAmount())
@@ -104,7 +142,8 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 	}
 	else
 	{
-		//show QR
+
+			//show QR
 		std::string lQRISO;
 		std::string lMerchant;
 		std::string lSuccess;
@@ -118,6 +157,23 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 			m_FlowContainer.GetDataString(TAG_UPG_MName,lMerchant);
 			std::string lData;
 			lData.clear();
+
+
+			if(isReq2Pay){
+				//send Req2Pay
+				vfiafc::Request2Pay lRequest2Pay(&m_FlowContainer);
+				int extendedError = 0;
+				bool result = lRequest2Pay.execute(extendedError);//purchase.execute(extendedError); //TODO handle prepare transaction failure
+				if (!result)//should be considered failed if card decision failed or the flow result is failure
+				{
+					DBGF_TRACE("UPG_GenerateQR failed, error = %d", extendedError);
+					std::string statusAdditionalText;
+					m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+					showError("Failed\n"+statusAdditionalText);
+					//flowResult = FLOW_RET_FAIL;
+
+				}
+			}
 
 			generic::QRImageController lQRImageController(lQRISO,lMerchant);
 			lQRImageController.execute();
@@ -206,5 +262,21 @@ bool UPG_GenerateQR_Flow::PrepareFlowExecution()//--HSHM--071117--
 	}
 
 return true;
+}
+bool UPG_GenerateQR_Flow::processMobileNumber(std::string &strCode) {
+	generic::TextInputViewController SystemRefNoVC;
+
+	SystemRefNoVC.setHeader("Enter mobile number");
+	SystemRefNoVC.setInputType(presentation::INPUT_NUMBERS);
+	//SystemRefNoVC.setInputMaxlength(11);
+	SystemRefNoVC.execute();
+	if(SystemRefNoVC.getReturnType() == VC_EVT_RET_YES)
+	{
+		strCode = SystemRefNoVC.getData();
+
+		return true;
+	}
+
+	return false;
 }
 } /* namespace RefPayApp */

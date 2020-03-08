@@ -54,7 +54,7 @@ public:
 	void SetMerchantInfoVisible(bool bSet) { _showMechantInfo = bSet; }
 
 	void SetTransactionDetails(const std::map<std::string, std::string> &transDetails);
-	void UpdateFields();
+	virtual void UpdateFields();
 
 	static std::string GetPrintErrorStr(int errorCode);
 	static void ResetPrintingTime();

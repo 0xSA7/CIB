@@ -34,7 +34,7 @@ FlowReturn SettlementFlow::execute() {
 	}
 
 
-	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
+	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 	long batchNumber=0;
 	acquirer->GetBatchNumber(batchNumber);
 	stringstream strm;

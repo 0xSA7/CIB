@@ -47,6 +47,7 @@ void PrinterView::show()
 {
 	DumpTransactionItems();
 	DumpTransactionDetails();
+	DumpTransactionDetailsUPG();
 	DumpIssuerTotalsItems();
 	OnBeforePrint();
 	_DoPrint(_vls, htmlSourceFileName);	
@@ -875,6 +876,47 @@ void PrinterView::DumpTransactionDetails()
 
 	_vls[RFC_ALL_TRANS_DETAILS_OBJ] = trans_objAll.dump();
 }
+void PrinterView::DumpTransactionDetailsUPG()
+{
+	if(trxDetailsUPG.empty())
+		return;
+
+	using namespace vfigui;
+
+	ShowTag(true, RFC_ALL_TRANS_DETAILS_HEIGHT, RFC_ALL_TRANS_DETAILS_OVERFLOW);
+
+	JSObject trans_objAll;
+	int ind = 0;
+	for(int i=0;i <trxDetailsUPG.size();i++)
+	{
+//		JSObject trans_obj;
+//		JSObject trans_lines_item_obj;
+
+		singleTrxDetails lsingleTrxDetails=trxDetailsUPG[i];
+		JSObject single_trans_obj;
+		single_trans_obj.clear();
+		for(int j=0;j <lsingleTrxDetails.size();j++)
+		{
+			JSObject trans_line_obj;
+			trans_line_obj.clear();
+			for(int k=0;k<lsingleTrxDetails[j].size();k++)
+			{
+			//	JSObject trans_line_item_obj;
+			//	trans_line_item_obj.clear();
+			//    trans_line_item_obj("val") = lsingleTrxDetails[j][k];
+				trans_line_obj[k] = lsingleTrxDetails[j][k];//trans_line_item_obj;
+			}
+			single_trans_obj[j]=trans_line_obj;
+		}
+		trans_objAll[ind++]=single_trans_obj;
+//		trans_obj(RFC_ALL_TRANS_ITEM_NAME) = trxDetails[i];
+//		trans_objAll[ind++] = trans_obj;
+	}
+
+
+	DBGF_TRACE("DumpTransactionDetails trans_objAll : %s", trans_objAll.dump().c_str());
+	_vls[RFC_ALL_TRANS_DETAILS_OBJ] = trans_objAll.dump();
+}
 void PrinterView::DumpTransactionItems()
 {
 	if(_transactionItems.empty())
@@ -1110,6 +1152,15 @@ void PrinterView::SetPayerName(const std::string &strVal)
 	}
 
 }
+
+void PrinterView::SetPayerNameFalse()
+{
+	ShowTag(false, "", RFC_PAYER_NAME_OVERFLOW);
+}
+void PrinterView::SetPayerNumFalse()
+{
+	ShowTag(false, "", RFC_PAYER_NUM_OVERFLOW);
+}
 void PrinterView::SetMeezaTRXID(const std::string &strVal){
 	if(strVal.length()>0){
 		ShowTag(true, "", RFC_MEEZA_TRX_ID_OVERFLOW);
@@ -1117,3 +1168,127 @@ void PrinterView::SetMeezaTRXID(const std::string &strVal){
 		}
 }
 //UPG
+void PrinterView::AddUPGTotals(journal::UPGBatchTotals  &aBatchTotals){
+	common::Amount amount;
+	StringStringPairList lIssuerData;
+	StringStringPair lpair;
+	lpair=std::make_pair(aBatchTotals.GetTotalsLabel(),std::make_pair("",
+            ""));
+	DBGF_TRACE("AddssuersTotals lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+	lIssuerData.push_back(std::make_pair(aBatchTotals.GetTotalsLabel(),std::make_pair("",
+			                                     "")));
+
+	if(0<aBatchTotals.GetSaleCount())
+	{
+	amount = aBatchTotals.GetSaleAmount();
+	lIssuerData.push_back(std::make_pair("Sale",std::make_pair(utility::util::intToString((int32_t)aBatchTotals.GetSaleCount(),0),
+			                                     amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+	lpair=std::make_pair("Sale",std::make_pair(utility::util::intToString((int32_t)aBatchTotals.GetSaleCount(),0),
+            									amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+	DBGF_TRACE("AddssuersTotals Sale lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+	}
+
+	if(0<aBatchTotals.GetRefundCount())
+	{
+		long long amountValue=0LL;
+		aBatchTotals.GetRefundAmount().GetValue(amountValue);
+		amount = common::Amount((long long) (-1) * amountValue);
+		lIssuerData.push_back(std::make_pair("Refund",std::make_pair(utility::util::intToString((int32_t)aBatchTotals.GetRefundCount(),0),
+				                                                     amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+		lpair=std::make_pair("Refund",std::make_pair(utility::util::intToString((int32_t)aBatchTotals.GetRefundCount(),0),amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		DBGF_TRACE("AddssuersTotals lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+	}
+
+
+
+	amount =(aBatchTotals.GetSaleAmount()) - (aBatchTotals.GetRefundAmount());
+	int totalTransactions=(aBatchTotals.GetSaleCount()) + (aBatchTotals.GetRefundCount());
+	lIssuerData.push_back(std::make_pair("total",std::make_pair(utility::util::intToString((int32_t)totalTransactions,0),amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+	lpair=std::make_pair("total",std::make_pair(utility::util::intToString((int32_t)totalTransactions,0),amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+	DBGF_TRACE("AddssuersTotals lpair 1:%s 2:%s 3:%s",lpair.first.c_str(),lpair.second.first.c_str(),lpair.second.second.c_str() );
+
+	_IssuersTotalsItems.push_back(lIssuerData);
+}
+void PrinterView::SetBatchName(const std::string &strCardNum)
+{
+	_vls[RFC_BATCH_NAME_VAL] = strCardNum;
+}
+void PrinterView::AddUPGTrxDetails(std::string aPayerNum,std::string aPaiedthrough,std::string aTrxDateTime,std::string aTrxName,std::string aAmount,std::string aUPG_QR_TXN_SystemReference,std::string aUPG_SystemReference,std::string aUPG_PayerName,std::string aTrxId){
+
+	singleTrxDetails l_singleTrxDetails;
+	std::vector<std::string> l_singleLine;
+	l_singleLine.clear();
+
+    l_singleLine.push_back(aTrxName);
+	l_singleLine.push_back(aPaiedthrough);
+	l_singleTrxDetails.push_back(l_singleLine);
+	//trxDetails.push_back(stan+receiptNum + " "+ trxDateTime);
+
+	l_singleLine.clear();
+
+
+	 if(aPayerNum.length()){
+		 l_singleLine.push_back("Payer Number: ");
+
+		 //need to mask
+		 std::string lMaskedPayerNum;
+		 lMaskedPayerNum=aPayerNum.substr(0,5);
+		 lMaskedPayerNum+="***";
+		 lMaskedPayerNum+=aPayerNum.substr(5+3);
+	 l_singleLine.push_back(lMaskedPayerNum);
+	 l_singleTrxDetails.push_back(l_singleLine);
+	 }
+
+	 if(aUPG_PayerName.length()){
+		 l_singleLine.clear();
+		 l_singleLine.push_back("Payer Name: ");
+		 l_singleLine.push_back(aUPG_PayerName);
+		 l_singleTrxDetails.push_back(l_singleLine);
+	 }
+
+
+    l_singleLine.clear();
+    l_singleLine.push_back("Amount: ");
+    l_singleLine.push_back(aAmount);
+    l_singleTrxDetails.push_back(l_singleLine);
+
+    l_singleLine.clear();
+    l_singleLine.push_back("Date-Time: ");
+    l_singleLine.push_back(aTrxDateTime);
+    l_singleTrxDetails.push_back(l_singleLine);
+
+    if(aUPG_QR_TXN_SystemReference.length()>0)
+    {
+    l_singleLine.clear();
+    l_singleLine.push_back("QR REF ID: ");
+    l_singleLine.push_back(aUPG_QR_TXN_SystemReference);
+    l_singleTrxDetails.push_back(l_singleLine);
+    }
+
+    if(aUPG_SystemReference.length()>0)
+    {
+    l_singleLine.clear();
+    l_singleLine.push_back("Systerm REF ID: ");
+    l_singleLine.push_back(aUPG_SystemReference);
+    l_singleTrxDetails.push_back(l_singleLine);
+    }
+
+    if(aTrxId.length()>0)
+    {
+        l_singleLine.clear();
+        l_singleLine.push_back("TAHWEEL REF ID: ");
+        l_singleLine.push_back(aTrxId);
+        l_singleTrxDetails.push_back(l_singleLine);
+    }
+
+	l_singleLine.clear();
+	l_singleLine.push_back("<br>");
+	l_singleTrxDetails.push_back(l_singleLine);
+	trxDetailsUPG.push_back(l_singleTrxDetails);
+	//trxDetails.push_back("<br>");
+}

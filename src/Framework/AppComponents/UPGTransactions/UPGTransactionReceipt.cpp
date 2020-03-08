@@ -25,7 +25,9 @@
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Core\Shared\Amount.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
-
+#include "Framework\AppComponents\AppComponents.h"
+#include "Framework\AppComponents\Card\MerchantTags.h"
+#include "Framework/AppComponents/Config/keys_config.h"
 
 UPGTransactionReceipt::UPGTransactionReceipt(std::string aHTMLFile)
 {
@@ -63,8 +65,19 @@ void UPGTransactionReceipt::UpdateFields()
 	if(m_pTxnDataCtr)
 	{
 		transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+		//Merchant name and address
+		std::string MerchName="";
+		std::string MerchAddress="";
+		std::string MerchCity ="";
+		std::string MerchCountry ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, MerchName);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, MerchAddress);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, MerchCity);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, MerchCountry);
+		MerchCity = MerchCity + " " + MerchCountry;
+		MerchName+="\n"+MerchAddress+"\n"+MerchCity;
 
-
+		_merchantPrintInfo._strName = MerchName;
         //get terminal id
 		m_pTxnDataCtr->GetDataString(TAG_ACQ_M_TID, _merchantPrintInfo._strTID);
 
@@ -76,12 +89,12 @@ void UPGTransactionReceipt::UpdateFields()
 
 
 		//Merchant name
-		std::string MerchName;
+		/*std::string MerchName;
 		tagStat = m_pTxnDataCtr->GetDataString(TAG_UPG_MName, MerchName);
 		if(tagStat == transaction::TAG_FOUND)
 		{
 			_merchantPrintInfo._strName = MerchName;
-		}
+		}*/
 
 		//Transaction time
 		std::string lStr_dateTime;
@@ -186,13 +199,13 @@ void UPGTransactionReceipt::BuildFinacialDetails()
 		_view->SetEnrtryMode("UPG");
 
 	///////////////////////////////////////////////////////////////////////////
-    if(lTrxID!= common::UPG_REFUND){
+    //if(lTrxID!= common::UPG_REFUND){
 	 strData.clear();
 	 m_pTxnDataCtr->GetDataString(TAG_UPG_SystemReference, strData);
 	    if(strData.length()){
 	 _view->SetRef(strData);
 	    }
-	 }
+	 //}
     ///////////////////////////////////////////////////////////////////////////
     if(lTrxID!= common::UPG_REFUND){
 	 strData.clear();
@@ -206,15 +219,19 @@ void UPGTransactionReceipt::BuildFinacialDetails()
 	 if(strData.length())
 	 {
 		 std::string lTrxID;
-		if((strData.length()-1)>strData.find_last_of("-"))
+		/*if((strData.length()-1)>strData.find_last_of("-"))
 		lTrxID=strData.substr(strData.find_last_of("-")+1);
 		else
-			lTrxID=strData;
+			lTrxID=strData;*/
+		 lTrxID = strData.substr(strData.length()-6,6);
 		 _view->SetMeezaTRXID(lTrxID);
 	 }
 
 
-
+	 if(lTrxID == common::UPG_REFUND){
+		 _view->SetPayerNameFalse();
+		 _view->SetPayerNumFalse();
+	 }
 }
 void UPGTransactionReceipt::BuildTransactionDetails()
 {
@@ -272,16 +289,16 @@ void UPGTransactionReceipt::SetTransactionReceiptStatusTxt()
 	{
 		if(lTrxID== common::UPG_CHCKPAYMENT)
 		{
-			ReceiptStatusTXT=tr(UI_STR_QR_SALE_APPROVED);
+			ReceiptStatusTXT="عملية مقبولة";//tr(UI_STR_QR_SALE_APPROVED);
 		}
 		else if(lTrxID== common::UPG_REFUND)
 		{
-			ReceiptStatusTXT=tr(UI_STR_QR_REFUND_APPROVED);
+			ReceiptStatusTXT="عملية مقبولة";//tr(UI_STR_QR_REFUND_APPROVED);
 		}
-	   Translation::setLocale(1);
-	   ReceiptStatusTXT+="\r\n";
-	   ReceiptStatusTXT+=tr(UI_STR_TRAN_APPROVED);
-	   Translation::setLocale(0);
+	   //Translation::setLocale(1);
+	   //ReceiptStatusTXT+="\r\n";
+	   //ReceiptStatusTXT+=//tr(UI_STR_TRAN_APPROVED);
+	   //Translation::setLocale(0);
 	}
 	else
 	{
@@ -290,18 +307,19 @@ void UPGTransactionReceipt::SetTransactionReceiptStatusTxt()
 		   (txnInfo&TXN_INFO_HOST_DECLINED)&&
 		   (HOST_DECLINED==lHostDec))
 		{
-			 ReceiptStatusTXT+= " "+tr(UI_STR_ONLINE);
+			 ReceiptStatusTXT+= "عملية مرفوضة";//+tr(UI_STR_ONLINE);
 		}
 		else
 		{
-			ReceiptStatusTXT+= " "+tr(UI_STR_OFFLINE);
+			ReceiptStatusTXT+= "عملية مرفوضة";//+tr(UI_STR_OFFLINE);
 		}
-	   Translation::setLocale(1);
-	   ReceiptStatusTXT+="\r\n";
-	   ReceiptStatusTXT+=tr(UI_STR_TRAN_DECLINED);
-	   Translation::setLocale(0);
+	   //Translation::setLocale(1);
+	  // ReceiptStatusTXT+="\r\n";
+	   //ReceiptStatusTXT+=tr(UI_STR_TRAN_DECLINED);
+	   //Translation::setLocale(0);
 	}
    m_pTxnDataCtr->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);
+
 }
 void UPGTransactionReceipt::BuildTransactionResult(){
 	SetTransactionReceiptStatusTxt();
@@ -326,8 +344,8 @@ void UPGTransactionReceipt::BuildTransactionResult(){
 //	{
 //		statusAdditionalText=tr(UI_STR_TRAN_DECLINED);
 //	}
-	if(!statusAdditionalText.empty())
-		_view->SetTransactionRes2(statusAdditionalText);
+	//if(!statusAdditionalText.empty())
+		//_view->SetTransactionRes2(statusAdditionalText);
 }
 
 void UPGTransactionReceipt::BuildFooter(){
@@ -338,12 +356,18 @@ void UPGTransactionReceipt::BuildFooter(){
 
 		std::string footer;
 
-		transaction::TagStatus tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_RECEIPT_FOOTER, footer);
-		if(tagStat != transaction::TAG_FOUND)
+		//transaction::TagStatus tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_RECEIPT_FOOTER, footer);
+		/*if(tagStat != transaction::TAG_FOUND)
 		{
 			return;
-		}
+		}*/
 
-		utility::replaceStringInPlace(footer, "/", "\n");
-	    _view->SetFooter(footer);
+		//utility::replaceStringInPlace(footer, "/", "\n");
+//	    _view->SetFooter(footer);
+		//int txnStatus = common::UNKNOWN;
+		//m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_STATUS,txnStatus);
+		//if(common::APPROVED==txnStatus){
+			_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_QR));
+		//}
+	   _view->SetCustomerDisclaimer2("******* THANK YOU *******");
 };

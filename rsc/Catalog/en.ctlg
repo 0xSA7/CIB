@@ -829,6 +829,11 @@ paper_roll_empty=Paper Roll Empty
 afcapp_ver=Application Version
 
 
-
+transaction_upg_qr_gen=Generate QR
+transaction_upg_chck_payment= SALE
+transaction_upg_refund= REFUND
+transaction_upg_meeza=TAHWEEL
+transaction_upg_mvisa=mVisa
+transaction_upg_details=UPG details
 
 "

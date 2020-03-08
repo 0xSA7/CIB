@@ -216,6 +216,8 @@ namespace common
 		 UPG_REFUND,
 		 UPG_DETAILS,
 		 UPG_SUMMARY,
+		 UPG_MENU,
+		 UPG_R2PAY,
 		// Should be at last
 
 		CVV_NOT_PROVIDED,

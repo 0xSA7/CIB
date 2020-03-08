@@ -1209,6 +1209,84 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Refund_req[] =
 																	message.
 																	-Crypto key is created per merchant.*/
 };
+// Req2Pay QR request
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Req2Pay_req[] =
+{ 		{ QR_AmountTrxn, 1 },		/*AmountTrxn Integer 1-15 M The refund amount in piasters.
+																Amount must be less or equal to the
+																original transaction amount*/
+		{ QR_ConvenienceFeeFixed, 0 },	/*ConvenienceFeeFixed Decimal 1-15 C The convenience fee fixed
+											amount in piasters to be
+											encoded at QR data. Absent if
+											the request Tip enabled or has
+											ConvenienceFeePercentage*/
+		{ QR_ConvenienceFeePercentage, 0 },/*ConvenienceFeePercentage Decimal 1-5 C The convenience fee
+												percentage to be encoded at
+												QR data. Only two decimal
+												places allowed. Absent if the
+												request Tip enabled or has
+												ConvenienceFeeFixed*/
+		 { QR_Currency, 1 }, 			/*
+													Currency Integer 3-3 M The Transaction Currency shall
+																		conform to [ISO 4217] and shall
+																		contain the 3-digit numeric
+																		representation of the currency.
+																		For example, EGP is
+																		represented by the value "818"
+												  */
+
+		{ QR_DateTimeLocalTrxn, 1 },/*DateTimeLocalTrxn String 12-12 M The request execution date and time
+																				with format “YYMMDDHHMMSS”
+																				and it should be unique per terminal
+																				requests*/
+		{ QR_ISOQR, 1 },			/*ISOQR String 150-500 M The QR code formatted in ISO.*/
+
+		{ QR_MerchantId, 1 },		/*MerchantId String 11-18 M The UPG merchant ID*/
+
+		{QR_MobileNumber, 1},/*ReceiverAccountNumber String 9-14 O Registered
+																					Consumer/Merchant Mobile
+																					Number or Merchant Id for
+																					Tahweel transactions and
+																					masked mVisa card number
+																					for mVisa transactions*/
+
+		{ QR_SecureHash, 1 },		/*SecureHash String 20-250	M A keyed hash message authorization
+																			code (HMAC) is a specific type of
+																			message authorization code (MAC)
+																			involving a cryptographic hash
+																			function and a secret cryptographic
+																			key. It is used to verify both the data
+																			integrity and the authorization of a
+																			message.
+																			-Crypto key is created per merchant.*/
+		{ QR_SystemReference, 1 },	/*SystemReference Integer 1-10 C The original UPG transaction ID to be
+																	refunded, Absent if the request
+																	includes value for NetworkReference
+																	(Refund transaction must me
+																	originated by the same merchant
+																	who as submitted the Original
+																	transaction)*/
+
+
+		{ QR_TahweelQR, 1 },			/*
+												TahweelQR Boolean 4-5 M QR to contain Tahweel
+														merchant data
+												*/
+
+
+		{ QR_TerminalId, 1 },		/*TerminalId String 6-8 M The UPG terminal ID*/
+		{ QR_Tip, 0 },       			/*Tip Boolean 4-5 C Encode special value at QR to
+													have mobile application to
+													prompt the consumer to input
+													tip amount. Absent if the
+													request has
+													ConvenienceFeeFixed or
+													ConvenienceFeePercentage*/
+		{ QR_mVisaQR, 1 }				/*
+										 * mVisaQR Boolean 4-5 M QR to contain mVisa merchant
+										 * 						 data
+										 */
+
+};
 
 static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_GenerateQR_res[] = {
 		{QR_Message, 1 },			/*Message String 0-250 M The message describes the
@@ -1312,6 +1390,32 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Refund_res[] = {
 		{QR_MerchantReference, 0 }		/*MerchantReference String 0-300 O Merchant Reference for this
 																			transaction*/
 };
+// Req2Pay QR response
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Req2Pay_res[] = {
+		{QR_Success, 1 },		  		/*Success Boolean 4-5 M True, if the transaction
+																	executed successfully*/
+		{QR_Message, 1 },		  		/*Message String 0-250 M The message describes the
+												  	  	  	  	  	  	  transaction execution result*/
+		{QR_SystemReference, 0 }, 	   /*SystemReference Integer 1-10 O The UPG Transactions ID*/
+		{QR_TxnDate, 1 },		  	   /*TxnDate String 12-12 M The original transaction
+																execution date and time with
+																format “YYMMDDHHMMSS”*/
+		{QR_ReceiverAccountNumber, 0 },/*ReceiverAccountNumber String 9-14 O Registered
+																			Consumer/Merchant Mobile
+																			Number or Merchant Id for
+																			Tahweel transactions and
+																			masked mVisa card number
+																			for mVisa transactions*/
+		{QR_ReceiverName, 0 },			/*ReceiverName String 1-64 O Receiver consumer name as
+																	per receiver scheme response
+																	for Tahweel transactions or
+																	receiver name for mVisa
+																	transactions*/
+		{QR_ReceiverScheme, 0 },		/*ReceiverScheme String 3-20 O Receiver Tahweel Scheme
+																				Name*/
+		{QR_MerchantReference, 0 }		/*MerchantReference String 0-300 O Merchant Reference for this
+																			transaction*/
+};
 /////
 DL_JSON_MSG_PARAM JSONReqParams[] =
 		{ { _CIBfields_UPG_GenerateQR_req, (sizeof(_CIBfields_UPG_GenerateQR_req)
@@ -1319,8 +1423,10 @@ DL_JSON_MSG_PARAM JSONReqParams[] =
 		{ _CIBfields_UPG_CheckPaymentStatus_req, (sizeof(_CIBfields_UPG_CheckPaymentStatus_req)
 						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
 		{ _CIBfields_UPG_Refund_req, (sizeof(_CIBfields_UPG_Refund_req)
-						/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
-						};
+						/ sizeof(DL_JSON_MSG_FIELD_DEF))},
+		{_CIBfields_UPG_Req2Pay_req, (sizeof(_CIBfields_UPG_Req2Pay_req)
+								/ sizeof(DL_JSON_MSG_FIELD_DEF))}
+		};
 
 DL_JSON_MSG_PARAM JSONRspParams[] =
 		{ { _CIBfields_UPG_GenerateQR_res, (sizeof(_CIBfields_UPG_GenerateQR_res)
@@ -1328,7 +1434,9 @@ DL_JSON_MSG_PARAM JSONRspParams[] =
 		{ _CIBfields_UPG_CheckPaymentStatus_res, (sizeof(_CIBfields_UPG_CheckPaymentStatus_res)
 						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
 		{ _CIBfields_UPG_Refund_res, (sizeof(_CIBfields_UPG_Refund_res)
-						/ sizeof(DL_JSON_MSG_FIELD_DEF)) }};
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{ _CIBfields_UPG_Req2Pay_res, (sizeof(_CIBfields_UPG_Req2Pay_res)
+								/ sizeof(DL_JSON_MSG_FIELD_DEF)) }};
 
 static CIBJSONBitmapDef JSONBitmapDef[] = {
 
@@ -1340,7 +1448,10 @@ static CIBJSONBitmapDef JSONBitmapDef[] = {
 				&JSONRspParams[CIBJSONMSGID_CHCKPAYSTATUS - 1] },
 		{ CIBJSONMSGID_REFUND,
 				&JSONReqParams[CIBJSONMSGID_REFUND - 1],
-				&JSONRspParams[CIBJSONMSGID_REFUND - 1] }};
+				&JSONRspParams[CIBJSONMSGID_REFUND - 1] },
+		{ CIBJSONMSGID_R2PAY,
+						&JSONReqParams[CIBJSONMSGID_R2PAY - 1],
+						&JSONRspParams[CIBJSONMSGID_R2PAY - 1] }};
 
 
 static CIBBitmapDef CIB[] = {
@@ -5051,6 +5162,105 @@ int Acquirer::FetchReport(common::TransactionType type)
 	DBGF_TRACE("FetchReport end: success");
     return SUCCESS;
 }
+
+int Acquirer::FetchUPGReport(common::TransactionType type){
+	DBGF_TRACE("FetcUPGhReport ");
+
+
+
+	transaction::GenericDataContainer tempDataContainer;
+
+
+	journal::IJournal* ljournal = AppComponents::getInstance()->getUPGJournal();
+
+	int result;
+
+
+
+	journal::UPGBatchTotals hostTotals;
+	if(((result = ((journal::UPGJournal*)ljournal)->GetTotals(hostTotals)) != SUCCESS)||((hostTotals.GetSaleCount()==0)&&(hostTotals.GetRefundCount()==0)))
+	{
+		DBGF_TRACE("result: %d", result);
+		generic::AlertMessageViewController::displayWarning("Batch", "No UPG Batch Exist");
+		return -1;
+	}
+
+	generic::StatusVC::displayWaitingStatus("Report",
+			tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PROCESSING_MESSAGE));
+	this->FetchAcquirerConfig();
+
+	transaction::GenericDataContainer dataContainer;
+	dataContainer.SetDataInt(TAG_TXN_TRN_TYPE, type);
+	// Merchant stuff
+	dataContainer.SetDataString(TAG_ACQ_M_MID, m_configParams.cardAcceptorId);
+	dataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+	dataContainer.SetDataString(TAG_MER_ADDRESS, m_configParams.merchantAddress);
+
+	dataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
+	DBGF_TRACE("FetchReport BatchNum %d: ",m_configParams.batchNumber);
+
+	std::string strTID = AppComponents::getInstance()->getNetworkProfile()->GetTerminalID();
+	dataContainer.SetDataString(TAG_ACQ_M_TID, strTID);
+
+
+	dataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+
+	dataContainer.SetDataString(TAG_TXN_RECEIPT_FOOTER, "THANK YOU FOR USING CIB NETWORK");
+
+	//set transaction start time
+	time_t t = time(0);
+	struct tm *dateTime = ::localtime(&t);
+	dataContainer.SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
+//
+//	int result;
+
+//set upg tID and MID
+	std::string lData;
+
+
+
+	lData.clear();
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_UPGMERID), lData);
+	dataContainer.SetDataString(TAG_UPG_MerchantId,lData);
+	//dataContainer->SetDataString(TAG_UPG_MerchantId,"10354064914"/*"10000001111"*/);
+
+	lData.clear();
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_UPGTERMID), lData);
+	dataContainer.SetDataString(TAG_UPG_TerminalId,lData);
+
+
+	//needed to print qnb MID
+	lData.clear();
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID), lData);
+	dataContainer.SetDataString(TAG_ACQ_M_MID,lData);
+
+	//needed to print qnb TID
+	lData.clear();
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), lData);
+	dataContainer.SetDataString(TAG_ACQ_M_TID,lData);
+
+	if(type == common::SUMMRY_REPORT){
+		UPGReportReceipt receipt("QR_SUMMRY.html");
+		dataContainer.SetDataString(TAG_TXN_TRN_NAME,"QR Summary report");
+			receipt.SetTransactionDataContainer(&dataContainer);
+			receipt.SetUPGTotals(&hostTotals);
+			receipt.execute();
+		}
+	else{
+	UPGReportReceipt receipt("QR_DETAILED.html");
+
+	dataContainer.SetDataString(TAG_TXN_TRN_NAME,"QR Detailed report");
+	receipt.SetTransactionDataContainer(&dataContainer);
+	receipt.SetUPGTotals(&hostTotals);
+	receipt.execute();
+	}
+	//generic::scrollableImageController rv("/mnt/flash/logs/share/r.png","");
+	//rv.execute();
+
+	DBGF_TRACE("FetcUPGhReport end: success");
+    return SUCCESS;
+}
 int Acquirer::FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, bool &adviceAvailable,bool &aFromStart)
 {
     int result = -1, totalCount = 0;
@@ -5470,6 +5680,27 @@ int setQRRefundResponse(std::string& aResp,transaction::GenericDataContainer& /*
 	aResp=lResp.dump();
 	return SUCCESS;
 }
+int setQRReq2PayResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID){
+	vfiipc::JSObject lResp;
+	std::string lSysref;
+	TxnDataContainer.GetDataString(TAG_UPG_SystemReference,lSysref);
+	lResp("Message")="null";
+	lResp("Success")= "true";
+	lResp("ISOQR")= "0002010102120216111111000000017526380016A00000073229999101140020115811066152041761530381854032.05502015802EG5906TmV_M46012al-Gharbiyah62900111010019205500211011581106200311110000000250404100005061110310602CL07091234568090804Test63049ABF";
+	lResp("MName")= "null";
+	lResp("MerchantReference")= "PS_UPG_Merchant";
+	lResp("NetworkReference")= "8dfb0b7a-6312-4cc4-aafe-4ba9cbbb5d0a";
+	lResp("ReceiptNumber")= "null";
+	lResp("ReceiverAccountNumber")= "01299221694";
+	lResp("ReceiverName")= "null";
+	lResp("ReceiverScheme")= "EBC-PayMe-Wallet";
+	lResp("RefNumber")= "8dfb0b7a-6312-4cc4-aafe-4ba9cbbb5d0a";
+	lResp("SystemReference")= lSysref;
+	lResp("TxnDate")= "180829105047";
+
+	aResp=lResp.dump();
+	return SUCCESS;
+}
 int setQRresponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID)
 {
 
@@ -5484,6 +5715,9 @@ int setQRresponse(std::string& aResp,transaction::GenericDataContainer& /*[in,ou
 		break;
 		case CIBJSONMSGID_REFUND:
 			setQRRefundResponse(aResp,TxnDataContainer,aMsgID);
+			break;
+		case CIBJSONMSGID_R2PAY:
+			setQRReq2PayResponse(aResp,TxnDataContainer,aMsgID);
 			break;
 		default:
 			break;
@@ -5729,6 +5963,9 @@ int Acquirer::GetQRTransactionMsgID(
 	case common::UPG_REFUND:
 		ID = CIBJSONMSGID_REFUND;
 		break;
+	case common::UPG_R2PAY:
+		ID = CIBJSONMSGID_R2PAY;
+		break;
 	default:
 		ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR);
 		;
@@ -5786,6 +6023,8 @@ int Acquirer::BuildQRMessage(CIBJSONMessageID MsgID,
 		break;
 	case CIBJSONMSGID_REFUND:
 		lUPG_Url+="RefundTransaction";
+	case CIBJSONMSGID_R2PAY:
+		lUPG_Url+="RequestToPay";
 		break;
 
 	}
@@ -6193,7 +6432,7 @@ int Acquirer::AnalyseQRResponse(
 			}
 			else if(respIter->second=="mVisa")
 			{
-				TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,tr(UI_STR_UPG_MVISA)+" "+lTxnName);
+				TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,tr(UI_STR_UPG_MEEZA)+" "+lTxnName);
 			}
 		}
 ////////////////////////////////////////////////////////////////////////////////////////

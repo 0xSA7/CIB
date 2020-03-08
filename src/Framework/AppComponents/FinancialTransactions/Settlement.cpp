@@ -32,7 +32,7 @@ Settlement::~Settlement() {
 
 bool Settlement::execute(int& extendedError) {
  
-    IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
+    IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
 
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_TYPE, common::MANUAL_SETTLEMENT);

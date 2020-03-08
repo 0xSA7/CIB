@@ -88,6 +88,7 @@ class IAcquirer
         virtual int ConnectWait(transaction::GenericDataContainer& /*[out]*/TxnDataContainer) = 0;
         virtual int ConnectAsyncWait(transaction::GenericDataContainer& /*[out]*/TxnDataContainer,common::ActiveMediaModes mode=common::ActiveMediaModes::AUTH) = 0;
         virtual int Disconnect(void) = 0;
+        virtual int FetchUPGReport(common::TransactionType type){return -1;};
         virtual bool GetMerchantID(std::string& Value) = 0;
         virtual bool GetTerminalID(std::string& Value) = 0;
         virtual bool GetBatchNumber(long& Value) = 0;

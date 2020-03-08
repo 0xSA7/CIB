@@ -20,6 +20,8 @@
 #include "Framework\AppComponents\Card\MerchantTags.h"
 #include <sstream>
 #include <iomanip>
+#include "Framework\AppComponents\Acquirer\UPG_Tags.h"
+#include "Framework\AppComponents\Journal\UPGJournal.h"
 class ReportReceipt : public FinancialTransactionReceipt
 {
 public:
@@ -341,6 +343,317 @@ private:
 };
 
 
+class UPGReportReceipt : public FinancialTransactionReceipt
+{
+public:
+	UPGReportReceipt(std::string aHTMLFile): FinancialTransactionReceipt(aHTMLFile){
+		m_pBatchTotals=NULL;
+	};
+
+	UPGReportReceipt(std::string aHTMLFile,transaction::GenericDataContainer *pTDC): FinancialTransactionReceipt(aHTMLFile){
+		m_pBatchTotals=NULL;
+	};
+    virtual ~UPGReportReceipt(){};
+
+
+    void SetUPGTotals(journal::UPGBatchTotals* aIssuerTotals){
+    	m_pBatchTotals=aIssuerTotals;
+    };
+protected:
+    void UpdateFields()
+{
+	if(m_pTxnDataCtr)
+	{
+		transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+
+        // Receipt Header
+        std::string header;
+      //  m_pTxnDataCtr->GetDataString(TAG_TXN_RECEIPT_HEADER, header);
+      //  utility::replaceStringInPlace(header, "/", "\n");
+       // _merchantPrintInfo._strName = header;
+
+        //Merchant name and address
+		std::string MerchName="";
+		std::string MerchAddress="";
+		std::string MerchCity ="";
+		std::string MerchCountry ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, MerchName);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, MerchAddress);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, MerchCity);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, MerchCountry);
+		MerchCity = MerchCity + " " + MerchCountry;
+		MerchName+="\n"+MerchAddress+"\n"+MerchCity;
+
+		_merchantPrintInfo._strName = MerchName;
+
+        //get terminal id
+	//	m_pTxnDataCtr->GetDataString(TAG_ACQ_M_TID, _merchantPrintInfo._strTID);
+
+		//merchant id
+//		m_pTxnDataCtr->GetDataString(TAG_ACQ_M_MID, _merchantPrintInfo._strMID);
+
+
+		m_pTxnDataCtr->GetDataString(TAG_UPG_TerminalId, _merchantPrintInfo._strTID);
+
+		m_pTxnDataCtr->GetDataString(TAG_UPG_MerchantId, _merchantPrintInfo._strMID);
+
+		//Merchant name and address
+	/*	std::string MerchName;
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_MER_NAME, MerchName);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+
+			std::string MerchAddress;
+			if( m_pTxnDataCtr->GetDataString(TAG_MER_ADDRESS, MerchAddress) == transaction::TAG_FOUND)
+			{
+				MerchName+="\n"+MerchAddress;
+			}
+			_merchantPrintInfo._strName = MerchName;
+		}*/
+
+		//Transaction time
+		tm dateTime = {0};
+		m_pTxnDataCtr->GetDateTime(TAG_TXN_DATE_TIME, dateTime);
+		FormatDateTime(&dateTime);
+
+
+//////////////////////////////////////////////////////////////////////////
+	}
+}
+	void BuildUPGTotals(){
+	    	if(m_pBatchTotals)
+	    	{
+	    		common::Amount amount;
+	    		DBGF_TRACE("Sale count: %d", m_pBatchTotals->GetSaleCount());
+	    		DBGF_TRACE("Refund count: %d", m_pBatchTotals->GetRefundCount());
+
+	    		amount = m_pBatchTotals->GetSaleAmount();
+	    		DBGF_TRACE("Sale amount: %s", amount.GetValue().c_str());
+
+	    		amount = m_pBatchTotals->GetRefundAmount();
+	    		DBGF_TRACE("Refund amount: %s", amount.GetValue().c_str());
+         		_view->AddUPGTotals(*m_pBatchTotals);
+	    	}
+	    }
+	virtual bool ConstructReport(){
+				if(m_pTxnDataCtr == NULL)
+					return false;
+
+				if(!CreateNewReport())
+					return false;
+
+				if(!OnBeforeBuild())
+					return false;
+
+			//Generate report
+				BuildHeader();
+
+				BuildMerchantDetails();
+
+				//always set the date & time field
+				_view->SetDateTime(m_strDate, m_strTime);
+
+				BuildTransactionType(m_strCurrentTransactionName);
+				BuildBatchTime(m_batchOpenTime,m_batchLastTime);
+				//All receipt/report names are in uppercase
+				//utility::toUpper(m_strCurrentTransactionName);
+
+				_view->SetTransactionType(m_strCurrentTransactionName);
+				//_view->SetBatchTime(m_batchOpenTime,m_batchLastTime);
+				_view->SetBatchName("QR Batch");
+
+				BuildTrxDetials();
+
+
+				BuildUPGTotals();
+
+				BuildFooter();
+
+				if(!OnAfterBuild())
+					return false;
+
+				return true;
+
+		};
+    virtual void BuildTrxDetials(){
+    	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+    	int TotalApprvoedTxns = 0;
+    	TotalApprvoedTxns = GetApprovedTransactionCount();
+    	long txnInfo = 0;
+    	int result =0;
+    	transaction::GenericDataContainer approvedTxnData;//moved outside the loop
+    	bool startfromFirst=true;
+
+    	std::string lData;
+    	while(TotalApprvoedTxns--)
+    	{
+			approvedTxnData.Reset();
+			txnInfo = 0;
+			bool adviceAvailable = false;
+			if((result = FetchApprovedTxn(approvedTxnData, adviceAvailable,startfromFirst)) != SUCCESS)
+			return;
+
+			startfromFirst=false;//
+			if(!adviceAvailable)
+			 return;
+
+			//--HSHM--190418-- need to check if the trx is reversed ,voided or type void if yes skip
+			approvedTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+			int txnType = common::UNDEFINED;
+			approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+
+			if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL))
+			   continue;
+
+			std::string payerNum="",paiedthrough="",trxDateTime="",TrxName="",amount="",l_UPG_QR_TXN_SystemReference="",l_UPG_SystemReference="",l_UPG_PayerName="",l_TrxID="";
+
+
+			TrxName.clear();
+			approvedTxnData.GetDataString(TAG_TXN_TRN_NAME,TrxName);
+
+			approvedTxnData.GetDataString(TAG_UPG_Payer,payerNum);
+
+			paiedthrough.clear();
+			approvedTxnData.GetDataString(TAG_UPG_PaidThrough,paiedthrough);
+
+			amount.clear();
+			approvedTxnData.GetDataString(TAG_UPG_AmountTrxn,lData);
+			if(lData.length()>0)
+			{
+				common::Amount totalAmt;
+				totalAmt.SetValue(lData);
+				amount=totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL);
+
+
+			}
+
+			std::string lStr_dateTime;
+			approvedTxnData.GetDataString(TAG_UPG_DateTimeLocalTrxn, lStr_dateTime);
+			tm ltm;
+
+			char szTimeBuff[64];
+			lData.clear();
+			memset(szTimeBuff,0,sizeof(szTimeBuff));
+
+			if(lStr_dateTime.length()==12){
+			int IData_year,IData_mon,IData_day,IData_hour,IData_min,IData_sec=0;
+			std::sscanf(lStr_dateTime.c_str(),"%2d%2d%2d%2d%2d%2d",&IData_year,&IData_mon,&IData_day,&IData_hour,&IData_min,&IData_sec);
+
+
+
+			ltm.tm_year=(IData_year+2000)-1900;
+			ltm.tm_mon=IData_mon-1;
+			ltm.tm_mday=IData_day;
+			ltm.tm_hour=IData_hour;
+			ltm.tm_min=IData_min;
+			ltm.tm_sec=IData_sec;
+			char szTimeBuff[64];
+			lData.clear();
+			memset(szTimeBuff,0,sizeof(szTimeBuff));
+			strftime(szTimeBuff, 64, "%d/%m/%Y", &ltm);
+			lData = szTimeBuff;
+			trxDateTime=lData;
+			}
+
+			lData.clear();
+			memset(szTimeBuff,0,sizeof(szTimeBuff));
+			strftime(szTimeBuff, 64, "%H:%M:%S", &ltm);
+			lData = szTimeBuff;
+
+			trxDateTime+=" "+lData;
+
+
+
+			int lTrxID;
+			approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE,lTrxID);
+
+
+    		if(lTrxID!= common::UPG_REFUND){
+        		approvedTxnData.GetDataString(TAG_UPG_QR_TXN_SystemReference,l_UPG_QR_TXN_SystemReference);
+
+        		approvedTxnData.GetDataString(TAG_UPG_SystemReference,l_UPG_SystemReference);
+
+			approvedTxnData.GetDataString(TAG_UPG_PayerName,l_UPG_PayerName);
+    		}
+    		else
+    		{
+        		approvedTxnData.GetDataString(TAG_UPG_SystemReference,l_UPG_QR_TXN_SystemReference);
+    		}
+
+			approvedTxnData.GetDataString(TAG_UPG_NetworkReference,l_TrxID);
+			 ///////////////////////////////////////////////////////////////////////////
+
+			 	 if(l_TrxID.length())
+			 	 {
+			 		 std::string lTrxID;
+			 		if((l_TrxID.length()-1)>l_TrxID.find_last_of("-"))
+			 		    lTrxID=l_TrxID.substr(l_TrxID.find_last_of("-")+1);
+			 		else
+			 			lTrxID=l_TrxID;
+			 		l_TrxID=lTrxID;
+			 	 }
+
+    		 _view->AddUPGTrxDetails( payerNum,paiedthrough,trxDateTime,TrxName,amount,l_UPG_QR_TXN_SystemReference,l_UPG_SystemReference,l_UPG_PayerName,l_TrxID);
+
+    	}
+    }
+private:
+    int GetApprovedTransactionCount(){
+    int totalTxnCount = 0;
+    	transaction::GenericDataContainer TxnDataContainer;
+
+    	journal::IJournal* ljournal = AppComponents::getInstance()->getUPGJournal();
+    	if (ljournal == NULL) {
+    		DBGF_TRACE("jounral is not defined");
+    		return 0;
+    	}
+
+    	if (ljournal->GetTxnCount(TXN_INFO_HOST_APPROVED|TXN_INFO_COMPLETED_OFFLINE, totalTxnCount,
+    			TxnDataContainer) != SUCCESS) //--HSHM--190418-- should take reversal of approved transactions as well //added completed offline to take offline transactions in consideration note if advice was approved both TXN_INFO_HOST_APPROVED and TXN_INFO_COMPLETED_OFFLINE are set
+    		return 0;
+
+    	return totalTxnCount;
+    }
+    int FetchApprovedTxn(
+    		transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData,
+    		bool &adviceAvailable, bool aFromStart) {
+    	int result = -1, totalCount = 0;
+
+    	adviceAvailable = false;
+
+    	journal::IJournal* journal = AppComponents::getInstance()->getUPGJournal();
+    	static journal::Position pos = journal::First_Record; //--HSHM--220418 why???
+    	if (aFromStart) {
+    		pos = journal::First_Record;
+    	}
+
+    	if (pos == journal::First_Record) {
+    		result = journal->Query(TXN_INFO_HOST_APPROVED|TXN_INFO_COMPLETED_OFFLINE, AdviceTxnData,
+    				totalCount, pos);//--HSHM--190418-- should take reversal of approved transactions as well //added completed offline to take offline transactions in consideration note if advice was approved both TXN_INFO_HOST_APPROVED and TXN_INFO_COMPLETED_OFFLINE are set
+
+    		pos = journal::Next_Record;
+    	} else {
+    		result = journal->Query(TXN_INFO_HOST_APPROVED|TXN_INFO_COMPLETED_OFFLINE, AdviceTxnData,
+    				totalCount, pos);//--HSHM--190418-- should take reversal of approved transactions as well //added completed offline to take offline transactions in consideration note if advice was approved both TXN_INFO_HOST_APPROVED and TXN_INFO_COMPLETED_OFFLINE are set
+
+    	}
+    	if (result != SUCCESS) {
+    		if ((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/) {
+    			ClearException();
+    			return SUCCESS;
+    		}
+
+    		ERROR_RETURN(result);
+    	}
+
+    	adviceAvailable = true;
+    	return SUCCESS;
+    }
+
+private:
+	journal::UPGBatchTotals * m_pBatchTotals;
+};
 
 
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_REPORTRECEIPT_H_ */

@@ -85,6 +85,7 @@ enum CIBJSONMessageID
 	CIBJSONMSGID_GENERATEQR,
 	CIBJSONMSGID_CHCKPAYSTATUS,
 	CIBJSONMSGID_REFUND,
+	CIBJSONMSGID_R2PAY,
 	CIBJSONMSGID_END
 };
 struct CIBJSONBitmapDef
@@ -375,7 +376,7 @@ class Acquirer: public IAcquirer
     int FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber);
     int FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber);
     int FetchReport(common::TransactionType type);
-
+    int FetchUPGReport(common::TransactionType type);
 
     int GetExchangeRate(transaction::GenericDataContainer& TxnDataContainer);
     int ProcessFixco(GenericDataContainer& /*[in,out]*/TxnDataContainer);

@@ -48,6 +48,10 @@
 #include "Framework\AppComponents\FinancialTransactions\PasswordsReport.h"
 #include "Framework\AppComponents\FinancialTransactions\CommunicationsReport.h"
 #include "Framework\AppComponents\FinancialTransactions\ConfigurationReport.h"
+#include "Flows\UPGGenerateQRFlow.h"
+#include "Flows\UPGRefundFlow.h"
+#include "Flows\UPGInquiryFlow.h"
+#include "Flows\UPGDetails.h"
 /*extern "C"
 {
 #include "Framework\Core\CARD\d3des.h"
@@ -104,6 +108,13 @@ void MainMenuVC::init()
 	view->addButton(generic::Button("BATCH", common::BATCH_MENU));
 	view->addButton(generic::Button("REPORTS", common::REPORTS_MENU));
 	view->addButton(generic::Button("FUNCTIONS", common::FUNCTIONS_MENU));
+
+	std::string upgOn ="";
+	if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_UPGON, upgOn)){
+		if(upgOn == "1")
+			view->addButton(generic::Button("UPG PAYMENT", common::UPG_MENU));
+	}
+
 	BViewController::scheduleRefreshView();
 }
 
@@ -151,9 +162,71 @@ int MainMenuVC::handleUIEvent(int retcode)
 				BViewController::scheduleRefreshView();
 				break;
 			}
+			case common::UPG_MENU:
+			{
+
+				backTrx = common::UNDEFINED;
+				vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+				view->cleanButtonsList();
+
+				view->addButton(generic::Button("Generate QR",common::UPG_GEN_QR));
+				view->addButton(generic::Button("Request to pay",common::UPG_R2PAY));
+				view->addButton(generic::Button("Trx Inquiry",common::UPG_CHCKPAYMENT));
+				view->addButton(generic::Button("Print Detailed Report",common::UPG_DETAILS));
+				view->addButton(generic::Button("Refund",common::UPG_REFUND));
+				view->addButton(generic::Button("Print Summry Report",common::UPG_SUMMARY));
 
 
+				BViewController::scheduleRefreshView();
+				backTrx = common::UNDEFINED;
+				break;
+			}
 
+			case common::UPG_GEN_QR:
+			{
+				backTrx = common::UNDEFINED;
+
+				UPG_GenerateQR_Flow lUPG_GenerateQR_Flow;
+				lUPG_GenerateQR_Flow.execute();
+
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::UPG_R2PAY:
+			{
+				backTrx = common::UNDEFINED;
+
+				UPG_GenerateQR_Flow lUPG_GenerateQR_Flow(true);
+				lUPG_GenerateQR_Flow.execute();
+
+				BViewController::scheduleRefreshView();
+				break;
+			}
+
+			case common::UPG_CHCKPAYMENT:{
+				UPGInquiryFlow lUPGInquiryFlow;
+				lUPGInquiryFlow.execute();
+				BViewController::scheduleRefreshView();
+								break;
+			}
+			case common::UPG_REFUND:{
+				UPGRefundFlow lUPGRefundFlow;
+				lUPGRefundFlow.execute();
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::UPG_DETAILS:{
+				UPGDetails lUPGDetailsFlow;
+				lUPGDetailsFlow.execute();
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::UPG_SUMMARY:{
+				IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+				acquirer->FetchUPGReport(common::SUMMRY_REPORT);
+				BViewController::scheduleRefreshView();
+								break;
+			}
 			case common::TRANSACTIONS_MENU:
 				{
 				//	svcRestart();

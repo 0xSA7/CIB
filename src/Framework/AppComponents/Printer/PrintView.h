@@ -8,7 +8,7 @@
 #include "Framework\Presentation\Views\Common4Views.h"
 
 #include "Framework\AppComponents\Journal\VFIIssuerTotals.h"
-
+#include "Framework\AppComponents\Journal\UPGBatchTotals.h"
 using namespace generic;//for StringPairList
 
 struct MerchantPrintInfo
@@ -45,6 +45,7 @@ public:
 	void setAsyncMode(bool set) { m_bAsync = set; }
 	bool isAsyncMode() { return m_bAsync; }
 
+	void SetBatchName(const std::string &strCardNum);
 //////////////////////////////////////////////////////////////////////////
 	void SetMerchantInfo(MerchantPrintInfo *pInfo);
 	void SetDateTime(const std::string &strDate, const std::string &strTime);
@@ -102,9 +103,10 @@ public:
 	void ShowDuplicateCopyIndicator(bool bShow = true);
 
 	void AddssuersTotals(journal::VFIIssuerTotals&  aIssuerTotals);
-
+	void AddUPGTotals(journal::UPGBatchTotals  &m_pBatchTotals);
 	void AddTrxDetails(std::string receiptNum,std::string trxDateTime,std::string cardNum,std::string ExpDate,std::string TrxName,std::string amount,std::string ahuthCode,std::string RRN);
 	void AddTrxDetails(const std::vector<std::string>& data);
+	void AddUPGTrxDetails(std::string apayername,std::string apaiedthrough,std::string atrxDateTime,std::string aTrxName,std::string aAmount,std::string aUPG_QR_TXN_SystemReference,std::string aUPG_SystemReference,std::string aUPG_PayerName,std::string aTrxID);
 	void AddConfigService(std::string service,bool addPadding= false);
 	void AddTransactionItem(const std::string &strName, const std::string &strVal);
 	void AddEMVItem(const std::string &strName, const std::string &strVal);
@@ -120,6 +122,10 @@ public:
 	void SetRef(const std::string &strVal);
 	void SetPayerName(const std::string &strVal);
 	void SetMeezaTRXID(const std::string &strVal);
+
+
+	void SetPayerNameFalse();
+	void SetPayerNumFalse();
 	//UPG end
 protected:
 	virtual void OnBeforePrint() {}
@@ -144,6 +150,7 @@ private:
 	void DumpTransactionItems();
 	void DumpIssuerTotalsItems();
 	void DumpTransactionDetails();
+	void DumpTransactionDetailsUPG();
 	StringPairList _transactionItems;
 	StringPairList _EMVDataItems;
 	std::vector<StringStringPairList> _IssuersTotalsItems;
@@ -152,6 +159,8 @@ private:
 	bool m_bLoaded;
 	std::string m_RcptPNG;
 	bool isMerchantCopy;
+	typedef std:: vector<std:: vector<std::string> > singleTrxDetails;
+	std:: vector<singleTrxDetails> trxDetailsUPG;
 protected:
 	//the last value of prtURL
 	int m_res;

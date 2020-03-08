@@ -267,3 +267,4 @@ private:
 #define RFC_MEEZA_TRX_ID_OVERFLOW           "meeza_trxid_overflow"
 #define RFC_MEEZA_TRX_ID_VAL                "meeza_trxid_val"
 
+#define RFC_BATCH_NAME_VAL                   "batch_name"
