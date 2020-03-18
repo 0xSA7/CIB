@@ -41,7 +41,7 @@ RefPayAppApp::~RefPayAppApp() {
 vfiafc::AppResult RefPayAppApp::onCreate() {
 
 	//ui::direct::set_resource_dir("I:4/WWW/VX675");
-	generic::StatusVC::displaySplashScreen("Initializing application...", 20);
+	//generic::StatusVC::displaySplashScreen("Initializing application...", 20);
 	return vfiafc::APP_SUCCESS;
 }
 

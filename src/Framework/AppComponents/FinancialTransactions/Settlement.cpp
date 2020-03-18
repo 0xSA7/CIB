@@ -112,6 +112,8 @@ bool Settlement::execute(int& extendedError) {
 		}
 
 		journal ->DeleteJournal();
+		acquirer->IncrementBatchNumber();
+		acquirer->CommitAcquirerConfig();
 	}
 
 	return true;
@@ -119,15 +121,24 @@ bool Settlement::execute(int& extendedError) {
 
 
 bool Settlement::PrintSettlement(){
-	if(m_pTxnDC)
-		return PrintSettlement(m_pTxnDC);
+	if(m_pTxnDC){
+		bool retVal = false;
+		retVal = PrintSettlement(m_pTxnDC);
+		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		acquirer->FetchUPGReport(common::SUMMRY_REPORT);
+
+	}
 	return false;
 }
 bool Settlement::PrintSettlement(std::string MID, std::string BatchNumber){
 	if(m_pTxnDC){
 		m_pTxnDC->SetDataLong(TAG_ACQ_M_BATCH_NUMBER,std::stol(BatchNumber));
 		m_pTxnDC->SetDataString(TAG_ACQ_M_MID, MID);
-		return PrintSettlement(m_pTxnDC);
+		//return PrintSettlement(m_pTxnDC);
+		bool retVal = false;
+		retVal = PrintSettlement(m_pTxnDC);
+		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		acquirer->FetchUPGReport(common::SUMMRY_REPORT);
 	}
 	return false;
 }

@@ -232,13 +232,24 @@ void UPGTransactionReceipt::BuildFinacialDetails()
 		 _view->SetPayerNameFalse();
 		 _view->SetPayerNumFalse();
 	 }
+
+	 if(_bIsMerchantCopy)
+	{
+		 DBGF_TRACE("BuildTransactionDetails :PrintOfflineReport 1_2");
+		 _view->SetMerchantCustCopyIndicator(true);
+	 }
+	 else
+	 {
+		 DBGF_TRACE("BuildTransactionDetails :PrintOfflineReport 1_3");
+		 _view->SetMerchantCustCopyIndicator(false);
+	 }
 }
 void UPGTransactionReceipt::BuildTransactionDetails()
 {
 
 
 //////////////////////////////////////////////////////////////////////////
-    _view->SetMerchantCustCopyIndicator(true);
+    //_view->SetMerchantCustCopyIndicator(true);
 
 	PrinterViewController::BuildTransactionDetails();
 }

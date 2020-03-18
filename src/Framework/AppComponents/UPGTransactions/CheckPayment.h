@@ -16,6 +16,7 @@ public:
 	virtual ~CheckPayment();
 	virtual bool execute(int& extendedError);
 	void PrintCopy();
+	void PrintCCopy();
 	void commit();
 };
 

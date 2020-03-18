@@ -19,7 +19,7 @@ public:
 	virtual ~UPGTransactionReceipt();
 	void SetCashTotal(std::string strAmt);
 	void SetCurrencyTotal(std::string strAmt);
-
+	void SetCustomerCopy(bool bSet) { _bIsMerchantCopy = !bSet; }
 protected:
 	virtual void UpdateFields();
 
@@ -44,6 +44,7 @@ protected:
 	bool OnBeforeBuild();
 	bool OnAfterBuild();
 
+
 protected:
 	void Reset();
 
@@ -51,7 +52,7 @@ protected:
 	std::string _HTMLFile;
 	std::string _CashTotal;
 	std::string _CurrencyTotal;
-
+	bool _bIsMerchantCopy;
 
     void GetTotalLabelStr(common::TransactionType trType, common::TransactionType trParentType, std::string &str);
 };

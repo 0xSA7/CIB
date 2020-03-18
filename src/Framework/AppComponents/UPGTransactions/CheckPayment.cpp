@@ -89,6 +89,10 @@ bool CheckPayment::execute(int& extendedError){
 void CheckPayment::PrintCopy(){
 	PrintMerchantCopy(m_pTxnDC);
 }
+
+void CheckPayment::PrintCCopy(){
+	PrintCustomerCopy(m_pTxnDC);
+}
 void CheckPayment::commit(){
 	 std::string lSysref;
 
@@ -119,5 +123,6 @@ void CheckPayment::commit(){
 	}
 
 	PrintCopy();
+	PrintCCopy();
 }
 } /* namespace vfiafc */

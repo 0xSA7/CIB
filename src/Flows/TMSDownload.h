@@ -41,7 +41,7 @@ public:
     FlowReturn Process_Params(std::string type);
     FlowReturn Init();
     static char* msgType_to_string(int msgType);
-    int ApplyTMSconfig();
+    int ApplyTMSconfig(int isInit = 0);
 
     int PrepareTMSconfig(TMS_App_Data* aTMS_App_Data);
     int ApplyConfigtoDB();

@@ -418,9 +418,6 @@
                 },
                 {
                     "name": "OLD_CONFIG_INTERFACE"
-                },
-                {
-                    "name": "SIMULATE_QR_RESPONSE"
                 }
             ],
             "includePaths": [
@@ -1989,6 +1986,20 @@
                                 {
                                     "source": "src\\Config\\APP10.ini",
                                     "destination": "flash/APPS",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "VHQ",
+                            "control": {
+                                "control": "Package: VHQ\nUser: usr1\nGroup: share\nVersion: 4.0.0\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\VHQconfig.ini",
+                                    "destination": "flash",
                                     "permission": "755"
                                 }
                             ]

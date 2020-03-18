@@ -333,7 +333,7 @@ void PrinterView::SetMerchantCustCopyIndicator(bool bMerchantCopy)
 {
 	ShowTag(true, RFC_MRCH_CUST_COPY_HEIGHT, RFC_MRCH_CUST_COPY_OVERFLOW);
 	_vls[RFC_MRCH_CUST_COPY] = bMerchantCopy ? "MERCHANT COPY" : "CUSTOMER COPY";
-
+	DBGF_TRACE("copy :%s",_vls[RFC_MRCH_CUST_COPY].c_str() );
 	isMerchantCopy = bMerchantCopy;
 }
 

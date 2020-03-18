@@ -130,8 +130,8 @@ protected:
 
 		//UPG
     	IP="";port="";
-    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/UPG/SSL/0/address",IP);
-    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/UPG/SSL/0/port",port);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/UPG/0/address",IP);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/UPG/0/port",port);
     	_view->AddTransactionItem("UPG",":"+IP+":"+port);
 
 		_view->AddTransactionItem("","--------------");
@@ -180,8 +180,8 @@ protected:
 
 		//UPG
     	IP="";port="";
-    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/UPG/SSL/0/address",IP);
-    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/UPG/SSL/0/port",port);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/UPG/0/address",IP);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/UPG/0/port",port);
     	_view->AddTransactionItem("UPG",":"+IP+":"+port);
 
 		_view->AddTransactionItem("","--------------");
@@ -230,8 +230,8 @@ protected:
 
 		//UPG
     	IP="";port="";
-    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/UPG/SSL/0/address",IP);
-    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/UPG/SSL/0/port",port);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/UPG/0/address",IP);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/UPG/0/port",port);
     	_view->AddTransactionItem("UPG",":"+IP+":"+port);
     }
 

@@ -2253,8 +2253,11 @@ int Acquirer::ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer)
 	    TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 
 
-	if((result = journal->Update(TxnDataContainer)) != SUCCESS)
-	    ERROR_RETURN(result);
+
+	    if(txnType != common::PRE_AUTH){
+	    	if((result = journal->Update(TxnDataContainer)) != SUCCESS)
+				ERROR_RETURN(result);
+	    }
 
 	if ((result = Host->PostMessage((char *) RequestMessage, ReqMsgSize, (char*) ResponseMessage, RespMsgSize, HostRspTimeout)) != SUCCESS)
 	    {
@@ -3465,7 +3468,7 @@ int Acquirer::ProcessSettlement(GenericDataContainer& /*[in,out]*/TxnDataContain
 //	this->ProcessRKI(TxnDataContainer);
 
 	//--HSHM--190418-- only on settlement success commit config  to preserve the stan and batch for next settlement in case of failure
-	this->CommitAcquirerConfig();
+	//this->CommitAcquirerConfig();
 	return SUCCESS;
 }
 int Acquirer::ExecuteSettlement(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
@@ -3662,8 +3665,8 @@ int Acquirer::AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in
 	if((result = AnalyseBaseResponse(TxnDataContainer)) != SUCCESS)
 		ERROR_RETURN(result);
 
-	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
-        ERROR_RETURN(INVALID_RESPONSE_ERROR);
+//	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
+  //      ERROR_RETURN(INVALID_RESPONSE_ERROR);
 	//SetHostSettleResponseText(TxnDataContainer, respIter->second);
 
 //	if((respIter = RespData.find(FIELD_50_TAG)) != RespData.end())
@@ -3685,7 +3688,7 @@ int Acquirer::AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in
 		txnInfo |= TXN_SETTLEMENT_SWITCH_TOTALS_BALANCED;
 
 		// Increment batch number by 1
-		IncrementBatchNumber();
+//		IncrementBatchNumber();
 
 		TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
 		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
@@ -5818,8 +5821,18 @@ int Acquirer::ProcessQR(transaction::GenericDataContainer& /*[in,out]*/TxnDataCo
 #endif
 	DBGF_TRACE("QR ParseResponse");
 	std::map<string, std::string> lResData;
-	if ((result = ParseQRResponse(MsgID, mCurl_Resp_data_buff,TxnDataContainer,lResData)) != SUCCESS)
+	if ((result = ParseQRResponse(MsgID, mCurl_Resp_data_buff,TxnDataContainer,lResData)) != SUCCESS){
+		std::map<std::string, std::string>::iterator respIter;
+		if((respIter=lResData.find(QR_FIELDS_STR[QR_Message])) == lResData.end())
+			{
+				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_Message].c_str());
+
+			}
+		else{
+			TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, respIter->second);
+		}
 		ERROR_RETURN(result);
+	}
 
 	//   DBGF_TRACE("AnalysePaymentResponse");
 
@@ -6023,6 +6036,7 @@ int Acquirer::BuildQRMessage(CIBJSONMessageID MsgID,
 		break;
 	case CIBJSONMSGID_REFUND:
 		lUPG_Url+="RefundTransaction";
+		break;
 	case CIBJSONMSGID_R2PAY:
 		lUPG_Url+="RequestToPay";
 		break;

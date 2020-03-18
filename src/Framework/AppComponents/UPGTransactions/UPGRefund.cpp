@@ -81,6 +81,9 @@ bool UPGRefund::execute(int& extendedError){
 void UPGRefund::PrintCopy(){
 	PrintMerchantCopy(m_pTxnDC);
 }
+void UPGRefund::PrintCCopy(){
+	PrintCustomerCopy(m_pTxnDC);
+}
 void UPGRefund::commit(){
 	 std::string lSysref;
 
@@ -111,5 +114,6 @@ void UPGRefund::commit(){
 	}
 
 	PrintCopy();
+	PrintCCopy();
 }
 } /* namespace vfiafc */

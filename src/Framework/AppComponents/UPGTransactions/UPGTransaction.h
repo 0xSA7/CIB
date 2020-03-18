@@ -24,7 +24,7 @@ public:
 protected:
 
 	virtual bool PrintMerchantCopy(transaction::GenericDataContainer *transactionDataParam);
-
+	virtual bool PrintCustomerCopy(transaction::GenericDataContainer *transactionDataParam);
     void showProgress(const std::string &header = std::string("Please Wait"), const std::string &message = std::string("Processing Now"));
 
 	bool UpdateTxnInfo();

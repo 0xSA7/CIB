@@ -306,7 +306,7 @@ class Acquirer: public IAcquirer
     AcquirerConfigParams m_configParams;
     CIBAcquirerMessageData *ptrAcqMsgData;
     common::TransactionType TransactionType;
-
+   // _protocol::Protocol *Host;
     CURL *mptrCurlHnd;
     std::string mCurl_Resp_data_buff;
     journal::IJournal *journal;

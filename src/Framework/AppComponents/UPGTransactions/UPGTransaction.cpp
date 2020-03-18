@@ -89,7 +89,29 @@ bool UPGTransaction::PrintMerchantCopy(transaction::GenericDataContainer *transa
 	transaction::GenericDataContainer *transactionData = transactionDataParam;
 	UPGTransactionReceipt receiptMerchantCopy("UPG_TRX_RCPT.html");
 	receiptMerchantCopy.SetTransactionDataContainer(transactionData);
+	receiptMerchantCopy.SetCustomerCopy(false);
 	receiptMerchantCopy.execute();
+
+
+	return true;
+}
+
+bool UPGTransaction::PrintCustomerCopy(transaction::GenericDataContainer *transactionDataParam)
+{
+	generic::AlertYesNoViewController vc;
+		vc.setTitle("Confirm Print");
+		vc.setHeader("Confirmation");
+		vc.setMessage("Print a Customer Copy?");
+		vc.execute();
+
+		if(vc.getReturnType() == VC_EVT_RET_YES)
+		{
+			transaction::GenericDataContainer *transactionData = transactionDataParam;
+			UPGTransactionReceipt receiptMerchantCopy("UPG_TRX_RCPT.html");
+			receiptMerchantCopy.SetTransactionDataContainer(transactionData);
+			receiptMerchantCopy.SetCustomerCopy(true);
+			receiptMerchantCopy.execute();
+		}
 
 
 	return true;

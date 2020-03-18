@@ -105,8 +105,8 @@ bool PreAuth::execute(int& extendedError) {
 */
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
-	DBGF_TRACE("Update journal");
-	journal->Update(*m_pTxnDC);
+	//DBGF_TRACE("Update journal");
+	//journal->Update(*m_pTxnDC);
 
 	DBGF_TRACE("Process payment");
 	result = acquirer->ProcessPayment(*m_pTxnDC);
@@ -114,7 +114,7 @@ bool PreAuth::execute(int& extendedError) {
 
 	UpdateTxnInfo();
 
-	journal->Update(*m_pTxnDC);
+	//journal->Update(*m_pTxnDC);
 
 	extendedError = result;
 

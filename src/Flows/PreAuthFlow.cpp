@@ -203,6 +203,7 @@ bool PreAuthFlow::GetBaseAmount() {
 			}
 
 		}
+		break;
 	case VC_EVT_RET_CANCEL:
 	case VC_EVT_RET_TIMEOUT:
 	default:
@@ -219,7 +220,7 @@ void PreAuthFlow::doCommit()//--HSHM--200518--
 		return;
 
 	m_ptr_preAuth->Commit(mTransaction_result,mCardResult,mVendingResult);//--HSHM--190418-- update transaction record and send reversal if needed
-	if(mTransaction_result&&mCardResult&&mVendingResult)//--HSHM--190418--
+	/*if(mTransaction_result&&mCardResult&&mVendingResult)//--HSHM--190418--
 	{
 
 		   LOGF_TRACE("check if update Batch open time needed");
@@ -251,7 +252,7 @@ void PreAuthFlow::doCommit()//--HSHM--200518--
 
 			}
 
-	}
+	}*/
 
 
 }

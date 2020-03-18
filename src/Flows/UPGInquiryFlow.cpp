@@ -117,6 +117,7 @@ FlowReturn UPGInquiryFlow::execute() {
 				showSuccessMessage("Paid"+((lMsg=="null")?"":lMsg));
 //				//Add receipt printing
 				lCheckPayment.PrintCopy();
+				lCheckPayment.PrintCCopy();
 				//lCheckPayment.commit();
 				flowResult = FLOW_RET_OK;
 			}

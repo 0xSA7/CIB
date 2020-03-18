@@ -56,8 +56,8 @@
 #include <sysinfo/sysinfo.h>
 #include "Framework\Core\TMS\DBParams.h"
 #include "RefPayAppApp.h"
-
-
+#include "Framework\Core\Shared\FileIO.h"
+#include <iomanip>
 extern "C"
 {
 #include <svc.h>
@@ -103,8 +103,9 @@ static int app_Registered=0;
 #define SEND_DEFINED_NUM_PARAMS			0
 #define NUM_DIAG_PARAMS_TO_SEND			10000
 
-
-
+static int get_Success = 0;
+static int set_Success = 0;
+static int call_Success = 0;
 
 //////////////////
 
@@ -414,19 +415,29 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 			sprintf(disp_str, "Get Config Location SUCCESSFUL");
 			LOGF_INFO("%s: ** %s", __FUNCTION__, disp_str);
 
+			//generic::StatusVC::displaySplashScreen("Get Config Location SUCCESSFUL" , 0);
 			if (strlen(appEvent->filename))
 			{
+				//generic::StatusVC::displaySplashScreen(appEvent->filename ,10);
+
 				sprintf(disp_str, "Config file located at %s", appEvent->filename);
+				remove("./flash/vhqcopy.ini");
+				CopyFile(appEvent->filename,"./flash/vhqcopy.ini");
+				sleep(1);
+				CopyFile(appEvent->filename,"/mnt/flash/userdata/share/vhqcopy2.ini");
+				sleep(1);
+				get_Success =1;
 			}
 			else
 			{
 				sprintf(disp_str, "No Config File Location Returned");
+				//generic::StatusVC::displaySplashScreen("No Config File Location Returned" ,10);
 			}
 		}
 		else
 		{
 			sprintf(disp_str, "Get Config Location FAILED");
-
+			//generic::StatusVC::displaySplashScreen("Get Config Location FAILED" ,10);
 		}
 
 		LOGF_INFO("%s ** %s", __FUNCTION__, disp_str);
@@ -437,6 +448,11 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 		/* Call service to set app state */
 
 		sprintf(disp_str, "Config Update returned %s", status_to_string(appEvent->status));
+		//if(!strcpy(status_to_string(appEvent->status),"Success")){
+			set_Success=1;
+		//}
+
+		//generic::StatusVC::displaySplashScreen(disp_str ,20);
 		LOGF_INFO("%s: ** %s", __FUNCTION__, disp_str);
 		break;
 
@@ -658,13 +674,13 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 			strcat(disp_str, "Server Contact Complete");
 			strcat(disp_str, " ");
 
-			system("chmod u+x ./flash/comms_Config.db");
+			//system("chmod u+x ./flash/comms_Config.db");
 
 			//TMSDownloadFlow flow;
 			//flow.Process_Params("P");
 
 			AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "1");
-
+			call_Success = 1;
 			svcRestart();
 		}
 		if (appEvent->eventMask & TMS_EVENT_NOTIFY_CONTACT_SERVER_APPROVAL)
@@ -835,6 +851,9 @@ int TMSCallServer()
 			statusMsg.setHeader("PLEASE WAIT");
 			statusMsg.setMessage("DOWNLOADING");
 			statusMsg.executeAsMessage();*/
+			do{
+				sleep(1);
+			}while(call_Success !=1);
 		}
 		else
 		{
@@ -897,29 +916,7 @@ int TMSCheckForUpdates()
 	LOGF_INFO("<-- %s", __FUNCTION__);
 	return 0;
 }
-int SetConfigLocation()
-{
-	struct tmsReturn tms_ret;
 
-	LOGF_INFO("%s: Requesting Config Update", __FUNCTION__);
-	tms_ret = tms_setNewConfigAvailable((char *)CONFIG_TEMP_INI);
-
-	LOGF_INFO("%s: tms_setNewConfigAvailable(%s) result = %s", __FUNCTION__, CONFIG_TEMP_INI, status_to_string(tms_ret.status));
-
-	if (tms_ret.status == TMS_STATUS_REQUESTED)
-	{
-		LOGF_INFO("%s: Set Config REQUESTED", __FUNCTION__);
-		//uiConfirm("continue", "Set Config Location REQUEST successful");
-		//generic::AlertMessageViewController::displayNotification("TMS","Set Config Location REQUEST successful");
-	}
-	else
-	{
-		LOGF_INFO("%s: Set Config request FAILED", __FUNCTION__);
-		//uiConfirm("continue", "ERROR: Set Config Location REQUEST FAILED!");
-		//generic::AlertMessageViewController::displayError("TMS","ERROR: Set Config Location REQUEST FAILED!");
-	}
-	return 0;
-}
 
 
 int TMSDownloadFlow::ApplyConfigtoDB()
@@ -1131,7 +1128,7 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 
 		if(!app_Registered)
 		{
-			regRtn = tms_registerApplication("Misr", 0xffffffff, (uint32)HandleApplicationEvent);
+			regRtn = tms_registerApplication("CIB", 0xffffffff, (uint32)HandleApplicationEvent);
 			if (regRtn.status == TMS_STATUS_REQUESTED)
 			{
 				LOGF_INFO("VHQ_TEST_APP: Register APP REQUESTED");
@@ -1175,7 +1172,7 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 		 generic::StatusVC::displayWaitingStatus("TMS","PLEASE WAIT","start DOWNLOADING ...");
 		 sleep(1);
 
-		generic::StatusVC::displaySplashScreen("PLEASE WAIT .." , 0);
+		//generic::StatusVC::displaySplashScreen("PLEASE WAIT .." , 0);
 		TMSCallServer();
 
 
@@ -1261,14 +1258,36 @@ FlowReturn TMSDownloadFlow::Init()
 {
 	FlowReturn ret = Process_Params("F");
 	if(ret == FLOW_RET_OK){
-		if(ApplyTMSconfig()!=1){
-			AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "0");
-			generic::AlertMessageViewController::displayError("TMS","Failed to Switch Vericentre Mode");
-		}else{
-			svcRestart();
-		}
+		struct tmsReturn regRtn;
+		remove("./flash/vhqcopy.ini");
+		remove(TMS_CONFIG_FILE);
+		if(!app_Registered)
+		{
+			regRtn = tms_registerApplication("CIB", 0xffffffff, (uint32)HandleApplicationEvent);
+			if (regRtn.status == TMS_STATUS_REQUESTED)
+			{
+				LOGF_INFO("VHQ_TEST_APP: Register APP REQUESTED");
+				app_Registered = 1;
+				sleep(3);
 
-}
+				if(ApplyTMSconfig(1)!=1){
+					AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "0");
+					generic::AlertMessageViewController::displayError("TMS","Failed to Switch Vericentre Mode");
+				}else{
+					sleep(5);
+					svcRestart();
+				}
+			}
+			else
+			{
+				LOGF_INFO("VHQ_TEST_APP ERROR: tms_registerApplication() returned an error - regRtn->status = %s, errno = %d\n\tRetrying in 30 seconds",status_to_string(regRtn.status), errno);
+				//generic::AlertMessageViewController::displayError("TMS","ERROR: Register APP FAILED!!!");
+				sleep(3);
+				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "0");
+				generic::AlertMessageViewController::displayError("TMS","Failed to Switch Vericentre Mode");
+			}
+		}
+	}
 	return FLOW_RET_OK;
 }
 
@@ -1436,14 +1455,14 @@ int GetConfigLocation()
 	LOGF_INFO("%s: tms_getConfigLocation result = %s", __FUNCTION__, status_to_string(tms_ret.status));
 	//uiDisplay(0, "Get Config location ...");
 	//generic::AlertMessageViewController::displayStatus("TMS","Get Config location ...");
-	generic::StatusVC::displaySplashScreen("Get Config location ..." , 20);
+	//generic::StatusVC::displaySplashScreen("Get Config location ..." , 20);
 	sleep(2);
 	if (tms_ret.status == TMS_STATUS_REQUESTED)
 	{
 		LOGF_INFO("%s: Get Config Location REQUESTED", __FUNCTION__);
 		//uiConfirm("continue", "Get Config Location REQUEST successful");
 		//generic::AlertMessageViewController::displayStatus("TMS", "Get Config Location REQUEST successful");
-		generic::StatusVC::displaySplashScreen("Get Config Location REQUEST successful ..." , 50);
+		//generic::StatusVC::displaySplashScreen("Get Config Location REQUEST successful ..." , 50);
 		return 1;
 	}
 	else
@@ -1451,7 +1470,7 @@ int GetConfigLocation()
 		LOGF_INFO("%s: ERROR: Get Config Location request FAILED", __FUNCTION__);
 		//uiConfirm("continue", "ERROR: Get Config Location REQUEST FAILED!");
 		//generic::AlertMessageViewController::displayError("TMS", "Get Config Location REQUEST FAILED!");
-		generic::StatusVC::displaySplashScreen("Get Config Location REQUEST FAILED ..." , 100);
+		//generic::StatusVC::displaySplashScreen("Get Config Location REQUEST FAILED ..." , 100);
 		return -1;
 	}
 	return 0;
@@ -1459,6 +1478,8 @@ int GetConfigLocation()
 int SetConfigLocation(char* ConfigFile)
 {
 	remove(TMS_CONFIG_FILE);
+
+	//FOLEIO::BinFile::Copy("./flash/VHQConfig.ini",TMS_CONFIG_FILE);
 	CopyFile(ConfigFile,TMS_CONFIG_FILE);
 
 	struct tmsReturn tms_ret;
@@ -1473,7 +1494,7 @@ int SetConfigLocation(char* ConfigFile)
 		LOGF_INFO("%s: Set Config REQUESTED", __FUNCTION__);
 		//uiConfirm("continue", "Set Config Location REQUEST successful");
 		//generic::AlertMessageViewController::displayStatus("TMS", "Set Config Location REQUEST successful");
-		generic::StatusVC::displaySplashScreen("Set Config Location REQUEST successful ..." , 100);
+		//generic::StatusVC::displaySplashScreen("Set Config Location REQUEST successful ..." , 100);
 		return 1;
 
 	}
@@ -1482,15 +1503,21 @@ int SetConfigLocation(char* ConfigFile)
 		LOGF_INFO("%s: Set Config request FAILED", __FUNCTION__);
 		//uiConfirm("continue", "ERROR: Set Config Location REQUEST FAILED!");
 		//generic::AlertMessageViewController::displayError("TMS", "Set Config Location REQUEST FAILED!");
-		generic::StatusVC::displaySplashScreen("Set Config Location REQUEST FAILED ..." , 100);
+		//generic::StatusVC::displaySplashScreen("Set Config Location REQUEST FAILED ..." , 100);
 		return -1;
 	}
 	return 0;
 }
-int TMSDownloadFlow::ApplyTMSconfig()
+int TMSDownloadFlow::ApplyTMSconfig(int isInit)
 {
 	int retVal = GetConfigLocation();
-	platform::PlatformDependencyOwner::getStub().sleep(2000);
+	do{
+		platform::PlatformDependencyOwner::getStub().sleep(4000);
+		if(isInit !=1)
+				break;
+	}while(get_Success !=1);
+
+
 	if(retVal !=1)
 		return retVal;
 	std::string conPath = "";
@@ -1515,22 +1542,63 @@ int TMSDownloadFlow::ApplyTMSconfig()
 
 
 
-	ConfigINI vhqParams("vhqcopy.ini",true);
+	std::string configFileName = "vhqcopy.ini";
+	std::string fullPath = "./flash/vhqcopy.ini";
+	if ( access(fullPath.c_str(), F_OK) != -1){
+
+
+	}else{
+		configFileName = "VHQconfig.ini";
+		fullPath = "./flash/VHQconfig.ini";
+	}
+
+	ConfigINI vhqParams(/*"vhqcopy.ini"*/configFileName.c_str(),true);
 	vhqParams.SelectSection("server",true);
 
+	std::ostringstream strm;
+
 	std::string url = "http://" + IP;
-	vhqParams.set("url root",url);
-	vhqParams.set("VCZontalkPort",sPort);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "url root";
+	vhqParams.set(/*"url root"*/strm.str(),url);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "vczontalkport";
+	vhqParams.set(/*"VCZontalkPort"*/strm.str(),sPort);
 
 	vhqParams.SelectSection("vhq",true);
-	vhqParams.set("operating mode","Vericentre");
-	vhqParams.set("deviceidbackupsource","VHQConfig");
-	vhqParams.set("TerminalID",TID);
-	vhqParams.set("VCAppName",APPName);
 
-	std::string path ="./flash/vhqcopy.ini";
-	retVal = SetConfigLocation((char*)path.c_str());
-	platform::PlatformDependencyOwner::getStub().sleep(2000);
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "operating mode";
+	vhqParams.set(/*"operating mode"*/strm.str(),/*"Direct"*/"Vericentre");
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "deviceidbackupsource";
+	vhqParams.set(/*"deviceidbackupsource"*/strm.str(),/*"Disabled"*/"VHQConfig");
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "terminalid";
+	vhqParams.set(/*"TerminalID"*/strm.str(),TID);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "vcappname";
+	vhqParams.set(/*"VCAppName"*/strm.str(),APPName);
+
+
+	//std::string path ="./flash/vhqcopy.ini";
+	retVal = SetConfigLocation((char*)/*path*/fullPath.c_str());
+	do{
+		platform::PlatformDependencyOwner::getStub().sleep(4000);
+		if(isInit !=1)
+			break;
+	}while(set_Success !=1);
 
 	return retVal;
 }
