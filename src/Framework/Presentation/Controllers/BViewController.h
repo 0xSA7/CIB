@@ -11,6 +11,7 @@ namespace bviewControllerNS
 	const std::string fullScreenLayout = "layout-default";
 	const std::string mainLayout = "layout";
 	const std::string filteringLayout = "layout-filter-buttons";
+	const std::string statusLayout = "layout-with-status";
 }
 
 /**
@@ -97,6 +98,8 @@ public:
     virtual int handleNetworkUpEvent();
 
     virtual int handleMiscEvent(int eventMask);
+
+    virtual int handleCOM1Event();
 
     static void setFacingType(generic::FacingType facingType);
     static generic::FacingType getFacingType();

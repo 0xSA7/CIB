@@ -160,6 +160,15 @@ void BViewController::execute() {
             }
         }
 
+        if (returnedEventMask & EVENT_COM1) {
+            // handle COM1 event.
+            DBGF_TRACE("execute: EVENT_COM1 %d", (int)_id);
+
+            if (handleCOM1Event() == TerminateExecution) {
+                break;
+            }
+        }
+
         if (returnedEventMask & EVENT_NETWORK) {
             // handle network signal event.
             DBGF_TRACE("execute: EVENT_NETWORK for signal");
@@ -342,6 +351,13 @@ int BViewController::handleTimerEvent(long timerHandle)
 
     return ContinueExecution ;
 }
+
+int BViewController::handleCOM1Event()
+{
+	DBGF_TRACE("BViewController::handleCOM1Event()");
+    return ContinueExecution ;
+}
+
 
 int BViewController::handleCtlsEvent(long ledState)
 {

@@ -71,6 +71,7 @@ namespace RefPayApp
 
 		virtual void setBaseAmount(unsigned long long amt);
 		bool GetBaseAmount();
+		int asmCahsierResponse(int trxType, char* a_buff, int size);
 	protected:
 
         void showProgress(const std::string &header = std::string("Please Wait"), const std::string &message = std::string("Processing Now"));

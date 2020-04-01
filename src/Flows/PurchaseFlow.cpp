@@ -26,6 +26,9 @@
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
 #include "Framework\Core\Card\CardTags.h"
 #include "Framework\Core\Utilities\util.h"
+#include "Framework/AppComponents/Network/SerialComm.h"
+#include "Framework/AppComponents/Cashier/Cashier.h"
+using namespace cashier;
 namespace RefPayApp {
 
 PurchaseFlow::PurchaseFlow(bool bOffline) : BaseFlow(), allowedCashback(false), allowedTips(false) {
@@ -390,6 +393,13 @@ bool PurchaseFlow::processOffline(vfiafc::Purchase &txn) {
 	std::string strAuthCode;
 	if(!processAuthCode(strAuthCode))
 		return false;
+	//CashierMngr* cashierMgr = CashierMngr::GetInstance();
+	//if(cashierMgr->isCashierTxn())
+		//strAuthCode = cashierMgr->GetCashierData(CASHIER_DATA_AUTHCODE);
+
+	/*std::string strAuthCode;
+	if(!processAuthCode(strAuthCode))
+		return false;*/
 		
 	showProgress();
 

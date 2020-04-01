@@ -46,10 +46,16 @@
 #include "Framework\Core\Utilities\util.h"
 #include "AppSelectionList.h"
 #include "Flows\SettlementFlow.h"
+#include "Framework/AppComponents/Network/SerialComm.h"
+#include "Framework/AppComponents/Cashier/Cashier.h"
 using namespace RefPayApp;
+using namespace netutils;
+using namespace cashier;
 namespace RefPayAppLogo {
 RefPayAppLogoViewController::RefPayAppLogoViewController() {
 
+	SerilaComm* serCom = SerilaComm::GetInstance();
+	serCom->Connect();
 }
 
 RefPayAppLogoViewController::~RefPayAppLogoViewController() {
@@ -254,4 +260,73 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 	}
 	return ret;
 }
+
+
+int RefPayAppLogoViewController::handleCOM1Event()
+{
+	mConfigProvider = AppComponents::getInstance()->getConfig();
+	if(mConfigProvider)
+	{
+//		std:string cashierEnabled;
+//		if(mConfigProvider->get(std::string(config::CONFIG_TERMINAL_LOGGING_ENABLED), cashierEnabled))
+//		if(cashierEnabled == "0")
+//			return 0;
+	}
+
+	static bool bProcessing = false;
+	int isEncryptEnabled = 0;
+
+	if(bProcessing)
+	{
+		BViewController::scheduleRefreshView();
+		return 0;
+	}
+
+	CashierMngr* cashierMgr = CashierMngr::GetInstance();
+	SerilaComm* lSerCom = SerilaComm::GetInstance();
+
+	char szReceivedData[1024];
+	memset(szReceivedData, 0, sizeof(szReceivedData));
+
+	int retval =  lSerCom->Receive(szReceivedData,sizeof(szReceivedData),isEncryptEnabled);
+	if(retval > 0)
+	{
+		bProcessing = true;
+		LOGF_TRACE("received data: [%d] [%s]", retval, szReceivedData);
+
+		if(! cashierMgr->Validate(szReceivedData,retval))
+		{
+			lSerCom->SendErrorResponse();
+			BViewController::scheduleRefreshView();
+			return 0;
+		}
+
+		if(cashierMgr->DsmRequest(szReceivedData,retval) <= 0)
+		{
+			if(isEncryptEnabled == 0)
+				lSerCom->TrySendNAKResponse();
+
+
+			lSerCom->SendErrorResponse();
+
+			BViewController::scheduleRefreshView();
+			bProcessing = false;
+			return 0;
+		}
+
+		if(isEncryptEnabled == 0)
+			lSerCom->TrySendACKResponse();
+
+		retval = cashierMgr->Execute();
+
+	}
+
+
+	BViewController::scheduleRefreshView();
+	bProcessing = false;
+	return 0;
+}
+
+
+
 } //namespace RefPayApp

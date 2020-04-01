@@ -1362,6 +1362,11 @@
                                     "source": "src\\Config\\Vos\\manifest.mft",
                                     "destination": "www",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\net_serialCom1.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
                                 }
                             ]
                         },

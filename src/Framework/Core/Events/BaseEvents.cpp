@@ -30,17 +30,22 @@ BaseEvents* BaseEvents::getInstance()
 BaseEvents::BaseEvents():
         kRefAppId(1),
         kEventCapacity(10),
-        kEventsCount(4),
-        kEventUserIndex(0), kEventUser(1000),
-        kEventUSBIndex(1), kEventUSB(1001),
-        kEventCardIndex(2), kEventCard(1002),
-        kEventTMSIndex(3), kEventTMS(1003),
-        kEventCardRemovalIndex(4), kEventCardRemoval(1004),
-        kEventKeyboardIndex(5), kEventKeyboard(OS_EVT_KBD),
-        kEventTimerIndex(3), kEventTimer(OS_EVT_TIMER),
-        kEventCtlsIndex(7), kEventCtls(1005),
-        kEventNetworkUpIndex(8), kEventNetworkUp(1006)
+        kEventsCount(5),
+
+
+		kEventUserIndex(0), kEventUser(1000),
+		kEventUSBIndex(1), kEventUSB(1001),
+		kEventCardIndex(2), kEventCard(1002),
+		kEventTimerIndex(3), kEventTimer(OS_EVT_TIMER),
+		kEventCOM1Index(4),kEventCOM1(OS_EVT_COM1),
+		//Not Used
+		kEventTMSIndex(5), kEventTMS(1003),
+		kEventCardRemovalIndex(6), kEventCardRemoval(1004),
+		kEventKeyboardIndex(7), kEventKeyboard(OS_EVT_KBD),
+		kEventCtlsIndex(8), kEventCtls(1005),
+		kEventNetworkUpIndex(9), kEventNetworkUp(1006)
 {
+
 	pthread_mutex_init(&mEventLock, NULL);
     createEventTypes();
     mEventInitialed = evt_init(SIDE_BOTH, kRefAppId, kEventCapacity);
@@ -76,14 +81,26 @@ void BaseEvents::createEventTypes()
     initEvent(&mpEvents[kEventUserIndex], evt_make_uid(kRefAppId, kEventUser), 0);
     initEvent(&mpEvents[kEventUSBIndex], evt_make_uid(kRefAppId, kEventUSB), 0);
     initEvent(&mpEvents[kEventCardIndex], evt_make_uid(kRefAppId, kEventCard), 0);
+    initEvent(&mpEvents[kEventTimerIndex], evt_make_uid_os(kRefAppId, kEventTimer), EVT_ANY_HANDLE);
+    initEvent(&mpEvents[kEventCOM1Index],evt_make_uid_os(kRefAppId,kEventCOM1),0);
+
 //    initEvent(&mpEvents[kEventTMSIndex], evt_make_uid(kRefAppId, kEventTMS), 0);
 //    initEvent(&mpEvents[kEventCardRemovalIndex],evt_make_uid(kRefAppId, kEventCardRemoval), 0);
 //    initEvent(&mpEvents[kEventKeyboardIndex], evt_make_uid_os(kRefAppId, kEventKeyboard), 0);
-    initEvent(&mpEvents[kEventTimerIndex], evt_make_uid_os(kRefAppId, kEventTimer), EVT_ANY_HANDLE);
 //    initEvent(&mpEvents[kEventCtlsIndex], evt_make_uid(kRefAppId, kEventCtls), 0);
 //    initEvent(&mpEvents[kEventNetworkUpIndex], evt_make_uid(kRefAppId, kEventNetworkUp), 0);
 
     pthread_mutex_unlock(&mEventLock);
+}
+
+void BaseEvents::setCom1Handle(long handle)
+{
+	pthread_mutex_lock(&mEventLock);
+
+	if(mpEvents)
+		mpEvents[kEventCOM1Index].handle = handle;
+
+	pthread_mutex_unlock(&mEventLock);
 }
 
 void BaseEvents::initEvent(Event* pEvent, UID eventId, long handle)
@@ -225,6 +242,14 @@ int BaseEvents::waitForEvents(int timeout, events::EventData& eventData)
             mpEvents[kEventCardIndex].raised_flag = 0;
         }
 
+        if (mpEvents[kEventCOM1Index].raised_flag)
+        {
+            DBGF_TRACE("BaseEvents::waitForEvents - EVENT_COM1 signaled. handle %d", mpEvents[kEventCOM1Index].raised_handle);
+            eventData.eventMask |= EVENT_COM1;
+            eventData.raisedHandle = mpEvents[kEventCOM1Index].raised_handle;
+            mpEvents[kEventCOM1Index].raised_flag = 0;
+        }
+
 //        if (mpEvents[kEventTMSIndex].raised_flag)
 //        {
 //            DBGF_TRACE("BaseEvents::waitForEvents - EVENT_TMS signaled");
@@ -305,6 +330,13 @@ void BaseEvents::signalCardEvent()
     pthread_mutex_unlock(&mEventLock);
 }
 
+void BaseEvents::signalCom1Event()
+{
+    DBGF_TRACE("BaseEvents::signalCom1Event");
+    pthread_mutex_lock(&mEventLock);
+    int raised = evt_raise(&(mpEvents[kEventCOM1Index]));
+    pthread_mutex_unlock(&mEventLock);
+}
 void BaseEvents::signalTMSEvent()
 {
 //    DBGF_TRACE("BaseEvents::signalTMSEvent");

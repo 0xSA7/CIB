@@ -21,6 +21,7 @@ public:
 
 protected:
 	virtual int handleUIEvent(int retcode);
+	virtual int handleCOM1Event();
 
 };
 } //namespace RefPayAppLogo

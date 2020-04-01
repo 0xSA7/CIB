@@ -56,6 +56,9 @@ private:
     const int kEventNetworkUpIndex;
     const uint16_t kEventNetworkUp;
 
+    const int kEventCOM1Index;
+    const OSEvents kEventCOM1;
+
 protected:
     static pthread_mutex_t s_instanceMutex;
     BaseEvents();
@@ -74,7 +77,9 @@ public:
     void signalCardRemovalEvent();
     void signalCtlsEvent(long ledState);
     void signalNetworkUpEvent();
+    void signalCom1Event();
 
+    void setCom1Handle(long handle);
     virtual long startTimer(unsigned long timeout);
     virtual void stopTimer(long handle);
 
