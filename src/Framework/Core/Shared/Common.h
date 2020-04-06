@@ -219,7 +219,7 @@ namespace common
 		 UPG_MENU,
 		 UPG_R2PAY,
 		// Should be at last
-
+		GET_DATA,
 		CVV_NOT_PROVIDED,
 		CVV_PRESENT_BUT_ILLEGIBLE,
 		CVV_NO_CVV2_VALUE_IS_PRESENT,

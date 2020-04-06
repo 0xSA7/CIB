@@ -14,6 +14,9 @@
 #include "Framework/AppComponents/MessagePacker/controlchars.h"
 #include <sstream>
 #include <iomanip>
+#include "Framework/AppComponents/Cashier/Cashier.h"
+#include "Framework\AppComponents\Acquirer\CIBAcquirer\AcquirerError.h"
+using namespace cashier;
 namespace RefPayApp {
 
     void BaseFlow::showProgress(const std::string &strHeader, const std::string &strMessage)
@@ -151,11 +154,31 @@ bool BaseFlow::CheckTMSStatus(){
 	return false;
 }
 int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
+	memset(a_buff,0,size);
+	if(trxType == common::GET_DATA){
+		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		int result=-1;
+		CashierMngr* cashierMgr = CashierMngr::GetInstance();
+		std::string receiptNo = "";
+		receiptNo = cashierMgr->GetCashierData(CASHIER_DATA_RECEIPTNO);
+		uint64_t ltxnNumber=0;
+		utility::strtoull(receiptNo.c_str(),&ltxnNumber,10);
+		params.txnNumber=ltxnNumber;
+
+		if(SUCCESS!=(result=acquirer->FetchTxn(m_FlowContainer,params.txnNumber))){
+			switch(result){
+			case INVALID_RECEIPT_NUMBER:
+				generic::AlertMessageViewController::displayError("Duplicate", "Invalid Receipt Number");
+				break;
+			}
+			return 0;
+		}
+	}
 
 	long txnInfo = 0L;
 	m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
 
-	memset(a_buff,0,size);
+
 	a_buff[0] = STX;
 	a_buff[1] = 0;
 
@@ -195,7 +218,10 @@ int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
 	{
 		 char sPan[50];
 		 memset(sPan,0,sizeof(sPan));
-		 strcpy(sPan,params.cardPAN.c_str());
+		 sData="";
+		 m_FlowContainer.GetDataString(TAG_CARD_PAN,sData);
+
+		 strcpy(sPan,sData.c_str());
 		 for(int i=4;i< strlen(sPan) - 4 ;i++){
 			sPan[i]='*';
 		}
@@ -206,7 +232,7 @@ int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
 	// Holder Name
 	sData="";
 	m_FlowContainer.GetDataString(TAG_CARD_CARDHOLDER_NAME,sData);
-	strcat(a_buff, sData.c_str());
+	//strcat(a_buff, sData.c_str());
 	strcat(a_buff, ",");
 
 	// Issuer Name

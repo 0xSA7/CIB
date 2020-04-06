@@ -21,6 +21,8 @@
 #include "Framework/Presentation/UI/Translation.h"
 #include "Framework/Presentation/UI/UIDefines.h"
 #include "Framework\Core\Utilities\util.h"
+#include "Framework/AppComponents/Cashier/Cashier.h"
+using namespace cashier;
 namespace RefPayApp {
 
 VoidFlow::VoidFlow() : BaseFlow() {
@@ -111,8 +113,21 @@ FlowReturn VoidFlow::execute() {
 		return FLOW_RET_FAIL;
 	}
 
-	if(!GetTrxnNo())
-		return FLOW_RET_CANCEL;
+	CashierMngr* cashierMgr = CashierMngr::GetInstance();
+	if(cashierMgr->isCashierTxn()){
+		std::string receiptNo = "";
+		receiptNo = cashierMgr->GetCashierData(CASHIER_DATA_RECEIPTNO);
+		uint64_t ltxnNumber=0;
+		utility::strtoull(receiptNo.c_str(),&ltxnNumber,10);
+		params.txnNumber=ltxnNumber;
+	}
+	else{
+		if(!GetTrxnNo())
+			return FLOW_RET_CANCEL;
+	}
+
+/*	if(!GetTrxnNo())
+		return FLOW_RET_CANCEL;*/
 
 	showProgress();
 

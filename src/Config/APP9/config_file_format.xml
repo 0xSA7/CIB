@@ -300,6 +300,12 @@
 <field name="UPGHASHKEY" type="TEXT">
 <xattr name="path" value="UPGHASHKEY"/>
 </field>
+<field name="CASHIERON" type="TEXT">
+<xattr name="path" value="CASHIERON"/>
+</field>
+<field name="CASHIERENC" type="TEXT">
+<xattr name="path" value="CASHIERENC"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

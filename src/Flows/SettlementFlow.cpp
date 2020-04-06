@@ -12,7 +12,10 @@
 #include "Flows\TMSDownload.h"
 #include <sstream>
 #include <iomanip>
-
+#include "Framework/AppComponents/Network/SerialComm.h"
+#include "Framework/AppComponents/Cashier/Cashier.h"
+using namespace cashier;
+using namespace netutils;
 namespace RefPayApp {
 
 SettlementFlow::SettlementFlow(int show)  : BaseFlow() {
@@ -91,6 +94,13 @@ FlowReturn SettlementFlow::execute() {
 		long batchNumber = std::stol(strm.str());
 		acquirer->IncrementBatchNumber();
 		acquirer->CommitAcquirerConfig();
+
+		CashierMngr* cashierMgr = CashierMngr::GetInstance();
+		if(cashierMgr->isCashierTxn()){
+			SerilaComm* lSerCom = SerilaComm::GetInstance();
+			lSerCom->SendOKResponse();
+		}
+
 		int WrkeyResult = s.CheckWorkingKey();
 
 		std::string tmsOn ="";
@@ -135,6 +145,13 @@ FlowReturn SettlementFlow::execute() {
 	mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "0");
 //	showSuccessMessage();
 
+
+	CashierMngr* cashierMgr = CashierMngr::GetInstance();
+	if(cashierMgr->isCashierTxn()){
+		SerilaComm* lSerCom = SerilaComm::GetInstance();
+		lSerCom->SendOKResponse();
+	}
+
 	int WrkeyResult = s.CheckWorkingKey();
 
 	std::string tmsOn ="";
@@ -142,6 +159,9 @@ FlowReturn SettlementFlow::execute() {
 		TMSDownloadFlow flow;
 		flow.Execute_PartialDld();
 	}
+
+
+
 	return FLOW_RET_OK;
 }
 

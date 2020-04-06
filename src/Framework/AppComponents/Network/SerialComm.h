@@ -22,13 +22,14 @@ public:
 	static SerilaComm* GetInstance();
 
 	int Connect();
-	int Receive(char* RecvBuffer,int RecvSize,int isEncrypted);
-	int Send(char* SendBuffer,int SendSize,int isEncrypted);
+	int Receive(char* RecvBuffer,int RecvSize);
+	int Send(char* SendBuffer,int SendSize);
 	int Close();
 	bool isConnected();
 	short TrySendNAKResponse();
 	short TrySendACKResponse();
 	short SendOKResponse(char* res, int length);
+	short SendOKResponse();
 	short SendErrorResponse();
 	short SendReqIDResponse();
 protected:

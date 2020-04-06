@@ -12,6 +12,9 @@
 #include "SerialComm.h"
 #include "Framework\Core\Events\BaseEvents.h"
 #include "Framework/AppComponents/MessagePacker/controlchars.h"
+#include "Framework/Core/Utilities/util.h"
+#include "Framework\AppComponents\AppComponents.h"
+#include "Framework/AppComponents/Config/keys_config.h"
 
 namespace netutils
 {
@@ -26,7 +29,6 @@ SerilaComm* SerilaComm::GetInstance()
 	{
 		obj = new SerilaComm;
 	}
-
 	return obj;
 }
 
@@ -62,13 +64,16 @@ int SerilaComm::Connect()
 }
 
 
-int SerilaComm::Send(char* SendBuffer,int SendSize,int isEncrypted)
+int SerilaComm::Send(char* SendBuffer,int SendSize)
 {
 	if(mCom1handle == NULL)
 		return -1;
 
-	if(isEncrypted == 1)
-			EncryptDecryptXOR(SendBuffer,SendSize);
+	std::string isEncrypted = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncrypted);
+
+	if(isEncrypted == "1")
+		EncryptDecryptXOR(SendBuffer,SendSize);
 
 	enum com_ErrorCodes errorCode;
 
@@ -84,7 +89,7 @@ int SerilaComm::Send(char* SendBuffer,int SendSize,int isEncrypted)
 
 	return retval;
 }
-int SerilaComm::Receive(char* RecvBuffer,int RecvSize,int isEncrypted)
+int SerilaComm::Receive(char* RecvBuffer,int RecvSize)
 {
 	if(mCom1handle == NULL)
 			return -1;
@@ -101,8 +106,11 @@ int SerilaComm::Receive(char* RecvBuffer,int RecvSize,int isEncrypted)
 		return -1;
 	}
 
-	if(isEncrypted == 1)
-			EncryptDecryptXOR(RecvBuffer,retval);
+	std::string isEncrypted = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncrypted);
+
+	if(isEncrypted == "1")
+		EncryptDecryptXOR(RecvBuffer,retval);
 
 	return retval;
 }
@@ -156,7 +164,7 @@ short SerilaComm::TrySendNAKResponse()
 	short retval;
 	char tbuff = NAK;
 
-	retval = this->Send(&tbuff,1,0);
+	retval = this->Send(&tbuff,1);
 
 	return retval;
 }
@@ -166,65 +174,31 @@ short SerilaComm::TrySendACKResponse()
 	short retval;
 	char tbuff = ACK;
 
-	retval = this->Send(&tbuff,1,0);
+	retval = this->Send(&tbuff,1);
 
 	return retval;
 }
 
 short SerilaComm::SendOKResponse(char* res, int length)
 {
-	 //char a_buff[100];
-	 //memset(a_buff,0,sizeof(a_buff));
 
-	 //a_buff[0] = STX;
-	 //a_buff[1] = 0;
-	 //sprintf(a_buff,"%c%dOK,,,,,,,,,SUCCESS.,%c",STX,0,ETX);
-
-//
-//	 //	Resp Code
-//	 strcat(a_buff, "OK");
-//	 strcat(a_buff, ",");
-//
-//	 //	TID
-//	 strcat(a_buff, ",");
-//
-//	 //	Txn Src
-//	 strcat(a_buff, ",");
-//
-//	 //	Card Data
-//	 strcat(a_buff, ",");
-//
-//	 //	Card Holder Name
-//	 strcat(a_buff, ",");
-//
-//	 //	Card Type Name
-//	 strcat(a_buff, ",");
-//
-//	 // MID
-//	 strcat(a_buff, ",");
-//
-//	 //	Auth Code
-//	 strcat(a_buff, ",");
-//
-//	 //	Card Holder Verified
-//	 strcat(a_buff, ",");
-//
-//	 //	Text Msg
-//	 strcat(a_buff, "SUCCESS.");
-//	 strcat(a_buff, ",");
-//
-//	 //	ReceiptNo
-//	 strcat(a_buff, "");
-//
-//	 char tmpBuf
-//	 sprintf(tmpBuf, "%c", CC_ETX);
-//	 strcat(a_buff, tmpBuf);
-
-	 int retval = this->Send(res,length,0);
+	 int retval = this->Send(res,length);
 
 	 return retval;
 }
 
+short SerilaComm::SendOKResponse()
+{
+	 char a_buff[100];
+	 memset(a_buff,0,sizeof(a_buff));
+
+	 sprintf(a_buff,"%c%dOK,,,,,,,,,SUCCESS.,%c",STX,0,ETX);
+
+
+	 int retval = this->Send(a_buff,strlen(a_buff));
+
+	 return retval;
+}
 short SerilaComm::SendReqIDResponse()
 {
 	 char a_buff[100];
@@ -236,13 +210,12 @@ short SerilaComm::SendReqIDResponse()
 	 sprintf(a_buff,"%c%dVeriFone,MISR%c",STX,0,ETX);
 
 
-	 int retval = this->Send(a_buff,strlen(a_buff),0);
+	 int retval = this->Send(a_buff,strlen(a_buff));
 
 	 return retval;
 }
 short SerilaComm::SendErrorResponse()
  {
-
 	 char a_buff[100];
 	 memset(a_buff,0,sizeof(a_buff));
 
@@ -250,30 +223,9 @@ short SerilaComm::SendErrorResponse()
 	 a_buff[1] = 0;
 	 sprintf(a_buff,"%c%d-1,,,,,,,,,POS Terminal Error.,%c",STX,0,ETX);
 
-	 int retval = this->Send(a_buff,strlen(a_buff),0);
+	 int retval = this->Send(a_buff,strlen(a_buff));
 
 	 return retval;
-
-
-//	 switch(CahierErrorID)
-//	{
-//		case 1:	//	card no
-//			{
-//				strcat(a_buff, "Invalid Card Number");
-//				strcat(a_buff, ",");
-//				break;
-//			}
-//		case 2:	//	expdate
-//			{
-//				strcat(a_buff, "Expiary Date Error");
-//				strcat(a_buff, ",");
-//				break;
-//			}
-//		default:
-//			 //	Text Msg
-//			strcat(a_buff, "POS Terminal Error.");
-//			strcat(a_buff, ",");
-//	 }
 
  }
 

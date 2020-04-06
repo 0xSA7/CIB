@@ -108,6 +108,8 @@
 <column default="0" name="BATBAR" type="TEXT"/>
 <column default="0" name="UPGON" type="TEXT"/>
 <column default="NA" name="UPGHASHKEY" type="TEXT"/>
+<column default="0" name="CASHIERON" type="TEXT"/>
+<column default="0" name="CASHIERENC" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

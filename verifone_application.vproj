@@ -1711,6 +1711,11 @@
                                     "source": "$SDK\\usr\\lib\\libnettle.*",
                                     "destination": "lib",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\net_serialCom1.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
                                 }
                             ]
                         },

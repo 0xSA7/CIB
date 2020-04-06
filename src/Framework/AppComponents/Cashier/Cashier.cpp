@@ -21,7 +21,7 @@
 #include "Flows/VoidFlow.h"
 #include "Flows/SettlementFlow.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
-
+#include "Flows/DuplicateFlow.h"
 using namespace netutils;
 
 using namespace  RefPayApp;
@@ -253,7 +253,8 @@ int CashierMngr::Execute()
 				PurchaseFlow saleTxn(false);
 				saleTxn.setBaseAmount(amount);
 				iResult = saleTxn.execute();
-				resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
+				if(iResult == FLOW_RET_OK)
+					resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
 			}
 			else
 			{
@@ -262,41 +263,28 @@ int CashierMngr::Execute()
 			}
 			break;
 		}
-	case 2:	//	Cash Request
-		{
-			/*if(nDefaultTrxId == common::CASH)
-			{
-				PurchaseFlow cashTxn(false);
-				cashTxn.setBaseAmount(amount);
-				iResult = cashTxn.execute();
-			}
-			else
-			{
-				m_bCashierTxn = false;
-				return 0;
-			}*/
-			break;
-		}
-
 	case 3:	//	Refund Request
 			{
 				RefundFlow refundflow;
 				iResult = refundflow.execute();
-				resLen =  refundflow.asmCahsierResponse(common::REFUND,buff,sizeof(buff));
+				if(iResult == FLOW_RET_OK)
+					resLen =  refundflow.asmCahsierResponse(common::REFUND,buff,sizeof(buff));
 			}
 			break;
 	case 4:	//	PreAuth Request
 			{
 				PreAuthFlow preflow;
 				iResult = preflow.execute();
-				resLen =  preflow.asmCahsierResponse(common::PRE_AUTH,buff,sizeof(buff));
+				if(iResult == FLOW_RET_OK)
+					resLen =  preflow.asmCahsierResponse(common::PRE_AUTH,buff,sizeof(buff));
 			}
 			break;
 	case 5:	//	Void Request
 			{
 				VoidFlow voidflow;
 				iResult = voidflow.execute();
-				resLen =  voidflow.asmCahsierResponse(common::VOID,buff,sizeof(buff));
+				if(iResult == FLOW_RET_OK)
+					resLen =  voidflow.asmCahsierResponse(common::VOID,buff,sizeof(buff));
 			}
 			break;
 	case 6:	//	Offline Request
@@ -305,7 +293,8 @@ int CashierMngr::Execute()
 				PurchaseFlow saleTxn(true);
 				saleTxn.setBaseAmount(amount);
 				iResult = saleTxn.execute();
-				resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
+				if(iResult == FLOW_RET_OK)
+					resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
 			}
 			else
 			{
@@ -313,48 +302,56 @@ int CashierMngr::Execute()
 				return 0;
 			}
 			break;
-	case 7:	//	Adjustment Request
-			{
-
-			}
-			break;
 	case 8:	//	Batch Settlement Request
 		{
 			//SettlementFlow settflow;
 			//iResult = settflow.execute_autoSettlement();
 			SettlementFlow SettlFlow(0) ;
-			SettlFlow.execute();
-			if(iResult == 0)
-			{
-				//lSerCom->SendOKResponse();shal
-			}
+			iResult == SettlFlow.execute();
+			/*if(iResult == FLOW_RET_OK){
+				memset(buff,0,sizeof(buff));
+				sprintf(buff,"%c%dOK,SUCCESS,%c",STX,0,ETX);
+				resLen = strlen(buff);
+			}*/
 
-			//		if(0 == retval)	//	All Batches Sent Successfully
-			//		{
-			//			g_bRespToCashierSent = 1;
-			//			nPkSiz = AsmOKResponseToCashier(buff, sizeof(buff));
-			//			retval = SerSend(comHandle, buff, nPkSiz);
-			//			 retval=ACL_SerClose(comHandle);
-			//	  SVC_WAIT(300);
-			//
-			//	  comHandle = ACL_SerInit(NULL);
-			//		}
+			return 0;
+
 		}
 		break;
 	case 9:
 		{
-			if (strlen(mPOSText)>0)
-			{
-				//SYSCFG_SetMerAddress(NewCashierPOSText);
-			}
-			lSerCom->SendReqIDResponse();
+			memset(buff,0,sizeof(buff));
+			sprintf(buff,"%c%dVERIFONE,CIB,%c",STX,0,ETX);
+			lSerCom->SendOKResponse(buff,strlen(buff));
+			//lSerCom->SendReqIDResponse();
 		}
 		break;
 
 
-	case 10: //120813 add a new feature for cashier interface
+	case 10: //Get Trx Data
 		{
+			BaseFlow flow;
+			resLen = flow.asmCahsierResponse(common::GET_DATA,buff,sizeof(buff));
+			if(resLen <= 0)
+				iResult = FLOW_RET_FAIL;
+			else
+				iResult = FLOW_RET_OK;
+		}
+		break;
+	case 12: //Dublicate
+		{
+			DuplicateFlow Flow;
+			iResult = Flow.execute();
+			//resLen =  Flow.asmCahsierResponse(common::PRINT_DUPLICATE,buff,sizeof(buff));
 
+			if(iResult == FLOW_RET_OK){
+				//memset(buff,0,sizeof(buff));
+				//sprintf(buff,"%c%dSuccess,%c",STX,0,ETX);
+				//resLen = strlen(buff);
+
+				lSerCom->SendOKResponse();
+				return 0 ;
+			}
 		}
 		break;
 	default:

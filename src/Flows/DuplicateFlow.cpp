@@ -19,6 +19,8 @@
 #include "Framework\Core\Utilities\string_utils.h"//--HSHM--190418--
 
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
+#include "Framework/AppComponents/Cashier/Cashier.h"
+using namespace cashier;
 namespace RefPayApp {
 
 DuplicateFlow::DuplicateFlow() : BaseFlow() {
@@ -80,8 +82,19 @@ DuplicateFlow::~DuplicateFlow() {
 
 FlowReturn DuplicateFlow::execute() {
 
-	if(!GetTrxnNo())
-		return FLOW_RET_CANCEL;
+	CashierMngr* cashierMgr = CashierMngr::GetInstance();
+	if(cashierMgr->isCashierTxn()){
+		std::string receiptNo = "";
+		receiptNo = cashierMgr->GetCashierData(CASHIER_DATA_RECEIPTNO);
+		uint64_t ltxnNumber=0;
+		utility::strtoull(receiptNo.c_str(),&ltxnNumber,10);
+		params.txnNumber=ltxnNumber;
+	}
+	else{
+		if(!GetTrxnNo())
+			return FLOW_RET_CANCEL;
+	}
+
 
 	showProgress();
 

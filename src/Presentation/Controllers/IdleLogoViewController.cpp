@@ -54,8 +54,12 @@ using namespace cashier;
 namespace RefPayAppLogo {
 RefPayAppLogoViewController::RefPayAppLogoViewController() {
 
-	SerilaComm* serCom = SerilaComm::GetInstance();
-	serCom->Connect();
+	std::string cashierOn = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+	if(cashierOn == "1"){
+		SerilaComm* serCom = SerilaComm::GetInstance();
+		serCom->Connect();
+	}
 }
 
 RefPayAppLogoViewController::~RefPayAppLogoViewController() {
@@ -274,7 +278,6 @@ int RefPayAppLogoViewController::handleCOM1Event()
 	}
 
 	static bool bProcessing = false;
-	int isEncryptEnabled = 0;
 
 	if(bProcessing)
 	{
@@ -288,7 +291,7 @@ int RefPayAppLogoViewController::handleCOM1Event()
 	char szReceivedData[1024];
 	memset(szReceivedData, 0, sizeof(szReceivedData));
 
-	int retval =  lSerCom->Receive(szReceivedData,sizeof(szReceivedData),isEncryptEnabled);
+	int retval =  lSerCom->Receive(szReceivedData,sizeof(szReceivedData));
 	if(retval > 0)
 	{
 		bProcessing = true;
@@ -301,9 +304,13 @@ int RefPayAppLogoViewController::handleCOM1Event()
 			return 0;
 		}
 
+		std::string isEncryptEnabled = "";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
+
+
 		if(cashierMgr->DsmRequest(szReceivedData,retval) <= 0)
 		{
-			if(isEncryptEnabled == 0)
+			if(isEncryptEnabled == "0")
 				lSerCom->TrySendNAKResponse();
 
 
@@ -314,7 +321,7 @@ int RefPayAppLogoViewController::handleCOM1Event()
 			return 0;
 		}
 
-		if(isEncryptEnabled == 0)
+		if(isEncryptEnabled == "0")
 			lSerCom->TrySendACKResponse();
 
 		retval = cashierMgr->Execute();
