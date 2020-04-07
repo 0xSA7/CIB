@@ -418,6 +418,9 @@
                 },
                 {
                     "name": "OLD_CONFIG_INTERFACE"
+                },
+                {
+                    "name": "SIMULATE_QR_RESPONSE"
                 }
             ],
             "includePaths": [

@@ -387,15 +387,15 @@ protected:
 		_merchantPrintInfo._strName = MerchName;
 
         //get terminal id
-	//	m_pTxnDataCtr->GetDataString(TAG_ACQ_M_TID, _merchantPrintInfo._strTID);
+		m_pTxnDataCtr->GetDataString(TAG_ACQ_M_TID, _merchantPrintInfo._strTID);
 
 		//merchant id
-//		m_pTxnDataCtr->GetDataString(TAG_ACQ_M_MID, _merchantPrintInfo._strMID);
+		m_pTxnDataCtr->GetDataString(TAG_ACQ_M_MID, _merchantPrintInfo._strMID);
 
 
-		m_pTxnDataCtr->GetDataString(TAG_UPG_TerminalId, _merchantPrintInfo._strTID);
+		m_pTxnDataCtr->GetDataString(TAG_UPG_TerminalId, _merchantPrintInfo._str_QR_TID);
 
-		m_pTxnDataCtr->GetDataString(TAG_UPG_MerchantId, _merchantPrintInfo._strMID);
+		m_pTxnDataCtr->GetDataString(TAG_UPG_MerchantId, _merchantPrintInfo._str_QR_MID);
 
 		//Merchant name and address
 	/*	std::string MerchName;
