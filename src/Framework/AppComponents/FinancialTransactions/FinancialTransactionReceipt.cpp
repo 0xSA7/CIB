@@ -25,6 +25,8 @@
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Core\Shared\Amount.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
+#include "Framework/AppComponents/Config/keys_config.h"
+#include "Framework\AppComponents\AppComponents.h"
 
 FinancialTransactionReceipt::FinancialTransactionReceipt(std::string aHTMLFile)
 {
@@ -530,85 +532,35 @@ void FinancialTransactionReceipt::SearchTransactionTags()
 
 bool FinancialTransactionReceipt::GetMaskedCardNum(transaction::GenericDataContainer *pTxnDataCtr, std::string &strOut)
 {
+
 	transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
 
 	std::string strCardNum;
 	tagStat = pTxnDataCtr->GetDataString(TAG_CARD_PAN, strCardNum);
-	if(tagStat != transaction::TAG_FOUND)
-	{
+
+	if(tagStat != transaction::TAG_FOUND){
 		LOGF_ERROR("GetMaskedCardNum()::TAG_CARD_PAN not found");
 		return false;
 	}
 
-	bool fullPAN = false;
-	if((pTxnDataCtr->GetDataBool(TAG_TXN_FULL_PAN, fullPAN) == transaction::TAG_FOUND) && (fullPAN == true)) // Allow full PAN print
-	{
-	    strOut = strCardNum;
-	    return true;
-	}
-
-	if(strCardNum.length() > 31 || strCardNum.length() < 3)
-	{
+	if(strCardNum.length() > 31 || strCardNum.length() < 3){
 		LOGF_ERROR("GetMaskedCardNum():: invalid cardnum length %d", strCardNum.length());
 		return false;
 	}
 
 	std::string strMask;
-	//if(_bIsMerchantCopy)
-	//{
-		tagStat = pTxnDataCtr->GetDataString(TAG_TXN_MASK_FORMAT_MERCH_COPY, strMask);
-		if(tagStat != transaction::TAG_FOUND)
-		{
-			LOGF_ERROR("GetMaskedCardNum()::TAG_TXN_MASK_FORMAT_MERCH_COPY not found");
-			return false;
-		}
-//	}
-/*	else
-	{
-		tagStat = pTxnDataCtr->GetDataString(TAG_TXN_MASK_FORMAT_CUST_COPY, strMask);
-		if(tagStat != transaction::TAG_FOUND)
-		{
-			LOGF_ERROR("GetMaskedCardNum()::TAG_TXN_MASK_FORMAT_CUST_COPY not found");
-			return false;
-		}
-	}*/
 
-	if(strMask.length() < 2)
-	{
-		LOGF_ERROR("GetMaskedCardNum()::mask length is < 2 %s", strMask.c_str());
-		return false;
+	if(_bIsMerchantCopy){
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_MERCH_MASK), strMask);
+	}else{
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_CUST_MASK), strMask);
 	}
 
-	int nNumberOfLeftDigits = strMask[0] - '0';
-	int nNumberOfRightDigits = strMask[1] - '0';
-
-	if(
-		(nNumberOfLeftDigits < 0 || nNumberOfLeftDigits > 9) ||
-		(nNumberOfRightDigits < 0 || nNumberOfRightDigits > 9)
-		)
+	for(int i = (strMask[0]- '0'); i < strCardNum.length()-(strMask[1]- '0'); ++i)
 	{
-		LOGF_ERROR("GetMaskedCardNum()::invalid mask %s", strMask.c_str());
-		return false;
+		strCardNum[i] ='*';
 	}
-
-	if(nNumberOfLeftDigits + nNumberOfRightDigits >= strCardNum.length() - 3)
-	{
-		LOGF_ERROR("GetMaskedCardNum()::invalid mask %s", strMask.c_str());
-		return false;
-	}
-
-	strOut = "";
-	for(int i = 0; i < nNumberOfLeftDigits; ++i)
-	{
-		strOut.push_back(strCardNum[i]);
-	}
-	strOut.append("...");
-
-	for(int i = strCardNum.length() - nNumberOfRightDigits; i < strCardNum.length(); ++i)
-	{
-		strOut.push_back(strCardNum[i]);
-	}
-
+	strOut = strCardNum;
 	return true;
 }
 
@@ -624,9 +576,17 @@ bool FinancialTransactionReceipt::GetMaskedExpiryDate(transaction::GenericDataCo
         return false;
     }
 
-    bool maskExpiryDate = false;
-    tagStat = pTxnDataCtr->GetDataBool(TAG_TXN_MASK_EXPIRY_DATE, maskExpiryDate);
-    if((tagStat == transaction::TAG_FOUND) && maskExpiryDate)
+    std::string strMask;
+
+	if(_bIsMerchantCopy){
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_MERCH_MASK), strMask);
+	}else{
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_CUST_MASK), strMask);
+	}
+
+    //bool maskExpiryDate = false;
+    //tagStat = pTxnDataCtr->GetDataBool(TAG_TXN_MASK_EXPIRY_DATE, maskExpiryDate);
+    if(/*(tagStat == transaction::TAG_FOUND) && maskExpiryDate*/ strMask[2]=='1')
     {
     	strOut = "**/**";
         return true;

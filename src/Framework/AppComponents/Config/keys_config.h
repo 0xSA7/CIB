@@ -77,6 +77,8 @@ extern const char* const CONFIG_TERMINAL_UPGON;
 extern const char* const CONFIG_TERMINAL_UPGHASHKEY;
 extern const char* const CONFIG_TERMINAL_CASHIERON;
 extern const char* const CONFIG_TERMINAL_CASHIERENC;
+extern const char* const CONFIG_TERMINAL_MERCH_MASK;
+extern const char* const CONFIG_TERMINAL_CUST_MASK;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;
