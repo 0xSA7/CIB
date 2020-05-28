@@ -14,6 +14,7 @@ namespace utility
 {
 namespace util
 {
+bool ValidateDate(std::string YYYYMMDD);
 bool isTrxEnabled(common::TransactionType type);
 bool checkPassword(common::TransactionType trxType);
 std::string getPassword();

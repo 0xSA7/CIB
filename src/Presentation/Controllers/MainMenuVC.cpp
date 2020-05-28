@@ -8,6 +8,9 @@
 
 
 #include <log/liblog.h>
+#include <sysinfo/sysbar.h>
+#include <sysinfo/sysinfo.h>
+
 #include "MainMenuVC.h"
 #include "Framework\Presentation\Controllers\scrollableImageController.h"
 //#include "Framework\Presentation\Controllers\TransactionNoEntryViewController.h"
@@ -518,12 +521,13 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::EDIT_CONFIG:
 				{
 					backTrx = common::UNDEFINED;
-					/*EditConfig editConfig;
-					editConfig.setIsComm(0);
-					editConfig.displayTables();
-					editConfig.execute();*/
-					vfiafc::EditConfigParam editConfig;
-					editConfig.execute();
+
+
+					//vfiafc::EditConfigParam editConfig;
+					//editConfig.execute();
+
+					vfiafc::EditConfigParamList editConfiglist;
+					editConfiglist.execute();
 					//BViewController::scheduleRefreshView();
 					break;
 				}
@@ -689,11 +693,17 @@ int MainMenuVC::handleUIEvent(int retcode)
 				}
 			case common::EDIT_DATETIME: {
 				backTrx = common::UNDEFINED;
+
+
 					vdefc::ScrollListView *view =
 							dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 					view->cleanButtonsList();
 
-					view->addButton(
+
+					view->addButton(generic::Button("Edit Date",common::EDIT_DATE));
+					view->addButton(generic::Button("Edit Time",common::EDIT_TIME));
+
+/*					view->addButton(
 							generic::Button("Edit Year", common::EDIT_YEAR));
 					view->addButton(
 							generic::Button("Edit Month", common::EDIT_MONTH));
@@ -701,33 +711,49 @@ int MainMenuVC::handleUIEvent(int retcode)
 					view->addButton(
 							generic::Button("Edit Hour", common::EDIT_HOUR));
 					view->addButton(
-							generic::Button("Edit Minute", common::EDIT_MINUTE));
+							generic::Button("Edit Minute", common::EDIT_MINUTE));*/
 
 					BViewController::scheduleRefreshView();
 
 					break;
 				}
-				case common::EDIT_YEAR: {
+				case common::EDIT_DATE: {
 					backTrx = common::UNDEFINED;
-					std::string dateTime = "";
-					char date[20];
-					memset(date, 0, sizeof(date));
-					char year[5];
-					memset(year, 0, sizeof(year));
-					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,
-							sizeof(date));
 
-					memcpy(year, date, 4);
-					dateTime = getDateTime(std::string(year), "Year");
-					if ((dateTime.size() != 4 || std::stoi(dateTime) <= 0)
-							&& dateTime == "") {
-						generic::AlertMessageViewController::displayError(
-								"Date Time", "Invalid Year");
-					} else {
+					generic::TextInputViewController l_DateInputView;
+					l_DateInputView.setTitle("Edit Date");
+					l_DateInputView.setHeader("Terminal Date");
+					//l_DateInputView.setMessage("Enter Date");
+					l_DateInputView.setInputType(presentation::INPUT_NUMBERS);
+					l_DateInputView.setInputMaxlength(10);
+					l_DateInputView.setInputMinlength(10);
+					l_DateInputView.setInputFormat("NNNN/NN/NN");
+					l_DateInputView.setInputMaxVal("2099/12/31");
+					l_DateInputView.setInputMinVal("2000/01/01");
+					char currDateTime[15];  //yyyymmddhhmmss
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, currDateTime,sizeof(currDateTime));
+					currDateTime[14] = 0;
 
-						memcpy(date, dateTime.c_str(), 4);
-						vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
-								date);
+					std::string datefmt = std::string(currDateTime);
+
+					l_DateInputView.setData(datefmt.substr(0, 4)+"/"+datefmt.substr(4, 2)+"/"+datefmt.substr(6, 2));
+
+					l_DateInputView.execute();
+					 if((l_DateInputView.getReturnType() == VC_EVT_RET_YES)&&(l_DateInputView.getData().length()==8))
+					{
+						std::string lDate;
+						lDate=l_DateInputView.getData();
+						if(utility::util::ValidateDate(lDate) == true)
+						{
+							memcpy(currDateTime, (char*)lDate.c_str(),8);
+							vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC, currDateTime);
+							vfisysinfo::sysRefreshStatusBar(1);
+							generic::AlertMessageViewController::displayNotification("Date","Date has been updated");
+						}
+						else
+						{
+							 generic::AlertMessageViewController::displayError("Error","Invalid Date");
+						}
 					}
 
 					BViewController::scheduleRefreshView();
@@ -785,26 +811,44 @@ int MainMenuVC::handleUIEvent(int retcode)
 					BViewController::scheduleRefreshView();
 					break;
 				}
-				case common::EDIT_HOUR: {
+				case common::EDIT_TIME: {
 					backTrx = common::UNDEFINED;
-					std::string dateTime = "";
-					char date[20];
-					memset(date, 0, sizeof(date));
-					char hour[3];
-					memset(hour, 0, sizeof(hour));
-					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,
-							sizeof(date));
-					memcpy(hour, date + 8, 2);
-					dateTime = getDateTime(std::string(hour), "Hour");
-					if ((dateTime.size() != 2 || std::stoi(dateTime) <= 0)
-							&& dateTime == "") {
-						generic::AlertMessageViewController::displayError(
-								"Date Time", "Invalid Hour");
-					} else {
 
-						memcpy(date + 8, dateTime.c_str(), 2);
-						vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
-								date);
+					generic::TextInputViewController l_TimeInputView;
+					l_TimeInputView.setTitle("Edit Time");
+					l_TimeInputView.setHeader("Terminal Time");
+					//l_TimeInputView.setMessage("Enter Date");
+					l_TimeInputView.setInputType(presentation::INPUT_NUMBERS);
+					l_TimeInputView.setInputMaxlength(8);
+					l_TimeInputView.setInputMinlength(8);
+					l_TimeInputView.setInputFormat("NN:NN:NN");
+					l_TimeInputView.setInputMaxVal("24:59:59");
+					l_TimeInputView.setInputMinVal("01:00:00");
+
+					char currDateTime[15];  //yyyymmddhhmmss
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, currDateTime,sizeof(currDateTime));
+					currDateTime[14] = 0;
+
+					std::string timefmt = std::string(currDateTime);
+
+					l_TimeInputView.setData(timefmt.substr(8, 2)+":"+timefmt.substr(10, 2)+":"+timefmt.substr(12, 2));
+
+					l_TimeInputView.execute();
+					 if((l_TimeInputView.getReturnType() == VC_EVT_RET_YES)&&(l_TimeInputView.getData().length()==6))
+					{
+						std::string lTime;
+						lTime=l_TimeInputView.getData();
+						if(utility::util::ValidateTime(lTime) == true)
+						{
+							memcpy(currDateTime+8, (char*)lTime.c_str(),6);
+							vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC, currDateTime);
+							vfisysinfo::sysRefreshStatusBar(1);
+							generic::AlertMessageViewController::displayNotification("Time","Time has been updated");
+						}
+						else
+						{
+							 generic::AlertMessageViewController::displayError("Error","Invalid Time");
+						}
 					}
 
 					BViewController::scheduleRefreshView();

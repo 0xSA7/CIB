@@ -81,6 +81,7 @@ FlowReturn SettlementFlow::execute() {
 			return FLOW_RET_CANCEL;
 		}
 
+
 		if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, "00000000000000"))
 		{
 			LOGF_TRACE("Failed to set  Batch open time: %s","00000000000000");
@@ -95,12 +96,21 @@ FlowReturn SettlementFlow::execute() {
 		acquirer->IncrementBatchNumber();
 		acquirer->CommitAcquirerConfig();
 
-		CashierMngr* cashierMgr = CashierMngr::GetInstance();
-		if(cashierMgr->isCashierTxn()){
-			SerilaComm* lSerCom = SerilaComm::GetInstance();
-			lSerCom->SendOKResponse();
-		}
 
+		//unlock batch after delete it
+		long txInfo = 0L ;
+		mConfigProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txInfo);
+
+
+		std::string cashierOn = "";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+		if(cashierOn == "1"){
+			CashierMngr* cashierMgr = CashierMngr::GetInstance();
+			if(cashierMgr->isCashierTxn()){
+				SerilaComm* lSerCom = SerilaComm::GetInstance();
+				lSerCom->SendOKResponse();
+			}
+		}
 		int WrkeyResult = s.CheckWorkingKey();
 
 		std::string tmsOn ="";
@@ -130,7 +140,8 @@ FlowReturn SettlementFlow::execute() {
 		showError("Communication Error");
 		//???
 	}
-	else if(err!= SUCCESS) //--HSHM--190418--
+
+	if(err!= SUCCESS) //--HSHM--190418--
 	{
 		showError("Failed!");
 		int WrkeyResult = s.CheckWorkingKey();
@@ -142,14 +153,24 @@ FlowReturn SettlementFlow::execute() {
 	{
 		LOGF_TRACE("Failed to set  Batch open time: %s","00000000000000");
 	}
+
+	//unlock batch after delete it
+	long txInfo = 0L ;
+	mConfigProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txInfo);
+
+
 	mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "0");
 //	showSuccessMessage();
 
 
-	CashierMngr* cashierMgr = CashierMngr::GetInstance();
-	if(cashierMgr->isCashierTxn()){
-		SerilaComm* lSerCom = SerilaComm::GetInstance();
-		lSerCom->SendOKResponse();
+	std::string cashierOn = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+	if(cashierOn == "1"){
+		CashierMngr* cashierMgr = CashierMngr::GetInstance();
+		if(cashierMgr->isCashierTxn()){
+			SerilaComm* lSerCom = SerilaComm::GetInstance();
+			lSerCom->SendOKResponse();
+		}
 	}
 
 	int WrkeyResult = s.CheckWorkingKey();

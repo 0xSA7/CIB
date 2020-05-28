@@ -3708,16 +3708,18 @@ int Acquirer::AnalyseSettlementResponse(transaction::GenericDataContainer& /*[in
 		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, sRespCode + " " + trResponse(sRespCode.c_str()));
 
 		result = SETTELMENT_ERROR;
+
+		IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
+			if( configProvider){
+				if ( configProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txnInfo)==false)
+				{
+					//CONFIG_MERCHANT_LAST_SETTLEMENT_INFO = 0
+					DBGF_TRACE("Failed to set CONFIG_MERCHANT_LAST_SETTLEMENT_INFO  lastSettlementInfo: %d", txnInfo);
+				}
+			}
 	}
 
-	IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
-	if( configProvider){
-		if ( configProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txnInfo)==false)
-		{
-			//CONFIG_MERCHANT_LAST_SETTLEMENT_INFO = 0
-			DBGF_TRACE("Failed to set CONFIG_MERCHANT_LAST_SETTLEMENT_INFO  lastSettlementInfo: %d", txnInfo);
-		}
-	}
+
 
 	return result;
 }

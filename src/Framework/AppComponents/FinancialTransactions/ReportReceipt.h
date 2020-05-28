@@ -241,11 +241,34 @@ protected:
 
 
 			//ACCT NO & EXP Date
+			std::string strMask="";
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_BATCH_MASK), strMask);
+			if(strMask =="")
+				strMask="351";
 			std::string cardNum= "",ExpDate ="";
 			approvedTxnData.GetDataString(TAG_CARD_PAN,cardNum);
-			cardNum.replace(6,6,"******");
 			approvedTxnData.GetDataString(TAG_CARD_EXPIRY_DATE,ExpDate);
-			ExpDate.replace(0,4,"****");
+
+			for(int i = (strMask[0]- '0'); i < cardNum.length()-(strMask[1]- '0'); ++i)
+			{
+				cardNum[i] ='*';
+			}
+
+		    if(strMask[2]=='1')
+		    {
+		    	ExpDate = "**/**";
+		    }
+		    else
+		    {
+		    	std::string strOut="";
+				// take month first as 2 digits started from position 2
+				strOut.append(ExpDate, 2, 2);
+				// put a stribe in between
+				strOut.append("/");
+				// take year as 2 digits started from 0
+				strOut.append(ExpDate, 0, 2);
+				ExpDate=strOut;
+		    }
 
 			//Card Type
 			std::string issuerName ="";

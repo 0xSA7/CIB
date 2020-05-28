@@ -30,9 +30,10 @@ public:
 	EditConfigParamList();
 	~EditConfigParamList();
 
-	int displayRecords();
 
 protected:
+
+	int displayRecords();
 	virtual int handleUIEvent(int retcode);
 	   virtual void preExecute();
 private:

@@ -36,6 +36,35 @@ namespace utility
 {
 namespace util
 {
+
+bool ValidateDate(std::string YYYYMMDD)
+{
+   // Expected format is YYYYMMDD
+   if(YYYYMMDD.length() != 8)
+	        return false;
+
+	int y, m,d;
+	y= atoi(YYYYMMDD.substr(0, 4).c_str());
+	m= atoi(YYYYMMDD.substr(4, 2).c_str());
+	d= atoi(YYYYMMDD.substr(6, 2).c_str());
+
+	struct tm t = {0};
+	t.tm_mday = d;
+	t.tm_mon = m - 1;
+	t.tm_year = y - 1900;
+	t.tm_isdst = -1;
+
+	time_t NewTime = mktime(&t);
+	const struct tm *norm = localtime(&NewTime);
+	if(!norm)
+		return false;
+
+	return (norm->tm_mday == d    &&
+			norm->tm_mon  == m - 1 &&
+			norm->tm_year == y - 1900);
+}
+
+
 bool isTrxEnabled(common::TransactionType type){
 	std::string allowedServices ="";
 

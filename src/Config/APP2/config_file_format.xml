@@ -312,6 +312,9 @@
 <field name="CUST_MASK" type="TEXT">
 <xattr name="path" value="CUST_MASK"/>
 </field>
+<field name="BATCH_MASK" type="TEXT">
+<xattr name="path" value="BATCH_MASK"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

@@ -137,22 +137,6 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		if (acquirer != NULL) {
 			WorkingKeyFlow Flow;
 			Flow.execute();
-			/*transaction::GenericDataContainer m_pTxnDC;
-			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
-			DBGF_TRACE("Try to connect");
-			int result = acquirer->ConnectAsyncWait(m_pTxnDC);
-			if (result == common::commSuccess) {
-				m_pTxnDC.SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
-				result = acquirer->ProcessRKI(m_pTxnDC);
-				acquirer->Disconnect();
-				if(result ==  SUCCESS)
-					generic::AlertMessageViewController::displayNotification("Working Key", "Success To Download Working Key");
-				else
-					generic::AlertMessageViewController::displayError("Working Key", "Failed To Download Working Key");
-
-			}else{
-				generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
-			}*/
 		}
 		view->setIdleData();
 		IdleViewController::BViewController::scheduleRefreshView();
@@ -180,28 +164,9 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		std::string wkey ="";
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
 		if(wkey =="" || wkey =="NA"){
-
-		/* IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-		if (acquirer != NULL) {
-			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
-			DBGF_TRACE("Try to connect");
-			transaction::GenericDataContainer dataContainer;
-			int result = acquirer->ConnectAsyncWait(dataContainer);
-			if (result == common::commSuccess) {
-				dataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
-
-				//checking working key
-				result = acquirer->ProcessRKI(dataContainer);
-
-				acquirer->Disconnect();
-			}else{
-				//generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
-			}
-		}*/
-
 			WorkingKeyFlow Flow(false);
 			Flow.execute();
-	}
+		}
 
 		if(utility::util::CheckSettelmentStatus(0)){
 			SettlementFlow SettlFlow(0) ;
@@ -275,6 +240,13 @@ int RefPayAppLogoViewController::handleCOM1Event()
 //		if(mConfigProvider->get(std::string(config::CONFIG_TERMINAL_LOGGING_ENABLED), cashierEnabled))
 //		if(cashierEnabled == "0")
 //			return 0;
+	}
+
+
+	std::string cashierOn = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+	if(cashierOn != "1"){
+		return 0;
 	}
 
 	static bool bProcessing = false;

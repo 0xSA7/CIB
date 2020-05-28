@@ -86,29 +86,12 @@ bool Settlement::execute(int& extendedError) {
 	    std::string txnName = "";
 	    m_pTxnDC->GetDataString(TAG_TXN_TRN_NAME, txnName);
 
-		//generic::scrollableImageController rv("/mnt/flash/logs/share/r.png",txnName);
-		//rv.execute();
-
-		/* Eid -->Commented for testing purpose
-		int result = acquirer->ConnectAsync(*m_pTxnDC);
-
-		acquirer->ProcessUploadPaymentReceipt(*m_pTxnDC);
-
-
-		result = acquirer->ConnectWait(*m_pTxnDC);
-		DBGF_TRACE("ConnectWait %d", result);
-
-		if (result == HOST_COMM_CONNECT_ERROR) {
-
-			return HOST_COMM_CONNECT_ERROR;
-		}
-		*/
 		//-------------------------------------------------------------------------------------
 		// Delete Journal, w.r.t Terminal business day - refresh the totals
 		if((result = journal->Delete(0L, *m_pTxnDC)) != SUCCESS)
 		{
-			if(result != VFI_JOURNAL_BATCH_EMPTY_ERROR)
-				return false;
+			//if(result != VFI_JOURNAL_BATCH_EMPTY_ERROR)
+				//return false;
 		}
 
 		journal ->DeleteJournal();

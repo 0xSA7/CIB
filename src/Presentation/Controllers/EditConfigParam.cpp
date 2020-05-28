@@ -76,13 +76,12 @@ int EditConfigParam::getParamName(std::string& aParamName,std::string& aDBParamN
 	bool lIsComm=false;
 	std::string lRowId;
 	config.setHeader("Enter parameter name:");
-	//config.setData(aParamName);
 	do{
 		lIsComm=false;
 		lRowId="";
 		lParamName.clear();
 		lParamDBName.clear();
-		config.setData(aParamName);
+		config.setData(m_ParamName);
 		config.execute();
 		if(config.getReturnType() == VC_EVT_RET_YES)
 		{
@@ -165,7 +164,7 @@ int EditConfigParam::editParamValue(std::string aParamName,std::string aDBParamN
 int GetsectionItems(std::string &aSectionName,
 		std::map<std::string, std::string> & mapData)
 {
-	ConfigINI iniFile("./flash/cnf_dictionary.ini");
+	ConfigINI iniFile("./flash/cnf_dictionary.ini",true);
 
 	if(iniFile.SelectSection(aSectionName))
     {
