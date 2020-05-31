@@ -43,7 +43,7 @@
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 
-
+#include  <sysinfo/sysbeep.h>
 
 using namespace presentCardVC;
 using namespace generic;
@@ -1435,4 +1435,30 @@ int PresentCardViewController::completeCardProcessing()
 int PresentCardViewController::updateParams(vfiafc::TransactionParams &params)
 {
 	this->params = params;
+}
+int PresentCardViewController::alertRemoveCard(){
+	if (m_Card == NULL){
+		DBGF_TRACE("Card is not defined");
+		ERROR_RETURN(CARD_UNKNOWN);
+	}
+
+	switch(m_Card->getCardKind()){
+		 case card::ICard::MANUAL:
+		 case card::ICard::MSR:
+		 case card::ICard::CTLS:
+		 case card::ICard::POS_MSR:
+		 case card::ICard::POS_MANUAL:
+		 case card::ICard::CARD_TECH_UNDEFINED:
+			 break;
+		 case card::ICard::CONTACT:
+		 {
+			 int ret = 0;
+			 do{
+				vfisysinfo::sysBeepError(70);
+				generic::StatusVC::displayWaitingCardRemoval("Alert","Please Remove Card","Remove Card");
+				ret=cts_WaitCardRemoval2(5);
+			 }while(ret!=CTS_OK);
+		 }
+	 }
+     ERROR_RETURN(CARD_UNKNOWN);
 }

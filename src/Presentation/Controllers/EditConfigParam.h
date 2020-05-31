@@ -34,6 +34,7 @@ public:
 protected:
 
 	int displayRecords();
+	int displayTables();
 	virtual int handleUIEvent(int retcode);
 	   virtual void preExecute();
 private:

@@ -46,6 +46,11 @@ public:
     static void displayAlertStatus(const std::string &header, const std::string &message, IconType icon,StatusViewStyle aStyle=ALERT_STYLE);
     static void displaySplashScreen(const std::string &header,int progress);
 
+    static void displayWaitingCardRemoval(const std::string &title,
+                                            const std::string &header,
+                                            const std::string &message);
+
+
 protected:
     virtual void init();
     StatusView *view;

@@ -262,6 +262,8 @@ FlowReturn RefundFlow::execute() {
 		#endif
 
 		}
+
+	presentCardVC.alertRemoveCard();
 	return flowResult;
 }
 void RefundFlow::doCommit()//--HSHM--200518--

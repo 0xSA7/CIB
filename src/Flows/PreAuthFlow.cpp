@@ -169,6 +169,7 @@ FlowReturn PreAuthFlow::execute() {
 	doCommit();//--HSHM--190418-- update transaction record and send reversal if needed
 #endif
 
+	presentCardVC.alertRemoveCard();
 	return flowResult;
 }
 bool PreAuthFlow::GetBaseAmount() {

@@ -273,6 +273,7 @@ FlowReturn InstallmentFlow::execute() {
 		#endif
 
 		}
+	presentCardVC.alertRemoveCard();
 	return flowResult;
 }
 void InstallmentFlow::doCommit()//--HSHM--200518--

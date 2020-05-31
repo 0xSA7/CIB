@@ -6,7 +6,7 @@
  */
 
 #include "EditConfigParam.h"
-
+#include <bits/stdc++.h>
 #include <log/liblog.h>
 #include "Framework/AppComponents/AppComponents.h"
 #include "Framework\Core\Utilities\string_utils.h"
@@ -205,16 +205,12 @@ EditConfigParamList::~EditConfigParamList(){
 
 	}
 
-int EditConfigParamList::displayRecords(){
+int EditConfigParamList::displayTables(){
 	vdefc::ScrollListView *listView = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 
-
 	std::map<std::string, std::string> mapData;
-
 	if(0==GetsectionItems(m_CurrentSectionName,mapData))
 	{
-
-
 		listView->cleanButtonsList();
 		list.clear();
 		int i=0;
@@ -233,6 +229,26 @@ int EditConfigParamList::displayRecords(){
 		EditConfigParam edit_val(fullPath);
 		edit_val.execute();
 		return TerminateExecution;
+	}
+}
+
+int EditConfigParamList::displayRecords(){
+	vdefc::ScrollListView *listView = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+
+	if(isComm == 0){
+		if(std::count(m_CurrentSectionName.begin(),m_CurrentSectionName.end(),'.')==1){
+			std::string row = getConfig("Enter Data","");
+			if(row !=""){
+				fullPath = m_CurrentSectionName+"."+row+".";
+				EditConfigParam edit_val(fullPath);
+				edit_val.execute();
+			}
+			return TerminateExecution;
+		}else{
+			displayTables();
+		}
+	}else{
+		displayTables();
 	}
 }
 int EditConfigParamList::handleUIEvent(int retcode){

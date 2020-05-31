@@ -184,5 +184,16 @@ void StatusVC::displaySplashScreen(const std::string &header,int progress)
     splashView.setProgress(progress);
     splashView.show();
 }
-
+void StatusVC::displayWaitingCardRemoval(const std::string &title,
+                                    const std::string &header,
+                                    const std::string &message)
+{
+	std::unique_ptr<StatusVC> lStatusVC(new StatusVC());
+	mStatusVC= std::move(lStatusVC);
+	//mStatusVC->setStyle(REMOVECARD_STYLE);
+	mStatusVC->setTitle(title);
+	mStatusVC->setHeader(header);
+	mStatusVC->setMessage(message);
+	mStatusVC->executeAsMessage();
+}
 }

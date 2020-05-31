@@ -52,6 +52,7 @@ public:
 	bool isCancelled() const { return m_cancelled; }
     int continueCardProcessing();
     int completeCardProcessing();
+    int alertRemoveCard();
 
     //--
     int updateParams(vfiafc::TransactionParams &params);

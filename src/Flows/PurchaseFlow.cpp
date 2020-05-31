@@ -333,7 +333,7 @@ FlowReturn PurchaseFlow::execute() {
 	}
 
 
-
+	presentCardVC.alertRemoveCard();
 	return flowResult;
 }
 

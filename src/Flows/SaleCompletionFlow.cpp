@@ -267,6 +267,8 @@ FlowReturn SaleCompletionFlow::execute() {
 		#endif
 
 		}
+
+	presentCardVC.alertRemoveCard();
 	return flowResult;
 }
 void SaleCompletionFlow::doCommit()//--HSHM--200518--
