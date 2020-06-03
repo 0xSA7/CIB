@@ -46,6 +46,8 @@
 #ifdef _VRXEVO
 #include <sec/libseccmd.h>
 #endif
+#include <emv/EMV_CT_Interface.h>
+#include "PIN_Encryption.h"
 namespace card
 {
 ManualCardTransaction::ManualCardTransaction() {
@@ -177,12 +179,17 @@ int ManualCardTransaction::StartCardTransaction()
 
 int ManualCardTransaction::GetOnlinePin()
 {
-
-	return CARD_SUCCESS;
+		return CARD_SUCCESS;
 }
 
 int ManualCardTransaction::ContinueCardTransaction()
 {
+	/*int result;
+	if ((result = GetOnlinePin()) != CARD_SUCCESS)
+	{
+		DBGF_TRACE("Online PIN Entry failed");
+		ERROR_RETURN(result);
+	}*/
 //
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
 	if (acquirer == NULL) {

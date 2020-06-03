@@ -178,7 +178,7 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0200_INSTALLMENT[] = {
 																														//Must be retained by the terminal
 {   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)		//F41 M Terminal ID
 {   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)							//F42 M Merchant ID
-{   52 , 1, com_verifone_TLVLite::ConstData("\xDF\x52", 2)  }, // Transaction currency code							//F49 M Currency Code
+{   52 , 0, com_verifone_TLVLite::ConstData("\xDF\x52", 2)  }, // Transaction currency code							//F49 M Currency Code
 {   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data											//F55 C See section 10
 //{   60 , 0, com_verifone_TLVLite::ConstData("\xDF\x60", 2)  },
 {   62 , 1, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  },														//F62 M See section 10

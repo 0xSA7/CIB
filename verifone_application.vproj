@@ -1483,7 +1483,7 @@
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\APP1\\*.xml",
+                                    "source": "src\\Config\\APP1\\*.db",
                                     "destination": "flash/APP1",
                                     "permission": "755"
                                 },
