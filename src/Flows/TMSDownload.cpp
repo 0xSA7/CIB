@@ -47,7 +47,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
-
+#include "Framework/AppComponents/Acquirer/CIBAcquirer/Acquirer.h"
 #include <com/libcom.h>
 #include <html/types.h>
 #include <html/gui.h>
@@ -422,10 +422,16 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 
 				sprintf(disp_str, "Config file located at %s", appEvent->filename);
 				remove("./flash/vhqcopy.ini");
+				sleep(2);
+
 				CopyFile(appEvent->filename,"./flash/vhqcopy.ini");
-				sleep(1);
-				CopyFile(appEvent->filename,"/mnt/flash/userdata/share/vhqcopy2.ini");
-				sleep(1);
+				sleep(2);
+
+				remove("/mnt/flash/userdata/share/vhqcopyOrg.ini");
+				sleep(2);
+
+				CopyFile(appEvent->filename,"/mnt/flash/userdata/share/vhqcopyOrg.ini");
+				sleep(2);
 				get_Success =1;
 			}
 			else
@@ -830,8 +836,8 @@ int TMSCallServer()
 	{
 
 		//Set Config from DB
-		TMSDownloadFlow flow;
-		flow.ApplyTMSconfig();
+		//TMSDownloadFlow flow;
+		//flow.ApplyTMSconfig();
 
 		LOGF_INFO("VHQ_TEST_APP: calling server");
 		//uiDisplay(0, "calling server ...");
@@ -1083,7 +1089,7 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 }
 FlowReturn TMSDownloadFlow::Execute_PartialDld()
 {
-	if(CheckSIMandBATBar()){
+	if(CheckBATBar()){
 		return FLOW_RET_FAIL;
 	}
 
@@ -1124,6 +1130,7 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 
 FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 {
+	/*
 	struct tmsReturn regRtn;
 
 		if(!app_Registered)
@@ -1162,21 +1169,27 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 			return FLOW_RET_OK;
 		}
 
-
+*/
 //		showProgress();
 
 //		//Remove User Config
 //		DBParams params;
 //		params.RemoveUserConfig();
 
-		 generic::StatusVC::displayWaitingStatus("TMS","PLEASE WAIT","start DOWNLOADING ...");
-		 sleep(1);
 
-		//generic::StatusVC::displaySplashScreen("PLEASE WAIT .." , 0);
-		TMSCallServer();
-
-
+	int retVal = -1;
+	retVal = SwitchtoVeriCenter();
+	if(retVal != FLOW_RET_OK)
+	{
+		generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
 		return FLOW_RET_OK;
+	}
+	generic::StatusVC::displayWaitingStatus("TMS","PLEASE WAIT","start DOWNLOADING ...");
+	sleep(1);
+
+	TMSCallServer();
+
+	return FLOW_RET_OK;
 }
 
 FlowReturn TMSDownloadFlow::Execute_FullDld()
@@ -1252,41 +1265,12 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 	return FLOW_RET_OK;
 }
 
-
-
 FlowReturn TMSDownloadFlow::Init()
 {
 	FlowReturn ret = Process_Params("F");
 	if(ret == FLOW_RET_OK){
-		struct tmsReturn regRtn;
-		remove("./flash/vhqcopy.ini");
-		remove(TMS_CONFIG_FILE);
-		if(!app_Registered)
-		{
-			regRtn = tms_registerApplication("CIB", 0xffffffff, (uint32)HandleApplicationEvent);
-			if (regRtn.status == TMS_STATUS_REQUESTED)
-			{
-				LOGF_INFO("VHQ_TEST_APP: Register APP REQUESTED");
-				app_Registered = 1;
-				sleep(3);
-
-				if(ApplyTMSconfig(1)!=1){
-					AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "0");
-					generic::AlertMessageViewController::displayError("TMS","Failed to Switch Vericentre Mode");
-				}else{
-					sleep(5);
-					svcRestart();
-				}
-			}
-			else
-			{
-				LOGF_INFO("VHQ_TEST_APP ERROR: tms_registerApplication() returned an error - regRtn->status = %s, errno = %d\n\tRetrying in 30 seconds",status_to_string(regRtn.status), errno);
-				//generic::AlertMessageViewController::displayError("TMS","ERROR: Register APP FAILED!!!");
-				sleep(3);
-				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "0");
-				generic::AlertMessageViewController::displayError("TMS","Failed to Switch Vericentre Mode");
-			}
-		}
+		SwitchtoVeriCenter();
+		svcRestart();
 	}
 	return FLOW_RET_OK;
 }
@@ -1449,6 +1433,7 @@ int TMSDownloadFlow::UpdateParameters(std::map<std::string,std::string>& params)
 }
 int GetConfigLocation()
 {
+	get_Success = 0;
 	struct tmsReturn tms_ret;
 	tms_ret = tms_getConfigLocation();
 
@@ -1477,8 +1462,9 @@ int GetConfigLocation()
 }
 int SetConfigLocation(char* ConfigFile)
 {
+	set_Success=0;
 	remove(TMS_CONFIG_FILE);
-
+	sleep(2);
 	//FOLEIO::BinFile::Copy("./flash/VHQConfig.ini",TMS_CONFIG_FILE);
 	CopyFile(ConfigFile,TMS_CONFIG_FILE);
 
@@ -1535,8 +1521,19 @@ int TMSDownloadFlow::ApplyTMSconfig(int isInit)
 	std::string TID= "";
 	std::string APPName="";
 
-	AppComponents::getInstance()->getConfig()->get(conPath+"/0/address", IP);
-	AppComponents::getInstance()->getConfig()->get(conPath+"/0/port", sPort);
+	if(isInit){
+		AppComponents::getInstance()->getConfig()->get(conPath+"/0/address", IP);
+		AppComponents::getInstance()->getConfig()->get(conPath+"/0/port", sPort);
+	}else{
+		Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+		IP = acquirer->getConnectedIP();
+		sPort = acquirer->getConnectedPort();
+		if(IP.length() <=0)
+			AppComponents::getInstance()->getConfig()->get(conPath+"/0/address", IP);
+		if(sPort.length() <=0)
+			AppComponents::getInstance()->getConfig()->get(conPath+"/0/port", sPort);
+	}
+
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), TID);
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_APP_NAME), APPName);
 
@@ -1596,8 +1593,8 @@ int TMSDownloadFlow::ApplyTMSconfig(int isInit)
 	retVal = SetConfigLocation((char*)/*path*/fullPath.c_str());
 	do{
 		platform::PlatformDependencyOwner::getStub().sleep(4000);
-		if(isInit !=1)
-			break;
+		//if(isInit !=1)
+			//break;
 	}while(set_Success !=1);
 
 	return retVal;
@@ -1619,13 +1616,269 @@ void TMSDownloadFlow::ApplyNewConfigIfExist(){
 					retVal  = ApplyConfigtoDB();
 					if(retVal >=0){
 						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "0");
+						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_TMS_RETRY), "2");
 					   remove(pfil.c_str());
 					}
 				}
 				else{
-					generic::AlertMessageViewController::displayError("TMS Update", "Failed to Update Application, Try Again");
+					std::string sRetry ="0";
+					AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_TMS_RETRY), sRetry);
+					int iRetry = std::stoi(sRetry);
+					if(iRetry > 0){
+						iRetry--;
+						sRetry = std::to_string(iRetry);
+						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_TMS_RETRY), sRetry);
+						Execute_PartialDld();
+					}else{
+						generic::AlertYesNoViewController vc;
+						vc.setTitle("TMS Update");
+						vc.setHeader("New Software Available");
+						vc.setMessage("Update Now?");
+						vc.execute();
+						if(vc.getReturnType() == VC_EVT_RET_YES)
+						{
+							Execute_PartialDld();
+							//return true;
+						}
+					}
 				}
 			}
+		}
+	}
+
+}
+
+
+
+
+//////////////////////////////////////////////
+
+int TMSDownloadFlow::SwitchtoVeriCenter()
+{
+	RegisterAPP();
+	if(!app_Registered){
+		generic::AlertMessageViewController::displayError("TMS","ERROR: Register APP FAILED!!!");
+		return FLOW_RET_FAIL;
+	}
+	generic::StatusVC::displayWaitingStatus("Configure TMS","Please Wait","geting Config...");
+	int retVal = GetConfigLocation();
+	do{
+		platform::PlatformDependencyOwner::getStub().sleep(4000);
+	}while(get_Success !=1);
+
+	generic::StatusVC::displayWaitingStatus("Configure TMS","Please Wait","get config done..");
+	std::string conPath = "";
+	conPath = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMSAPP);
+
+	int index = 0;
+	index = conPath.find("com/");
+	if (index != string::npos) {
+		string c = conPath.substr(index);
+		conPath =c ;
+	}
+
+	std::string IP="";
+	std::string sPort = "";
+	std::string TID= "";
+	std::string APPName="";
+
+
+	Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+
+	transaction::GenericDataContainer m_pTxnDC;
+	int result = acquirer->ConnectAsyncWait(m_pTxnDC,common::ActiveMediaModes::TMSAPP);
+	if(result != common::commSuccess)
+	{
+		//generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
+		return FLOW_RET_FAIL;
+	}
+
+	IP = acquirer->getConnectedIP();
+	sPort = acquirer->getConnectedPort();
+	if(IP.length() <=0)
+		AppComponents::getInstance()->getConfig()->get(conPath+"/0/address", IP);
+	if(sPort.length() <=0)
+		AppComponents::getInstance()->getConfig()->get(conPath+"/0/port", sPort);
+
+
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), TID);
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_APP_NAME), APPName);
+
+
+
+	std::string configFileName = "./flash/vhqcopy.ini";
+
+
+	ConfigINI vhqParams(/*"vhqcopy.ini"*/configFileName.c_str(),true);
+	vhqParams.SelectSection("server",true);
+
+	std::ostringstream strm;
+
+	std::string url = "http://" + IP;
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "url root";
+	vhqParams.set(/*"url root"*/strm.str()," " + url);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "vczontalkport";
+	vhqParams.set(/*"VCZontalkPort"*/strm.str()," " + sPort);
+
+	vhqParams.SelectSection("vhq",true);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "operating mode";
+	vhqParams.set(/*"operating mode"*/strm.str(),/*"Direct"*/" Vericentre");
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "deviceidbackupsource";
+	vhqParams.set(/*"deviceidbackupsource"*/strm.str(),/*"Disabled"*/" VHQConfig");
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "terminalid";
+	vhqParams.set(/*"TerminalID"*/strm.str()," " +TID);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "vcappname";
+	vhqParams.set(/*"VCAppName"*/strm.str()," " +APPName);
+
+
+	generic::StatusVC::displayWaitingStatus("Configure TMS","Please Wait","Seting Config..");
+	retVal = SetConfigLocation((char*)/*path*/configFileName.c_str());
+	do{
+		platform::PlatformDependencyOwner::getStub().sleep(4000);
+	}while(set_Success !=1);
+
+	generic::StatusVC::displayWaitingStatus("Configure TMS","Please Wait","Set Config done");
+
+	return FLOW_RET_OK;
+}
+
+
+
+void TMSDownloadFlow::SwitchtoVeriCenterADK()
+{
+	RegisterAPP();
+	if(!app_Registered){
+		generic::AlertMessageViewController::displayError("TMS","ERROR: Register APP FAILED!!!");
+		return;
+	}
+	generic::StatusVC::displayWaitingStatus("Configure TMS","Please Wait","geting Config...");
+	int retVal = GetConfigLocation();
+	do{
+		platform::PlatformDependencyOwner::getStub().sleep(4000);
+	}while(get_Success !=1);
+
+	generic::StatusVC::displayWaitingStatus("Configure TMS","Please Wait","get config done..");
+	std::string conPath = "";
+	conPath = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMSAPP);
+
+	int index = 0;
+	index = conPath.find("com/");
+	if (index != string::npos) {
+		string c = conPath.substr(index);
+		conPath =c ;
+	}
+
+	std::string IP="";
+	std::string sPort = "";
+	std::string TID= "";
+	std::string APPName="";
+
+
+	Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+	transaction::GenericDataContainer m_pTxnDC;
+	int result = acquirer->ConnectAsyncWait(m_pTxnDC,common::ActiveMediaModes::TMSAPP);
+
+
+	IP = acquirer->getConnectedIP();
+	sPort = acquirer->getConnectedPort();
+	if(IP.length() <=0)
+		AppComponents::getInstance()->getConfig()->get(conPath+"/0/address", IP);
+	if(sPort.length() <=0)
+		AppComponents::getInstance()->getConfig()->get(conPath+"/0/port", sPort);
+
+
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), TID);
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_APP_NAME), APPName);
+
+
+
+	std::string configFileName = "./flash/vhqcopy.ini";
+
+
+	ConfigINI vhqParams(/*"vhqcopy.ini"*/configFileName.c_str(),true);
+	vhqParams.SelectSection("server",true);
+
+	std::ostringstream strm;
+
+	std::string url = "http://" + IP;
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "url root";
+	vhqParams.set(/*"url root"*/strm.str()," " + url);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "vczontalkport";
+	vhqParams.set(/*"VCZontalkPort"*/strm.str()," " + sPort);
+
+	vhqParams.SelectSection("vhq",true);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "operating mode";
+	vhqParams.set(/*"operating mode"*/strm.str()," Direct"/*"VericentreADK"*/);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "deviceidbackupsource";
+	vhqParams.set(/*"deviceidbackupsource"*/strm.str()," Disabled"/*" VHQConfig"*/);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "terminalid";
+	vhqParams.set(/*"TerminalID"*/strm.str()," " + TID);
+
+	strm.str("");
+	strm.clear();
+	strm << std::setw(31) << std::setfill(' ') << std::left << "vcappname";
+	vhqParams.set(/*"VCAppName"*/strm.str()," " + APPName);
+
+
+	generic::StatusVC::displayWaitingStatus("Configure TMS","Please Wait","Seting Config..");
+	retVal = SetConfigLocation((char*)/*path*/configFileName.c_str());
+	do{
+		platform::PlatformDependencyOwner::getStub().sleep(4000);
+	}while(set_Success !=1);
+
+	generic::StatusVC::displayWaitingStatus("Configure TMS","Please Wait","Set Config done");
+}
+
+void TMSDownloadFlow::RegisterAPP(){
+	struct tmsReturn regRtn;
+	if(!app_Registered)
+	{
+		regRtn = tms_registerApplication("CIB", 0xffffffff, (uint32)HandleApplicationEvent);
+		if (regRtn.status == TMS_STATUS_REQUESTED)
+		{
+			LOGF_INFO("VHQ_TEST_APP: Register APP REQUESTED");
+			app_Registered = 1;
+			sleep(3);
+		}
+		else
+		{
+			LOGF_INFO("VHQ_TEST_APP ERROR: tms_registerApplication() returned an error - regRtn->status = %s, errno = %d\n\tRetrying in 30 seconds",status_to_string(regRtn.status), errno);
+			//generic::AlertMessageViewController::displayError("TMS","ERROR: Register APP FAILED!!!");
+			sleep(3);
+			//return FLOW_RET_OK;
 		}
 	}
 

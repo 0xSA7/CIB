@@ -47,6 +47,12 @@ public:
     int ApplyConfigtoDB();
 
     void ApplyNewConfigIfExist();
+
+
+
+    void RegisterAPP();
+    void SwitchtoVeriCenterADK();
+    int SwitchtoVeriCenter();
 private:
     int DoCheckUpdate();
 

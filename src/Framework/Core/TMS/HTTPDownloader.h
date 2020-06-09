@@ -28,8 +28,17 @@ public:
      * @param url The URL to download
      * @return The download result
      */
-    bool Download(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer);
+
+    // downalod params
     bool Download(const char* FileName,const char* url,std::map<std::string,std::string>&params,transaction::GenericDataContainer& TxnDataContainer);
+
+
+    bool Download(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer);
+
+
+
+
+
     bool Download(const std::string& url,std::string& rsp,transaction::GenericDataContainer& TxnDataContainer,std::string method="POST");
 
     bool ParseParamsFile(const char* FileName,std::map<std::string,std::string>&params);

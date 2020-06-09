@@ -37,6 +37,24 @@ namespace utility
 namespace util
 {
 
+bool checkSIMBar(){
+	std::string strConfigParam;
+	strConfigParam.clear();
+
+	if ((AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_SIGBAR), strConfigParam)==true))
+	{
+		int Signal =0;
+		Signal = AppComponents::getInstance()->getNetworkProfile()->GetIntSIMSignal();
+
+		int SigBar =0;
+		SigBar = atoi(strConfigParam.c_str());
+		if(Signal <= SigBar){
+			generic::AlertMessageViewController::displayDetailedWarning("Signal Alert", "Weak Signal Strength","Switching SIM Now...");
+			return true;
+		}
+	}
+	return false;
+}
 bool ValidateDate(std::string YYYYMMDD)
 {
    // Expected format is YYYYMMDD

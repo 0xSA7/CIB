@@ -32,7 +32,7 @@ SettlementFlow::~SettlementFlow() {
 
 FlowReturn SettlementFlow::execute() {
 
-	if(CheckSIMandBATBar()){
+	if(CheckBATBar()){
 		return FLOW_RET_FAIL;
 	}
 

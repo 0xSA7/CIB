@@ -300,7 +300,13 @@ class Acquirer: public IAcquirer
         		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData);
     int AnalyseQRResponse(
          		GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData);
+    std::string getConnectedIP();
+    void setConnectedIP(std::string ip);
+    std::string getConnectedPort();
+	void setConnectedPort(std::string port);
   private:
+    std::string connectedIP;
+    std::string connectedPort;
     static Acquirer* ptrAcquirerInstance;
     _MessagePacker::ISO8583MessagePacker* ptrMsgPacker;
     AcquirerConfigParams m_configParams;

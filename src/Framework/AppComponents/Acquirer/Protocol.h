@@ -64,6 +64,7 @@ public:
     static void SetHostResponseTime(std::string& strHhostResponseTime);
 
     int GetSocketID();
+    int GetIP();
 
 private:
     std::string prvConnectionProfil;

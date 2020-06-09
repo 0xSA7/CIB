@@ -393,6 +393,11 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->addButton(generic::Button("EDIT APP NAME", common::EDIT_APPNAME_MENU));
 						view->addButton(generic::Button("Reports Manager",common::REPORTS_MANAGER));
 						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
+
+
+						view->addButton(generic::Button("VERICENTER",common::TMS_SWITCH_VERICENTER));
+						//view->addButton(generic::Button("VERICENTERADK",common::TMS_SWITCH_ADK));
+
 					}
 					BViewController::scheduleRefreshView();
 					break;
@@ -629,6 +634,42 @@ int MainMenuVC::handleUIEvent(int retcode)
 					BViewController::scheduleRefreshView();
 					break;
 				}
+
+			case common::TMS_SWITCH_ADK:
+			{
+				backTrx = common::UNDEFINED;
+				std::string sVal="",PWD="";
+				bool ret = false;
+				if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MANAGE_PWD, PWD)){
+					std::string trxPassword = utility::util::getPassword();
+					if(trxPassword == PWD){
+						TMSDownloadFlow Flow;
+						Flow.SwitchtoVeriCenterADK();
+					}else{
+						generic::AlertMessageViewController::displayError("Switch Vericenter","Invalid Password");
+					}
+				}
+				BViewController::scheduleRefreshView();
+				break;
+			}
+
+			case common::TMS_SWITCH_VERICENTER:
+			{
+				backTrx = common::UNDEFINED;
+				std::string sVal="",PWD="";
+				bool ret = false;
+				if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MANAGE_PWD, PWD)){
+					std::string trxPassword = utility::util::getPassword();
+					if(trxPassword == PWD){
+						TMSDownloadFlow Flow;
+						Flow.SwitchtoVeriCenter();
+					}else{
+						generic::AlertMessageViewController::displayError("Switch Vericenter","Invalid Password");
+					}
+				}
+				BViewController::scheduleRefreshView();
+				break;
+			}
 			case common::DETAILED_REPORT:
 				{
 					backTrx = common::UNDEFINED;

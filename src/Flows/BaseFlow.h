@@ -82,6 +82,7 @@ namespace RefPayApp
 		bool processSignature(vfiafc::Transaction *txn);
 		bool CheckTMSStatus();
 		bool CheckSIMandBATBar();
+		bool CheckBATBar();
 		bool isConsecutive(std::string pan);
 		vfiafc::TransactionParams params;
 	    transaction::GenericDataContainer m_FlowContainer;//--HSHM--07117-- need to use container to share data with card object and the transaction object

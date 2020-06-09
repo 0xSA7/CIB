@@ -23,6 +23,8 @@
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework\Presentation\UI\Translation.h"
 #include "Framework\Presentation\UI\UIDefines.h"
+#include "Framework/AppComponents/Acquirer/CIBAcquirer/Acquirer.h"
+#include "Framework\AppComponents\AppComponents.h"
 using namespace std;
 
 
@@ -122,6 +124,11 @@ void test25concb(enum com_ConnectionEvent event, enum com_ConnectionType type, c
 		DBGF_TRACE( "%s COM_EVENT_CONNECTION_ESTABLISHED :: ip %s, %d, %d,%d\n", __func__, *ipPtr, event, type, com_errno);
 
 		std::string ipPort(*ipPtr);
+
+		Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+		acquirer->setConnectedIP(ipPort);
+		acquirer->setConnectedPort(std::to_string(port));
+
 		ipPort.append(":").append(std::to_string(port));
 		generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),ipPort);
 		break;
@@ -500,5 +507,6 @@ void Protocol::InitProtocolComErrorMap()
 int Protocol::GetSocketID(){
 	return SocketID;
 }
+
 }/* namespace acquirer */
 

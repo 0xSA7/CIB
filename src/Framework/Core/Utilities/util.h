@@ -14,6 +14,8 @@ namespace utility
 {
 namespace util
 {
+
+bool checkSIMBar();
 bool ValidateDate(std::string YYYYMMDD);
 bool isTrxEnabled(common::TransactionType type);
 bool checkPassword(common::TransactionType trxType);

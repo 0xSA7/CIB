@@ -16,6 +16,8 @@
 #include <iomanip>
 #include "Framework/AppComponents/Cashier/Cashier.h"
 #include "Framework\AppComponents\Acquirer\CIBAcquirer\AcquirerError.h"
+#include "Flows\TMSDownload.h"
+#include "Framework\AppComponents\Journal\VFIJournal.h"
 using namespace cashier;
 namespace RefPayApp {
 
@@ -141,14 +143,63 @@ bool BaseFlow::CheckSIMandBATBar(){
 
 	return false;
 }
+
+bool BaseFlow::CheckBATBar(){
+
+	int isBatteryCharging = 0;
+	vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_BATTERY_CHARGING ,&isBatteryCharging);
+	if(isBatteryCharging == 1)
+		return false;
+
+	int isBatteryAvailable = 0;
+	vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_BATTERY_AVAILABLE ,&isBatteryAvailable);
+	if(isBatteryAvailable == 0)
+		return false;
+
+	std::string strConfigParam;
+	strConfigParam.clear();
+	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_BATBAR, strConfigParam)==true))
+	{
+		int isBatteryLevel = 0;
+		vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_BATTERY_CHARGE_LEVEL ,&isBatteryLevel);
+
+		int BatBar =0;
+		BatBar = atoi(strConfigParam.c_str());
+		if(isBatteryLevel <= BatBar){
+			generic::AlertMessageViewController::displayDetailedWarning("Battery Alert", "Low Battery","Can't Start Transaction");
+			return true;
+		}
+	}
+
+	return false;
+}
 bool BaseFlow::CheckTMSStatus(){
 	std::string strConfigParam;
 	strConfigParam.clear();
 	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)==true))
 	{
-		if(strConfigParam == "1"){
-			generic::AlertMessageViewController::displayDetailedWarning("TMS", "Check For Update First.","need to update parapmeters");
-			return true;
+		if(strConfigParam != "0"){//
+			journal::VFIJournal* ljournal = (journal::VFIJournal*)AppComponents::getInstance()->getJournal();
+			int isSuccess = -1;
+			transaction::GenericDataContainer tempDataContainer;
+			isSuccess = ljournal->GetFirstTxn(tempDataContainer);
+			if(isSuccess != SUCCESS){
+				generic::AlertYesNoViewController vc;
+				vc.setTitle("TMS Update");
+				vc.setHeader("New Software Available");
+				vc.setMessage("Update Now?");
+				vc.execute();
+
+				if(vc.getReturnType() == VC_EVT_RET_YES)
+				{
+					TMSDownloadFlow flow;
+					flow.Execute_PartialDld();
+					return true;
+				}
+			}
+			return false;
+			//generic::AlertMessageViewController::displayDetailedWarning("TMS", "Check For Update First.","need to update parapmeters");
+			//return true;
 		}
 	}
 	return false;

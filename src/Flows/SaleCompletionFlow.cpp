@@ -102,7 +102,7 @@ FlowReturn SaleCompletionFlow::execute() {
 	m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
 	m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
 
-	if(CheckSIMandBATBar()){
+	if(CheckBATBar()){
 		return FLOW_RET_FAIL;
 	}
 

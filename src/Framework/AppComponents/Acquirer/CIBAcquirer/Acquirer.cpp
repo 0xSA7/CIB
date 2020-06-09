@@ -40,7 +40,7 @@
 #include <fstream>
 #include <istream>
 #include <iterator>
-
+#include <sysinfo/sysbar.h>
 #ifdef _VRXEVO
 #include <sys/time.h>
 #endif
@@ -3156,14 +3156,16 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer,c
 	result = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
 	DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
 
-	ConnectAsync(TxnDataContainer);
 
-	DBGF_TRACE("Try to connect wait");
-	result = ConnectWait(TxnDataContainer);
-	DBGF_TRACE("ConnectWait %d", result);
-	if(result == common::commSuccess){
-		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, "");
-		return result;
+	if(!utility::util::checkSIMBar()){
+		ConnectAsync(TxnDataContainer);
+		DBGF_TRACE("Try to connect wait");
+		result = ConnectWait(TxnDataContainer);
+		DBGF_TRACE("ConnectWait %d", result);
+		if(result == common::commSuccess){
+			TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, "");
+			return result;
+		}
 	}
 	if(!AppComponents::getInstance()->getNetworkProfile()->SwitchSIM(profile,selectedSIM)){
 		DBGF_TRACE("Failed to Switch");
@@ -3172,6 +3174,10 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer,c
 	generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 	profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
 	com_AttachNetwork(AppComponents::getInstance()->getNetworkProfile()->gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&com_errno);
+
+	vfisysinfo::sysRefreshStatusBar(1);
+	platform::PlatformDependencyOwner::getStub().sleep(3000);
+
 
 	ConnectAsync(TxnDataContainer);
 	DBGF_TRACE("Try to connect wait");
@@ -6532,4 +6538,23 @@ int Acquirer::AnalyseQRResponse(
 		return 3;
 
 	return SUCCESS;
+}
+void Acquirer::setConnectedIP(std::string ip){
+	connectedIP = ip;
+}
+
+std::string Acquirer::getConnectedIP(){
+	if(connectedIP.length()>0)
+		return connectedIP;
+	return "";
+}
+
+void Acquirer::setConnectedPort(std::string port){
+	connectedPort = port;
+}
+
+std::string Acquirer::getConnectedPort(){
+	if(connectedPort.length()>0)
+		return connectedPort;
+	return "";
 }

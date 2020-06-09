@@ -103,7 +103,7 @@ InstallmentFlow::~InstallmentFlow() {
 }
 
 FlowReturn InstallmentFlow::execute() {
-	if(CheckSIMandBATBar()){
+	if(CheckBATBar()){
 		return FLOW_RET_FAIL;
 	}
 
