@@ -88,7 +88,7 @@ FlowReturn SettlementFlow::execute() {
 		}
 
 
-		mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "0");
+		mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "2");
 		//	showSuccessMessage();
 
 
@@ -159,7 +159,7 @@ FlowReturn SettlementFlow::execute() {
 	mConfigProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txInfo);
 
 
-	mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "0");
+	mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "2");
 //	showSuccessMessage();
 
 

@@ -1,0 +1,13 @@
+[application]
+name=CIB
+id=CIB-App
+version=1.0.0
+headless=n
+statusbar=y
+autolaunch=n
+
+[desktop]
+label=CIB
+icon=320x240C21/Images/ICON.png
+cmdline=../gdbserver
+envs=HOME=/home/usr1

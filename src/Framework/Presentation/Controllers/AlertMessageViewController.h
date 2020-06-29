@@ -121,7 +121,7 @@ public:
      *      @param[in] display error message as string
      */
     static int displayError(const std::string &title,
-                            const std::string &message);
+                            const std::string &message,int timeout=3);
 
     /**
      *      Sets the display detailed error message in the AlertMessageView HTML

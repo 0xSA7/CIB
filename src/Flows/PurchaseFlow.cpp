@@ -266,7 +266,7 @@ FlowReturn PurchaseFlow::execute() {
 		params.name = "Offline Sale";
 		if(processOffline(*m_ptr_purchase))
 		{
-			this->mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN,params.cardPAN);
+			//this->mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN,params.cardPAN);
 			mCardResult = true;
 			flowResult = FLOW_RET_OK;
 
@@ -281,7 +281,7 @@ FlowReturn PurchaseFlow::execute() {
 		}
 		else
 		{
-			showError("Failed");
+			//showError("Failed");
 			flowResult = FLOW_RET_FAIL;
 		}
 	}
@@ -305,20 +305,20 @@ FlowReturn PurchaseFlow::execute() {
 
 			std::string statusAdditionalText;
 			m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
-			showError("Failed\n"+statusAdditionalText);
+			//showError("Failed\n"+statusAdditionalText,1);
 			flowResult = FLOW_RET_FAIL;
 		}
 		else
 		{
 			m_FlowContainer.SetDataInt(TAG_TXN_IS_QPS,0);
-			this->mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN,params.cardPAN);
+			//this->mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN,params.cardPAN);
 
 			long QPSAmt =0;
 			this->mConfigProvider->get(config::CONFIG_CARD_QUICK_PAYMENT,QPSAmt);
 			if(std::stol(params.totalAmount.GetValue()) <= QPSAmt){
 				m_FlowContainer.SetDataInt(TAG_TXN_IS_QPS,1);
 			}
-			showSuccessMessage("Approved");
+			//showSuccessMessage("Approved");
 			flowResult = FLOW_RET_OK;
 
 			// this->mConfigProvider->set(CONFIG_TERMINAL_LAST_PAN,params.cardPAN);

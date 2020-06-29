@@ -176,7 +176,7 @@ FlowReturn VoidFlow::execute() {
 			}
 			else
 			{
-				showError("Failed");
+		//		showError("Failed");
 				flowResult = FLOW_RET_FAIL;
 			}
 		}else{
@@ -190,10 +190,10 @@ FlowReturn VoidFlow::execute() {
 				DBGF_TRACE("Void failed, error = %d", extendedError);
 				std::string statusAdditionalText;
 				m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
-				showError("Failed\n"+statusAdditionalText);
+				//showError("Failed\n"+statusAdditionalText);
 				flowResult = FLOW_RET_FAIL;
 			}else{
-				showSuccessMessage("Approved");
+				//showSuccessMessage("Approved");
 				flowResult = FLOW_RET_OK;
 			}
 			//--HSHM--200518--

@@ -75,7 +75,7 @@ namespace RefPayApp
 	protected:
 
         void showProgress(const std::string &header = std::string("Please Wait"), const std::string &message = std::string("Processing Now"));
-        void showError(const std::string &error);
+        void showError(const std::string &error,int timeout=5);
         void showSuccessMessage(const std::string &message = "");
 		bool confirmContinueOffline();
 		bool processAuthCode(std::string &strCode);

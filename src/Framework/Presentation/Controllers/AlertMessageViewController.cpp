@@ -126,9 +126,9 @@ void AlertMessageViewController::displayDetailedWarning(const std::string &title
 }
 
 int AlertMessageViewController::displayError(const std::string &title,
-                          const std::string &message)
+                          const std::string &message,int timeout)
 {
-    return displayDetailedError(title, tr(UI_STR_ERROR), message);
+    return displayDetailedError(title, tr(UI_STR_ERROR), message,timeout);
 }
 
 int AlertMessageViewController::displayDetailedError(const std::string &title, const std::string &header,

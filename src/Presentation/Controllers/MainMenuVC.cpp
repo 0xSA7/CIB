@@ -156,7 +156,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 			switch(retcode)
 			{
-			case common::TEST:
+			/*case common::TEST:
 			{
 				for(int i=0;i <=100;i+=10){
 					generic::StatusVC::displaySplashScreen("PLEASE WAIT .." , i);
@@ -164,7 +164,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 				}
 				BViewController::scheduleRefreshView();
 				break;
-			}
+			}*/
 			case common::UPG_MENU:
 			{
 
@@ -391,12 +391,8 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 						view->addButton(generic::Button("EDIT TERMINAL ID", common::EDIT_TERMID_MENU));
 						view->addButton(generic::Button("EDIT APP NAME", common::EDIT_APPNAME_MENU));
-						view->addButton(generic::Button("Reports Manager",common::REPORTS_MANAGER));
+						view->addButton(generic::Button("Manager",common::REPORTS_MANAGER));
 						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
-
-
-						view->addButton(generic::Button("VERICENTER",common::TMS_SWITCH_VERICENTER));
-						//view->addButton(generic::Button("VERICENTERADK",common::TMS_SWITCH_ADK));
 
 					}
 					BViewController::scheduleRefreshView();
@@ -411,6 +407,8 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->addButton(generic::Button("Passwords Report",common::PASSWORD_REPORT));
 						view->addButton(generic::Button("Communications Report",common::COMM_REPORT));
 						view->addButton(generic::Button("Configuration Report",common::CONFIG_REPORT));
+						view->addButton(generic::Button("VERICENTER",common::TMS_SWITCH_VERICENTER));
+						view->addButton(generic::Button("VERICENTERADK",common::TMS_SWITCH_ADK));
 					//}
 					BViewController::scheduleRefreshView();
 					break;
@@ -478,6 +476,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 				transaction::GenericDataContainer tempDataContainer;
 				isSuccess = ljournal->GetFirstTxn(tempDataContainer);
 				if(isSuccess != SUCCESS){
+					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), "2");
 					TMSDownloadFlow flow;
 					flow.Execute_PartialDld();
 				}else{
@@ -488,6 +487,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 			}
 			case common::TMS_INIT:
 			{
+				AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), "2");
 				 TMSDownloadFlow flow;
 				 flow.Init();
 

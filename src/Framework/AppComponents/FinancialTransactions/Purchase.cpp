@@ -232,8 +232,8 @@ int Purchase::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResu
 		DBGF_TRACE("before receipt");
 		PrintMerchantCopy();
 
-		std::string txnName = "";
-		m_pTxnDC->GetDataString(TAG_TXN_TRN_NAME, txnName);
+		//std::string txnName = "";
+		//m_pTxnDC->GetDataString(TAG_TXN_TRN_NAME, txnName);
 
 		PrintCustomerCopy();
 	}

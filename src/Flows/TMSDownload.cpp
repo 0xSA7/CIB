@@ -16,7 +16,7 @@
 #include <com/libcom.h>
 #include "Framework/Core/TMS/HTTPDownloader.h"
 
-
+#include <algorithm>
 #include <sstream>
 #include <fcntl.h>
 
@@ -1037,9 +1037,15 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 	result = vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_SERIALNO,POSSerial);
 	LOGF_INFO("SYS_PROP_HW_SERIALNO returns %s", POSSerial.c_str());
 	utility::getCurrentDateTime(utility::YYYYMMDDHHMMSS,DateTime);
-	for(size_t index = term_model.find(' ');index != std::string::npos;index = term_model.find(' ')){
+
+	//generic::AlertMessageViewController::displayError("Update Check",term_model);
+	term_model.erase(std::remove_if(term_model.begin(), term_model.end(), ::isspace), term_model.end());
+
+	//generic::AlertMessageViewController::displayError("Update Check2",term_model);
+
+	/*for(size_t index = term_model.find(' ');index != std::string::npos;index = term_model.find(' ')){
 		term_model.replace(index,1,"%20");
-	}
+	}*/
 
 	std::string URL = "http://";
 	URL.append(IP);
@@ -1616,21 +1622,25 @@ void TMSDownloadFlow::ApplyNewConfigIfExist(){
 					retVal  = ApplyConfigtoDB();
 					if(retVal >=0){
 						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "0");
-						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_TMS_RETRY), "2");
+						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), "2");
 					   remove(pfil.c_str());
 					}
 				}
 				else{
-					std::string sRetry ="0";
-					AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_TMS_RETRY), sRetry);
+					std::string sRetry ="";
+					AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_LAST_PAN), sRetry);
+					if(sRetry ==""){
+						sRetry="2";
+						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), sRetry);
+					}
 					int iRetry = std::stoi(sRetry);
 					if(iRetry > 0){
 						iRetry--;
 						sRetry = std::to_string(iRetry);
-						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_TMS_RETRY), sRetry);
+						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), sRetry);
 						Execute_PartialDld();
 					}else{
-						generic::AlertYesNoViewController vc;
+						/*generic::AlertYesNoViewController vc;
 						vc.setTitle("TMS Update");
 						vc.setHeader("New Software Available");
 						vc.setMessage("Update Now?");
@@ -1639,7 +1649,7 @@ void TMSDownloadFlow::ApplyNewConfigIfExist(){
 						{
 							Execute_PartialDld();
 							//return true;
-						}
+						}*/
 					}
 				}
 			}

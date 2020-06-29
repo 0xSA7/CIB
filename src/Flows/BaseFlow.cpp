@@ -40,9 +40,9 @@ namespace RefPayApp {
         generic::AlertMessageViewController::displayNotification(params.name, strMessage);
     }
 
-    void BaseFlow::showError(const std::string &strError)
+    void BaseFlow::showError(const std::string &strError,int timeout)
     {
-        generic::AlertMessageViewController::displayError(params.name, strError);
+        generic::AlertMessageViewController::displayError(params.name, strError,timeout);
     }
 
     void BaseFlow::setBaseAmount(unsigned long long amt) {
@@ -174,7 +174,7 @@ bool BaseFlow::CheckBATBar(){
 	return false;
 }
 bool BaseFlow::CheckTMSStatus(){
-	std::string strConfigParam;
+	/*std::string strConfigParam;
 	strConfigParam.clear();
 	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)==true))
 	{
@@ -201,7 +201,7 @@ bool BaseFlow::CheckTMSStatus(){
 			//generic::AlertMessageViewController::displayDetailedWarning("TMS", "Check For Update First.","need to update parapmeters");
 			//return true;
 		}
-	}
+	}*/
 	return false;
 }
 int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
