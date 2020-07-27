@@ -253,7 +253,7 @@ int CashierMngr::Execute()
 				PurchaseFlow saleTxn(false);
 				saleTxn.setBaseAmount(amount);
 				iResult = saleTxn.execute();
-				if(iResult == FLOW_RET_OK)
+				//if(iResult == FLOW_RET_OK)
 					resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
 			}
 			else
@@ -267,7 +267,7 @@ int CashierMngr::Execute()
 			{
 				RefundFlow refundflow;
 				iResult = refundflow.execute();
-				if(iResult == FLOW_RET_OK)
+				//if(iResult == FLOW_RET_OK)
 					resLen =  refundflow.asmCahsierResponse(common::REFUND,buff,sizeof(buff));
 			}
 			break;
@@ -275,7 +275,7 @@ int CashierMngr::Execute()
 			{
 				PreAuthFlow preflow;
 				iResult = preflow.execute();
-				if(iResult == FLOW_RET_OK)
+				//if(iResult == FLOW_RET_OK)
 					resLen =  preflow.asmCahsierResponse(common::PRE_AUTH,buff,sizeof(buff));
 			}
 			break;
@@ -283,7 +283,7 @@ int CashierMngr::Execute()
 			{
 				VoidFlow voidflow;
 				iResult = voidflow.execute();
-				if(iResult == FLOW_RET_OK)
+				//if(iResult == FLOW_RET_OK)
 					resLen =  voidflow.asmCahsierResponse(common::VOID,buff,sizeof(buff));
 			}
 			break;
@@ -293,7 +293,7 @@ int CashierMngr::Execute()
 				PurchaseFlow saleTxn(true);
 				saleTxn.setBaseAmount(amount);
 				iResult = saleTxn.execute();
-				if(iResult == FLOW_RET_OK)
+				//if(iResult == FLOW_RET_OK)
 					resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
 			}
 			else
@@ -364,8 +364,12 @@ int CashierMngr::Execute()
 	{
 		if(iResult == FLOW_RET_OK)
 			lSerCom->SendOKResponse(buff,resLen);
-		else
+		else if(strlen(buff)>0){
+			lSerCom->SendOKResponse(buff,resLen);
+		}else{
 			lSerCom->SendErrorResponse();
+		}
+
 	}
 
 	m_bCashierTxn = false;

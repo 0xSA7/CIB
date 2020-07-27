@@ -17,6 +17,7 @@
 #include "Framework\AppComponents\Acquirer\ProtocolError.h"
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
+#include "Flows\WorkingKeyFlow.h"
 namespace vfiafc {
 
 Purchase::Purchase(const TransactionParams& params) :
@@ -180,8 +181,9 @@ int Purchase::CheckWorkingKey()
 
 
 	//checking working key
-	result = acquirer->ProcessRKI(*m_pTxnDC);
-
+	//result = acquirer->ProcessRKI(*m_pTxnDC);
+	RefPayApp::WorkingKeyFlow Flow;
+	Flow.execute();
 	acquirer->Disconnect();
 
 	return result;

@@ -67,7 +67,7 @@ void LogoViewController::init() {
     view->setWorkingButtonRetcode(WORKINGKEY);
     view->setMenuButtonCaption(tr(UI_STR_BUTTON_MENU)/* "OK"*/);
     view->setNegativeButtonCaption(tr(UI_STR_BUTTON_CANCEL)/*"CANCEL"*/);
-    view->setNegativeButtonRetcode(CANCEL);
+    view->setCancelButtonRetcode(CANCEL);
 
     // Magic numbers!
     view->setInputDataType(presentation::IDLE_AMOUNT);

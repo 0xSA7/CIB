@@ -28,6 +28,8 @@
 #include "Flows\PurchaseFlow.h"
 #include "Flows\RefundFlow.h"
 #include "Flows\UPGGenerateQRFlow.h"
+#include "sysinfo/mac.h"
+#include "sysinfo/vfisyspm.h"
 //#include "Flows\VoidFlow.h"
 //#include "Flows\MIGSPayFlow.h"
 //#include "Flows\MIGSVoidFlow.h"
@@ -113,6 +115,24 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		//}
 		view->setIdleData();
 		BViewController::scheduleRefreshView();
+	}
+	else if(viewRetunValue == LogoViewController::CANCEL){
+		generic::AlertYesNoViewController vc;
+		vc.setTitle("Power Management");
+		vc.setHeader("Shutdown");
+		vc.setMessage("Are You Sure to shutdown?");
+		vc.execute();
+
+		if(vc.getReturnType() == VC_EVT_RET_YES)
+		{
+			int returnCode = vfisysinfo::SYS_ERR_OK ;
+			returnCode = vfisysinfo::sysShutdown();
+			if(vfisysinfo::SYS_ERR_OK !=returnCode)
+			{
+				 generic::AlertMessageViewController::displayError("Shutdown","Error Shutdown Terminal");
+			}
+		}
+		IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else if(viewRetunValue == LogoViewController::MENU) {
 		MainMenuVC vc;
