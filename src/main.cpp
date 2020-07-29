@@ -304,7 +304,7 @@ int main(int argc, char** argv) {
 #else
 
 		// drop all the logs in a console for vos and vos2 platforms
-		LogAPI_setoutput(LOGAPI_CONSOLE);
+		LogAPI_setoutput(LOGAPI_ALL);
 
 #endif
 

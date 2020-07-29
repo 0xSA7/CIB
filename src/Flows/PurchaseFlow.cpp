@@ -106,15 +106,15 @@ FlowReturn PurchaseFlow::execute() {
 	m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
 
 	if(CheckBATBar()){
-		return FLOW_RET_FAIL;
+		return FLOW_RET_CANCEL;
 	}
 
 	if(CheckTMSStatus()){
-		return FLOW_RET_FAIL;
+		return FLOW_RET_CANCEL;
 	}
 
 	if(utility::util::CheckSettelmentStatus()){
-		return FLOW_RET_FAIL;
+		return FLOW_RET_CANCEL;
 	}
 
 
@@ -128,7 +128,7 @@ FlowReturn PurchaseFlow::execute() {
 			DBGF_ERROR("Failed to start OFFLINE SALE");
 			showError("Failed to start OFFLINE SALE");
 		}
-		return FLOW_RET_FAIL;
+		return FLOW_RET_CANCEL;
 	}
 
 	//---
@@ -151,7 +151,7 @@ FlowReturn PurchaseFlow::execute() {
 		else {
 			DBGF_ERROR("Failed to process card");
 			showError("Card not accepted");
-			return FLOW_RET_FAIL;
+			return FLOW_RET_CANCEL;
 		}
 	}
 
@@ -160,7 +160,7 @@ FlowReturn PurchaseFlow::execute() {
 	if(params.cardPAN.size() <=0){
 		DBGF_ERROR("Failed to process card");
 		showError("Enter Card TimeOut");
-		return FLOW_RET_FAIL;
+		return FLOW_RET_CANCEL;
 	}
 	if(false==PrepareCardFlowExecution())
 	{
@@ -172,7 +172,7 @@ FlowReturn PurchaseFlow::execute() {
 			showError("Failed to start OFFLINE SALE");
 		}
 
-		return FLOW_RET_FAIL;
+		return FLOW_RET_CANCEL;
 	}
 
 	DBGF_TRACE("continue card Processing");
@@ -223,7 +223,7 @@ FlowReturn PurchaseFlow::execute() {
 
 		if (acquirer == NULL) {
 			DBGF_TRACE("Acquirer is not setup");
-			return FLOW_RET_FAIL;
+			return FLOW_RET_CANCEL;
 		}
 		m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
 		if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
@@ -243,8 +243,8 @@ FlowReturn PurchaseFlow::execute() {
 
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
-				showError("Card not accepted");
-				return FLOW_RET_FAIL;
+		showError("Card not accepted");
+		return FLOW_RET_CANCEL;
 	}
 
 	presentCardVC.populate(params);

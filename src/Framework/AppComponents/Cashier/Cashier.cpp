@@ -184,7 +184,16 @@ bool CashierMngr::ConfirmAmount()
 	vc.setTitle("Amount");
 
 
-	common::Amount txnAmount((long)atoi(m_cashierReqData.sAmount)*100);
+	unsigned long long amount;
+	string str(m_cashierReqData.sAmount);
+	size_t found = str.find(".");
+	if(found != string::npos)
+		amount = (unsigned long long)atof(m_cashierReqData.sAmount)*100;
+	else
+		amount = (unsigned long long)atol(m_cashierReqData.sAmount);
+
+
+	common::Amount txnAmount(amount);
 	std::string CurrName;
 	if( AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_NAME, CurrName) && CurrName!="NA")
 	{
@@ -237,7 +246,13 @@ int CashierMngr::Execute()
 
 
 	int iResult = -1;
-	unsigned long long amount = (unsigned long long)atoi(m_cashierReqData.sAmount)*100;
+	unsigned long long amount;
+	string str(m_cashierReqData.sAmount);
+	size_t found = str.find(".");
+	if(found != string::npos)
+		amount = (unsigned long long)atof(m_cashierReqData.sAmount)*100;
+	else
+		amount = (unsigned long long)atol(m_cashierReqData.sAmount);
 
 	m_bCashierTxn = true;
 	FlowReturn flowret = FLOW_RET_OK;
@@ -266,6 +281,7 @@ int CashierMngr::Execute()
 	case 3:	//	Refund Request
 			{
 				RefundFlow refundflow;
+				refundflow.setBaseAmount(amount);
 				iResult = refundflow.execute();
 				//if(iResult == FLOW_RET_OK)
 					resLen =  refundflow.asmCahsierResponse(common::REFUND,buff,sizeof(buff));

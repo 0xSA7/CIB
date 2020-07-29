@@ -363,7 +363,7 @@
             "defines": [
                 {
                     "name": "LOG_LEVEL",
-                    "value": "5"
+                    "value": "7"
                 },
                 {
                     "name": "_DEBUG"

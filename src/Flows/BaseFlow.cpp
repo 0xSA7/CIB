@@ -69,6 +69,7 @@ namespace RefPayApp {
 		do{
 			generic::TextInputViewController authCodeVC;
 			authCodeVC.setInputMinlength(3);
+			authCodeVC.setInputMaxlength(6);
 			authCodeVC.setHeader("Auth ID");
 			//authCodeVC.setInputType(presentation::INPUT_NUMBERS);
 			authCodeVC.execute();
@@ -228,6 +229,10 @@ int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
 
 	long txnInfo = 0L;
 	m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+	if(!(txnInfo & TXN_INFO_COMPLETED_OFFLINE) && !(txnInfo & TXN_INFO_COMPLETED_ONLINE)){
+		return 0;
+	}
+
 
 
 	a_buff[0] = STX;
@@ -273,9 +278,11 @@ int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
 		 m_FlowContainer.GetDataString(TAG_CARD_PAN,sData);
 
 		 strcpy(sPan,sData.c_str());
-		 for(int i=4;i< strlen(sPan) - 4 ;i++){
-			sPan[i]='*';
-		}
+		 if(sData.length()>0){
+			 for(int i=4;i< strlen(sPan) - 4 ;i++){
+					sPan[i]='*';
+				}
+		 }
 		 strcat(a_buff, sPan);
 		 strcat(a_buff, ",");
 	}
@@ -331,47 +338,52 @@ int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
 		strm << stan;
 	sData = strm.str();
 	strcat(a_buff, sData.c_str());
-	strcat(a_buff, ",");
+	//strcat(a_buff, ",");
 
 
 	// Batch Num
-	sData="";
-	long batch = 0;
-	strm.str(std::string());
-	if(m_FlowContainer.GetDataLong(TAG_ACQ_M_BATCH_NUMBER,batch)==transaction::TAG_FOUND)
-		strm << batch;
-	sData = strm.str();
-	strcat(a_buff, sData.c_str());
-	strcat(a_buff, ",");
 
+	/*{
+		sData="";
+		long batch = 0;
+		strm.str(std::string());
+		if(m_FlowContainer.GetDataLong(TAG_ACQ_M_BATCH_NUMBER,batch)==transaction::TAG_FOUND)
+			strm << batch;
+		sData = strm.str();
+		strcat(a_buff, sData.c_str());
+		strcat(a_buff, ",");
+	}*/
 	// APP Name
-	if(cardEntryMode ==  card::ICard::CTLS  || cardEntryMode == card::ICard::CONTACT){
-		sData="";
-		m_FlowContainer.GetDataString(TAG_CARD_APPL_NAME,sData);
-		strcat(a_buff, sData.c_str());
 
-	}else{
-		strcat(a_buff, "0");
-	}
-	strcat(a_buff, ",");
+	/*{
+		if(cardEntryMode ==  card::ICard::CTLS  || cardEntryMode == card::ICard::CONTACT){
+			sData="";
+			m_FlowContainer.GetDataString(TAG_CARD_APPL_NAME,sData);
+			strcat(a_buff, sData.c_str());
 
+		}else{
+			strcat(a_buff, "0");
+		}
+		strcat(a_buff, ",");
+	}*/
 	// AID
-	if(cardEntryMode ==  card::ICard::CTLS  || cardEntryMode == card::ICard::CONTACT){
-		sData="";
-		std::string strAID="";
-		m_FlowContainer.GetDataString(TAG_CARD_84_DEDICATED_FILE_NAME,strAID);
-		sData = utility::bytes_to_hex((const unsigned char *)strAID.c_str(), strAID.length());
-		strcat(a_buff, sData.c_str());
+/*	{
+		if(cardEntryMode ==  card::ICard::CTLS  || cardEntryMode == card::ICard::CONTACT){
+			sData="";
+			std::string strAID="";
+			m_FlowContainer.GetDataString(TAG_CARD_84_DEDICATED_FILE_NAME,strAID);
+			sData = utility::bytes_to_hex((const unsigned char *)strAID.c_str(), strAID.length());
+			strcat(a_buff, sData.c_str());
 
-	}else{
-		strcat(a_buff, "0");
-	}
-	strcat(a_buff, ",");
-
+		}else{
+			strcat(a_buff, "0");
+		}
+		strcat(a_buff, ",");
+	}*/
 
 
 	// DCC
-	int isDCC =0;
+	/*int isDCC =0;
 	m_FlowContainer.GetDataInt(TAG_TXN_IS_DCC,isDCC);
 	if(isDCC == 0){
 		strcat(a_buff, "0");
@@ -404,7 +416,7 @@ int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
 		m_FlowContainer.GetDataString(TAG_TXN_TOTAL_DCC_AMT,sData);
 		strcat(a_buff, sData.c_str());
 		strcat(a_buff, ",");
-	}
+	}*/
 
 	// END
 	char tmpBuf[10];
