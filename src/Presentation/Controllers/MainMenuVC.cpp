@@ -68,6 +68,7 @@ extern "C"
 
 //	#include "configIni/configIni.h"
 };
+#include "Framework/AppComponents/Cashier/Cashier.h"
 using namespace RefPayApp;
 using namespace utility::util;
 MainMenuVC:: MainMenuVC() :BViewController(view_controller::vcMainMenuVC),MainMenuId("MainMenu")
@@ -283,6 +284,12 @@ int MainMenuVC::handleUIEvent(int retcode)
 					backTrx = common::UNDEFINED;
 
 					if(utility::util::isTrxEnabled(common::VOID)){
+						std::string cashierOn="";
+						AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+						if(cashierOn == "1"){
+							cashier::CashierMngr* cashierMgr = cashier::CashierMngr::GetInstance();
+							cashierMgr->setCashiertxnFalse();
+						}
 						VoidFlow voidFlow ;
 						voidFlow.execute();
 					}else{
@@ -393,6 +400,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->addButton(generic::Button("EDIT APP NAME", common::EDIT_APPNAME_MENU));
 						view->addButton(generic::Button("Manager",common::REPORTS_MANAGER));
 						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
+						view->addButton(generic::Button("SIM Technology",common::SELECT_TECH));
 
 					}
 					BViewController::scheduleRefreshView();
@@ -489,7 +497,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 			{
 				AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), "2");
 				 TMSDownloadFlow flow;
-				 flow.Init();
+				 flow.Init_App();
 
 				BViewController::scheduleRefreshView();
 				break;
@@ -937,6 +945,52 @@ int MainMenuVC::handleUIEvent(int retcode)
 					BViewController::scheduleRefreshView();
 					break;
 				}
+				case common::SELECT_TECH:
+				{
+					backTrx = common::UNDEFINED;
+					vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+					view->cleanButtonsList();
+
+					view->addButton(generic::Button("Automatic",common::TECK_AUTO));
+					view->addButton(generic::Button("2G",common::TECK_2G));
+					view->addButton(generic::Button("3G",common::TECK_3G));
+					view->addButton(generic::Button("4G",common::TECK_4G));
+					BViewController::scheduleRefreshView();
+					break;
+				}
+				case common::TECK_AUTO:
+				{
+					backTrx = common::UNDEFINED;
+
+					utility::util::setComTech(0);
+					BViewController::scheduleRefreshView();
+					break;
+				}
+				case common::TECK_2G:
+				{
+					backTrx = common::UNDEFINED;
+
+					utility::util::setComTech(2);
+					BViewController::scheduleRefreshView();
+					break;
+				}
+				case common::TECK_3G:
+				{
+					backTrx = common::UNDEFINED;
+
+					utility::util::setComTech(3);
+					BViewController::scheduleRefreshView();
+					break;
+				}
+				case common::TECK_4G:
+				{
+					backTrx = common::UNDEFINED;
+
+					utility::util::setComTech(4);
+					BViewController::scheduleRefreshView();
+					break;
+				}
+
 			}//switch
 		}//if
 		else

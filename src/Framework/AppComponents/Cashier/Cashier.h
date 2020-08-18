@@ -47,6 +47,7 @@ public:
 	int DsmRequest(char * a_buff, long a_bufSiz);
 	int Execute();
 	bool isCashierTxn(){return m_bCashierTxn;}
+	void setCashiertxnFalse(){m_bCashierTxn = false;}
 	std::string GetCashierData(CasherDataIndex index);
 protected:
     ~CashierMngr();

@@ -22,7 +22,8 @@
 #include "Framework\Core\Utilities\util.h"
 #include "Flows\SettlementFlow.h"
 #include "Flows\WorkingKeyFlow.h"
-
+#include <sysinfo/sysinfo.h>
+#include <sysinfo/sysbar.h>
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
 	if (!ptr) {
@@ -62,51 +63,14 @@ vfiafc::AppResult RefPayAppApp::onStart(bool firstLaunch) {
 
 vfiafc::AppResult RefPayAppApp::onIdle() {
 
+	vfisysinfo::sysRefreshStatusBar(1);
 	DBGF_TRACE("RefPayAppApp::onIdle - Running an IdleVC\n");
-
-
-
-
-
-	/*config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
-	if(configProvider)
-	{
-		std::string strConfigParam;
-		strConfigParam.clear();
-		if ((configProvider->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)==true))
-		{
-			//strConfigParam = "1";
-		   if(strConfigParam == "1"){
-			   RefPayApp::TMSDownloadFlow flow;
-			   flow.Process_Params("P");
-		   }
-		}
-	}*/
-
 	std::string wkey ="";
 	 AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
 	 if(wkey =="" || wkey =="NA"){
 
 		 RefPayApp::WorkingKeyFlow Flow(false);
 		 Flow.execute();
-
-		 /*IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-		if (acquirer != NULL) {
-			AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
-			DBGF_TRACE("Try to connect");
-			transaction::GenericDataContainer dataContainer;
-			int result = acquirer->ConnectAsyncWait(dataContainer);
-			if (result == common::commSuccess) {
-				dataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
-
-				//checking working key
-				result = acquirer->ProcessRKI(dataContainer);
-
-				acquirer->Disconnect();
-			}else{
-				//generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
-			}
-		}*/
 	 }
 
 	 if(utility::util::CheckSettelmentStatus(0)){

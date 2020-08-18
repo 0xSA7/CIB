@@ -44,6 +44,8 @@
 #define UI_STR_INSERT_SWIPE_CARD "insert_swipe_card"
 #define UI_STR_PRESENT_ANOTHER_CARD "present_another_card"
 #define UI_STR_PLEASE_WAIT "gen_please_wait"
+#define UI_STR_INIT_EMV		"init_emv"
+#define UI_STR_STARTING_NETWORK	        "start_network"
 #define UI_STR_SUCCESSFUL "gen_successful"
 #define UI_STR_FAILED "gen_failed"
 #define UI_STR_PLEASE_SIGN_HERE "please_sign_here"

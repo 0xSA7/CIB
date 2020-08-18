@@ -220,6 +220,12 @@ namespace common
 		 UPG_SUMMARY,
 		 UPG_MENU,
 		 UPG_R2PAY,
+		 //COM TECK
+		 SELECT_TECH,
+		 TECK_AUTO,
+		 TECK_2G,
+		 TECK_3G,
+		 TECK_4G,
 		// Should be at last
 		GET_DATA,
 		CVV_NOT_PROVIDED,

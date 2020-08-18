@@ -39,7 +39,8 @@ public:
     FlowReturn Execute_FullDld();
     FlowReturn Execute_PartialDld();
     FlowReturn Process_Params(std::string type);
-    FlowReturn Init();
+    FlowReturn Init_App();
+    FlowReturn Init_Params();
     static char* msgType_to_string(int msgType);
     int ApplyTMSconfig(int isInit = 0);
 
@@ -63,8 +64,8 @@ private:
     bool DownloadParams(std::string IP,std::string Port,std::string AppName,std::string TID,std::string Type);
 
     int SelectDownloadType();
-    FlowReturn CheckForUpdates();
-    int ProcessUpdateCheck(std::string IP,std::string Port,std::string TID);
+    FlowReturn CheckForUpdates(bool restart=true);
+    int ProcessUpdateCheck(std::string IP,std::string Port,std::string TID,bool restart);
 
     FlowReturn execute_Parameters(std::string conPath);
 

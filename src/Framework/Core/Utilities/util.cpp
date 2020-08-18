@@ -32,6 +32,16 @@
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include <fstream>
 #include "Framework\Core\Shared\TransactionInfo.h"
+#include "Framework\Presentation\UI\Translation.h"
+#include <com/libcom.h>
+#include "Framework\Presentation\UI\UIDefines.h"
+#include "Framework\Presentation\Controllers\StatusVC.h"
+extern "C"
+{
+#include <svc.h>
+
+//	#include "configIni/configIni.h"
+};
 namespace utility
 {
 namespace util
@@ -813,7 +823,54 @@ bool CheckSettelmentStatus(int showMessage){
 	return false;
 }//check
 
+int setComTech(int simTech){
 
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+												tr(UI_STR_PLEASE_WAIT),
+												tr(UI_STR_PROCESSING_MESSAGE));
+
+		int attempt = 0,hsAttempt=0;
+		com_ErrorCodes errorCode = COM_ERR_NONE,com_errno =COM_ERR_NONE;
+		int retVal =-1;
+
+
+	do{
+		switch(simTech){
+		case 2:
+			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_2G,&com_errno);
+			break;
+		case 3:
+			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_3G,&com_errno);
+			break;
+		case 4:
+			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_4G,&com_errno);
+			break;
+		default:
+			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_AUTO,&com_errno);
+			break;
+		}
+
+		DBGF_TRACE("SIM TECH %d, error %d",retVal,com_errno);
+		if (com_errno == COM_ERR_NONE)
+			break;
+		platform::PlatformDependencyOwner::getStub().sleep(2000);
+		hsAttempt++;
+	}while(hsAttempt<10);
+
+	AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_HS,std::to_string(simTech));
+
+	terminalRestart();
+	return retVal;
+}
+
+void terminalRestart(std::string message){
+
+	if(message.length()<=0)
+		message = "Restarting Terminal";
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PLEASE_WAIT),message);
+
+	svcRestart();
+}
 }
 
 }

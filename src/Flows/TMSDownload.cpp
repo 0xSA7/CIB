@@ -613,7 +613,8 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 			strcat(disp_str, appEvent->filename);
 			strcat(disp_str, " ");
 			EVTflag =  TMS_EVENT_NOTIFY_DOWNLOAD_STARTED;
-
+			std::string message(disp_str);
+			generic::StatusVC::displaySplashScreen(message, 0);
 		}
 		if (appEvent->eventMask & TMS_EVENT_NOTIFY_DOWNLOAD_PERCENT)
 		{
@@ -674,20 +675,18 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 		{
 			strcat(disp_str, "Contacting Server");
 			strcat(disp_str, " ");
+			std::string message(disp_str);
+			generic::StatusVC::displaySplashScreen(message, 0);
 		}
 		if (appEvent->eventMask & TMS_EVENT_NOTIFY_CONTACT_SERVER_END)
 		{
 			strcat(disp_str, "Server Contact Complete");
 			strcat(disp_str, " ");
 
-			//system("chmod u+x ./flash/comms_Config.db");
-
-			//TMSDownloadFlow flow;
-			//flow.Process_Params("P");
-
 			AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "1");
 			call_Success = 1;
-			svcRestart();
+			utility::util::terminalRestart();
+
 		}
 		if (appEvent->eventMask & TMS_EVENT_NOTIFY_CONTACT_SERVER_APPROVAL)
 		{
@@ -715,6 +714,8 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 			sprintf(temp_str, "Server Error %d", appEvent->status);
 			strcat(disp_str, temp_str);
 			strcat(disp_str, " ");
+			//std::string error(disp_str);
+			//generic::StatusVC::displaySplashScreen(error, 100);
 		}
 		if (appEvent->eventMask & TMS_EVENT_NOTIFY_INSTALL_STATUS)
 		{
@@ -981,7 +982,7 @@ FlowReturn TMSDownloadFlow::execute()
 	return FLOW_RET_OK;
 }
 
-FlowReturn TMSDownloadFlow::CheckForUpdates()
+FlowReturn TMSDownloadFlow::CheckForUpdates(bool restart)
 {
 	std::string conPath = "";
 	conPath = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMS);
@@ -1010,13 +1011,13 @@ FlowReturn TMSDownloadFlow::CheckForUpdates()
 		return FLOW_RET_FAIL;
 	}
 	// Download
-	if(ProcessUpdateCheck(IP,sPort,TID))
+	if(ProcessUpdateCheck(IP,sPort,TID,restart))
 		return FLOW_RET_OK;
 
 
 	return FLOW_RET_FAIL;
 }
-int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::string TID)
+int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::string TID,bool restart)
 {
 	std::string rsp ;
 
@@ -1077,7 +1078,8 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 			int endPos = rsp.find("</ErrorMessage>");
 			std::string errorMessage = rsp.substr(startPos,endPos- startPos);
 			generic::AlertMessageViewController::displayError("Update Check",errorMessage);
-			svcRestart();
+			if(restart)
+				svcRestart();
 			return 0;
 		}
 		else
@@ -1087,7 +1089,8 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 		}
 	}else{
 		generic::AlertMessageViewController::displayError("Update Check","Failed to Check Update");
-		svcRestart();
+		if(restart)
+			svcRestart();
 	}
 
 	return 0;
@@ -1136,53 +1139,6 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 
 FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 {
-	/*
-	struct tmsReturn regRtn;
-
-		if(!app_Registered)
-		{
-			regRtn = tms_registerApplication("CIB", 0xffffffff, (uint32)HandleApplicationEvent);
-			if (regRtn.status == TMS_STATUS_REQUESTED)
-			{
-				LOGF_INFO("VHQ_TEST_APP: Register APP REQUESTED");
-				app_Registered = 1;
-				sleep(3);
-			}
-			else
-			{
-				LOGF_INFO("VHQ_TEST_APP ERROR: tms_registerApplication() returned an error - regRtn->status = %s, errno = %d\n\tRetrying in 30 seconds",status_to_string(regRtn.status), errno);
-				//generic::AlertMessageViewController::displayError("TMS","ERROR: Register APP FAILED!!!");
-				sleep(3);
-				return FLOW_RET_OK;
-			}
-		}
-
-		AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMSAPP);
-
-		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-		DBGF_TRACE("Check acquirer");
-		if (acquirer == NULL) {
-			DBGF_TRACE("Acquirer is not setup");
-			generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
-			return FLOW_RET_OK;
-		}
-
-		transaction::GenericDataContainer m_pTxnDC;
-		int result = acquirer->ConnectAsyncWait(m_pTxnDC,common::ActiveMediaModes::TMSAPP);
-		if(result != common::commSuccess)
-		{
-			generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
-			return FLOW_RET_OK;
-		}
-
-*/
-//		showProgress();
-
-//		//Remove User Config
-//		DBParams params;
-//		params.RemoveUserConfig();
-
-
 	int retVal = -1;
 	retVal = SwitchtoVeriCenter();
 	if(retVal != FLOW_RET_OK)
@@ -1271,7 +1227,21 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 	return FLOW_RET_OK;
 }
 
-FlowReturn TMSDownloadFlow::Init()
+FlowReturn TMSDownloadFlow::Init_App()
+{
+
+	std::string checkUpdate ="";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, checkUpdate);
+	if(checkUpdate != "1"){
+		if(CheckForUpdates(false) != FLOW_RET_OK)
+			return FLOW_RET_FAIL;
+	}
+
+	ProcessPartialDownload();
+	return FLOW_RET_OK;
+}
+
+FlowReturn TMSDownloadFlow::Init_Params()
 {
 	FlowReturn ret = Process_Params("F");
 	if(ret == FLOW_RET_OK){

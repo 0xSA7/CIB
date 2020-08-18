@@ -16,7 +16,8 @@ print_ver=Print Version
 tran_type=Tran Type
 txn_approved=Approved
 ok=OK
-
+start_network=Starting Network
+init_emv= Iinitialize EMV
 message=Message
 button_cancel=CANCEL
 button_ok=OK

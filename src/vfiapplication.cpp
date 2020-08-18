@@ -115,9 +115,9 @@ int Application::switchApplication(std::string aBaseDir){
 
 	appComponents->resetCIBAcquirer();
 
-	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+/*	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
 			tr(UI_STR_PLEASE_WAIT),
-			tr(UI_STR_PROCESSING_MESSAGE));
+			tr(UI_STR_PROCESSING_MESSAGE));*/
 	AppComponents::destroyInstance();
 	//register
 
@@ -181,9 +181,15 @@ void Application::initADK()
 	vfihtml::htmlSetScriptProcessor("js",js::jsProcessorExt,0);
 	js::jsSetHttpProxy("http://localhost:12345");
 
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+												tr(UI_STR_PLEASE_WAIT),
+												tr(UI_STR_STARTING_NETWORK));
 	DBGF_TRACE("Application: initComDaemon...");
 	initComDaemon(20);
 
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+													tr(UI_STR_PLEASE_WAIT),
+													tr(UI_STR_INIT_EMV));
 	DBGF_TRACE("Application: initEMV...");
 	initEMV();
 
@@ -221,30 +227,9 @@ void netw_cb (enum com_NetworkEvent event, enum com_NetworkType type, const void
 }
 bool Application::initComDaemon(int retries)
 {
-	int attempt = 0,hsAttempt=0;
-	com_ErrorCodes errorCode = COM_ERR_NONE,com_errno =COM_ERR_NONE;
 
-	int retVal = -1;
-	AppComponents* appComponents = AppComponents::getInstance();
-	std::string hs ="";
-	appComponents->getConfig()->get(config::CONFIG_TERMINAL_HS,hs);
-	DBGF_TRACE("SIM HS %s ",hs.c_str());
-	do{
-		if(hs == "2"){
-			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_2G,&com_errno);
-		}else if(hs == "3"){
-			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_3G,&com_errno);
-		}else if(hs == "4"){
-			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_4G,&com_errno);
-		}else{
-			retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_AUTO,&com_errno);
-		}
-		DBGF_TRACE("SIM TECH %d, error %d",retVal,com_errno);
-		if (com_errno == COM_ERR_NONE)
-			break;
-		platform::PlatformDependencyOwner::getStub().sleep(2000);
-		hsAttempt++;
-	}while(hsAttempt<10);
+	int attempt = 0;
+	com_ErrorCodes errorCode = COM_ERR_NONE,com_errno =COM_ERR_NONE;
 
 	do
 	{
@@ -258,16 +243,13 @@ bool Application::initComDaemon(int retries)
 		attempt++;
 
 		// Sleep only if com_Init() failed.
-		if (errorCode != COM_ERR_NONE)
-			platform::PlatformDependencyOwner::getStub().sleep(2000);
+		if ((errorCode == COM_ERR_NONE ) || (errorCode == COM_ERR_ALREADY_INIT))
+			break;
 
-	} while (errorCode==COM_ERR_DAEMON_COM && attempt<retries);
+		platform::PlatformDependencyOwner::getStub().sleep(2000);
 
+	} while (/*errorCode==COM_ERR_DAEMON_COM &&*/ attempt<retries);
 
-	/*retVal = -1;
-	com_errno =COM_ERR_NONE;
-	retVal = com_NetworkAddCallback(netw_cb, NULL, 0,NULL,&com_errno);
-	DBGF_TRACE("com_NetworkSetCallback %d",retVal);*/
 	return (errorCode == COM_ERR_NONE);
 }
 
@@ -385,8 +367,11 @@ int Application::scanApps(){
 
     int lInitialized=1;
 
+    int index=1;
 	for(std::vector<AppStrct>::iterator it=lAppsList.begin();it!=lAppsList.end();it++)
 	{
+		generic::StatusVC::displaySplashScreen("Init App "+ std::to_string(index) , index*10);
+		index++;
 
 		if((*it).BaseDir.empty())
 			continue;
@@ -425,11 +410,16 @@ int Application::scanApps(){
 
 					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), (*it).TMS_TID);
 					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_APP_NAME), (*it).TMS_APPName);
-
-
-
-
 				}
+				if(it==lAppsList.begin()){
+					if(appComponents->getConfig()->get(config::CONFIG_TERMINAL_INIT,lAppInitialized)&& (lAppInitialized=="0") && (*it).TMS_TID!= "00000000")
+					{
+						RefPayApp::TMSDownloadFlow flow((*it).BaseDir);
+						flow.Init_Params();
+					}
+				}
+
+
 				if(it!=lAppsList.begin()){
 					if(appComponents->getConfig()->get(config::CONFIG_TERMINAL_INIT,lAppInitialized)&& (lAppInitialized=="0"))
 					{

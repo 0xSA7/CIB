@@ -64,6 +64,11 @@ bool checkDCC(std::string pan,int EGPBIN =0);
 
 bool CheckSettelmentStatus(int showMessage = 1);
 std::string GetSettelTime();
+
+
+int setComTech(int simTech);
+
+void terminalRestart(std::string message="");
 }
 }
 #endif /* UTIL_H_ */
