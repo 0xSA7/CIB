@@ -400,7 +400,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->addButton(generic::Button("EDIT APP NAME", common::EDIT_APPNAME_MENU));
 						view->addButton(generic::Button("Manager",common::REPORTS_MANAGER));
 						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
-						view->addButton(generic::Button("SIM Technology",common::SELECT_TECH));
+						//view->addButton(generic::Button("SIM Technology",common::SELECT_TECH));
 
 					}
 					BViewController::scheduleRefreshView();
@@ -497,8 +497,8 @@ int MainMenuVC::handleUIEvent(int retcode)
 			{
 				AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), "2");
 				 TMSDownloadFlow flow;
-				 flow.Init_App();
-
+				 //flow.Init_App();
+				 flow.Init();
 				BViewController::scheduleRefreshView();
 				break;
 			}

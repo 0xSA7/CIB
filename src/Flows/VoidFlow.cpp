@@ -123,6 +123,9 @@ FlowReturn VoidFlow::execute() {
 			uint64_t ltxnNumber=0;
 			utility::strtoull(receiptNo.c_str(),&ltxnNumber,10);
 			params.txnNumber=ltxnNumber;
+		}else{
+			if(!GetTrxnNo())
+				return FLOW_RET_CANCEL;
 		}
 	}
 	else{

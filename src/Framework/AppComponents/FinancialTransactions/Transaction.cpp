@@ -11,7 +11,7 @@
 #include <time.h>
 #include <sstream>
 
-
+#include "Framework\Core\Utilities\string_utils.h"//--HSHM--190418--
 #include "Framework\AppComponents\Acquirer\AcquirerTags.h"
 #include "Framework\Core\Shared\TransactionTags.h"
 #include "Framework\AppComponents\Card\MerchantTags.h"
@@ -365,6 +365,37 @@ bool Transaction::registerOffline(const std::string &strAuthCode) {
 
 
 	acquirer->CommitAcquirerConfig();
+
+
+
+	LOGF_TRACE("check if update Batch open time needed");
+	std:string batchOpenTime;
+	std::string currTime;
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
+
+	long long ll_batchOpenTime=0L;
+
+	if(  batchOpenTime.empty()||
+		 (false==utility::strtoll(batchOpenTime.c_str(),ll_batchOpenTime,10)) ||
+		 (ll_batchOpenTime==0L))
+	{
+		LOGF_TRACE("need to update Batch open time: %s",batchOpenTime.c_str());
+
+		//utility::getCurrentDateTime(utility::YYYYMMDD,batchOpenTime);
+
+		utility::getCurrentDateTime(utility::YYYYMMDD,batchOpenTime);
+		utility::getCurrentDateTime(utility::HHMMSS, currTime);
+		batchOpenTime=batchOpenTime+currTime;
+		if (false==AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime))
+		{
+			LOGF_TRACE("Failed to set  Batch open time: %s",batchOpenTime.c_str());
+		}
+	}
+	else
+	{
+		LOGF_TRACE("no need to update Batch open time: %s",batchOpenTime.c_str());
+
+	}
 
 	return true;
 }
