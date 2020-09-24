@@ -24,6 +24,7 @@
 #include "Flows\WorkingKeyFlow.h"
 #include <sysinfo/sysinfo.h>
 #include <sysinfo/sysbar.h>
+#include "Framework\AppComponents\FinancialTransactions\Version.h"
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
 	if (!ptr) {
@@ -65,18 +66,26 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 
 	vfisysinfo::sysRefreshStatusBar(1);
 	DBGF_TRACE("RefPayAppApp::onIdle - Running an IdleVC\n");
-	std::string wkey ="";
-	 AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
-	 if(wkey =="" || wkey =="NA"){
 
-		 RefPayApp::WorkingKeyFlow Flow(false);
-		 Flow.execute();
-	 }
+	//20-09-2020 AELSHAL don't connect if we didn't init
+	AppComponents* appComponents = AppComponents::getInstance();
+	std::string tid="";
+	appComponents->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,tid);
+	if(VERSION != "0.00.00.00" && tid != "00000000")
+	{
+		std::string wkey ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
+		 if(wkey =="" || wkey =="NA"){
 
-	 if(utility::util::CheckSettelmentStatus(0)){
-		 RefPayApp::SettlementFlow SettlFlow(0) ;
-		 SettlFlow.execute();
-	 }
+			 RefPayApp::WorkingKeyFlow Flow(false);
+			 Flow.execute();
+		 }
+
+		 if(utility::util::CheckSettelmentStatus(0)){
+			 RefPayApp::SettlementFlow SettlFlow(0) ;
+			 SettlFlow.execute();
+		 }
+	}
 
 	RefPayAppLogo::RefPayAppLogoViewController vc;
 	vc.init();

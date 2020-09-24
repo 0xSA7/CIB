@@ -1953,6 +1953,10 @@ bool ConfigManager::InitializeConfigDatabase()
     remove(configDataFile.c_str());
     remove(mDB_FILE_NAME_CONFIG_BKUP.c_str());
 
+    //20-09-2020 AELSHAL remove journal after init new db.
+    std::string journalPath =mBaseDir +"journal.db";
+    remove(journalPath.c_str());
+
 	bool b = FOLEIO::BinFile::Copy(mDB_FILE_NAME_CONFIG.c_str(), mDB_FILE_NAME_CONFIG_BKUP.c_str());
 	DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, mDB_FILE_NAME_CONFIG.c_str(), mDB_FILE_NAME_CONFIG_BKUP.c_str());
 

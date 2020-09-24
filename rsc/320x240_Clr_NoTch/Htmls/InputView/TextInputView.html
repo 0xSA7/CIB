@@ -23,7 +23,6 @@
                 precision="<?var input_precision ?>"
                 mask="<?var input_mask ?>" 
                 autosize
-                nocaret
                 class="big_input" 
                 style="width: 320px; margin-left: 0px; height: 39px; margin-right: 0px; padding: 5px;"
                 placeholder="<?var input_placeholder ?>"
@@ -119,6 +118,8 @@
 		
 		<button accesskey="&#133;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
 		<button accesskey="&#137;" style="visibility: hidden;" action="return <?var bttn_positive_retcode ?>"></button>
-        
+
+		<button accesskey="&#131;" style="visibility: hidden;" action='call cursor.right()'></button>
+        <button accesskey="&#130;" style="visibility: hidden;" action='call cursor.left()'></button>        
     </body>
 </html>

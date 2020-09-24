@@ -171,28 +171,27 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 			{
 				lApp=lAppSelectionList.getSelectedApp();
 				getApplication()->switchApplication(lApp.BaseDir);
+				std::string lData;
+				 lData.clear();
+				 mConfigProvider=AppComponents::getInstance()->getConfig();
+				 mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+				if(!lData.empty()){
+					view->setAppName(lData);
+					}
+
+				std::string wkey ="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
+				if(wkey =="" || wkey =="NA"){
+					WorkingKeyFlow Flow(false);
+					Flow.execute();
+				}
+
+				if(utility::util::CheckSettelmentStatus(0)){
+					SettlementFlow SettlFlow(0) ;
+					SettlFlow.execute();
+				}
 			}
 		}
-		std::string lData;
-		 lData.clear();
-		 mConfigProvider=AppComponents::getInstance()->getConfig();
-		 mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
-		if(!lData.empty()){
-			view->setAppName(lData);
-			}
-
-		std::string wkey ="";
-		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
-		if(wkey =="" || wkey =="NA"){
-			WorkingKeyFlow Flow(false);
-			Flow.execute();
-		}
-
-		if(utility::util::CheckSettelmentStatus(0)){
-			SettlementFlow SettlFlow(0) ;
-			SettlFlow.execute();
-		}
-
 		IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else if(viewRetunValue == LogoViewController::CONFIGURATION) {
