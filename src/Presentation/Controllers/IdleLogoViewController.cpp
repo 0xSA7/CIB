@@ -125,6 +125,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 		if(vc.getReturnType() == VC_EVT_RET_YES)
 		{
+			generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PLEASE_WAIT),"Shutting Down...");
 			int returnCode = vfisysinfo::SYS_ERR_OK ;
 			returnCode = vfisysinfo::sysShutdown();
 			if(vfisysinfo::SYS_ERR_OK !=returnCode)
