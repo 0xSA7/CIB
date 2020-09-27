@@ -687,7 +687,8 @@ static int HandleApplicationEvent(struct tmsEventData eventData)
 
 			AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "1");
 			call_Success = 1;
-			svcRestart();
+			//svcRestart();
+			utility::util::terminalRestart();
 		}
 		if (appEvent->eventMask & TMS_EVENT_NOTIFY_CONTACT_SERVER_APPROVAL)
 		{
@@ -1077,7 +1078,8 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 			int endPos = rsp.find("</ErrorMessage>");
 			std::string errorMessage = rsp.substr(startPos,endPos- startPos);
 			generic::AlertMessageViewController::displayError("Update Check",errorMessage);
-			svcRestart();
+			//svcRestart();
+			utility::util::terminalRestart();
 			return 0;
 		}
 		else
@@ -1087,7 +1089,8 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 		}
 	}else{
 		generic::AlertMessageViewController::displayError("Update Check","Failed to Check Update");
-		svcRestart();
+		//svcRestart();
+		utility::util::terminalRestart();
 	}
 
 	return 0;
@@ -1120,14 +1123,16 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		retVal = ApplyConfigtoDB();
 		if(retVal <0){
 				generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
-				svcRestart();
+				//svcRestart();
+				utility::util::terminalRestart();
 			return FLOW_RET_FAIL;
 		}else{
 			std::string disName ="";
 			AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
 			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
-			svcRestart();
+			//svcRestart();
+			utility::util::terminalRestart();
 			return FLOW_RET_OK;
 		}
 	}
@@ -1276,7 +1281,8 @@ FlowReturn TMSDownloadFlow::Init()
 	FlowReturn ret = Process_Params("F");
 	if(ret == FLOW_RET_OK){
 		SwitchtoVeriCenter();
-		svcRestart();
+		//svcRestart();
+		utility::util::terminalRestart();
 	}
 	return FLOW_RET_OK;
 }

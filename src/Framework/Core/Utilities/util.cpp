@@ -868,7 +868,6 @@ void terminalRestart(std::string message){
 	if(message.length()<=0)
 		message = "Restarting Terminal";
 	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PLEASE_WAIT),message);
-
 	svcRestart();
 }
 }
