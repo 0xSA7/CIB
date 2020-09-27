@@ -123,13 +123,14 @@ bool PrinterView::askPrintCopy(){
 	vc.setTitle("Confirm Print");
 	vc.setHeader("Confirmation");
 	vc.setMessage("Print a Customer Copy?");
+	vc.setTimeout(5);
 	vc.execute();
 
-	if(vc.getReturnType() == VC_EVT_RET_YES)
+	DBGF_TRACE("getReturnType:  %d", vc.getReturnType() );
+	if(vc.getReturnType() == VC_EVT_RET_YES || vc.getReturnType() == VC_EVT_RET_TIMEOUT)
 	{
 		return true;
 	}
-
 	return false;
 }
 bool PrinterView::_DoPrint(HTMLValues &vals, const std::string &strReportName)

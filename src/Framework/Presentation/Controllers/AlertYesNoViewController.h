@@ -57,6 +57,12 @@ public:
      */
 	void setIconType(IconType iconType);
 
+    /**
+     *      Sets the timeout in seconds
+     *      @param[in] timeoutSec timeout in sec
+     */
+    void setTimeout(int timeoutSec);
+
  protected:
 
 	 /**
@@ -76,6 +82,12 @@ public:
 	 * The execute() function will return if you return TerminateExecution.
      */
     virtual int handleTimerEvent(long timerId);
+
+
+    virtual void startTimers() ;
+
+	int timeoutSec;
+	long mainTimeoutTimerId;
 
 	BaseView *view;
 };

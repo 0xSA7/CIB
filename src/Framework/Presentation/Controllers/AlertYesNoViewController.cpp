@@ -33,6 +33,8 @@ void AlertYesNoViewController::init() {
 
 	alertView->setIconType(QUESTION_ICON);
 	
+    timeoutSec = getIdleTerminalTimeout();
+
     addView("main", view);
     setActiveViewByName("main");
 }
@@ -66,18 +68,21 @@ int AlertYesNoViewController::handleUIEvent(int retcode) {
 			break;
 		case vfigui::UI_ERR_TIMEOUT: {
 			setReturnType(VC_EVT_RET_TIMEOUT);
+			DBGF_TRACE("handleUIEvent: VC_EVT_RET_TIMEOUT");
 			returnVal = TerminateExecution;
 			break;
 		}
 		case VC_EVT_RET_YES: {
 				DBGF_TRACE("handleUIEvent: Positive button has been pressed");
 				setReturnType(VC_EVT_RET_YES);
+				BaseEvents::getInstance()->stopTimer(mainTimeoutTimerId);
 				returnVal = TerminateExecution;
 			}
 			break;
 		case VC_EVT_RET_NO: {
 				DBGF_TRACE("handleUIEvent: Negative button has been pressed");
 				setReturnType(VC_EVT_RET_NO);
+				BaseEvents::getInstance()->stopTimer(mainTimeoutTimerId);
 				returnVal = TerminateExecution;
 			}
 			break;
@@ -95,8 +100,10 @@ int AlertYesNoViewController::handleUIEvent(int retcode) {
 
 int AlertYesNoViewController::handleTimerEvent(long timerId) {
     DBGF_TRACE("received a timer event. handle %ld", timerId);
-
-    return ContinueExecution;
+	setReturnType(VC_EVT_RET_TIMEOUT);
+	DBGF_TRACE("handleTimerEvent: VC_EVT_RET_TIMEOUT");
+    BaseEvents::getInstance()->stopTimer(mainTimeoutTimerId);
+    return TerminateExecution;
 }
 
 
@@ -106,5 +113,23 @@ void AlertYesNoViewController::setIconType(IconType iconType) {
 		alertView->setIconType(iconType);
 }
 
+void AlertYesNoViewController::startTimers()
+{
+    if (timeoutSec == 0)
+    {
+        DBGF_TRACE("timeout is 0. no need a timer");
+    }
+    else
+    {
+        mainTimeoutTimerId = BaseEvents::getInstance()->startTimer(timeoutSec * 1000);
+        DBGF_TRACE("start timeout %d. handle %ld", timeoutSec, mainTimeoutTimerId);
+    }
+}
+
+
+void AlertYesNoViewController::setTimeout(int timeoutSec)
+{
+    this->timeoutSec = timeoutSec;
+}
 }
 
