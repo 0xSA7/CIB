@@ -144,7 +144,7 @@ FlowReturn SettlementFlow::execute() {
 	if(err!= SUCCESS) //--HSHM--190418--
 	{
 		showError("Failed!");
-		int WrkeyResult = s.CheckWorkingKey();
+		//int WrkeyResult = s.CheckWorkingKey();
 		return FLOW_RET_FAIL;
 	}
 
@@ -180,9 +180,6 @@ FlowReturn SettlementFlow::execute() {
 		TMSDownloadFlow flow;
 		flow.Execute_PartialDld();
 	}
-
-
-
 	return FLOW_RET_OK;
 }
 

@@ -734,6 +734,15 @@ std::string GetSettelTime()
    return settelTime;
 }
 bool CheckSettelmentStatus(int showMessage){
+
+	if(showMessage == 0){
+	   std::string settelTime = GetSettelTime();
+		if(settelTime.empty())
+		{
+			LOGF_TRACE("Failed to get Auto Settelment time");
+			return false;
+		}
+	}
 	config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
 	long lConfigParam = 0L ;
 	if (configProvider->get( config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, lConfigParam)==true){
@@ -796,7 +805,7 @@ bool CheckSettelmentStatus(int showMessage){
 
 		if(settelTime.empty())
 		{
-			LOGF_TRACE("Failed to get Batch open time");
+			LOGF_TRACE("Failed to get Auto Settelment time");
 			return false;
 		}
 		settleDateTime=settleDateTime+settelTime;
@@ -816,9 +825,17 @@ bool CheckSettelmentStatus(int showMessage){
 			return false;
 	}
 	else{
-		if(showMessage == 1)
-			generic::AlertMessageViewController::displayDetailedWarning("Auto Settlement", "The transaction cannot be completed","Close Batch First");
-		return true;
+		std::string settelTime = GetSettelTime();
+
+		if(settelTime.empty())
+		{
+			LOGF_TRACE("Failed to get Auto Settelment time");
+			return false;
+		}else{
+			if(showMessage == 1)
+				generic::AlertMessageViewController::displayDetailedWarning("Auto Settlement", "The transaction cannot be completed","Close Batch First");
+			return true;
+		}
 	}
 	return false;
 }//check
