@@ -158,6 +158,7 @@ FlowReturn SaleCompletionFlow::execute() {
 	{
 		DBGF_ERROR("Failed to start Sale Completion");
 		showError("Failed to start Sale Completion");
+		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
 	}
 	DBGF_TRACE("continue card Processing");
@@ -173,6 +174,7 @@ FlowReturn SaleCompletionFlow::execute() {
 	//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
 			showError("PLEASE USE EGP APP!");
+			presentCardVC.alertRemoveCard();
 			return FLOW_RET_CANCEL;
 		}
 	//
@@ -191,6 +193,7 @@ FlowReturn SaleCompletionFlow::execute() {
 		if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
 			int result = acquirer->GetExchangeRate(m_FlowContainer);
 			if(result == CANCEL_TXN){
+				presentCardVC.alertRemoveCard();
 				return FLOW_RET_CANCEL;
 			}
 		}
@@ -199,8 +202,9 @@ FlowReturn SaleCompletionFlow::execute() {
 
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
-				showError("Card not accepted");
-				return FLOW_RET_FAIL;
+		showError("Card not accepted");
+		presentCardVC.alertRemoveCard();
+		return FLOW_RET_FAIL;
 	}
 
 	presentCardVC.populate(params);
@@ -212,9 +216,10 @@ FlowReturn SaleCompletionFlow::execute() {
 
 
 	std::string strAuthCode;
-	if(!processAuthCode(strAuthCode))
+	if(!processAuthCode(strAuthCode)){
+		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
-
+	}
 	m_FlowContainer.SetDataString(TAG_ACQ_M_AUTH_CODE, strAuthCode);
 	m_ptr_saleCompletion=new vfiafc::SaleCompletion(params,&m_FlowContainer);////--HSHM--200518--
 	if(true == m_bOffline)

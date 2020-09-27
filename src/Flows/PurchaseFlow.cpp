@@ -172,6 +172,7 @@ FlowReturn PurchaseFlow::execute() {
 			showError("Failed to start OFFLINE SALE");
 		}
 
+		presentCardVC.alertRemoveCard();
 		return FLOW_RET_CANCEL;
 	}
 
@@ -208,6 +209,7 @@ FlowReturn PurchaseFlow::execute() {
 //EGPBIN
 	if(checkEGPBIN(cardEntryMode)){
 		showError("PLEASE USE EGP APP!");
+		presentCardVC.alertRemoveCard();
 		return FLOW_RET_CANCEL;
 	}
 //
@@ -229,6 +231,7 @@ FlowReturn PurchaseFlow::execute() {
 		if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
 			int result = acquirer->GetExchangeRate(m_FlowContainer);
 			if(result == CANCEL_TXN){
+				presentCardVC.alertRemoveCard();
 				return FLOW_RET_CANCEL;
 			}
 		}
@@ -244,6 +247,7 @@ FlowReturn PurchaseFlow::execute() {
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
 		showError("Card not accepted");
+		presentCardVC.alertRemoveCard();
 		return FLOW_RET_CANCEL;
 	}
 

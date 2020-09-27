@@ -193,6 +193,7 @@ FlowReturn InstallmentFlow::execute() {
 	{
 		DBGF_ERROR("Failed to start Installment");
 		showError("Failed to start Installment");
+		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
 	}
 	DBGF_TRACE("continue card Processing");
@@ -209,6 +210,7 @@ FlowReturn InstallmentFlow::execute() {
 	//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
 			showError("PLEASE USE EGP APP!");
+			presentCardVC.alertRemoveCard();
 			return FLOW_RET_CANCEL;
 		}
 	//
@@ -216,8 +218,9 @@ FlowReturn InstallmentFlow::execute() {
 
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
-				showError("Card not accepted");
-				return FLOW_RET_FAIL;
+		showError("Card not accepted");
+		presentCardVC.alertRemoveCard();
+		return FLOW_RET_FAIL;
 	}
 
 	presentCardVC.populate(params);

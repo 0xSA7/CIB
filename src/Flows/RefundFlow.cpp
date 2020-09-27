@@ -167,6 +167,7 @@ FlowReturn RefundFlow::execute() {
 	{
 		DBGF_ERROR("Failed to start REFUND");
 		showError("Failed to start REFUND");
+		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
 	}
 
@@ -180,6 +181,7 @@ FlowReturn RefundFlow::execute() {
 	//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
 			showError("PLEASE USE EGP APP!");
+			presentCardVC.alertRemoveCard();
 			return FLOW_RET_CANCEL;
 		}
 	//
@@ -204,8 +206,9 @@ FlowReturn RefundFlow::execute() {
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
-				showError("Card not accepted");
-				return FLOW_RET_FAIL;
+		showError("Card not accepted");
+		presentCardVC.alertRemoveCard();
+		return FLOW_RET_FAIL;
 	}
 
 	presentCardVC.populate(params);
