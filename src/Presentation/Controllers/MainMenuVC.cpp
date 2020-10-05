@@ -400,7 +400,6 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->addButton(generic::Button("EDIT APP NAME", common::EDIT_APPNAME_MENU));
 						view->addButton(generic::Button("Manager",common::REPORTS_MANAGER));
 						view->addButton(generic::Button("CLEAR BATCH",common::CLEAR_BATCH));
-						//view->addButton(generic::Button("SIM Technology",common::SELECT_TECH));
 
 					}
 					BViewController::scheduleRefreshView();
@@ -416,7 +415,8 @@ int MainMenuVC::handleUIEvent(int retcode)
 						view->addButton(generic::Button("Communications Report",common::COMM_REPORT));
 						view->addButton(generic::Button("Configuration Report",common::CONFIG_REPORT));
 						view->addButton(generic::Button("VERICENTER",common::TMS_SWITCH_VERICENTER));
-						view->addButton(generic::Button("VERICENTERADK",common::TMS_SWITCH_ADK));
+						//view->addButton(generic::Button("VERICENTERADK",common::TMS_SWITCH_ADK));
+						view->addButton(generic::Button("SIM Technology",common::SELECT_TECH));
 					//}
 					BViewController::scheduleRefreshView();
 					break;
@@ -954,7 +954,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 					view->addButton(generic::Button("Automatic",common::TECK_AUTO));
 					view->addButton(generic::Button("2G",common::TECK_2G));
 					view->addButton(generic::Button("3G",common::TECK_3G));
-					view->addButton(generic::Button("4G",common::TECK_4G));
+					//view->addButton(generic::Button("4G",common::TECK_4G));
 					BViewController::scheduleRefreshView();
 					break;
 				}
