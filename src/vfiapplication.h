@@ -56,6 +56,7 @@ class Application {
 
 		int getLastSettlState();
 		void initADK();
+		void initApps();
 		config::IConfigProvider* getConfig() { return /*mConfigProvider;*/
 			    AppComponents::getInstance()->getConfig(); }
 		int switchApplication(std::string aBaseDir);

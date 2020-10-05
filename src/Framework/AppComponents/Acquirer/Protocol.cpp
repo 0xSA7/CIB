@@ -181,11 +181,8 @@ int Protocol::HostConnectAsync(std::string /*[in]*/ConnectionProfile)
 
     uint64_t HostConnectStartTime_t = utility::SystemUtils::GetUTCInMillisecs();
 
-    //for test
-    const char *stPath = "./flash/conn_profile_gprs.xml";
-
     DBGF_TRACE("com_ConnectAsync...");
-    Handle = com_ConnectAsync(/*stPath*/ConnectionProfile.c_str(), test25concb, NULL, &errorCode);
+    Handle = com_ConnectAsync(ConnectionProfile.c_str(), test25concb, NULL, &errorCode);
     DBGF_TRACE("com_ConnectAsync ret handle %x err %d", Handle, errorCode);
     if (Handle == NULL)
     {
@@ -197,21 +194,9 @@ int Protocol::HostConnectAsync(std::string /*[in]*/ConnectionProfile)
     uint64_t seconds = HostConnectEndTime_t - HostConnectStartTime_t;
     m_sHostConnectTime = utility::ulltostr(seconds);
 
-    DBGF_TRACE("HostConnectAsync done");
+    DBGF_TRACE("HostConnectAsync done, time : %s",m_sHostConnectTime.c_str());
 
     prvConnectionProfil = ConnectionProfile;
-//    struct com_IPConfig com_config;
-//	enum com_ErrorCodes com_errno;
-//	memset(&com_config, 0x00, sizeof(com_config));
-//	if (com_GetNetworkInfo(stPath, &com_config, &com_errno) == 0)//HSHM need to get the network profile from the connection profile
-//	{
-//		 DBGF_TRACE("local_ip = %s ",com_config.ip_addr);
-//		 DBGF_TRACE("netmask = %s ",com_config.netmask);
-//		 DBGF_TRACE("gateway = %s ",com_config.gateway);
-//		 DBGF_TRACE("dns1 = %s ",com_config.dns1);
-//		 DBGF_TRACE("dns2 = %s ",com_config.dns2);
-//		 DBGF_TRACE("mac = %s ",com_config.mac);
-//	}
 
     return SUCCESS;
 
@@ -228,7 +213,7 @@ int Protocol::HostConnectWait()
     uint64_t HostConnectStartTime_t = utility::SystemUtils::GetUTCInMillisecs();
 
     DBGF_TRACE("com_ConnectWait... handle %d", Handle);
-    com_WaitStatus waitstatus=com_ConnectWait(Handle, 5 * 30000, &errorCode) ;
+    com_WaitStatus waitstatus=com_ConnectWait(Handle,2*60000, &errorCode) ;
     if (waitstatus!= COM_CONNECTION_STATUS_CONNECT)
     {
         DBGF_TRACE("com_Connect Wait Error: [%d]", errorCode);
@@ -258,7 +243,7 @@ int Protocol::HostConnectWait()
     uint64_t seconds = HostConnectEndTime_t - HostConnectStartTime_t;
     m_sHostConnectTime = utility::ulltostr(seconds);
 
-    DBGF_TRACE("HostConnectWait done");
+    DBGF_TRACE("HostConnectWait done, time : %s", m_sHostConnectTime.c_str());
 
     return SUCCESS;
 

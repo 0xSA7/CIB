@@ -1475,6 +1475,14 @@ bool Acquirer::SecInitialized=false;
 
 Acquirer* Acquirer::ptrAcquirerInstance = NULL;
 
+struct AttachNetworkData{
+	com_NetworkHandle* mNetworkHandle=NULL;
+	std::string mNetworkProfile;
+};
+std::map <int,AttachNetworkData> Acquirer::m_AttachedNetworks;
+
+
+
 //--HSHM--190418--
 int AcquirerConfigParams::FetchAcquirerConfigParams()
 {
@@ -6557,4 +6565,211 @@ std::string Acquirer::getConnectedPort(){
 	if(connectedPort.length()>0)
 		return connectedPort;
 	return "";
+}
+
+
+void Acquirer::AttachAvailableNetworkInterfaces(){
+	int lInterfaces=0;
+    std::string lNetworkPath;
+	com_ErrorCodes com_errno;
+	if(!AppComponents::getInstance()->getConfig()->get(CONFIG_ACQUIRER_NETWORK_PROFILE_PATH,lNetworkPath))
+	{
+		return;
+	}
+	std::stringstream ss;
+
+	if(lInterfaces&COM_FEATURE1_LAN_1){  /*!< LAN 1 / ETH0: the main Ethernet interface */
+		ss.str("");
+		ss << "infosvc@" <<  AppComponents::getInstance()->getConfig()->getDB_File_Name_Comm() << "@" <<lNetworkPath+"ETH/ETH0";
+		generic::StatusVC::displaySplashScreen("Initializing Ethernet.", 80);
+		DBGF_TRACE("AttachAvailableNetworkInterfaces  :%s",ss.str().c_str());
+		AttachNetworkInterface(COM_INTERFACE_ETH0, ss.str());
+	}
+	if( (lInterfaces&	COM_FEATURE1_GPRS)||  /*!< GSM / GPRS */
+		(lInterfaces&	COM_FEATURE1_UMTS)||  /*!< 3G: UMTS */
+		(lInterfaces& COM_FEATURE1_4G_LTE)/*!< 4G LTE */)
+	{
+		generic::StatusVC::displaySplashScreen("Initializing GPRS...", 80);
+		//check if powered on
+		com_DevicePowerMode lPowerMode=com_DevicePowerMode::COM_DEVICE_POWER_ON;
+		com_ErrorCodes  com_errno;
+		if((0==com_PowerModeStatus(com_Device::COM_DEVICE_MOBILE,&lPowerMode,&com_errno))&&
+			(COM_ERR_NONE ==com_errno)/*&&
+				(lPowerMode!=com_DevicePowerMode::COM_DEVICE_POWER_ON)*/)
+		{
+			while((lPowerMode!=com_DevicePowerMode::COM_DEVICE_POWER_ON)){
+				DBGF_TRACE("AttachAvailableNetworkInterfaces  mobile device is off");
+				com_PowerModeSet	(	com_Device::COM_DEVICE_MOBILE,
+				com_DevicePowerMode::COM_DEVICE_POWER_ON ,&com_errno);
+				if(COM_ERR_NONE !=com_errno){
+					generic::AlertMessageViewController::displayError("Fatal error ", std::string("Failed to power on the modem HW! please restart and try again ")+com_GetErrorString(com_errno));
+					platform::PlatformDependencyOwner::getStub().sleep(2000);
+					vfisysinfo::sysReboot();
+				}
+			}
+		}
+
+		DBGF_TRACE("AttachAvailableNetworkInterfaces  mobile device is on");
+		int retVal=0;
+		int features= 0;
+		if((0==com_GetDevicePropertyInt(COM_PROP_SUPPORTED_FEATURES_1 ,&features,&com_errno))&&
+			( features & COM_FEATURE1_DUAL_SIM)&&
+			(COM_GPRS_SIM_NOT_PRESENT==AppComponents::getInstance()->getNetworkProfile()->WaitForSIMState())){
+
+			int selectedSIM= COM_SIM_SLOT_CURRENT;
+			retVal = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
+			DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
+			if(retVal ==0){
+				int targetSIM=(selectedSIM==COM_SIM_SLOT_2)?COM_SIM_SLOT_1:COM_SIM_SLOT_2;
+				generic::StatusVC::displayWaitingStatus("SWITCHING",tr(UI_STR_PLEASE_WAIT),"Switching from SIM "+utility::inttostr(selectedSIM)+" to SIM "+utility::inttostr(targetSIM));
+				if(0==com_SetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,targetSIM,&com_errno)){
+					AppComponents::getInstance()->getNetworkProfile()->WaitForSIMState();
+				}
+			}
+		}
+
+		int currentSIMStatus=COM_GPRS_SIM_FAILURE;
+
+		com_GetDevicePropertyInt(COM_PROP_GSM_GET_SIM_STATUS ,&currentSIMStatus,&com_errno);
+		DBGF_TRACE("COM_PROP_GSM_GET_SIM_STATUS %s ",com_GetErrorString(com_errno));
+		if(currentSIMStatus==COM_GPRS_SIM_READY){//
+			int attempt = 0,hsAttempt=0;
+			com_ErrorCodes errorCode = COM_ERR_NONE;
+			com_errno =COM_ERR_NONE;
+			std::string hs;
+			retVal = -1;
+
+			int lTech=0;
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_HS,hs);
+			hsAttempt=0;
+			DBGF_TRACE("SIM HS %s ",hs.c_str());
+			bool lIsHSChanged=false;
+			do{
+				lTech=0;
+				if(0==com_GetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,&lTech,&com_errno)){
+				 DBGF_TRACE("SIM TECH %d Get : %s",lTech,com_GetErrorString(com_errno));
+				if(hs == "2"){
+					if(lTech!=COM_RADIO_ACCESS_TECHNOLOGY_2G){
+						retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_2G,&com_errno);
+						if(retVal==0){
+							lIsHSChanged=true;
+						}
+					 }
+				}else if(hs == "3"){
+					if(lTech!=COM_RADIO_ACCESS_TECHNOLOGY_3G){
+						retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_3G,&com_errno);
+						if(retVal==0){
+							lIsHSChanged=true;
+						}
+					}
+				}else if(hs == "4"){
+					if(lTech!=COM_RADIO_ACCESS_TECHNOLOGY_4G){
+						 retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_4G,&com_errno);
+						 if(retVal==0){
+							lIsHSChanged=true;
+						 }
+					 }
+				}else{
+					if(lTech!=COM_RADIO_ACCESS_TECHNOLOGY_AUTO){
+						retVal = com_SetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,COM_RADIO_ACCESS_TECHNOLOGY_AUTO,&com_errno);
+						if(retVal==0){
+							lIsHSChanged=true;
+						}
+					}
+				}
+
+				DBGF_TRACE("SIM TECH %d, error %d",retVal,com_errno);
+				if (com_errno == COM_ERR_NONE){
+					 lTech=0;
+					com_GetDevicePropertyInt(COM_PROP_RADIO_ACCESS_TECH ,&lTech,&com_errno);
+					 DBGF_TRACE("SIM TECH%d Get : %d",lTech,com_GetErrorString(com_errno));
+
+					break;
+				}
+			}
+			platform::PlatformDependencyOwner::getStub().sleep(1000);
+			hsAttempt++;
+		}while((hsAttempt<10)||(com_errno ==COM_ERR_TRY_AGAIN));
+
+		if(lIsHSChanged){
+			//terminal restart is needed
+			generic::AlertMessageViewController::displayWarning("Reboot","critical configuration change ,Terminal reboot is required ... rebooting now!! ");
+
+			platform::PlatformDependencyOwner::getStub().sleep(2000);
+			vfisysinfo::sysReboot();
+		}
+		//get operator
+		 std::string lOperator;
+		 if((AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM().length()>2)&&
+			 ((AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM())!=std::string("UNDEFINED"))){
+
+			 lOperator=AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM().substr(2);
+			 if(lOperator.length()>0){
+				 utility::toUpper(lOperator);
+				DBGF_TRACE("AttachAvailableNetworkInterfaces  operator: %s",lOperator.c_str());
+				ss.str("");
+				ss << "infosvc@" <<  AppComponents::getInstance()->getConfig()->getDB_File_Name_Comm() << "@" <<lNetworkPath+"GPRS/"+lOperator;
+
+				DBGF_TRACE("AttachAvailableNetworkInterfaces  :%s",ss.str().c_str());
+				AttachNetworkInterface(COM_INTERFACE_GPRS0, ss.str());
+			}
+		}else{
+			DBGF_TRACE("AttachAvailableNetworkInterfaces  operator is empty");
+		}
+	}
+	}
+}
+bool Acquirer::AttachNetworkInterface(int aInterface,std::string aNetwork){
+	bool res=true;
+	 com_ErrorCodes com_errno;
+	 com_NetworkHandle* lNetWorkHanlde=NULL;
+	if((this->m_AttachedNetworks.find(aInterface)!=this->m_AttachedNetworks.end())&&(this->m_AttachedNetworks[aInterface].mNetworkHandle))
+			{
+		  DBGF_TRACE(" AttachNetworkInterface this->m_AttachedNetworks.find(aInterface)!=this->m_AttachedNetworks.end())&&(this->m_AttachedNetworks[aInterface].mNetworkHandle)");
+
+					if(this->m_AttachedNetworks[aInterface].mNetworkProfile!=aNetwork){
+						//	com_DetachNetwork(aNetwork.c_str(),&com_errno);
+						lNetWorkHanlde=com_DetachNetworkAsync(aNetwork.c_str(),&com_errno);
+						if( lNetWorkHanlde){
+							com_CloseNetworkHandle(lNetWorkHanlde,&com_errno);
+							lNetWorkHanlde=NULL;
+						}
+						this->m_AttachedNetworks.erase(this->m_AttachedNetworks.find(aInterface));
+					}
+
+			}
+			if((this->m_AttachedNetworks.find(aInterface)==this->m_AttachedNetworks.end())&&
+					(lNetWorkHanlde=com_AttachNetworkAsync(aNetwork.c_str(),&com_errno))
+					/*(0==com_AttachNetwork(aNetwork.c_str(),&com_errno))*/
+					){
+
+
+//				        for(int i=0;i<3;i++)
+//				        {
+//				        	com_DetachNetwork(aNetwork.c_str(),&com_errno);
+				        	//DBGF_TRACE("Network attached detatch before attach async. %d : %s  : error: %s",aInterface,aNetwork.c_str(), com_GetErrorString(com_errno));
+				        //	com_AttachNetwork(aNetwork.c_str(),&com_errno);
+								DBGF_TRACE(" AttachNetworkInterface (this->m_AttachedNetworks.find(aInterface)==this->m_AttachedNetworks.end())&&	(lNetWorkHanlde=com_AttachNetworkAsync(aNetwork.c_str(),&com_errno))");
+								DBGF_TRACE("Network attached async. %d : %s  : error: %s",aInterface,aNetwork.c_str(), com_GetErrorString(com_errno));
+							if(/*(com_ErrorCodes::COM_ERR_NONE==com_errno)&&*/lNetWorkHanlde){
+								///////////////////////////
+								///
+		            	        com_CloseNetworkHandle(lNetWorkHanlde,&com_errno);
+								AttachNetworkData lAttachNetworkData;
+								lAttachNetworkData.mNetworkProfile=aNetwork;
+								lAttachNetworkData.mNetworkHandle=lNetWorkHanlde;//(com_NetworkHandle*)1;
+								  DBGF_TRACE(" AttachNetworkInterface add network handle : %d prof: %s ",lAttachNetworkData.mNetworkHandle,lAttachNetworkData.mNetworkProfile.c_str());
+								  this->m_AttachedNetworks[aInterface]=lAttachNetworkData;
+
+//								  break;
+							}
+							else{
+								 res=false;
+					        	com_DetachNetwork(aNetwork.c_str(),&com_errno);
+					        	DBGF_TRACE("Network attached detatch after attach failure async. %d : %s  : error: %s",aInterface,aNetwork.c_str(), com_GetErrorString(com_errno));
+							}
+
+			}
+			DBGF_TRACE(" AttachNetworkInterface com_error: %s",com_GetErrorString(com_errno));
+return res;
 }

@@ -94,6 +94,7 @@ struct CIBJSONBitmapDef
 	DL_JSON_MSG_PARAM *ReqParams;
 	DL_JSON_MSG_PARAM *RspParams;
 };
+struct AttachNetworkData;
 
 class AcquirerMessageData ;
 
@@ -304,6 +305,10 @@ class Acquirer: public IAcquirer
     void setConnectedIP(std::string ip);
     std::string getConnectedPort();
 	void setConnectedPort(std::string port);
+
+	void AttachAvailableNetworkInterfaces();
+
+
   private:
     std::string connectedIP;
     std::string connectedPort;
@@ -325,6 +330,7 @@ class Acquirer: public IAcquirer
     static bool SecInitialized;
     bool kiReady;
     int HostRspTimeout;
+    static std::map <int,AttachNetworkData> m_AttachedNetworks;
     Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& configParams);
     Acquirer(Acquirer const &Obj){};
     ~Acquirer();
@@ -391,6 +397,8 @@ class Acquirer: public IAcquirer
     int GetQRTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer, CIBJSONMessageID &ID);
     int BuildQRMessage(CIBJSONMessageID MsgID, std::string& MessageBuf,
         		 DL_UINT16& MessageSize, GenericDataContainer& /*[in,out]*/TxnDataContainer);
+
+    bool AttachNetworkInterface(int aInterface,std::string aNetwork);
 };
 
 #endif /* _CIBACQUIRER_H_ */

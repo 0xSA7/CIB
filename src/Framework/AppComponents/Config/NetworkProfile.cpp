@@ -671,3 +671,64 @@ bool NetworkProfile::SwitchSIM(std::string profile,int currentSIM){
 	}
 	return true;
 }
+int NetworkProfile::WaitForSIMState(int aTimeOut){
+	int lCounter=0;
+	int retVal;
+	int currentSIMStatus=COM_GPRS_SIM_FAILURE;
+	int sleepTime=500;
+	int selectedSIM;
+	com_ErrorCodes com_errno;
+	selectedSIM= COM_SIM_SLOT_CURRENT;
+
+//	retVal = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
+//	DBGF_TRACE("Current SIM %d, %d (s)",selectedSIM,com_errno,com_GetErrorString(com_errno));
+
+	do{
+		if(COM_GPRS_SIM_BUSY==currentSIMStatus)
+		{
+			if((lCounter*sleepTime)>(aTimeOut*1000)){
+				return currentSIMStatus;
+			}
+			lCounter++;
+		}
+
+		platform::PlatformDependencyOwner::getStub().sleep(sleepTime);
+		retVal =com_GetDevicePropertyInt(COM_PROP_GSM_GET_SIM_STATUS ,&currentSIMStatus,&com_errno);
+		DBGF_TRACE("Current SIM %d status %d=>  %d (%s) , res %d",selectedSIM,currentSIMStatus,com_errno,com_GetErrorString(com_errno),retVal);
+
+//		if(retVal <0)
+//				return currentSIMStatus;
+
+	}while((COM_GPRS_SIM_BUSY==currentSIMStatus)||(com_ErrorCodes::COM_ERR_TRY_AGAIN==com_errno));
+
+
+	if(	COM_GPRS_SIM_READY!=currentSIMStatus){
+		std::string lErrStr;
+		switch(currentSIMStatus){
+		case COM_GPRS_SIM_NEEDS_PIN://   = 1, /* PIN is needed, SIM is not ready */
+			lErrStr="SIM need PIN";
+			break;
+		case 	COM_GPRS_SIM_NEEDS_PUK://   = 2, /* PUK is needed, SIM is locked */
+			lErrStr="SIM need PUK";
+			break;
+		case 	COM_GPRS_SIM_BUSY: //       = 3, /* Currently the status cannot be obtained, try again later */
+			lErrStr="SIM is busy";
+			break;
+		case 	COM_GPRS_SIM_NOT_PRESENT:// = 4, /* There is currently no SIM present */
+			lErrStr="SIM not present";
+			break;
+		case 	COM_GPRS_SIM_FAILURE://     = 5, /* SIM Failure */
+			lErrStr="SIM failure";
+			break;
+		case 	COM_GPRS_SIM_WRONG://       = 6  /* SIM wrong */
+			lErrStr="SIM wrong";
+			break;
+		default:
+			lErrStr="unknown SIM error";
+			break;
+		}
+		generic::AlertMessageViewController::displayError("Communication Failure",lErrStr);
+
+	}
+	return currentSIMStatus;
+}

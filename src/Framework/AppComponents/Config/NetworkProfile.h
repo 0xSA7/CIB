@@ -90,6 +90,7 @@ public:
 
 	std::string gitProfileProp(std::string profile,common::ProfileProps prop);
 	bool SwitchSIM(std::string profile,int currentSIM);
+	int WaitForSIMState(int aTimeOut=40);
 private:
 
 	bool setCFGParam(const char *key, const char *val); 

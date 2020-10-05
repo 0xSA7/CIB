@@ -225,7 +225,7 @@ void netw_cb (enum com_NetworkEvent event, enum com_NetworkType type, const void
 	}
   //do your callback actions here
 }
-bool Application::initComDaemon(int retries)
+/*bool Application::initComDaemon(int retries)
 {
 	int attempt = 0,hsAttempt=0;
 	com_ErrorCodes errorCode = COM_ERR_NONE,com_errno =COM_ERR_NONE;
@@ -273,10 +273,51 @@ bool Application::initComDaemon(int retries)
 	/*retVal = -1;
 	com_errno =COM_ERR_NONE;
 	retVal = com_NetworkAddCallback(netw_cb, NULL, 0,NULL,&com_errno);
-	DBGF_TRACE("com_NetworkSetCallback %d",retVal);*/
+	DBGF_TRACE("com_NetworkSetCallback %d",retVal);
+
+//return (errorCode == COM_ERR_NONE);
+}*/
+
+
+
+bool Application::initComDaemon(int retries)
+{
+	int attempt = 0,hsAttempt=0;
+	com_ErrorCodes errorCode = COM_ERR_NONE,com_errno =COM_ERR_NONE;
+
+    int retVal = -1;
+
+	int lTech=0;
+    AppComponents* appComponents = AppComponents::getInstance();
+    std::string hs ="";
+
+	do
+	{
+		int ret = com_Init(&errorCode);//0;//
+		LOGF_ERROR("Application::initComDaemon - com_Init returned %d, and errorCode = %s", ret, com_GetErrorString(errorCode));
+
+		int supportedCommsInterfaces = 0;
+		//ret = com_GetDevicePropertyInt(COM_PROP_SUPP_INTERFACES, &supportedCommsInterfaces, &errorCode);
+		LOGF_ERROR("Application::initComDaemon - com_GetDevicePropertyInt(COM_PROP_SUPP_INTERFACES) returned %d, and errorCode = %s", ret, com_GetErrorString(errorCode));
+
+
+
+		if(COM_ERR_ALREADY_INIT==errorCode){
+			LOGF_ERROR("Application::initComDaemon - com_Destroy returned %d, and errorCode = %s", com_Destroy(&errorCode), com_GetErrorString(errorCode));
+			errorCode=COM_ERR_ALREADY_INIT;
+			continue;
+		}
+		attempt++;
+		// Sleep only if com_Init() failed.
+		if (errorCode != COM_ERR_NONE)
+			platform::PlatformDependencyOwner::getStub().sleep(2000);
+
+	} while ((errorCode!= COM_ERR_NONE)/*==COM_ERR_DAEMON_COM */&& attempt<retries);
+
+   AppComponents::getInstance()->getCIBAcquirer()->AttachAvailableNetworkInterfaces();
+
 	return (errorCode == COM_ERR_NONE);
 }
-
 bool Application::initEMV()
 {
     DBGF_TRACE("%s...", __FUNCTION__);
