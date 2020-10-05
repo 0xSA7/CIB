@@ -6589,7 +6589,7 @@ void Acquirer::AttachAvailableNetworkInterfaces(){
 		(lInterfaces&	COM_FEATURE1_UMTS)||  /*!< 3G: UMTS */
 		(lInterfaces& COM_FEATURE1_4G_LTE)/*!< 4G LTE */)
 	{
-		generic::StatusVC::displaySplashScreen("Initializing GPRS...", 80);
+		generic::StatusVC::displaySplashScreen("Initializing GPRS...", 90);
 		//check if powered on
 		com_DevicePowerMode lPowerMode=com_DevicePowerMode::COM_DEVICE_POWER_ON;
 		com_ErrorCodes  com_errno;

@@ -115,9 +115,9 @@ int Application::switchApplication(std::string aBaseDir){
 
 	appComponents->resetCIBAcquirer();
 
-	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+	/*generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
 			tr(UI_STR_PLEASE_WAIT),
-			tr(UI_STR_PROCESSING_MESSAGE));
+			tr(UI_STR_PROCESSING_MESSAGE));*/
 	AppComponents::destroyInstance();
 	//register
 
@@ -181,20 +181,25 @@ void Application::initADK()
 	vfihtml::htmlSetScriptProcessor("js",js::jsProcessorExt,0);
 	js::jsSetHttpProxy("http://localhost:12345");
 
-	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+	/*generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
 												tr(UI_STR_PLEASE_WAIT),
-												tr(UI_STR_STARTING_NETWORK));
-	DBGF_TRACE("Application: initComDaemon...");
-	initComDaemon(20);
+												tr(UI_STR_STARTING_NETWORK));*/
 
-	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+
+	/*generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
 													tr(UI_STR_PLEASE_WAIT),
-													tr(UI_STR_INIT_EMV));
+													tr(UI_STR_INIT_EMV));*/
 	DBGF_TRACE("Application: initEMV...");
+	generic::StatusVC::displaySplashScreen("Initializing EMV...", 50);
 	initEMV();
 
 	DBGF_TRACE("Application: initEMVCTLS...");
+	generic::StatusVC::displaySplashScreen("Initializing CTLS...", 70);
 	initEMVCTLS();
+
+
+	DBGF_TRACE("Application: initComDaemon...");
+	initComDaemon(20);
 
 //	DBGF_TRACE("MSR_SetOptions: MSR_UX_ENHANCEMENTS");
 //	unsigned char msr_options[] = { MSR_UX_ENHANCEMENTS };
@@ -419,6 +424,8 @@ void getSupportedApps(std::map<int,TID_APP>& aSupportedAPPs)
 	}
 }
 int Application::scanApps(){
+
+	generic::StatusVC::displaySplashScreen("Initializing Apps...", 20);
 	std::vector<AppStrct> lAppsList;
 	if((SUCCESS!=getApplications(lAppsList))||(lAppsList.size()==0))
 	{
