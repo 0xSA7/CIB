@@ -6628,7 +6628,7 @@ void Acquirer::AttachAvailableNetworkInterfaces(){
 				}
 			}
 
-			int currentSIMStatus=COM_GPRS_SIM_FAILURE;
+			int currentSIMStatus=COM_GPRS_SIM_BUSY;
 
 			com_GetDevicePropertyInt(COM_PROP_GSM_GET_SIM_STATUS ,&currentSIMStatus,&com_errno);
 			DBGF_TRACE("COM_PROP_GSM_GET_SIM_STATUS %s ",com_GetErrorString(com_errno));

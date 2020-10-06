@@ -884,7 +884,10 @@ void terminalRestart(std::string message){
 
 	if(message.length()<=0)
 		message = "Restarting Terminal";
+
+	DBGF_TRACE("terminalRestart with Message: %s",message.c_str());
 	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PLEASE_WAIT),message);
+	platform::PlatformDependencyOwner::getStub().sleep(1000);
 	svcRestart();
 }
 }

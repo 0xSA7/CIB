@@ -176,6 +176,33 @@ void Application::initAppComponents(std::string aBaseDir) {
 
 }
 
+void Application::initApps(){
+	int appsCount =0;
+	appsCount = getApplicationsCount();
+	if(appsCount > 1){
+		//std::vector<AppStrct> aAppsList;
+		//getScannedApplications(aAppsList);
+		for(int i=1 ;i < appsCount;i++){
+			switchApplication(mAppsList[i].BaseDir);
+
+			AppComponents* appComponents = AppComponents::getInstance();
+			std::string init = "";
+			appComponents->getConfig()->get(config::CONFIG_TERMINAL_INIT,init);
+			if(init != "1"){
+				RefPayApp::TMSDownloadFlow flow(mAppsList[i].BaseDir);
+				flow.Process_Params("F");
+
+				std::string lDispName="";
+				appComponents->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME,lDispName);
+				mAppsList[i].DispName=lDispName;
+				mAppsList[i].ismApp=1;
+			}
+		}
+
+		switchApplication(mAppsList[0].BaseDir);
+		setLastActiveApp(mAppsList[0].FileName);
+	}
+}
 void Application::initADK()
 {
 	vfihtml::htmlSetScriptProcessor("js",js::jsProcessorExt,0);
@@ -463,10 +490,7 @@ int Application::scanApps(){
 				std::string lDBAppName;
 				std::string lDBTID;
 				std::map<int,TID_APP>::iterator lTID_APP;
-				if(it!=lAppsList.begin())
-				 {
-					//RefPayApp::TMSDownloadFlow((*it).BaseDir).ApplyNewConfigIfExist();
-				 }
+
 				lTID_APP=lSupportedAPPs.find((*it).ID);
 				(*it).TMS_APPName=(*lTID_APP).second.APPName;
 				(*it).TMS_TID=(*lTID_APP).second.TID;
@@ -475,33 +499,14 @@ int Application::scanApps(){
 				appComponents->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME,lDBAppName);
 				if((lDBAppName!=(*it).TMS_APPName)||(lDBTID!=(*it).TMS_TID))
 				{
-					//appComponents->getConfig()->set(config::CONFIG_TERMINAL_INIT,"0");
-
+					appComponents->getConfig()->set(config::CONFIG_TERMINAL_INIT,"0");
 					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), (*it).TMS_TID);
 					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_APP_NAME), (*it).TMS_APPName);
-
-
-
-
 				}
-				if(it!=lAppsList.begin()){
-					if(appComponents->getConfig()->get(config::CONFIG_TERMINAL_INIT,lAppInitialized)&& (lAppInitialized=="0"))
-					{
-						lInitialized=0;
-						RefPayApp::TMSDownloadFlow flow((*it).BaseDir);
-						flow.Process_Params("F");
-					}
-				}
-
 			}
 			else{
 				lismApp=0;
 			}
-//		}
-//		else
-//		{
-//			lismApp=0;
-//		}
 		(*it).ismApp=lismApp;
 		if(appComponents->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME,lDispName)&&lismApp)
 		{

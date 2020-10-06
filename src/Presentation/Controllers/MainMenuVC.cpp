@@ -468,10 +468,11 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 					view->addButton(generic::Button("CHECK FOR UPDATES",common::TMS_PART));
 
-					std::string init="";
+					/*std::string init="";
 					AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT,init);
 					if(init == "0")
-						view->addButton(generic::Button("INITIALIZE",common::TMS_INIT));
+						view->addButton(generic::Button("INITIALIZE",common::TMS_INIT));*/
+
 					//view->addButton(generic::Button("FULL",common::TMS_FULL));
 				//}
 				BViewController::scheduleRefreshView();
@@ -937,10 +938,21 @@ int MainMenuVC::handleUIEvent(int retcode)
 					if(! lAppSelectionList.getSelectedApp().DispName.empty())
 					{
 						lApp=lAppSelectionList.getSelectedApp();
-
-
 						getApplication()->switchApplication(lApp.BaseDir);
+
+						std::string wkey ="";
+						AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
+						if(wkey =="" || wkey =="NA"){
+							WorkingKeyFlow Flow(false);
+							Flow.execute();
+						}
+
+						if(utility::util::CheckSettelmentStatus(0)){
+							SettlementFlow SettlFlow(0) ;
+							SettlFlow.execute();
+						}
 					}
+
 
 					BViewController::scheduleRefreshView();
 					break;

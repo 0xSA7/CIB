@@ -674,7 +674,7 @@ bool NetworkProfile::SwitchSIM(std::string profile,int currentSIM){
 int NetworkProfile::WaitForSIMState(int aTimeOut){
 	int lCounter=0;
 	int retVal;
-	int currentSIMStatus=COM_GPRS_SIM_FAILURE;
+	int currentSIMStatus=COM_GPRS_SIM_BUSY;
 	int sleepTime=500;
 	int selectedSIM;
 	com_ErrorCodes com_errno;
@@ -717,12 +717,12 @@ int NetworkProfile::WaitForSIMState(int aTimeOut){
 		case 	COM_GPRS_SIM_NOT_PRESENT:// = 4, /* There is currently no SIM present */
 			lErrStr="SIM not present";
 			break;
-		case 	COM_GPRS_SIM_FAILURE://     = 5, /* SIM Failure */
-			lErrStr="SIM failure";
-			break;
-		case 	COM_GPRS_SIM_WRONG://       = 6  /* SIM wrong */
-			lErrStr="SIM wrong";
-			break;
+		//case 	COM_GPRS_SIM_FAILURE://     = 5, /* SIM Failure */
+			//lErrStr="SIM failure";
+			//break;
+		//case 	COM_GPRS_SIM_WRONG://       = 6  /* SIM wrong */
+			//lErrStr="SIM wrong";
+			//break;
 		default:
 			lErrStr="unknown SIM error";
 			break;

@@ -42,6 +42,9 @@ FlowReturn BootFlow::execute() {
 	vfiafc::Application *app = getApplication();
 	//generic::StatusVC::displaySplashScreen("Starting application...", 40);
 	app->initADK();
+
+	//20-09-2020 AELSHAL init Apps after getting comms up
+	app->initApps();
 /*
 	if (getDisplayOOB()) {
 

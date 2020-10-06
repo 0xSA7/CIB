@@ -1098,15 +1098,24 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 }
 FlowReturn TMSDownloadFlow::Execute_PartialDld()
 {
+	std::string tid = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID, tid);
+	if(VERSION == "0.00.00.00" && tid == "00000000"){
+		generic::AlertMessageViewController::displayError("TMS Update","Invalid Terminal ID");
+		return FLOW_RET_FAIL;
+	}
+
 	if(CheckBATBar()){
 		return FLOW_RET_FAIL;
 	}
 
-	std::string checkUpdate ="";
-	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, checkUpdate);
-	if(checkUpdate != "1"){
-		if(CheckForUpdates() != FLOW_RET_OK)
-			return FLOW_RET_FAIL;
+	if(VERSION != "0.00.00.00"){
+		std::string checkUpdate ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, checkUpdate);
+		if(checkUpdate != "1"){
+			if(CheckForUpdates() != FLOW_RET_OK)
+				return FLOW_RET_FAIL;
+		}
 	}
 
 	bool isSlave = false;
@@ -1117,7 +1126,13 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 	if(data.length()<=0  && data != "NA")
 		isSlave = true;
 
-	Process_Params("P");
+	FlowReturn paramsDone;
+	if(VERSION == "0.00.00.00")
+		paramsDone = Process_Params("F");
+	else
+		paramsDone = Process_Params("P");
+	if(paramsDone != FLOW_RET_OK)
+		return FLOW_RET_FAIL;
 	if(isSlave){
 		int retVal = -1;
 		retVal = ApplyConfigtoDB();
@@ -1141,53 +1156,6 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 
 FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 {
-	/*
-	struct tmsReturn regRtn;
-
-		if(!app_Registered)
-		{
-			regRtn = tms_registerApplication("CIB", 0xffffffff, (uint32)HandleApplicationEvent);
-			if (regRtn.status == TMS_STATUS_REQUESTED)
-			{
-				LOGF_INFO("VHQ_TEST_APP: Register APP REQUESTED");
-				app_Registered = 1;
-				sleep(3);
-			}
-			else
-			{
-				LOGF_INFO("VHQ_TEST_APP ERROR: tms_registerApplication() returned an error - regRtn->status = %s, errno = %d\n\tRetrying in 30 seconds",status_to_string(regRtn.status), errno);
-				//generic::AlertMessageViewController::displayError("TMS","ERROR: Register APP FAILED!!!");
-				sleep(3);
-				return FLOW_RET_OK;
-			}
-		}
-
-		AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMSAPP);
-
-		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-		DBGF_TRACE("Check acquirer");
-		if (acquirer == NULL) {
-			DBGF_TRACE("Acquirer is not setup");
-			generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
-			return FLOW_RET_OK;
-		}
-
-		transaction::GenericDataContainer m_pTxnDC;
-		int result = acquirer->ConnectAsyncWait(m_pTxnDC,common::ActiveMediaModes::TMSAPP);
-		if(result != common::commSuccess)
-		{
-			generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
-			return FLOW_RET_OK;
-		}
-
-*/
-//		showProgress();
-
-//		//Remove User Config
-//		DBParams params;
-//		params.RemoveUserConfig();
-
-
 	int retVal = -1;
 	retVal = SwitchtoVeriCenter();
 	if(retVal != FLOW_RET_OK)
@@ -1256,7 +1224,7 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 		return FLOW_RET_FAIL;
 	}
 	int retVal =-1;
-	if(type =="P"){
+	if(type =="P" || VERSION == "0.00.00.00" ){
 		return FLOW_RET_OK;
 	}
 	retVal = ApplyConfigtoDB();

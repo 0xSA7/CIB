@@ -336,8 +336,8 @@
             "binariesDir": "out/bin/vos2-d",
             "distribDir": "out/dist/vos2-d",
             "objectsDir": "out/obj/vos2-d",
-            "adk": "$VDEROOT/ADKs/adk-full-ext-4.6.6-662",
-            "sdk": "$VDEROOT/SDKs/vos2/adk-sdk-vos2-4.6.6-662",
+            "adk": "$VDEROOT/ADKs/adk-full-ext-4.7.5-879",
+            "sdk": "$VDEROOT/SDKs/vos2/adk-sdk-vos2-4.7.5-879",
             "eos": "",
             "toolchain": "gcc-linaro-arm-linux-gnueabihf-4.7-2013.03",
             "signMethod": "TEST",
@@ -1502,7 +1502,7 @@
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\APP2\\*.db",
+                                    "source": "src\\Config\\APP2\\*.xml",
                                     "destination": "flash/APP2",
                                     "permission": "755"
                                 },
@@ -1521,7 +1521,7 @@
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\APP3\\*.db",
+                                    "source": "src\\Config\\APP3\\*.xml",
                                     "destination": "flash/APP3",
                                     "permission": "755"
                                 },
@@ -1540,7 +1540,7 @@
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\APP4\\*.db",
+                                    "source": "src\\Config\\APP4\\*.xml",
                                     "destination": "flash/APP4",
                                     "permission": "755"
                                 },
