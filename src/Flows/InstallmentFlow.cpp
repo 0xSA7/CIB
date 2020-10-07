@@ -117,8 +117,8 @@ FlowReturn InstallmentFlow::execute() {
 
 	if(false==PrepareFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Installment");
-		showError("Failed to start Installment");
+		DBGF_ERROR("Installment not allowed");
+		//showError("Installment Not Allowed for the Terminal");
 		return FLOW_RET_FAIL;
 	}
 
@@ -191,8 +191,8 @@ FlowReturn InstallmentFlow::execute() {
 	}
 	if(false==PrepareCardFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Installment");
-		showError("Failed to start Installment");
+		DBGF_ERROR("Installment not allowed");
+		//showError("Installment Not Allowed for this Card");
 		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
 	}
@@ -437,6 +437,12 @@ bool InstallmentFlow::PrepareFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::InstallmentService)
 		service = allowedServices[common::InstallmentService];
 
+	if(service == '0'){
+		std::string message = params.name + " Not Allowed for the Terminal";
+		showError(message);
+		return false;
+	}
+
 	/*if(service ==2 || service == 4){
 		 params.type = common::PURCHASE_OFFLINE;
 		 m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE_OFFLINE);
@@ -465,8 +471,11 @@ bool InstallmentFlow::PrepareCardFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::InstallmentService)
 		cardService = allowedServices[common::InstallmentService];
 
-	if(cardService == '0')
+	if(cardService == '0'){
+		std::string message = params.name + " Not Allowed for This Card";
+		showError(message);
 		return false;
+	}
 	if(cardService =='2' || cardService =='4'){
 
 		m_bOffline = true;

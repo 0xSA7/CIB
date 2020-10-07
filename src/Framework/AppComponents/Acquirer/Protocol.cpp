@@ -213,7 +213,7 @@ int Protocol::HostConnectWait()
     uint64_t HostConnectStartTime_t = utility::SystemUtils::GetUTCInMillisecs();
 
     DBGF_TRACE("com_ConnectWait... handle %d", Handle);
-    com_WaitStatus waitstatus=com_ConnectWait(Handle,2*60000, &errorCode) ;
+    com_WaitStatus waitstatus=com_ConnectWait(Handle,150000, &errorCode) ;
     if (waitstatus!= COM_CONNECTION_STATUS_CONNECT)
     {
         DBGF_TRACE("com_Connect Wait Error: [%d]", errorCode);

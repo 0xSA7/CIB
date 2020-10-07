@@ -122,11 +122,11 @@ FlowReturn PurchaseFlow::execute() {
 	if(false==PrepareFlowExecution())
 	{
 		if( params.type == common::PURCHASE){
-			DBGF_ERROR("Failed to start SALE");
-			showError("Failed to start SALE");
+			DBGF_ERROR("Sale not allowed");
+			//showError("Sale Not Allowed for the Terminal");
 		}else{
-			DBGF_ERROR("Failed to start OFFLINE SALE");
-			showError("Failed to start OFFLINE SALE");
+			DBGF_ERROR("Offline Sale not allowed");
+			//showError("Offline Sale Not Allowed for the Terminal");
 		}
 		return FLOW_RET_CANCEL;
 	}
@@ -165,11 +165,11 @@ FlowReturn PurchaseFlow::execute() {
 	if(false==PrepareCardFlowExecution())
 	{
 		if( params.type == common::PURCHASE){
-			DBGF_ERROR("Failed to start SALE");
-			showError("Failed to start SALE");
+			DBGF_ERROR("Sale not allowed");
+			//showError("Sale Not Allowed for this Card");
 		}else{
-			DBGF_ERROR("Failed to start OFFLINE SALE");
-			showError("Failed to start OFFLINE SALE");
+			DBGF_ERROR("Offline Sale not allowed");
+			//showError("Offline Sale Not Allowed for This Card");
 		}
 
 		presentCardVC.alertRemoveCard();
@@ -608,6 +608,11 @@ bool PurchaseFlow::PrepareFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::SaleService)
 		service = allowedServices[common::SaleService];
 
+	if(service == '0'){
+		std::string message = params.name + " Not Allowed for the Terminal";
+		showError(message);
+		return false;
+	}
 	/*if(service ==2 || service == 4){
 		 params.type = common::PURCHASE_OFFLINE;
 		 m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE_OFFLINE);
@@ -639,8 +644,11 @@ bool PurchaseFlow::PrepareCardFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >serviceType)
 		cardService = allowedServices[serviceType];
 
-	if(cardService == '0')
+	if(cardService == '0'){
+		std::string message = params.name + " Not Allowed for This Card";
+		showError(message);
 		return false;
+	}
 
 	if(cardService =='2' || cardService =='4'){
 		 params.type = common::PURCHASE_OFFLINE;

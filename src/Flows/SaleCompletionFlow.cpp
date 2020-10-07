@@ -116,8 +116,8 @@ FlowReturn SaleCompletionFlow::execute() {
 
 	if(false==PrepareFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Sale Completion");
-		showError("Failed to start Sale Completion");
+		DBGF_ERROR("Sale Completion not allowed");
+//		showError("Sale Completion Not Allowed for this Card");
 		return FLOW_RET_FAIL;
 	}
 
@@ -156,8 +156,8 @@ FlowReturn SaleCompletionFlow::execute() {
 	}
 	if(false==PrepareCardFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Sale Completion");
-		showError("Failed to start Sale Completion");
+		DBGF_ERROR("Sale Completion not allowed");
+	//	showError("Sale Completion Not Allowed for this Card");
 		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
 	}
@@ -410,6 +410,12 @@ bool SaleCompletionFlow::PrepareFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::PreAuthService)
 		service = allowedServices[common::PreAuthService];
 
+	if(service == '0'){
+		std::string message = params.name + " Not Allowed for the Terminal";
+		showError(message);
+		return false;
+	}
+
 	/*if(service ==2 || service == 4){
 		 params.type = common::PURCHASE_OFFLINE;
 		 m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE_OFFLINE);
@@ -437,6 +443,12 @@ bool SaleCompletionFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	if(allowedServices.size() >common::PreAuthService)
 		cardService = allowedServices[common::PreAuthService];
+
+	if(cardService == '0'){
+		std::string message = params.name + " Not Allowed for This Card";
+		showError(message);
+		return false;
+	}
 
 	if(cardService =='2' || cardService =='4'){
 

@@ -117,8 +117,8 @@ FlowReturn RefundFlow::execute() {
 
 	if(false==PrepareFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Refund");
-		showError("Failed to start Refund");
+		DBGF_ERROR("Refund not allowed");
+		//showError("Refund Not Allowed for the Terminal");
 		return FLOW_RET_FAIL;
 	}
 
@@ -165,8 +165,8 @@ FlowReturn RefundFlow::execute() {
 	}
 	if(false==PrepareCardFlowExecution())
 	{
-		DBGF_ERROR("Failed to start REFUND");
-		showError("Failed to start REFUND");
+		DBGF_ERROR("Refund not allowed");
+		//showError("Refund Not Allowed for this Card");
 		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
 	}
@@ -400,6 +400,12 @@ bool RefundFlow::PrepareFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::RefundService)
 		service = allowedServices[common::RefundService];
 
+	if(service == '0'){
+		std::string message = params.name + " Not Allowed for the Terminal";
+		showError(message);
+		return false;
+	}
+
 	/*if(service ==2 || service == 4){
 		 params.type = common::PURCHASE_OFFLINE;
 		 m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE_OFFLINE);
@@ -428,8 +434,11 @@ bool RefundFlow::PrepareCardFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::RefundService)
 		cardService = allowedServices[common::RefundService];
 
-	if(cardService == '0')
+	if(cardService == '0'){
+		std::string message = params.name + " Not Allowed for This Card";
+		showError(message);
 		return false;
+	}
 
 	if(cardService =='2' || cardService =='4'){
 

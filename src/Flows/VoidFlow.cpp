@@ -108,8 +108,8 @@ FlowReturn VoidFlow::execute() {
 
 	if(false==PrepareFlowExecution())
 	{
-		DBGF_ERROR("Failed to start Void");
-		showError("Failed to start Void");
+		DBGF_ERROR("Void not allowed");
+	//	showError("Void Not Allowed for the Terminal");
 		return FLOW_RET_FAIL;
 	}
 
@@ -163,8 +163,8 @@ FlowReturn VoidFlow::execute() {
 
 		if(false==PrepareCardFlowExecution())
 			{
-				DBGF_ERROR("Failed to start VOID");
-				showError("Failed to start VOID");
+				DBGF_ERROR("Void not allowed");
+				//showError("Void Not Allowed for this Card");
 				return FLOW_RET_FAIL;
 			}
 
@@ -318,29 +318,7 @@ bool VoidFlow::processOffline(vfiafc::Void &txn) {
 }
 bool VoidFlow::PrepareFlowExecution()//--HSHM--071117--
 {
-	//-- the goal is to check the flow allowance and get mandatory terminal configuration data to init the flow container
 	LOGF_TRACE("Begin : VoidFlow::PrepareFlowExecution");
-//-is flow allowed
-	/*std::string str;
-	unsigned char ch_hex=0;
-    str.clear();
-    std::string hexValue;
-    if ((mConfigProvider->get(config::CONFIG_TERMINAL_PURCHASE_ENABLED, str)==false) || (str == "NA"))
-    {
-    	LOGF_TRACE("Failed to get if purchase enabled");
-    	return false;
-
-    }
-    if((utility::bcd::ascii_to_hex(str.at(0),ch_hex)==false) || (ch_hex==0))
-    {
-    	LOGF_TRACE("Failed to get if purchase disabled");
-    	return false;
-    }*/
-//- check if password entry needed
-//- get terminal supported interfaces
-//- get flow supported interfaces
-//- set supported interfaces in the container
-//-
 
 
 	std::string allowedServices ="";
@@ -351,6 +329,11 @@ bool VoidFlow::PrepareFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::VoidService)
 		service = allowedServices[common::VoidService];
 
+	if(service == '0'){
+		std::string message = params.name + " Not Allowed for the Terminal";
+		showError(message);
+		return false;
+	}
 	/*if(service ==2 || service == 4){
 		 params.type = common::PURCHASE_OFFLINE;
 		 m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE_OFFLINE);
@@ -379,8 +362,11 @@ bool VoidFlow::PrepareCardFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::VoidService)
 		cardService = allowedServices[common::VoidService];
 
-	if(cardService == '0')
+	if(cardService == '0'){
+		std::string message = params.name + " Not Allowed for This Card";
+		showError(message);
 		return false;
+	}
 
 	if(cardService =='2' || cardService =='4'){
 
@@ -392,30 +378,6 @@ bool VoidFlow::PrepareCardFlowExecution()//--HSHM--071117--
 			return false;
 	}
 
-	/*if(allowedServices.size() >common::ConsecutiveService +1)
-		cardService = allowedServices[common::ConsecutiveService];
-
-	std::string terminalAllowedServices ="";
-
-	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_GLOBAL_SERVICES), terminalAllowedServices);
-	char service='0';
-	if(terminalAllowedServices.size() >common::ConsecutiveService +1)
-		service = terminalAllowedServices[common::ConsecutiveService];
-	if(service =='1' && cardService =='1')
-	{
-	string lastPan;
-	lastPan.clear();
-	 this->mConfigProvider->get(config::CONFIG_TERMINAL_LAST_PAN,lastPan);
-	 if(lastPan.compare(params.cardPAN)== 0)
-	 {
-		 //consecutive transaction
-		 DBGF_TRACE("Purchase failed, Consecutive Transaction");
-		showError("Consecutive Transaction");
-
-		return false;
-	 }
-	}
-*/
-return true;
+	return true;
 }
 } /* namespace vfiafc */

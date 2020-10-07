@@ -69,6 +69,14 @@ FlowReturn PreAuthFlow::execute() {
 	if(utility::util::CheckSettelmentStatus()){
 			return FLOW_RET_FAIL;
 	}
+
+	if(false==PrepareFlowExecution())
+	{
+		DBGF_ERROR("PREAUTH not allowed");
+//		showError("PREAUTH Not Allowed for the Terminal");
+		return FLOW_RET_FAIL;
+	}
+
 	if(!GetBaseAmount())
 		return FLOW_RET_CANCEL;
 
@@ -101,8 +109,8 @@ FlowReturn PreAuthFlow::execute() {
 
 	if(false==PrepareCardFlowExecution())
 	{
-		DBGF_ERROR("Failed to start PREAUTH");
-		showError("Failed to start PREAUTH");
+		DBGF_ERROR("PreAuth not allowed");
+	//	showError("PreAuth Not Allowed for this Card");
 		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
 	}
@@ -295,6 +303,12 @@ bool PreAuthFlow::PrepareFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::PreAuthService)
 		service = allowedServices[common::PreAuthService];
 
+	if(service == '0'){
+		std::string message = params.name + " Not Allowed for the Terminal";
+		showError(message);
+		return false;
+	}
+
 	/*if(service ==2 || service == 4){
 		 params.type = common::PURCHASE_OFFLINE;
 		 m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE_OFFLINE);
@@ -323,8 +337,11 @@ bool PreAuthFlow::PrepareCardFlowExecution()//--HSHM--071117--
 	if(allowedServices.size() >common::PreAuthService)
 		cardService = allowedServices[common::PreAuthService];
 
-	if(cardService == '0')
+	if(cardService == '0'){
+		std::string message = params.name + " Not Allowed for This Card";
+		showError(message);
 		return false;
+	}
 	/*if(cardService =='2' || cardService =='4'){
 
 		m_bOffline = true;

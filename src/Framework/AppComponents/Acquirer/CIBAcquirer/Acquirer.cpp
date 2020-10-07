@@ -3181,6 +3181,9 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer,c
 	}
 	generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 	profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
+
+	AppComponents::getInstance()->getNetworkProfile()->WaitForSIMState();
+
 	com_AttachNetwork(AppComponents::getInstance()->getNetworkProfile()->gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&com_errno);
 
 	vfisysinfo::sysRefreshStatusBar(1);
