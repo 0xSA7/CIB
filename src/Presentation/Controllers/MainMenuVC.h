@@ -29,7 +29,6 @@ private:
 	const std::string MainMenuId;
 	BaseView *m_MainMenuView;
 	int backTrx;
-	vdefc::ScrollListView *listView;
 };
 
 

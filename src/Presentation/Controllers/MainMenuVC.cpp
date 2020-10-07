@@ -74,24 +74,24 @@ using namespace utility::util;
 MainMenuVC:: MainMenuVC() :BViewController(view_controller::vcMainMenuVC),MainMenuId("MainMenu")
 {
 	vdefc::ScrollListView *listView = new vdefc::ScrollListView(MainMenuId);
-		m_MainMenuView = dynamic_cast<BaseView *>(listView);
-		std::string val ="";
-		int timeout=3000;
-		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_IDLE_TIMEOUT), val);
-		if(val != "")
-			timeout = std::stoi(val)*1000;
-		listView->SetTimeoutInMillisecs(timeout);
+	backTrx=-1;
+	m_MainMenuView = dynamic_cast<BaseView *>(listView);
+	std::string val ="";
+	int timeout=3000;
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_IDLE_TIMEOUT), val);
+	if(val != "")
+		timeout = std::stoi(val)*1000;
+	listView->SetTimeoutInMillisecs(timeout);
 
-		listView->setTitle("Main Menu");
-		listView->setHeader("Select Item");
-		listView->setCancelRetcode(VC_EVT_RET_CANCEL);
+	listView->setTitle("Main Menu");
+	listView->setHeader("Select Item");
+	listView->setCancelRetcode(VC_EVT_RET_CANCEL);
 
-		listView->setHtmlVariables(generic::ButtonsViewNS::nextPageButtonRetcodeId, VC_EVT_RET_NEXT_PAGE_BUTTON);
-		listView->setHtmlVariables(generic::ButtonsViewNS::prevPageButtonRetcodeId, VC_EVT_RET_PREV_PAGE_BUTTON);
+	listView->setHtmlVariables(generic::ButtonsViewNS::nextPageButtonRetcodeId, VC_EVT_RET_NEXT_PAGE_BUTTON);
+	listView->setHtmlVariables(generic::ButtonsViewNS::prevPageButtonRetcodeId, VC_EVT_RET_PREV_PAGE_BUTTON);
 
-		addView(listView);
-		setActiveViewByName(m_MainMenuView->getID());
-
+	addView(listView);
+	setActiveViewByName(m_MainMenuView->getID());
 }
 MainMenuVC::~MainMenuVC()
 {

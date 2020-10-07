@@ -1291,9 +1291,11 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 	//
 	if(ret)
 	{
-		//generic::StatusVC::displaySplashScreen("PLEASE WAIT ..\nUpdating Parameters" , 0);
-		UpdateParameters(params);
+		int retValue = -1;
+		retValue = UpdateParameters(params);
 		remove(FileName.c_str());
+		if(retValue <0 )
+			return false;
 	}
 
 	return ret;
@@ -1373,42 +1375,28 @@ int TMSDownloadFlow::ParseGetParamsItem(std::string& item,std::string& key,std::
 }*/
 int TMSDownloadFlow::UpdateParameters(std::map<std::string,std::string>& params)
 {
+	if(params.size()<=0){
+		generic::AlertMessageViewController::displayError("TMS","Invalid Terminal ID\nNo Configuration Found");
+		return -1;
+	}
 	std::string path= mBaseDir+"params.ini";
 	FILE* fp = fopen(path.c_str(),"w+");
 
 	LOGF_INFO("fopen returned %p", fp);
 	if(fp){
-
-	//	ConfigINI iniParams("params.ini");
-	//    iniParams.SelectSection("reg",true);
-		//int size = params.size();
-	//	int index=0;
 		generic::StatusVC::displaySplashScreen("Saving Parameters.." , 0);
-			fputs("[reg]\n", fp);
-		    bool ret;
+		fputs("[reg]\n", fp);
+		bool ret;
 
-		    for(std::map<std::string,std::string>::iterator it = params.begin();it != params.end();++it)
-		    {
-		         // ret = iniParams.set(it->first,it->second);
-		    	std::string s = it->first + "=" +it->second +"\n";
-		    	fputs(s.c_str(), fp);
-		          //retVal = putEnvFile("reg",(char*)it->first.c_str(),(char*)it->second.c_str());
-		         // LOGF_INFO("putEnvFile %s=%s ret=%d",it->first.c_str(),it->second.c_str(),ret);
+		for(std::map<std::string,std::string>::iterator it = params.begin();it != params.end();++it){
+			std::string s = it->first + "=" +it->second +"\n";
+			fputs(s.c_str(), fp);
 
-		    	//int perc = returnPercentage(index,size);
-		    //	if(perc %10 == 0)
-		  //  		generic::StatusVC::displaySplashScreen("Saving Parameters.." , perc);
-
-		    	LOGF_INFO("fputs %s",s.c_str());
-		  //  	index++;
-		    }
-
-		    fclose(fp);
-
-		//    generic::StatusVC::displaySplashScreen("Saving Complete.." , 100);
-		    return 0;
+			LOGF_INFO("fputs %s",s.c_str());
+		}
+		fclose(fp);
+		return 0;
 	}
-
     return -1;
 }
 int GetConfigLocation()
