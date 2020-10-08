@@ -1079,7 +1079,7 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 			std::string errorMessage = rsp.substr(startPos,endPos- startPos);
 			generic::AlertMessageViewController::displayError("Update Check",errorMessage);
 			//svcRestart();
-			utility::util::terminalRestart();
+			//utility::util::terminalRestart();
 			return 0;
 		}
 		else
@@ -1090,7 +1090,7 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 	}else{
 		generic::AlertMessageViewController::displayError("Update Check","Failed to Check Update");
 		//svcRestart();
-		utility::util::terminalRestart();
+		//utility::util::terminalRestart();
 	}
 
 	return 0;
@@ -1139,7 +1139,7 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		if(retVal <0){
 				generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
 				//svcRestart();
-				utility::util::terminalRestart();
+				//utility::util::terminalRestart();
 			return FLOW_RET_FAIL;
 		}else{
 			std::string disName ="";
@@ -1147,7 +1147,7 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 
 			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
 			//svcRestart();
-			utility::util::terminalRestart();
+		//	utility::util::terminalRestart();
 			return FLOW_RET_OK;
 		}
 	}
@@ -1376,7 +1376,7 @@ int TMSDownloadFlow::ParseGetParamsItem(std::string& item,std::string& key,std::
 int TMSDownloadFlow::UpdateParameters(std::map<std::string,std::string>& params)
 {
 	if(params.size()<=0){
-		generic::AlertMessageViewController::displayError("TMS","Invalid Terminal ID\nNo Configuration Found");
+		generic::AlertMessageViewController::displayError("TMS","Invalid Terminal ID OR APP Name\nNo Configuration Found");
 		return -1;
 	}
 	std::string path= mBaseDir+"params.ini";

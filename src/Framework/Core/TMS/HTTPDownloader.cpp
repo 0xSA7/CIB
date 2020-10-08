@@ -39,8 +39,8 @@ static size_t my_fwrite(void *buffer, size_t size, size_t nmemb, void *stream)
 
 static size_t write_data(void *ptr, size_t size, size_t nmemb, void *stream)
 {
-  size_t written = fwrite(ptr, size, nmemb, (FILE *)stream);
-  return written;
+  //size_t written = fwrite(ptr, size, nmemb, (FILE *)stream);
+  return 10;//written;
 }
 
 size_t write_data_stream(void *ptr, size_t size, size_t nmemb, void *stream) {
@@ -75,7 +75,7 @@ int closesocket_callback(void *clientp, curl_socket_t item){
 	Acquirer* acquirer = (Acquirer*)AppComponents::getInstance()->getCIBAcquirer();
 	if((!acquirer) || (!clientp))
 		return 0;
-	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
+	//transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
 	int result = acquirer->Disconnect();
 
 	return 0;
@@ -88,139 +88,153 @@ int sockopt_callback(void *clientp,curl_socket_t curlfd,curlsocktype purpose)
 //
 
 HTTPDownloader::HTTPDownloader() {
-	curl_global_init(CURL_GLOBAL_ALL);
-    curl = curl_easy_init();
+	//curl_global_init(CURL_GLOBAL_ALL);
+    //curl = curl_easy_init();
+	InitCurl();
+}
+int HTTPDownloader::InitCurl() {
+	mCurl_Resp_data_buff ="";
+
+	CURL *hnd = NULL;
+	hnd = curl_easy_init();
+	if (hnd <= 0) {
+		DBGF_TRACE("curl_easy_init Failed!!!!");
+		ERROR_RETURN(common::commInitError);
+	}
+	mptrCurlHnd = hnd;
+	DBGF_TRACE("curl_easy_init done");
+}
+int HTTPDownloader::CleanCurl() {
+	if (NULL != mptrCurlHnd)
+		curl_easy_cleanup(mptrCurlHnd);
+	mptrCurlHnd = NULL;
 }
 
 HTTPDownloader::~HTTPDownloader() {
-    curl_easy_cleanup(curl);
-    curl_global_cleanup();
+   // curl_easy_cleanup(curl);
+    //curl_global_cleanup();
+
+	CleanCurl();
 }
 
 
-//new*
-bool HTTPDownloader::Download(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer)
-{
-  CURLcode res;
+int CURL_debug_callback_tms(CURL *handle, curl_infotype type, char *data,
+		size_t size, void *userdata) {
+	DBGF_TRACE("libcurl debug_callback start");
+	char* data_buff = (char*) malloc(size + 1);
+	memset(data_buff, 0, size + 1);
+	memcpy(data_buff, data, size);
+	switch (type) {
+	case CURLINFO_HEADER_IN: /* 1 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_HEADER_IN");
+		break;
+	case CURLINFO_HEADER_OUT: /* 2 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_HEADER_OUT");
+		break;
+	case CURLINFO_DATA_IN: /* 3 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_DATA_IN");
+		((HTTPDownloader*) userdata)->SetCurlRespData(std::string(data_buff));
+		break;
+	case CURLINFO_DATA_OUT: /* 4 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_DATA_OUT");
+		break;
+	case CURLINFO_SSL_DATA_IN: /* 5 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_SSL_DATA_IN");
+		break;
+	case CURLINFO_SSL_DATA_OUT: /* 6 */
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_SSL_DATA_OUT");
+		break;
+	case CURLINFO_TEXT:
+		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_TEXT");
+		//generic::AlertMessageViewController::displayStatus("Uploading Receipt image", data_buff);
+		break;
+	}
 
-  /* set URL to get here */
-  curl_easy_setopt(curl, CURLOPT_URL, url);
+	DBGF_TRACE("data  :%s", data_buff);
+	free(data_buff);
 
-  /* Switch on full protocol/debug output while testing */
-  curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
-
-  /* disable progress meter, set to 0L to enable and disable debug output */
-  curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 1L);
-
-  /* send all data to this function  */
-  curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
-//new
-  curl_easy_setopt(curl, CURLOPT_OPENSOCKETFUNCTION, opensocket_callback);
-  curl_easy_setopt(curl, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
-
-  curl_easy_setopt(curl, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
-  curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
-//
-  /* open the file */
-  FILE *file = fopen(FileName, "w+");
-  if(file) {
-
-	/* write the page body to this file handle */
-	curl_easy_setopt(curl, CURLOPT_WRITEDATA, file);
-
-	/* get it! */
-	CURLcode res = curl_easy_perform(curl);
-	if (res != CURLE_OK) {
-	        fprintf(stderr, "curl_easy_perform() failed: %s\n",curl_easy_strerror(res));
-	    }
-
-	/* close the header file */
-	fclose(file);
-
-  }
-
-
-  return (res == CURLE_OK);
+	DBGF_TRACE("libcurl debug_callback end");
+	return 0;
 }
 //new*
 bool HTTPDownloader::Download(const char* FileName,const char* url,std::map<std::string,std::string>&params,transaction::GenericDataContainer& TxnDataContainer)
 {
- CURLcode res;
-  curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "GET");
-  /* set URL to get here */
-  curl_easy_setopt(curl, CURLOPT_URL, url);
+	mCurl_Resp_data_buff="";
+	if (NULL >= mptrCurlHnd) {
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
 
-  /* Switch on full protocol/debug output while testing */
-  curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CUSTOMREQUEST, "GET");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, url);
 
-  /* disable progress meter, set to 0L to enable and disable debug output */
-  curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 1L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETFUNCTION, opensocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETDATA,&TxnDataContainer);
 
-  /* send all data to this function  */
-  curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
-//new
-  curl_easy_setopt(curl, CURLOPT_OPENSOCKETFUNCTION, opensocket_callback);
-  curl_easy_setopt(curl, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
 
-  curl_easy_setopt(curl, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
-  curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
-//
-  /* open the file */
-  FILE *file = fopen(FileName, "w+");
-  if(file) {
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_VERBOSE, 1L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_TCP_KEEPALIVE, 0L);
 
-	/* write the page body to this file handle */
-	curl_easy_setopt(curl, CURLOPT_WRITEDATA, file);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGDATA, this);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGFUNCTION, CURL_debug_callback_tms);
 
-	/* get it! */
-    res = curl_easy_perform(curl);
-	if (res != CURLE_OK) {
-	        fprintf(stderr, "curl_easy_perform() failed: %s\n",curl_easy_strerror(res));
-	    }
+	CURLcode ret = curl_easy_perform(mptrCurlHnd);
+	DBGF_TRACE("curl_easy_perform retval:%d", ret);
 
-	/* close the header file */
-	fclose(file);
-
-	if(res == CURLE_OK)
-	{
+	CleanCurl();
+	if (CURLE_OK == ret){
+		if(mCurl_Resp_data_buff.size()<=0)
+			return false;
+		std::ofstream out(FileName);
+		if(out.is_open()){
+			out << mCurl_Resp_data_buff;
+			out.close();
+		}
 		return (ParseParamsFile(FileName,params));
 	}
-  }
-
-
-  return (res == CURLE_OK);
+	return false;
 }
 
 //new*
 bool HTTPDownloader::Download(const std::string& url,std::string& rsp,transaction::GenericDataContainer& TxnDataContainer,std::string method) {
 
+	mCurl_Resp_data_buff ="";
+	if (NULL >= mptrCurlHnd) {
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+
 	if(method == "GET")
-		curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "GET");
+		curl_easy_setopt(mptrCurlHnd, CURLOPT_CUSTOMREQUEST, "GET");
 
-    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
-    /* example.com is redirected, so we tell libcurl to follow redirection */
-    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
-    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1); //Prevent "longjmp causes uninitialized stack frame" bug
-    curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, "deflate");
-    std::stringstream out;
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data_stream);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &out);
-//new
-    curl_easy_setopt(curl, CURLOPT_OPENSOCKETFUNCTION, opensocket_callback);
-    curl_easy_setopt(curl, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, url.c_str());
 
-    curl_easy_setopt(curl, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
-    curl_easy_setopt(curl, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
-//
-    /* Perform the request, res will get the return code */
-    CURLcode res = curl_easy_perform(curl);
-    /* Check for errors */
-    if (res != CURLE_OK) {
-        fprintf(stderr, "curl_easy_perform() failed: %s\n",curl_easy_strerror(res));
-    }
-    rsp =  out.str();
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETFUNCTION, opensocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETDATA,&TxnDataContainer);
 
-    return (res == CURLE_OK);
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_VERBOSE, 1L);
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGDATA, this);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGFUNCTION, CURL_debug_callback_tms);
+
+	CURLcode ret = curl_easy_perform(mptrCurlHnd);
+	DBGF_TRACE("curl_easy_perform retval:%d", ret);
+
+	CleanCurl();
+	if (CURLE_OK == ret){
+		if(mCurl_Resp_data_buff.size()<=0)
+			return false;
+		rsp = mCurl_Resp_data_buff;
+		return true;
+	}
+	return false;
 }
 
 

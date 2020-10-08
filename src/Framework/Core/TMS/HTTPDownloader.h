@@ -11,9 +11,10 @@
 
 #include <string>
 #include <sstream>
+#include <fstream>
 #include <map>
 #include "Framework/Core/Shared/GenericDataContainer.h"
-
+#include "curl/curl.h"
 
 using namespace std;
 /**
@@ -32,19 +33,17 @@ public:
     // downalod params
     bool Download(const char* FileName,const char* url,std::map<std::string,std::string>&params,transaction::GenericDataContainer& TxnDataContainer);
 
-
-    bool Download(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer);
-
-
-
-
-
     bool Download(const std::string& url,std::string& rsp,transaction::GenericDataContainer& TxnDataContainer,std::string method="POST");
 
     bool ParseParamsFile(const char* FileName,std::map<std::string,std::string>&params);
 
+    void SetCurlRespData(std::string aCurl_Resp_data_buff){mCurl_Resp_data_buff.append(aCurl_Resp_data_buff);};
 private:
-    void* curl;
+    int InitCurl();
+    int CleanCurl();
+
+    CURL *mptrCurlHnd;
+    std::string mCurl_Resp_data_buff;
 };
 
 #endif  /* HTTPDOWNLOADER_HPP */
