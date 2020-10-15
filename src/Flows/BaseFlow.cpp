@@ -77,6 +77,8 @@ namespace RefPayApp {
 			{
 				strCode = authCodeVC.getData();
 				return true;
+			}else if(authCodeVC.getReturnType() ==  VC_EVT_RET_NO){
+				return false;
 			}
 		}while(strCode.length()<=0);
 		return false;

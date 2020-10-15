@@ -21,6 +21,7 @@
 #include "ConfigManager.h"
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Core\Utilities\bcd_utils.h"
+#include "Framework\Core\Utilities\util.h"
 #include <inf/inf_util/backend_api.h>
 #ifdef _VRXEVO
 #include <svc.h>
@@ -1957,7 +1958,8 @@ bool ConfigManager::InitializeConfigDatabase()
     std::string journalPath =mBaseDir +"journal.db";
     remove(journalPath.c_str());
 
-    remove("/mnt/flash/logs/share/BatchHistory.png");
+    std::string batchHistoryLoc = utility::util::getBatchHistoryLocation(mBaseDir);
+    remove(/*"/mnt/flash/logs/share/BatchHistory.png"*/batchHistoryLoc.c_str());
 
 	bool b = FOLEIO::BinFile::Copy(mDB_FILE_NAME_CONFIG.c_str(), mDB_FILE_NAME_CONFIG_BKUP.c_str());
 	DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, mDB_FILE_NAME_CONFIG.c_str(), mDB_FILE_NAME_CONFIG_BKUP.c_str());

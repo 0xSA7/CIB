@@ -156,12 +156,13 @@ bool PrinterView::_DoPrint(HTMLValues &vals, const std::string &strReportName)
 		//generic::scrollableImageController rv("/mnt/flash/logs/share/r.png",strReportName);
 		//rv.execute();
 		if(strReportName == "SETT_RCPT.html"){
-			remove("/mnt/flash/logs/share/BatchHistory.png");
+			std::string batchHistoryLoc = utility::util::getBatchHistoryLocation();
+			remove(/*"/mnt/flash/logs/share/BatchHistory.png"*/batchHistoryLoc.c_str());
 			std::string tempTrxName = _vls[RFC_TRANS_TYPE] ;
 			std::string tempGP = _vls[RFC_BATCH_GP_NUMBER];
 			_vls[RFC_TRANS_TYPE] = "Batch History";
 			_vls[RFC_BATCH_GP_NUMBER] ="";
-			m_res=vfiprt::prtURL2PNG("/mnt/flash/logs/share/BatchHistory.png",350,vals,strReportName,false);
+			m_res=vfiprt::prtURL2PNG(/*"/mnt/flash/logs/share/BatchHistory.png"*/batchHistoryLoc.c_str(),350,vals,strReportName,false);
 			_vls[RFC_TRANS_TYPE] = tempTrxName;
 			_vls[RFC_BATCH_GP_NUMBER] = tempGP;
 		}

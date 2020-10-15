@@ -700,7 +700,8 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::BATCH_HISTORY:
 				{
 					backTrx = common::UNDEFINED;
-					if ( access("/mnt/flash/logs/share/BatchHistory.png", F_OK) == -1)
+					std::string batchHistoryLoc = utility::util::getBatchHistoryLocation();
+					if ( access(/*"/mnt/flash/logs/share/BatchHistory.png"*/batchHistoryLoc.c_str(), F_OK) == -1)
 					{
 						DBGF_TRACE("Failed to copy Batch History");
 						generic::AlertMessageViewController::displayError("Batch History", "No Batch History");
@@ -709,7 +710,7 @@ int MainMenuVC::handleUIEvent(int retcode)
 						//rv.execute();
 
 						PrinterViewController vc;
-						vc.PrintPNGReceipt("/mnt/flash/logs/share/BatchHistory.png","BatchHistory.html");
+						vc.PrintPNGReceipt(/*"/mnt/flash/logs/share/BatchHistory.png"*/batchHistoryLoc.c_str(),"BatchHistory.html");
 					}
 					BViewController::scheduleRefreshView();
 					break;

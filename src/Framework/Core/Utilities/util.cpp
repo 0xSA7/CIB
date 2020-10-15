@@ -36,6 +36,7 @@
 #include <com/libcom.h>
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
+#include "RefPayAppApp.h"
 extern "C"
 {
 #include <svc.h>
@@ -889,6 +890,16 @@ void terminalRestart(std::string message){
 	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PLEASE_WAIT),message);
 	platform::PlatformDependencyOwner::getStub().sleep(1000);
 	svcRestart();
+}
+
+std::string getBatchHistoryLocation(std::string baseDir){
+
+	if(baseDir ==""){
+		vfiafc::Application *app = getApplication();
+		baseDir = app->getApplicationBaseDire();
+	}
+	std::string location = "/mnt/flash/logs/share/"+baseDir.substr(0, baseDir.size()-1)+"BatchHistory.png";
+	return location;
 }
 }
 
