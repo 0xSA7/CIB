@@ -180,6 +180,8 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 					view->setAppName(lData);
 					}
 
+				//AppComponents::getInstance()->getNetworkProfile()->comRestart();
+
 				std::string wkey ="";
 				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
 				if(wkey =="" || wkey =="NA"){

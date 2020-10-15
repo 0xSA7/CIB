@@ -359,12 +359,11 @@ bool Transaction::registerOffline(const std::string &strAuthCode) {
 	}
 
 	DBGF_TRACE("before receipt");
+	acquirer->CommitAcquirerConfig();
+
 	PrintMerchantCopy();
 
 	PrintCustomerCopy();
-
-
-	acquirer->CommitAcquirerConfig();
 
 
 

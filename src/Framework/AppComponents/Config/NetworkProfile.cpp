@@ -18,7 +18,7 @@
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include <string.h>
 #include "Framework\Presentation\UI\UIDefines.h"
-
+#include <algorithm>
 #include "Framework\Presentation\UI\Translation.h"
 NetworkProfile::NetworkProfile(void)
 {
@@ -463,7 +463,30 @@ std::string NetworkProfile::GetConnectionString(common::ActiveMediaModes Mode)
 	return strCS;
 }
 
+std::string NetworkProfile::getNetwork(){
 
+	std::string NetworkProfilePath =getCFGParam(config::CONFIG_ACQUIRER_NETWORK_PROFILE_PATH);
+
+	int res = -1;
+	char mOperator[15];
+	memset(mOperator,0,sizeof(mOperator));
+	com_ErrorCodes com_errno;
+
+	res = com_GetDevicePropertyString(COM_PROP_GSM_HOME_OPERATOR,mOperator,sizeof(mOperator),& com_errno);
+	if(res < 0){
+		DBGF_TRACE("Failed to Get Operator Name, %d, %d", res,com_errno);
+		DBGF_TRACE("Setting Operator Undefined");
+		memset(mOperator,0,sizeof(mOperator));
+		strcpy(mOperator,"VODAFONE");
+	}else{
+		DBGF_TRACE("Operator is %s", mOperator);
+	}
+
+	std::string sOperator(mOperator);
+	std::transform(sOperator.begin(),sOperator.end(),sOperator.begin(),::toupper);
+	NetworkProfilePath.append("GPRS/").append(sOperator);
+	return NetworkProfilePath;
+}
 std::string NetworkProfile::ApplyCurrentProfile()
 {
 	std::string current_media = GetCurrentMedia();
@@ -495,6 +518,43 @@ std::string NetworkProfile::ApplyProfile(common::ActiveMediaModes Mode)
 	return strConnectionString;
 }
 
+void NetworkProfile::comRestart(){
+
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+					tr(UI_STR_PLEASE_WAIT),
+					"Restarting Network...");
+
+	std::string network = getNetwork();
+	std::stringstream ss;
+	ss << "infosvc@" << AppComponents::getInstance()->getConfig()->getDB_File_Name_Comm() << "@" << network;
+
+	std::string strCS = ss.str();
+	DBGF_TRACE("Network %s", strCS.c_str());
+
+	if(AppComponents::getInstance()->getConfig()->set(strCS+"/timeout", "120000")){
+		DBGF_TRACE("set timeout Success..");
+	}else{
+		DBGF_TRACE("set timeout Failed..");
+	}
+
+	/*std::string conPath = ApplyProfile(common::ActiveMediaModes::AUTH);
+
+	int index = 0;
+	index = conPath.find("com/");
+	if (index != std::string::npos) {
+		std::string c = conPath.substr(index);
+		conPath =c ;
+	}
+	DBGF_TRACE("ConnProfile %s", conPath.c_str());
+	if(AppComponents::getInstance()->getConfig()->set(conPath+"/0/bind", "1")){
+		DBGF_TRACE("set bind Success..");
+	}else{
+		DBGF_TRACE("set bind Failed..");
+	}*/
+	com_ErrorCodes err = COM_ERR_NONE;
+	int result = com_NetworkRestart(strCS.c_str(), &err);
+	DBGF_TRACE("com_NetworkRestart %d, %d", result, (int)err);
+}
 std::string NetworkProfile::GetDeviceName() 
 { 
 	std::string modelName;

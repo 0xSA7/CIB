@@ -250,6 +250,7 @@ int Installment::Commit(bool aTransaction_result,bool aCardResult,bool aVendingR
 	}
 //-----------------------------------------------------------------------------------
 //Do printing after batch update
+	acquirer->CommitAcquirerConfig();
 	DBGF_TRACE("before receipt");
 	//purchase.PrintMerchantCopy();
 	//vfiapp::receiptViewController rv(Transaction::mParams,m_pTxnDC);
@@ -283,7 +284,7 @@ int Installment::Commit(bool aTransaction_result,bool aCardResult,bool aVendingR
 
 
 	//--HSHM--190418--
-	acquirer->CommitAcquirerConfig();
+	//acquirer->CommitAcquirerConfig();
 	// Connect and process reversal.
 	// TODO: Handle errors properly
 

@@ -225,7 +225,7 @@ int Purchase::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResu
 
 		journal->Update(*m_pTxnDC);
 
-
+		acquirer->CommitAcquirerConfig();
 
 	int isQPS=0;
 	m_pTxnDC->GetDataInt(TAG_TXN_IS_QPS, isQPS);
@@ -241,7 +241,7 @@ int Purchase::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResu
 	}
 
 
-	acquirer->CommitAcquirerConfig();
+
 
 	// Connect and process reversal.
 	// TODO: Handle errors properly

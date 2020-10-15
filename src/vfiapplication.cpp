@@ -125,9 +125,6 @@ int Application::switchApplication(std::string aBaseDir){
 
 	mBaseDir = aBaseDir;
 
-
-
-
 	return SUCCESS;
 }
 void Application::initAppComponents(std::string aBaseDir) {

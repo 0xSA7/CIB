@@ -24,6 +24,8 @@ public:
 	bool Ping();
 	std::string ApplyCurrentProfile();
 	std::string ApplyProfile(common::ActiveMediaModes Mode);
+	void comRestart();
+
 	void SetCurrentMedia(const char *Media);
 	std::string GetCurrentMedia();
 
@@ -101,7 +103,7 @@ private:
 	std::string getNetworkParamKey(const char *key, const char *media, int profileNumber = 0);
 
 	bool SaveConnProfileXML();
-
+	std::string getNetwork();
 	std::string mCurrentMedia;
 
 	std::string external_profile_name_;

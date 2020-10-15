@@ -1699,7 +1699,6 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 int AcquirerConfigParams::CommitAcquirerConfigParams()
 {
 
-
 	IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
 	if(!configProvider)
 	{
@@ -1707,96 +1706,11 @@ int AcquirerConfigParams::CommitAcquirerConfigParams()
 		ERROR_RETURN(NULL);
 	}
 
-//	if (configProvider->set(config::CONFIG_ACQUIRER_CONNECT_PROFILE_PATH, this->connectionProfilePath)==false)
-//	{
-//		//CONFIG_ACQUIRER_CONNECT_PROFILE_PATH = "com/con/SPS/"
-//		 DBGF_TRACE("Failed to set CONFIG_ACQUIRER_CONNECT_PROFILE_PATH  connectionProfilePath: %s", m_configParams.connectionProfilePath.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_ACQUIRER_NETWORK_PROFILE_PATH, this->networkProfilePath)==false)
-//	{
-//		//CONFIG_ACQUIRER_NETWORK_PROFILE_PATH = "com/networks/SPS/"
-//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_NETWORK_PROFILE_PATH  networkProfilePath: %s",this->networkProfilePath.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_TERMINAL_TRANSACTION_TIMEOUT, this->hostRspTimeout)==false)
-//	{
-//		//CONFIG_TERMINAL_TRANSACTION_TIMEOUT = 30
-//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_TRANSACTION_TIMEOUT  hostRspTimeout: %d",this->hostRspTimeout.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME, firstLogonTime)==false)
-//	{
-//		//CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME = ""
-//		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME  firstLogonTime: %s",this->firstLogonTime.c_str());
-//	}
-//
-//
-//	if (configProvider->set(config::CONFIG_ACQUIRER_SSL_ENABLED, sslEnabled)==false)
-//	{
-//		//CONFIG_ACQUIRER_SSL_ENABLED = "1";
-//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_SSL_ENABLED  sslEnabled: %s",this->sslEnabled.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_ACQUIRER_ACTIVE_MEDIA, media)==false)
-//	{
-//		//CONFIG_ACQUIRER_ACTIVE_MEDIA = "";
-//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_ACTIVE_MEDIA  media: %s",this->media.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_ACQUIRER_RKI_STATE, rkiState)==false)
-//	{
-//		//CONFIG_ACQUIRER_RKI_STATE = 1
-//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_RKI_STATE  rkiState: %d",this->rkiState);
-//	}
-
 	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER, batchNumber)==false)
 	{
 		//CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER = 1
 		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER  batchNumber: %d",this->batchNumber);
 	}
-
-//	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL, terminalBusinessDate)==false)
-//	{
-//		//CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL = "0000"
-//		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL  terminalBusinessDate: %s",this->terminalBusinessDate.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_HOST, hostBusinessDate)==false)
-//	{
-//		////CONFIG_BUSINESS_DAY_HOST = "0000"
-//		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_HOST  hostBusinessDate: %s",this->hostBusinessDate.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, cardAcceptorId)==false)
-//	{
-//		//CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID = "123456789123456"
-//		DBGF_TRACE("Failed to set CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID  cardAcceptorId: %s",this->cardAcceptorId.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_ACQUIRER_TERMINAL_ID, acquirerId)==false)
-//	{
-//		//CONFIG_ACQUIRER_TERMINAL_ID = "123"
-//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_TERMINAL_ID  acquirerId: %s",this->acquirerId.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_ACQUIRER_NII, nii)==false)
-//	{
-//		// CONFIG_ACQUIRER_NII = "524" - "Network International Identifier"
-//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_NII  nii: %s",this->nii.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_TERMINAL_PRIVACY_LEVEL, privacyLevel)==false)
-//	{
-//		//CONFIG_TERMINAL_PRIVACY_LEVEL = "F"
-//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_PRIVACY_LEVEL  privacyLevel: %s",this->privacyLevel.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT, trickelFeedLimit)==false)
-//	{
-//		//CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT = 1
-//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_TRICKLE_FEED_LIMIT  trickelFeedLimit: %d",this->trickelFeedLimit);
-//	}
 
 	if (configProvider->set(config::CONFIG_ACQUIRER_KEY_EXCHANGE_STATE, keyExchangeState)==false)
 	{
@@ -1804,112 +1718,11 @@ int AcquirerConfigParams::CommitAcquirerConfigParams()
 		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_KEY_EXCHANGE_STATE  keyExchangeState: %d",this->keyExchangeState);
 	}
 
-//	if (configProvider->set(config::CONFIG_MERCHANT_LOGON_STATE, logonState)==false)
-//	{
-//		//CONFIG_MERCHANT_LOGON_STATE = 5
-//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_LOGON_STATE  logonState: %d",this->logonState);
-//	}
-
-
 	if (configProvider->set(config::CONFIG_ACQUIRER_STAN, stan)==false)
 	{
 		//CONFIG_ACQUIRER_STAN
 		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_STAN  stan: %d",this->stan);
 	}
-
-//	if (configProvider->set(config::CONFIG_TERMINAL_CURRENCY_CODE, currencyCode)==false)
-//	{
-//		// CONFIG_TERMINAL_CURRENCY_CODE = "36" // Looks like Australia currency.
-//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_CURRENCY_CODE  currencyCode: %s",this->currencyCode.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, lastSettlementInfo)==false)
-//	{
-//		//CONFIG_MERCHANT_LAST_SETTLEMENT_INFO = 0
-//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_LAST_SETTLEMENT_INFO  lastSettlementInfo: %d",this->lastSettlementInfo);
-//	}
-//
-//
-//	if (configProvider->set(config::CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE, lastAutoSettleDate)==false)
-//	{
-//		//CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE = ""
-//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_LAST_AUTO_SETTLE_DATE  lastAutoSettleDate: %s",this->lastAutoSettleDate.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_TERMINAL_FAILED_SETTLEMENT_RETRY_COUNT, failedSettlementRetryCount)==false)
-//	{
-//		//FAILED_SETTLEMENT_RETRY_COUNT
-//		DBGF_TRACE("Failed to set FAILED_SETTLEMENT_RETRY_COUNT  failedSettlementRetryCount: %d",this->failedSettlementRetryCount);
-//	}
-//
-//	if (configProvider->set(config::CONFIG_MERCHANT_SETTLEMENT_STATE, settlementState)==false)
-//	{
-//		// CONFIG_MERCHANT_SETTLEMENT_STATE = 0
-//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_SETTLEMENT_STATE  settlementState: %d",this->settlementState);
-//	}
-//
-//
-//	if (configProvider->set(config::CONFIG_TERMINAL_UMT_OFFSET_ACTION, umtOffsetAction)==false)
-//	{
-//		// CONFIG_TERMINAL_UMT_OFFSET_ACTION = "0"
-//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_UMT_OFFSET_ACTION  umtOffsetAction: %d",this->umtOffsetAction);
-//	}
-//
-//	if (configProvider->set(config::CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES, umtOffsetInMinutes)==false)
-//	{
-//		// CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES = "0"
-//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES  umtOffsetInMinutes: %d",this->umtOffsetInMinutes);
-//	}
-//
-//
-//
-//	if (configProvider->set(config::CONFIG_TERMINAL_CONFIG_UPDATE_TYPE, configUpdateType)==false)
-//	{
-//		// CONFIG_TERMINAL_CONFIG_UPDATE_TYPE = "0"
-//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_CONFIG_UPDATE_TYPE  configUpdateType: %s",this->configUpdateType.c_str());
-//	}
-//
-//
-//
-//	if (configProvider->set(config::CONFIG_MERCHANT_CONFIG_IMPL_INDICATOR, configImplIndicator)==false)
-//	{
-//		//CONFIG_IMPL_INDICATOR = 0
-//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_CONFIG_IMPL_INDICATOR  configImplIndicator: %d",this->configImplIndicator);
-//	}
-//
-//
-//	if (configProvider->set(config::CONFIG_TERMINAL_CONFIG_UPDATE_STATE, configUpdateState)==false)
-//	{
-//		// CONFIG_UPDATE_STATE = 0
-//		DBGF_TRACE("Failed to set CONFIG_UPDATE_STATE  configUpdateState: %d",this->configUpdateState);
-//	}
-//
-//	if (configProvider->set(config::CONFIG_TERMINAL_CONFIG_REQUIRED, terminalConfigRequired)==false)
-//	{
-//		//TERMINAL_CONFIG_REQUIRED = 1
-//		DBGF_TRACE("Failed to set CONFIG_TERMINAL_CONFIG_REQUIRED  terminalConfigRequired: %d",this->terminalConfigRequired);
-//	}
-//
-//
-//	if (configProvider->set(config::CONFIG_MERCHANT_MERCHANT_NAME, merchantName)==false)
-//	{
-//		// CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
-//		DBGF_TRACE("Failed to set CONFIG_MERCHANT_MERCHANT_NAME  merchantName: %s",this->merchantName.c_str());
-//
-//	}
-//
-//	if (configProvider->set(config::CONFIG_ACQUIRER_TERMINAL_ID, terminalID)==false)
-//	{
-//		//CONFIG_ACQUIRER_TERMINAL_ID
-//		DBGF_TRACE("Failed to set CONFIG_ACQUIRER_TERMINAL_ID  terminalID: %s",this->terminalID.c_str());
-//	}
-//
-//	if (configProvider->set(config::CONFIG_SPS_PARAMETERS_STATUS, spsParametersStatus)==false)
-//	{
-//		//CONFIG_SPS_PARAMETERS_STATUS = "I"
-//		DBGF_TRACE("Failed to set CONFIG_SPS_PARAMETERS_STATUS  spsParametersStatus: %s",this->spsParametersStatus.c_str());
-//	}
-
 	return SUCCESS;
 
 }
@@ -3227,7 +3040,7 @@ void Acquirer::InitConnectParams()
 		sslEnabled = m_configParams.sslEnabled;
 		Host->SetSSLStatus(std::atoi(sslEnabled.c_str()));*/
 
-		if(m_configParams.media.find("SSL") != std::string::npos){
+		if(m_configParams.media.find("SSL") != std::string::npos || m_configParams.media.find("TLS") != std::string::npos){
 			Host->SetSSLStatus(true);
 		}else{
 			Host->SetSSLStatus(false);
@@ -3246,7 +3059,7 @@ void Acquirer::InitConnectParamsDynamic(std::string &media,common::ActiveMediaMo
 		sslEnabled = m_configParams.sslEnabled;
 		Host->SetSSLStatus(std::atoi(sslEnabled.c_str()));*/
 
-		if(media.find("SSL") != std::string::npos){
+		if(media.find("SSL") != std::string::npos || media.find("TLS") != std::string::npos){
 			Host->SetSSLStatus(true);
 		}else{
 			Host->SetSSLStatus(false);

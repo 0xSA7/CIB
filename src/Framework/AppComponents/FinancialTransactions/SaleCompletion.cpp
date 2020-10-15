@@ -249,6 +249,7 @@ int SaleCompletion::Commit(bool aTransaction_result,bool aCardResult,bool aVendi
 		}*/
 	}
 //-----------------------------------------------------------------------------------
+	acquirer->CommitAcquirerConfig();
 //Do printing after batch update
 	DBGF_TRACE("before receipt");
 	//purchase.PrintMerchantCopy();
@@ -283,7 +284,7 @@ int SaleCompletion::Commit(bool aTransaction_result,bool aCardResult,bool aVendi
 
 
 	//--HSHM--190418--
-	acquirer->CommitAcquirerConfig();
+	//acquirer->CommitAcquirerConfig();
 	// Connect and process reversal.
 	// TODO: Handle errors properly
 
