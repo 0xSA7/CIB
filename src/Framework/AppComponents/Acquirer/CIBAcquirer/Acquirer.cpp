@@ -6272,14 +6272,17 @@ int Acquirer::AnalyseQRResponse(
 			TxnDataContainer.SetDataString(TAG_UPG_PaidThrough, respIter->second);
 			std::string lTxnName;
 			TxnDataContainer.GetDataString(TAG_TXN_TRN_NAME,lTxnName);
-			if(respIter->second=="Tahweel")
+			/*if(respIter->second=="Tahweel")
 			{
 				TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,tr(UI_STR_UPG_MEEZA)+" "+lTxnName);
 			}
 			else if(respIter->second=="mVisa")
 			{
 				TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,tr(UI_STR_UPG_MEEZA)+" "+lTxnName);
-			}
+			}*/
+
+			std::string name = "QR " + lTxnName;
+			TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,name);
 		}
 ////////////////////////////////////////////////////////////////////////////////////////
 		if((respIter=aResData.find(QR_FIELDS_STR[QR_Payer])) == aResData.end())
@@ -6396,7 +6399,7 @@ void Acquirer::AttachAvailableNetworkInterfaces(){
 	if(0==com_GetDevicePropertyInt(COM_PROP_SUPP_INTERFACES ,&lInterfaces,&com_errno)){
 		if(lInterfaces&COM_FEATURE1_LAN_1){  /*!< LAN 1 / ETH0: the main Ethernet interface */
 			ss.str("");
-			ss << "infosvc@" <<  AppComponents::getInstance()->getConfig()->getDB_File_Name_Comm() << "@" <<lNetworkPath+"ETH/ETH0";
+			ss << "infosvc@" <<  AppComponents::getInstance()->getConfig()->getDB_File_Name_Comm() << "@" <<lNetworkPath+"ETH";
 			generic::StatusVC::displaySplashScreen("Initializing Ethernet.", 80);
 			DBGF_TRACE("AttachAvailableNetworkInterfaces  :%s",ss.str().c_str());
 			AttachNetworkInterface(COM_INTERFACE_ETH0, ss.str());

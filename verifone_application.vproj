@@ -418,6 +418,9 @@
                 },
                 {
                     "name": "OLD_CONFIG_INTERFACE"
+                },
+                {
+                    "name": "SIMULATE_QR_RESPONSE"
                 }
             ],
             "includePaths": [
@@ -1483,7 +1486,7 @@
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\APP1\\*.xml",
+                                    "source": "src\\Config\\APP1\\*.db",
                                     "destination": "flash/APP1",
                                     "permission": "755"
                                 },
@@ -1502,7 +1505,7 @@
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\APP2\\*.xml",
+                                    "source": "src\\Config\\APP2\\*.db",
                                     "destination": "flash/APP2",
                                     "permission": "755"
                                 },
@@ -1521,7 +1524,7 @@
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\APP3\\*.xml",
+                                    "source": "src\\Config\\APP3\\*.db",
                                     "destination": "flash/APP3",
                                     "permission": "755"
                                 },
