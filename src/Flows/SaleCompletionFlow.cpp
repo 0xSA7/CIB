@@ -181,7 +181,7 @@ FlowReturn SaleCompletionFlow::execute() {
 
 
 
-	if (cardEntryMode != card::ICard::CTLS){
+	/*if (cardEntryMode != card::ICard::CTLS)*/{
 		//check for dcc
 		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 
