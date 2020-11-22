@@ -6409,6 +6409,9 @@ void Acquirer::AttachAvailableNetworkInterfaces(){
 				(lInterfaces& COM_FEATURE1_4G_LTE)/*!< 4G LTE */){
 
 			generic::StatusVC::displaySplashScreen("Initializing GPRS...", 90);
+
+			AppComponents::getInstance()->getNetworkProfile()->WaitForSIMState();
+
 			//check if powered on
 			com_DevicePowerMode lPowerMode=com_DevicePowerMode::COM_DEVICE_POWER_ON;
 			com_ErrorCodes  com_errno;
