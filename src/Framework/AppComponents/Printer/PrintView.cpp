@@ -1234,7 +1234,7 @@ void PrinterView::AddUPGTrxDetails(std::string aPayerNum,std::string aPaiedthrou
 	l_singleLine.clear();
 
 
-	 if(aPayerNum.length()){
+	 if(aPayerNum.length() >8){
 		 l_singleLine.push_back("Payer Number: ");
 
 		 //need to mask
@@ -1246,7 +1246,7 @@ void PrinterView::AddUPGTrxDetails(std::string aPayerNum,std::string aPaiedthrou
 	 l_singleTrxDetails.push_back(l_singleLine);
 	 }
 
-	 if(aUPG_PayerName.length()){
+	 if(aUPG_PayerName.length() ){
 		 l_singleLine.clear();
 		 l_singleLine.push_back("Payer Name: ");
 		 l_singleLine.push_back(aUPG_PayerName);
