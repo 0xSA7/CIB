@@ -102,9 +102,10 @@ bool UPGTransaction::PrintCustomerCopy(transaction::GenericDataContainer *transa
 		vc.setTitle("Confirm Print");
 		vc.setHeader("Confirmation");
 		vc.setMessage("Print a Customer Copy?");
+		vc.setTimeout(5);
 		vc.execute();
 
-		if(vc.getReturnType() == VC_EVT_RET_YES)
+		if(vc.getReturnType() == VC_EVT_RET_YES || vc.getReturnType() == VC_EVT_RET_TIMEOUT)
 		{
 			transaction::GenericDataContainer *transactionData = transactionDataParam;
 			UPGTransactionReceipt receiptMerchantCopy("UPG_TRX_RCPT.html");
@@ -146,9 +147,10 @@ bool UPGTransaction::askPrintCopy(std::string copy){
 	vc.setTitle(copy+" Copy");
 	vc.setHeader("Confirmation");
 	vc.setMessage("Print "+copy+" Copy?");
+	vc.setTimeout(5);
 	vc.execute();
     bool res=false;
-	if(vc.getReturnType() == VC_EVT_RET_YES)
+    if(vc.getReturnType() == VC_EVT_RET_YES || vc.getReturnType() == VC_EVT_RET_TIMEOUT)
 	{
 		res= true;
 	}
