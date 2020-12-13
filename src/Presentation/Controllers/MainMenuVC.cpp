@@ -468,11 +468,12 @@ int MainMenuVC::handleUIEvent(int retcode)
 
 					view->addButton(generic::Button("CHECK FOR UPDATES",common::TMS_PART));
 
-					/*std::string init="";
-					AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT,init);
-					if(init == "0")
-						view->addButton(generic::Button("INITIALIZE",common::TMS_INIT));*/
-
+					//std::string init="";
+					//AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT,init);
+					//if(init == "0")
+#ifdef _DEBUG
+					view->addButton(generic::Button("INITIALIZE",common::TMS_INIT));
+#endif
 					//view->addButton(generic::Button("FULL",common::TMS_FULL));
 				//}
 				BViewController::scheduleRefreshView();
