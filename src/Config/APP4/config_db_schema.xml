@@ -114,6 +114,8 @@
 <column default="351" name="CUST_MASK" type="TEXT"/>
 <column default="351" name="BATCH_MASK" type="TEXT"/>
 <column default="2" name="TMS_RETRY" type="TEXT"/>
+<column default="5" name="QR_INQ_INTERVAL" type="TEXT"/>
+<column default="30" name="QR_IDLE_TIMEOUT" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
