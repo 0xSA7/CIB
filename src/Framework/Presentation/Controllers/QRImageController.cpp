@@ -41,6 +41,15 @@ void QRImageController::init(std::string aQRISO,std::string aTitle){
     view->setNegativeButtonRetcode(VC_EVT_RET_NO);
     view->setExtraButtonRetcode(VC_EVT_RET_EXTRA_BUTTON);
     view->setTitle(aTitle);
+
+	int timeout=120000;
+	std::string val="";
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_UPG_QR_IDLE_TIME_OUT), val);
+	if(val != "")
+		timeout = std::stoi(val)*1000;
+	view->SetTimeoutInMillisecs(timeout);
+
+
     addView("main", view);
     setActiveViewByName("main");
 }
@@ -58,7 +67,7 @@ int QRImageController::handleUIEvent(int retcode) {
 		    BaseEvents::getInstance()->stopTimer(mainTimeoutTimerId);
 			break;
 		case vfigui::UI_ERR_TIMEOUT: {
-			setReturnType(VC_EVT_RET_TIMEOUT);
+			setReturnType(/*VC_EVT_RET_TIMEOUT*/VC_EVT_RET_NO);
 
 		    BaseEvents::getInstance()->stopTimer(mainTimeoutTimerId);
 			returnVal = TerminateExecution;
