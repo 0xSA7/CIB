@@ -320,6 +320,11 @@
 </field>
 <field name="UPGMENU" type="TEXT">
 <xattr name="path" value="UPGMENU"/>
+<field name="QR_INQ_INTERVAL" type="TEXT">
+<xattr name="path" value="QR_INQ_INTERVAL"/>
+</field>
+<field name="QR_IDLE_TIMEOUT" type="TEXT">
+<xattr name="path" value="QR_IDLE_TIMEOUT"/>
 </field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
