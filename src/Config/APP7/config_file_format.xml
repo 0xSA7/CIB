@@ -320,6 +320,7 @@
 </field>
 <field name="UPGMENU" type="TEXT">
 <xattr name="path" value="UPGMENU"/>
+</field>
 <field name="QR_INQ_INTERVAL" type="TEXT">
 <xattr name="path" value="QR_INQ_INTERVAL"/>
 </field>
