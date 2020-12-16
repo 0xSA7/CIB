@@ -97,6 +97,7 @@
 <column default="0" name="MANAGE_PWD" type="TEXT"/>
 <column default="0" name="EGPBIN" type="TEXT"/>
 <column default="0" name="CTLSCVM" type="TEXT"/>
+<column default="0" name="UPGMENU" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

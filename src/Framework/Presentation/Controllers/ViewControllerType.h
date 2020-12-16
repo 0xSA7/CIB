@@ -97,7 +97,8 @@ namespace view_controller
 		vcEditConfig,
 		vcEditConfigList,
 		vcAppSelectionList,
-		vcInstallment
+		vcInstallment,
+		vcQrMenu
 	};
 
 #else

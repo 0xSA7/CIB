@@ -42,6 +42,7 @@ const int LogoViewController::CONFIGURATION = 8;
 const int LogoViewController::WORKINGKEY = 9;
 const int LogoViewController::SELECTAPP = 10;
 const int LogoViewController::QR = 11;
+const int LogoViewController::QR_MENU = 12;
 LogoViewController::LogoViewController() :
     BViewController(view_controller::vcIDIdle) {
 	mConfigProvider = AppComponents::getInstance()->getConfig();
@@ -65,11 +66,11 @@ void LogoViewController::init() {
     view->setQRButtonRetcode(QR);
     view->setSelectAPPButtonRetcode(SELECTAPP);
     view->setWorkingButtonRetcode(WORKINGKEY);
+    view->setQrMenuButtonRetcode(QR_MENU);
     view->setMenuButtonCaption(tr(UI_STR_BUTTON_MENU)/* "OK"*/);
     view->setNegativeButtonCaption(tr(UI_STR_BUTTON_CANCEL)/*"CANCEL"*/);
     view->setCancelButtonRetcode(CANCEL);
-
-    // Magic numbers!
+       // Magic numbers!
     view->setInputDataType(presentation::IDLE_AMOUNT);
     int currencyExponent = 2;
     mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent);
@@ -93,6 +94,21 @@ void LogoViewController::init() {
    		}
     addView(view->getID(), view) ;
     setActiveViewByName(view->getID());
+
+    //--EMAD--131220--
+       std::string upgOn ="";
+     	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_UPGON, upgOn);
+     		if(upgOn == "1")
+     		{
+
+   		    view->setQrMenuButtonName("QR Menu");
+     		}
+     		else
+     		{
+     			view->setQrMenuButtonName("");
+     		}
+
+
 
 }
 
@@ -232,6 +248,20 @@ int LogoViewController::handleUIEvent(int viewRetunValue) {
 	if(!lData.empty()){
 		view->setAppName(lData);
 		}
+
+	//--EMAD--131220--
+	       std::string upgOn ="";
+	     	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_UPGON, upgOn);
+	     		if(upgOn == "1")
+	     		{
+
+	   		    view->setQrMenuButtonName("QR Menu");
+	     		}
+	     		else
+	     		{
+	     			view->setQrMenuButtonName("");
+	     		}
+
 
     // Re-enable screen saver timer
     DBGF_TRACE("Reset the screensaver timer");

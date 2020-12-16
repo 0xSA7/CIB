@@ -81,6 +81,7 @@ const char* const CONFIG_TERMINAL_MERCH_MASK = "CONFIG.TERMINAL.MERCH_MASK";
 const char* const CONFIG_TERMINAL_CUST_MASK = "CONFIG.TERMINAL.CUST_MASK";
 const char* const CONFIG_TERMINAL_BATCH_MASK = "CONFIG.TERMINAL.BATCH_MASK";
 const char* const CONFIG_TERMINAL_TMS_RETRY = "CONFIG.TERMINAL.TMS_RETRY";
+const char* const CONFIG_TERMINAL_UPGMENU = "CONFIG.TERMINAL.UPGMENU";
 /********************AcquirerTable************************************/
 const char* const CONFIG_ACQUIRER = "CONFIG.ACQUIRER";
 const char* const CONFIG_ACQUIRER_ID = "CONFIG.ACQUIRER.ID";

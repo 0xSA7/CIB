@@ -39,6 +39,7 @@ public:
 	static const int WORKINGKEY;
 	static const int SELECTAPP;
 	static const int QR;
+	static const int QR_MENU;
 public:
 	/**
 	 * Class Constructor

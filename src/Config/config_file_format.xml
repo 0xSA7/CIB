@@ -261,6 +261,9 @@
 <field name="CTLSCVM" type="TEXT">
 <xattr name="path" value="CTLSCVM"/>
 </field>
+<field name="UPGMENU" type="TEXT">
+<xattr name="path" value="UPGMENU"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

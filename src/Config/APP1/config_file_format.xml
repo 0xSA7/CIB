@@ -318,6 +318,9 @@
 <field name="TMS_RETRY" type="TEXT">
 <xattr name="path" value="TMS_RETRY"/>
 </field>
+<field name="UPGMENU" type="TEXT">
+<xattr name="path" value="UPGMENU"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

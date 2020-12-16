@@ -81,6 +81,7 @@ extern const char* const CONFIG_TERMINAL_MERCH_MASK;
 extern const char* const CONFIG_TERMINAL_CUST_MASK;
 extern const char* const CONFIG_TERMINAL_BATCH_MASK;
 extern const char* const CONFIG_TERMINAL_TMS_RETRY;
+extern const char* const CONFIG_TERMINAL_UPGMENU;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;

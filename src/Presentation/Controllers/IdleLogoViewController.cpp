@@ -44,6 +44,7 @@
 #include "Framework\AppComponents\Config\IConfigProvider.h"
 #include "RefPayAppApp.h"
 #include "MainMenuVC.h"
+#include "QrMenu.h"
 #include "Framework\AppComponents\FinancialTransactions\ConfigurationReport.h"
 #include "Framework\Core\Utilities\util.h"
 #include "AppSelectionList.h"
@@ -148,6 +149,19 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		if(!lData.empty()){
 			view->setAppName(lData);
 			}
+		//--EMAD--131220--
+		       std::string upgOn ="";
+		     	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_UPGON, upgOn);
+		     		if(upgOn == "1")
+		     		{
+
+		   		    view->setQrMenuButtonName("QR Menu");
+		     		}
+		     		else
+		     		{
+		     			view->setQrMenuButtonName("");
+		     		}
+
 	IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else if(viewRetunValue == LogoViewController::WORKINGKEY) {
@@ -179,6 +193,18 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 				if(!lData.empty()){
 					view->setAppName(lData);
 					}
+				//--EMAD--131220--
+				       std::string upgOn ="";
+				     	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_UPGON, upgOn);
+				     		if(upgOn == "1")
+				     		{
+
+				   		    view->setQrMenuButtonName("QR Menu");
+				     		}
+				     		else
+				     		{
+				     			view->setQrMenuButtonName("");
+				     		}
 
 				//AppComponents::getInstance()->getNetworkProfile()->comRestart();
 
@@ -239,6 +265,48 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 			lUPG_GenerateQR_Flow.execute();
 			IdleViewController::BViewController::scheduleRefreshView();
 		}
+	else if (viewRetunValue == LogoViewController::QR_MENU) //--EMAD--131220--
+	{
+		  std::string upgOn ="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_UPGON, upgOn);
+
+				if(upgOn == "1")
+				{
+		               QrMenu vc;
+						vc.init();
+						vc.execute();
+						view->setIdleData();
+
+						std::string lData;
+						 lData.clear();
+						 mConfigProvider=AppComponents::getInstance()->getConfig();
+						 mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+						if(!lData.empty()){
+							view->setAppName(lData);
+							}
+						//--EMAD--131220--
+						       std::string upgOn ="";
+						     	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_UPGON, upgOn);
+						     		if(upgOn == "1")
+						     		{
+
+						   		    view->setQrMenuButtonName("QR Menu");
+						     		}
+						     		else
+						     		{
+						     			view->setQrMenuButtonName("");
+						     		}
+
+					IdleViewController::BViewController::scheduleRefreshView();
+				}
+
+			else
+			{
+			  view->setSIMData(AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM());
+				BViewController::scheduleRefreshView();
+			}
+
+	}
 	else {
 		view->setSIMData(AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM());
 		BViewController::scheduleRefreshView();

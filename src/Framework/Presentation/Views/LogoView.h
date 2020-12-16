@@ -116,6 +116,9 @@ class LogoView : public BaseView
 	void setQRButtonRetcode(int retcode);
 	void setWorkingButtonRetcode(int retcode);
 	void setSelectAPPButtonRetcode(int retcode);
+	void setQrMenuButtonRetcode(int retcode); //--EMAD--131220--
+    void setQrMenuButtonName(std::string caption);//--EMAD--131220--
+
     /**
      * This function set the html variable displaying the negative button text
      * @param[in] caption - string
@@ -216,6 +219,8 @@ private:
 	static const std::string VAR_MENU_BUTTON_RETCODE;
 	static const std::string VAR_CONFIGURATION_BUTTON_RETCODE;
 	static const std::string VAR_QR_BUTTON_RETCODE;
+	static const std::string VAR_QR_Menu_BUTTON_RETCODE;
+	static const std::string VAR_QR_Menu_DISPNAME_RETCODE;
 	static const std::string VAR_SELECTAPP_BUTTON_RETCODE;
 	static const std::string VAR_WORKING_BUTTON_RETCODE;
 	static const std::string VAR_NEGATIVE_BUTTON_NAME;

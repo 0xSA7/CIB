@@ -8,13 +8,18 @@
 		<div style="height: 20px; width:100%;" align="right">
             <table border="0" cellpadding="0" cellspacing="0" style="width: 100%;"> 
                 <tr>
-                    <td>
+				    <td>
                         <div style="height: 20px; <?var qr_overflow?>;" align="left">
                             <button  style="margin-left:5px;border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 12px; align:left;"     
-                                action="return <?var bttn_qr_retcode ?>"> 
+								action="return <?var bttn_qr_retcode ?>"> 
                             </button>
+							
+							<button  style="margin-right:10px;border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 16px; align:right;font-weight900"
+                                   action="return <?var bttn_qr_menu_retcode ?>"> <?var qr_menu_dis_name?>    
+                            </button>
+                                  
                         </div>
-                    </td>
+                   </td>
                     <td>
                         <div style="height: 20px; <?var dispname_overflow?>;" align="center">
                             <div  style="border: 1;background-color: #050505; color: #ffffff; opacity: .4;font-size: 16px; align:center;;font-weight900">
@@ -38,6 +43,7 @@
 		<button accesskey="&#13;" style="visibility: hidden;" action="return <?var bttn_positive_retcode ?>"></button>
         <button accesskey="&#139;" style="visibility: hidden;" action="return <?var bttn_config_retcode ?>"></button>
 		<button accesskey="&#138;" style="visibility: hidden;" action="return <?var bttn_select_retcode ?>"></button>
+		<button accesskey="&#133;" style="visibility: hidden;" action="return <?var bttn_qr_menu_retcode ?>"></button>
 		
 		<button accesskey="0" style="visibility: hidden;" action="return <?var bttn_qr_retcode ?>"></button>
 		<button accesskey="1" style="visibility: hidden;" action="return <?var bttn_working_retcode ?>"></button>

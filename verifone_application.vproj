@@ -336,8 +336,8 @@
             "binariesDir": "out/bin/vos2-d",
             "distribDir": "out/dist/vos2-d",
             "objectsDir": "out/obj/vos2-d",
-            "adk": "$VDEROOT/ADKs/adk-full-ext-4.6.6-662",
-            "sdk": "$VDEROOT/SDKs/vos2/adk-sdk-vos2-4.6.6-662",
+            "adk": "$VDEROOT/ADKs/adk-full-ext-4.7.5-879",
+            "sdk": "$VDEROOT/SDKs/vos2/adk-sdk-vos2-4.7.5-879",
             "eos": "",
             "toolchain": "gcc-linaro-arm-linux-gnueabihf-4.7-2013.03",
             "signMethod": "TEST",
@@ -1352,7 +1352,7 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "$VDEROOT\\gdbserver\\vos2\\gdbserver",
+                                    "source": "C:\\VDE\\toolchains\\windows\\vos2\\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\\arm-linux-gnueabihf\\debug-root\\usr\\bin\\gdbserver",
                                     "destination": "",
                                     "permission": "755"
                                 },
