@@ -94,6 +94,7 @@ void QrMenu::init()
 	view->addButton(generic::Button("Trx Inquiry",common::UPG_CHCKPAYMENT));
 	view->addButton(generic::Button("Print Detailed Report",common::UPG_DETAILS));
 	view->addButton(generic::Button("Refund",common::UPG_REFUND));
+	view->addButton(generic::Button("Last Trx Inquiry",common::UPG_LAST_TRX_INQ));
 	view->addButton(generic::Button("Print Summry Report",common::UPG_SUMMARY));
 
 
@@ -158,6 +159,13 @@ int QrMenu::handleUIEvent(int retcode)
 				lUPGRefundFlow.execute();
 				BViewController::scheduleRefreshView();
 				break;
+			}
+
+			case common::UPG_LAST_TRX_INQ:{
+			   UPGInquiryFlow lUPGInquiryFlow(true);
+			   lUPGInquiryFlow.execute();
+			   BViewController::scheduleRefreshView();
+			   break;
 			}
 			case common::UPG_DETAILS:{
 				UPGDetails lUPGDetailsFlow;

@@ -14,10 +14,11 @@ namespace RefPayApp {
 
 class UPGInquiryFlow: public BaseFlow {
 public:
-	UPGInquiryFlow();
+	UPGInquiryFlow(bool IslastTrx=false);
 	virtual ~UPGInquiryFlow();
 	virtual FlowReturn execute();
 private:
+	bool _IslastTrx;
 	bool PrepareFlowExecution();
 	bool processSystemRefNo(std::string &strCode);
 };

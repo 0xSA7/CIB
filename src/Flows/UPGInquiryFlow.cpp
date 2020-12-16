@@ -29,10 +29,10 @@
 #include "Framework\Presentation\Controllers\TextInputViewController.h"
 namespace RefPayApp {
 
-UPGInquiryFlow::UPGInquiryFlow(): BaseFlow() {
+UPGInquiryFlow::UPGInquiryFlow(bool IslastTrx): BaseFlow() {
 	//	m_ptr_GenerateQR=NULL;
 	    m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::UPG_CHCKPAYMENT);//--HSHM--071117--use container
-
+        _IslastTrx=IslastTrx;
 	    config::IConfigProvider* mConfigProvider=AppComponents::getInstance()->getConfig();
 	    std::string strConfigParam;
 		if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
@@ -68,12 +68,23 @@ FlowReturn UPGInquiryFlow::execute() {
 		return FLOW_RET_FAIL;
 	}
 
-
-	//get refrence number
 	std::string lQR_TRX_SystemReference;
+	if(_IslastTrx) //--EMAD--131220--
+	{
+
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_UPG_QR_LAST_REF_ID,lQR_TRX_SystemReference);
+		if(lQR_TRX_SystemReference == "0")
+		{
+			showError("There's No Transactions");
+			return FLOW_RET_FAIL;
+		}
+	}
+	else
+	{
+	//get refrence number
 	if(!processSystemRefNo(lQR_TRX_SystemReference))
 		return FLOW_RET_FAIL;
-
+	}
 	m_FlowContainer.SetDataString(TAG_UPG_SystemReference,lQR_TRX_SystemReference);
 	m_FlowContainer.SetDataString(TAG_UPG_QR_TXN_SystemReference,lQR_TRX_SystemReference);
 	showProgress();
