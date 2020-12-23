@@ -327,6 +327,9 @@
 <field name="QR_IDLE_TIMEOUT" type="TEXT">
 <xattr name="path" value="QR_IDLE_TIMEOUT"/>
 </field>
+<field name="QR_LAST_REF_ID" type="TEXT">
+<xattr name="path" value="QR_LAST_REF_ID"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

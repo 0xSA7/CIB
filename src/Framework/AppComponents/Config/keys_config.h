@@ -84,6 +84,7 @@ extern const char* const CONFIG_TERMINAL_TMS_RETRY;
 extern const char* const CONFIG_TERMINAL_UPGMENU;
 extern const char* const CONFIG_TERMINAL_UPG_QR_INQ_INTERVAL;
 extern const char* const CONFIG_TERMINAL_UPG_QR_IDLE_TIME_OUT;
+extern const char* const CONFIG_TERMINAL_UPG_QR_LAST_REF_ID;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;

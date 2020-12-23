@@ -116,7 +116,7 @@ void MainMenuVC::init()
 	std::string upgOn ="";
 	if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_UPGON, upgOn)){
 		if(upgOn == "1")
-			view->addButton(generic::Button("UPG PAYMENT", common::UPG_MENU));
+			view->addButton(generic::Button("QR PAYMENTS", common::UPG_MENU));
 	}
 
 	BViewController::scheduleRefreshView();
@@ -172,12 +172,13 @@ int MainMenuVC::handleUIEvent(int retcode)
 				backTrx = common::UNDEFINED;
 				vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 				view->cleanButtonsList();
-
+				view->setTitle("QR Payments");
 				view->addButton(generic::Button("Generate QR",common::UPG_GEN_QR));
 				view->addButton(generic::Button("Request to pay",common::UPG_R2PAY));
 				view->addButton(generic::Button("Trx Inquiry",common::UPG_CHCKPAYMENT));
 				view->addButton(generic::Button("Print Detailed Report",common::UPG_DETAILS));
 				view->addButton(generic::Button("Refund",common::UPG_REFUND));
+				view->addButton(generic::Button("Last Trx Inquiry",common::UPG_LAST_TRX_INQ)); //--EMAD--131220--
 				view->addButton(generic::Button("Print Summry Report",common::UPG_SUMMARY));
 
 
@@ -216,6 +217,12 @@ int MainMenuVC::handleUIEvent(int retcode)
 			case common::UPG_REFUND:{
 				UPGRefundFlow lUPGRefundFlow;
 				lUPGRefundFlow.execute();
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::UPG_LAST_TRX_INQ:{
+				UPGInquiryFlow lUPGInquiryFlow(true);
+				lUPGInquiryFlow.execute();
 				BViewController::scheduleRefreshView();
 				break;
 			}

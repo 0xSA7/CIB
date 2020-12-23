@@ -1080,7 +1080,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_GenerateQR_req[] =
 		{ QR_TerminalId, 1 },			/*TerminalId String 6-8 M The UPG terminal ID*/
 		{ QR_DateTimeLocalTrxn, 1 },	/*DateTimeLocalTrxn String 12-12 M The request execution date and
 																 time with format
-																“YYMMDDHHMMSS” and it
+																â€œYYMMDDHHMMSSâ€� and it
 																should be unique per terminal
 																requests*/
 		{ QR_Validity, 0 },				/*Validity String 0-15 O Transaction validity in minutes.
@@ -1165,7 +1165,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_CheckPaymentStatus_req[] =
 															read Appendix C*/
 		{ QR_DateTimeLocalTrxn, 1 },/*DateTimeLocalTrxn String 12-12 M The request execution date
 									                                   and time with format
-									                                   “YYMMDDHHMMSS” and it
+									                                   â€œYYMMDDHHMMSSâ€� and it
 																	  should be unique per
 																	  terminal requests*/
 		{ QR_MerchantId, 1 },        /*MerchantId String 11-18 M The UPG merchant ID*/
@@ -1196,7 +1196,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Refund_req[] =
 		{ QR_MerchantId, 1 },		/*MerchantId String 11-18 M The UPG merchant ID*/
 		{ QR_TerminalId, 1 },		/*TerminalId String 6-8 M The UPG terminal ID*/
 		{ QR_DateTimeLocalTrxn, 1 },/*DateTimeLocalTrxn String 12-12 M The request execution date and time
-																		with format “YYMMDDHHMMSS”
+																		with format â€œYYMMDDHHMMSSâ€�
 																		and it should be unique per terminal
 																		requests*/
 		{ QR_SecureHash, 1 }		/*SecureHash String 20-250	M A keyed hash message authorization
@@ -1235,7 +1235,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Req2Pay_req[] =
 												  */
 
 		{ QR_DateTimeLocalTrxn, 1 },/*DateTimeLocalTrxn String 12-12 M The request execution date and time
-																				with format “YYMMDDHHMMSS”
+																				with format â€œYYMMDDHHMMSSâ€�
 																				and it should be unique per terminal
 																				requests*/
 		{ QR_ISOQR, 1 },			/*ISOQR String 150-500 M The QR code formatted in ISO.*/
@@ -1354,7 +1354,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_CheckPaymentStatus_res[] = {
 																transactions*/
 		{QR_TxnDate, 0 },			/*TxnDate String 12-12 O The transaction execution
 															date and time with format
-															“YYMMDDHHMMSS”*/
+															â€œYYMMDDHHMMSSâ€�*/
 		{QR_AmountTrxn, 0 },		/*AmountTrxn Integer 1-15 O The transaction amount in
 													 	 	 	 piasters.*/
 		{QR_SystemTxnId, 0 }		/*SystemTxnId String 10-14 O The transaction Id in UPG.*/
@@ -1373,7 +1373,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Refund_res[] = {
 		{QR_SystemReference, 0 }, 	   /*SystemReference Integer 1-10 O The UPG Transactions ID*/
 		{QR_TxnDate, 1 },		  	   /*TxnDate String 12-12 M The original transaction
 																execution date and time with
-																format “YYMMDDHHMMSS”*/
+																format â€œYYMMDDHHMMSSâ€�*/
 		{QR_ReceiverAccountNumber, 0 },/*ReceiverAccountNumber String 9-14 O Registered
 																			Consumer/Merchant Mobile
 																			Number or Merchant Id for
@@ -1399,7 +1399,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Req2Pay_res[] = {
 		{QR_SystemReference, 0 }, 	   /*SystemReference Integer 1-10 O The UPG Transactions ID*/
 		{QR_TxnDate, 1 },		  	   /*TxnDate String 12-12 M The original transaction
 																execution date and time with
-																format “YYMMDDHHMMSS”*/
+																format â€œYYMMDDHHMMSSâ€�*/
 		{QR_ReceiverAccountNumber, 0 },/*ReceiverAccountNumber String 9-14 O Registered
 																			Consumer/Merchant Mobile
 																			Number or Merchant Id for
@@ -5434,6 +5434,8 @@ _protocol::Protocol* Acquirer::GetHost(){
 }
 int setGenerateQRresponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID){
 	vfiipc::JSObject lResp;
+	static int SystemRefID=11000;
+	std::string lSysref=lltostr(SystemRefID);
 	lResp("Message")="null";
 	lResp("Success")="true";
     lResp("ISOQR")="0002010102120216111111000000017526380016A00000073229999101140020115811066152041761530381854032.05502015802EG5906TmV_M46012al-Gharbiyah62900111010019205500211011581106200311110000000250404100005061110310602CL07091234568090804Test63049ABF";
@@ -5443,13 +5445,15 @@ int setGenerateQRresponse(std::string& aResp,transaction::GenericDataContainer& 
 	lResp("MerchantReference")="PS_UPG_Merchant";
 	lResp("ReceiverCountryId")="0";
 	lResp("ResCode")="null";
-	lResp("SystemReference")="111031";
+	lResp("SystemReference")=lSysref;
 	lResp("TxnDate")="180829174502";
 	lResp("TxnId")="111031";
 	lResp("Validity")="11211";
 
 	aResp=lResp.dump();
-
+	SystemRefID++;
+		if(SystemRefID>=50000)
+			SystemRefID=11000;
 	return SUCCESS;
 }
 int setQRCheckStatusResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID){
