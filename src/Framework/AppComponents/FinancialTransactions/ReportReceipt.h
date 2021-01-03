@@ -397,10 +397,12 @@ protected:
 
         //Merchant name and address
 		std::string MerchName="";
+		std::string MerchNameOnly="";
 		std::string MerchAddress="";
 		std::string MerchCity ="";
 		std::string MerchCountry ="";
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, MerchName);
+		_merchantPrintInfo._strMerchNameOnly = MerchName;
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, MerchAddress);
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, MerchCity);
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, MerchCountry);
@@ -498,130 +500,139 @@ protected:
 				return true;
 
 		};
-    virtual void BuildTrxDetials(){
-    	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-    	int TotalApprvoedTxns = 0;
-    	TotalApprvoedTxns = GetApprovedTransactionCount();
-    	long txnInfo = 0;
-    	int result =0;
-    	transaction::GenericDataContainer approvedTxnData;//moved outside the loop
-    	bool startfromFirst=true;
+	 virtual void BuildTrxDetials(){
+	    	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+	    	int TotalApprvoedTxns = 0;
+	    	TotalApprvoedTxns = GetApprovedTransactionCount();
+	    	long txnInfo = 0;
+	    	int result =0;
+	    	transaction::GenericDataContainer approvedTxnData;//moved outside the loop
+	    	bool startfromFirst=true;
 
-    	std::string lData;
-    	while(TotalApprvoedTxns--)
-    	{
-			approvedTxnData.Reset();
-			txnInfo = 0;
-			bool adviceAvailable = false;
-			if((result = FetchApprovedTxn(approvedTxnData, adviceAvailable,startfromFirst)) != SUCCESS)
-			return;
+	    	std::string lData;
+	    	while(TotalApprvoedTxns--)
+	    	{
+				approvedTxnData.Reset();
+				txnInfo = 0;
+				bool adviceAvailable = false;
+				if((result = FetchApprovedTxn(approvedTxnData, adviceAvailable,startfromFirst)) != SUCCESS)
+				return;
 
-			startfromFirst=false;//
-			if(!adviceAvailable)
-			 return;
+				startfromFirst=false;//
+				if(!adviceAvailable)
+				 return;
 
-			//--HSHM--190418-- need to check if the trx is reversed ,voided or type void if yes skip
-			approvedTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+				//--HSHM--190418-- need to check if the trx is reversed ,voided or type void if yes skip
+				approvedTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
 
-			int txnType = common::UNDEFINED;
-			approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+				int txnType = common::UNDEFINED;
+				approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
-			if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL))
-			   continue;
+				if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL))
+				   continue;
 
-			std::string payerNum="",paiedthrough="",trxDateTime="",TrxName="",amount="",l_UPG_QR_TXN_SystemReference="",l_UPG_SystemReference="",l_UPG_PayerName="",l_TrxID="";
-
-
-			TrxName.clear();
-			approvedTxnData.GetDataString(TAG_TXN_TRN_NAME,TrxName);
-
-			approvedTxnData.GetDataString(TAG_UPG_Payer,payerNum);
-
-			paiedthrough.clear();
-			approvedTxnData.GetDataString(TAG_UPG_PaidThrough,paiedthrough);
-
-			amount.clear();
-			approvedTxnData.GetDataString(TAG_UPG_AmountTrxn,lData);
-			if(lData.length()>0)
-			{
-				common::Amount totalAmt;
-				totalAmt.SetValue(lData);
-				amount=totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL);
+				std::string payerNum="",paiedthrough="",trxDateTime="",TrxName="",amount="",l_UPG_QR_TXN_SystemReference="",l_UPG_SystemReference="",l_UPG_PayerName="",l_TrxID="";
 
 
-			}
+				TrxName.clear();
+				if(txnType!= common::UPG_REFUND){   //changing the names instead of  meeza ..//--EMAD--171220--
+					approvedTxnData.SetDataString(TAG_TXN_TRN_NAME,"QR Sale TRX");
 
-			std::string lStr_dateTime;
-			approvedTxnData.GetDataString(TAG_UPG_DateTimeLocalTrxn, lStr_dateTime);
-			tm ltm;
+				}
+				else
+				{
+					approvedTxnData.SetDataString(TAG_TXN_TRN_NAME,"QR Refund TRX");
+				}
+				approvedTxnData.GetDataString(TAG_TXN_TRN_NAME,TrxName);
 
-			char szTimeBuff[64];
-			lData.clear();
-			memset(szTimeBuff,0,sizeof(szTimeBuff));
+				approvedTxnData.GetDataString(TAG_UPG_Payer,payerNum);
 
-			if(lStr_dateTime.length()==12){
-			int IData_year,IData_mon,IData_day,IData_hour,IData_min,IData_sec=0;
-			std::sscanf(lStr_dateTime.c_str(),"%2d%2d%2d%2d%2d%2d",&IData_year,&IData_mon,&IData_day,&IData_hour,&IData_min,&IData_sec);
+				paiedthrough.clear();
+				approvedTxnData.GetDataString(TAG_UPG_PaidThrough,paiedthrough);
+
+				amount.clear();
+				approvedTxnData.GetDataString(TAG_UPG_AmountTrxn,lData);
+				if(lData.length()>0)
+				{
+					common::Amount totalAmt;
+					totalAmt.SetValue(lData);
+					amount=totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL);
 
 
+				}
 
-			ltm.tm_year=(IData_year+2000)-1900;
-			ltm.tm_mon=IData_mon-1;
-			ltm.tm_mday=IData_day;
-			ltm.tm_hour=IData_hour;
-			ltm.tm_min=IData_min;
-			ltm.tm_sec=IData_sec;
-			char szTimeBuff[64];
-			lData.clear();
-			memset(szTimeBuff,0,sizeof(szTimeBuff));
-			strftime(szTimeBuff, 64, "%d/%m/%Y", &ltm);
-			lData = szTimeBuff;
-			trxDateTime=lData;
-			}
+				std::string lStr_dateTime;
+				approvedTxnData.GetDataString(TAG_UPG_DateTimeLocalTrxn, lStr_dateTime);
+				tm ltm;
 
-			lData.clear();
-			memset(szTimeBuff,0,sizeof(szTimeBuff));
-			strftime(szTimeBuff, 64, "%H:%M:%S", &ltm);
-			lData = szTimeBuff;
+				char szTimeBuff[64];
+				lData.clear();
+				memset(szTimeBuff,0,sizeof(szTimeBuff));
 
-			trxDateTime+=" "+lData;
+				if(lStr_dateTime.length()==12){
+				int IData_year,IData_mon,IData_day,IData_hour,IData_min,IData_sec=0;
+				std::sscanf(lStr_dateTime.c_str(),"%2d%2d%2d%2d%2d%2d",&IData_year,&IData_mon,&IData_day,&IData_hour,&IData_min,&IData_sec);
 
 
 
-			int lTrxID;
-			approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE,lTrxID);
+				ltm.tm_year=(IData_year+2000)-1900;
+				ltm.tm_mon=IData_mon-1;
+				ltm.tm_mday=IData_day;
+				ltm.tm_hour=IData_hour;
+				ltm.tm_min=IData_min;
+				ltm.tm_sec=IData_sec;
+				char szTimeBuff[64];
+				lData.clear();
+				memset(szTimeBuff,0,sizeof(szTimeBuff));
+				strftime(szTimeBuff, 64, "%d/%m/%Y", &ltm);
+				lData = szTimeBuff;
+				trxDateTime=lData;
+				}
+
+				lData.clear();
+				memset(szTimeBuff,0,sizeof(szTimeBuff));
+				strftime(szTimeBuff, 64, "%H:%M:%S", &ltm);
+				lData = szTimeBuff;
+
+				trxDateTime+=" "+lData;
 
 
-    		if(lTrxID!= common::UPG_REFUND){
-        		approvedTxnData.GetDataString(TAG_UPG_QR_TXN_SystemReference,l_UPG_QR_TXN_SystemReference);
 
-        		approvedTxnData.GetDataString(TAG_UPG_SystemReference,l_UPG_SystemReference);
+				int lTrxID;
+				approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE,lTrxID);
 
-			approvedTxnData.GetDataString(TAG_UPG_PayerName,l_UPG_PayerName);
-    		}
-    		else
-    		{
-        		approvedTxnData.GetDataString(TAG_UPG_SystemReference,l_UPG_QR_TXN_SystemReference);
-    		}
 
-			approvedTxnData.GetDataString(TAG_UPG_NetworkReference,l_TrxID);
-			 ///////////////////////////////////////////////////////////////////////////
+	    		if(lTrxID!= common::UPG_REFUND){
+	    			approvedTxnData.GetDataString(TAG_UPG_QR_TXN_SysRef_ToRefund,l_UPG_QR_TXN_SystemReference);
 
-			 	 if(l_TrxID.length())
-			 	 {
-			 		 std::string lTrxID;
-			 		if((l_TrxID.length()-1)>l_TrxID.find_last_of("-"))
-			 		    lTrxID=l_TrxID.substr(l_TrxID.find_last_of("-")+1);
-			 		else
-			 			lTrxID=l_TrxID;
-			 		l_TrxID=lTrxID;
-			 	 }
+	    			        		//approvedTxnData.GetDataString(TAG_UPG_SystemReference,l_UPG_SystemReference); // commented as not needed //--EMAD--171220--
 
-    		 _view->AddUPGTrxDetails( payerNum,paiedthrough,trxDateTime,TrxName,amount,l_UPG_QR_TXN_SystemReference,l_UPG_SystemReference,l_UPG_PayerName,l_TrxID);
+	    						//approvedTxnData.GetDataString(TAG_UPG_PayerName,l_UPG_PayerName);// commented as not needed //--EMAD--171220--
 
-    	}
-    }
-private:
+	    		}
+	    		else
+	    		{
+	        		approvedTxnData.GetDataString(TAG_UPG_SystemReference,l_UPG_QR_TXN_SystemReference);
+	    		}
+
+				approvedTxnData.GetDataString(TAG_UPG_NetworkReference,l_TrxID);
+				 ///////////////////////////////////////////////////////////////////////////
+
+				 	 if(l_TrxID.length())
+				 	 {
+				 		 std::string lTrxID;
+				 		if((l_TrxID.length()-1)>l_TrxID.find_last_of("-"))
+				 		    lTrxID=l_TrxID.substr(l_TrxID.find_last_of("-")+1);
+				 		else
+				 			lTrxID=l_TrxID;
+				 		l_TrxID=lTrxID;
+				 	 }
+
+	    		 _view->AddUPGTrxDetails( payerNum,paiedthrough,trxDateTime,TrxName,amount,l_UPG_QR_TXN_SystemReference,l_UPG_SystemReference,l_UPG_PayerName,l_TrxID,lTrxID);
+
+	    	}
+	    }
+	private:
     int GetApprovedTransactionCount(){
     int totalTxnCount = 0;
     	transaction::GenericDataContainer TxnDataContainer;

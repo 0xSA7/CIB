@@ -26,32 +26,12 @@
             </td> 
         </tr>        
         <!-- End [LOGO]-->
-        
-        <!-- START Merchan details -->
         <tr>
-            <td>
-            <div class="h3_black" style="<?var mrch_name_overflow?>;">
-            <table  border="0"
-                cellpadding="0"
-                cellspacing="0"
-                style="width: 100%;">
-            <tr>
-                <td><div class="space_b_rows"></div></td>
-            </tr>    
-            <tr>
-                <td align="center">
-                    <span class="h3_black" style="padding: 0;">
-                    <?var mrch_name?>
-                    </span>
-                </td>
-            </tr>
-            </table>
-            </div>
-            </td>
-        </tr>
-        <!-- END Merchant DETAILS -->
+            <td colspan="3"><div class="space_b_rows"></div></td>
+        </tr> 
          <!--START [merchant details]-->
-        <tr>   
+        <!--START [POS ID]-->
+		<tr>   
         <td>   
             <div class="h5_black_bold" style="<?var merch_details_overflow?>;">
                 <table
@@ -64,30 +44,111 @@
                     </tr>  
                     <tr>
                         <td align="left">
-                            <p>QR MID: <?var qr_merch_id_val?></p>
+                            <p>POS ID: <?var term_id_val?></p>
                         </td>
-                        
-                        <td align="left">
-                            <p>QR TID: <?var qr_term_id_val?></p>
-                        </td>
-                        
-                    </tr> 
-					<tr>
-                        <td align="left">
-                            <p>MID: <?var merch_id_val?></p>
-                        </td>
-                        
-                        <td align="left">
-                            <p>TID: <?var term_id_val?></p>
-                        </td>
-                        
-                    </tr> 					
+                    </tr>         
                 </table>          
-            </div>     
-   
+            </div>        
         </td>
         </tr>
-        <!--END [merchant details]-->     
+		<!--END [POS ID]-->
+		
+		<!--START [Merchant name]-->
+		<tr>   
+        <td>   
+            <div class="h5_black_bold" style="<?var merch_details_overflow?>;">
+                <table
+                    cellpadding="0" 
+                    cellspacing="0" 
+                    border="0" 
+                    style="width: 100%;">
+                    <tr>
+                        <td><div class="space_b_rows"></div></td>
+                    </tr>  
+                    <tr>
+                        <td align="left">
+                            <p>Merchant Name : <?var mrch_name_only?></p>
+                        </td>
+                    </tr>         
+                </table>          
+            </div>        
+        </td>
+        </tr>
+		<!--END [Merchant name]-->
+		<tr>  
+		
+		<!--START [Merchant ID]-->
+		
+        <td>   
+            <div class="h5_black_bold" style="<?var merch_details_overflow?>;">
+                <table
+                    cellpadding="0" 
+                    cellspacing="0" 
+                    border="0" 
+                    style="width: 100%;">
+                    <tr>
+                        <td><div class="space_b_rows"></div></td>
+                    </tr>  
+                    <tr>
+                        <td align="left">
+                            <p>MID : <?var qr_merch_id_val?></p>
+                        </td>
+                    </tr>         
+                </table>          
+            </div>        
+        </td>
+        </tr>
+			<!--END [Merchant ID]-->
+			
+			<!--START [Terminal ID]-->
+		<tr>   
+        <td>   
+            <div class="h5_black_bold" style="<?var merch_details_overflow?>;">
+                <table
+                    cellpadding="0" 
+                    cellspacing="0" 
+                    border="0" 
+                    style="width: 100%;">
+                    <tr>
+                        <td><div class="space_b_rows"></div></td>
+                    </tr>  
+                    <tr>
+                        <td align="left">
+                            <p>TID : <?var qr_term_id_val?></p>
+                        </td>
+					 </tr>         
+                </table>          
+            </div>        
+        </td>
+        </tr>
+		<!--END [Terminal ID]-->
+	    <!--END [merchant details]-->   
+        <tr>
+            <td colspan="2"><div class="space_b_rows"></div></td>
+        </tr>
+		 <tr>
+           <td align="center">
+           <p>----------------</p>
+		   <td colspan="2"><div class="space_b_rows"></div></td>
+         </td>
+		</tr>         
+ <!--START [DATE TIME]-->     
+        <tr>
+          <td>
+            <table border="0"
+                cellpadding="0"
+                cellspacing="0"
+                style="width: 100%;"> 
+                <td align="left">
+                    <p style="font-weight:bold;"><?var date_val?></p>
+                </td>
+                <td align="right">
+                    <p style="font-weight:bold;"><?var time_val?></p>
+                </td>
+            </table>  
+          </td> 
+        </tr>
+        <!--END [DATE TIME]-->  
 		
         <!--START [System refernce]-->
         <tr>   
@@ -103,16 +164,16 @@
                     </tr>  
                     <tr>
                         <td align="left">
-                            <p>TAHWEEL REF ID: <?var meeza_trxid_val?></p>
+                            <p>meeza Digital Ref ID: <?var meeza_trxid_val?></p>
                         </td>
                     </tr>         
                 </table>          
             </div>        
         </td>
         </tr>
-        <!--END [merchant details]-->         
-
-        <!--START [ref num] -->		
+        <!--END [merchant details]-->    
+		
+<!--START [ref num] -->		
 		<tr>
 			<td>
 				<div class="h5_black_bold" style="<?var refrence_overflow?>;">
@@ -122,7 +183,7 @@
 							style="width: 100%;"> 
 							<tr>
 								<td align="left">
-								  <p>PAYMENT REF ID: <?var refnum_val?></p>
+								  <p>System Ref ID: <?var refnum_val?></p>
 								</td>
 							</tr>  
 						</table>
@@ -130,28 +191,68 @@
             </td> 
 		</tr>
         <!-- END [ref num] -->
+		
+ <!--START [To refund] -->		
+		<tr>
+			<td>
+				<div class="h5_black_bold" style="<?var torefund_overflow?>;">
+						<table border="0"
+							cellpadding="0"
+							cellspacing="0"
+							style="width: 100%;"> 
+							<tr>
+								<td align="left">
+								  <p>To Refund ID: <?var torefund_val?></p>
+								</td>
+							</tr>  
+						</table>
+				</div>
+            </td> 
+		</tr>
+        <!-- END [To Refund] -->
+		
+		
+		 <!--START [Refund Ref ID] -->		
+		<tr>
+			<td>
+				<div class="h5_black_bold" style="<?var refund_ref_id_overflow?>;">
+						<table border="0"
+							cellpadding="0"
+							cellspacing="0"
+							style="width: 100%;"> 
+							<tr>
+								<td align="left">
+								  <p>Refund Ref ID: <?var refund_ref_id_val?></p>
+								</td>
+							</tr>  
+						</table>
+				</div>
+            </td> 
+		</tr>
+        <!-- END [Refund Ref ID] -->
+		
+		 <!--START [Orginal Ref ID] -->		
+		<tr>
+			<td>
+				<div class="h5_black_bold" style="<?var orginal_ref_id_overflow?>;">
+						<table border="0"
+							cellpadding="0"
+							cellspacing="0"
+							style="width: 100%;"> 
+							<tr>
+								<td align="left">
+								  <p>Orginal Ref ID: <?var orginal_ref_id_val?></p>
+								</td>
+							</tr>  
+						</table>
+				</div>
+            </td> 
+		</tr>
+        <!-- END [Orginal Ref ID] -->
+        
      <div class="double_space_b_rows"></div>
 	 
-	 <!--START [DATE TIME]-->     
-        <tr>
-          <td>
-            <table border="0"
-                cellpadding="0"
-                cellspacing="0"
-                style="width: 100%;"> 
-                <td align="left">
-                    <p style="font-weight:bold;">DATE: <?var date_val?></p>
-                </td>
-                <td align="right">
-                    <p style="font-weight:bold;">TIME: <?var time_val?></p>
-                </td>
-            </table>  
-          </td> 
-        </tr>
-        <!--END [DATE TIME]-->     
-		
-	 
-        <tr>
+	   <tr>
             <td colspan="2"><div class="space_b_rows"></div></td>
         </tr>  
         <!--START [trans type]-->   
@@ -175,28 +276,7 @@
         </td>
         </tr>
         <!--END [trans type]-->     
-		<!--START [trans type]-->   
-        <tr>   
-        <td> 
-        <div class="h2_black">
-        <table border="0"
-                cellpadding="0"
-                cellspacing="0"
-                style="width: 100%;">
-            <tr>
-                <td><div class="space_b_rows"></div></td>
-            </tr>  
-            <tr>
-                <td align="center" >
-                    <div class="h2_black">MOBILE QR CODE</div>
-                </td>        
-            </tr>     
-        </table>          
-        </div>
-        </td>
-        </tr>
-        <!--END [trans type]-->     
-        <div class="double_space_b_rows"></div>
+	    <div class="double_space_b_rows"></div>
 		<div class="double_space_b_rows"></div>
 		<br>
 		<!--START [Payer number] --> 		

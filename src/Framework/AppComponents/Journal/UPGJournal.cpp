@@ -203,6 +203,8 @@ static const BaseJournal::JournalFields UPGJournalFields[] = {
 {TAG_UPG_Scheme				   		, BaseJournal::Text},
 {TAG_UPG_SystemTxnId		   		, BaseJournal::Text},
 {TAG_UPG_QR_TXN_SystemReference		, BaseJournal::Text},
+{TAG_UPG_QR_TXN_SysRef_ToRefund		, BaseJournal::Text},
+
 //End of tag
 {TAG_END, BaseJournal::Text}
 

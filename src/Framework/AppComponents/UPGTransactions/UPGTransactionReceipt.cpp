@@ -71,6 +71,7 @@ void UPGTransactionReceipt::UpdateFields()
 		std::string MerchCity ="";
 		std::string MerchCountry ="";
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, MerchName);
+		_merchantPrintInfo._strMerchNameOnly = MerchName; //fill up string to use it in QR as needed Merch name only without Address //EMAD--171220--
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, MerchAddress);
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, MerchCity);
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, MerchCountry);
@@ -174,7 +175,7 @@ void UPGTransactionReceipt::BuildFinacialDetails()
 	m_pTxnDataCtr->GetDataString(TAG_UPG_QR_TXN_SystemReference, strData);
     if(strData.length()){
 	_view->SetSysRef(strData);
-    }
+   }
     }
     ///////////////////////////////////////////////////////////////////////////
 	 strData.clear();
@@ -199,20 +200,20 @@ void UPGTransactionReceipt::BuildFinacialDetails()
 		_view->SetEnrtryMode("UPG");
 
 	///////////////////////////////////////////////////////////////////////////
-    //if(lTrxID!= common::UPG_REFUND){
+    if(lTrxID!= common::UPG_REFUND){
 	 strData.clear();
 	 m_pTxnDataCtr->GetDataString(TAG_UPG_SystemReference, strData);
 	    if(strData.length()){
 	 _view->SetRef(strData);
 	    }
-	 //}
+	 }
     ///////////////////////////////////////////////////////////////////////////
-    if(lTrxID!= common::UPG_REFUND){
+  //  if(lTrxID!= common::UPG_REFUND){ //adding Payer name even if in case of refund //--EMAD--171220--
 	 strData.clear();
 	 m_pTxnDataCtr->GetDataString(TAG_UPG_PayerName, strData);
 	 if(strData.length())
 	 {_view->SetPayerName(strData);}
-    }
+    //}
 	 ///////////////////////////////////////////////////////////////////////////
 	 strData.clear();
 	 m_pTxnDataCtr->GetDataString(TAG_UPG_NetworkReference, strData);
@@ -226,12 +227,46 @@ void UPGTransactionReceipt::BuildFinacialDetails()
 		 lTrxID = strData.substr(strData.length()-6,6);
 		 _view->SetMeezaTRXID(lTrxID);
 	 }
+//////////////////////////////////////////////////////////////////////////////////////////////
+	 if(lTrxID!= common::UPG_REFUND){ //adding Refund Ref NUmber //EMAD--171220--
+	 strData.clear();
+		 m_pTxnDataCtr->GetDataString(TAG_UPG_QR_TXN_SysRef_ToRefund, strData);
+		    if(strData.length()){
+		 _view->SetToRefund(strData);
+		    }
+	 }
+/////////////////////////////////////////////////////////////////////////////////////////////
+	 if(lTrxID == common::UPG_REFUND){ //adding Refund Ref NUmber //EMAD--171220--
+		 strData.clear();
+			 m_pTxnDataCtr->GetDataString(TAG_UPG_QR_TXN_Orginal_SysRef, strData);
+			    if(strData.length()){
+			 _view->SetOrginalRefID(strData);
+			    }
+		 }
+////////////////////////////////////////////////////////////////////////////////////////////
+	 if(lTrxID == common::UPG_REFUND){ //adding Refund Ref NUmber //EMAD--171220--
+			 strData.clear();
+				 m_pTxnDataCtr->GetDataString(TAG_UPG_SystemReference, strData);
+				    if(strData.length()){
+				 _view->SetRefundRefID(strData);
+				    }
+			 }
+///////////////////////////////////////////////////////////////////////////////////////////
+		 if(lTrxID == common::UPG_REFUND){
+			 _view->SetRefFalse();
+			 _view->SetToRefundFalse();
+		 }
+		 else
+		 {
+			 _view->SetOrginalRefIDFalse();
+			 _view->SetRefundRefIDFalse();
+		 }
 
 
-	 if(lTrxID == common::UPG_REFUND){
+	/* if(lTrxID == common::UPG_REFUND){ //showing both payer name&mob number //--EMAD--171220--
 		 _view->SetPayerNameFalse();
 		 _view->SetPayerNumFalse();
-	 }
+	 }*/
 
 	 if(_bIsMerchantCopy)
 	{
@@ -300,11 +335,11 @@ void UPGTransactionReceipt::SetTransactionReceiptStatusTxt()
 	{
 		if(lTrxID== common::UPG_CHCKPAYMENT)
 		{
-			ReceiptStatusTXT="عملية مقبولة";//tr(UI_STR_QR_SALE_APPROVED);
+			ReceiptStatusTXT=tr(UI_STR_QR_SALE_APPROVED_ar);
 		}
 		else if(lTrxID== common::UPG_REFUND)
 		{
-			ReceiptStatusTXT="عملية مقبولة";//tr(UI_STR_QR_REFUND_APPROVED);
+			ReceiptStatusTXT=tr(UI_STR_QR_SALE_APPROVED_ar);
 		}
 	   //Translation::setLocale(1);
 	   //ReceiptStatusTXT+="\r\n";
@@ -318,11 +353,11 @@ void UPGTransactionReceipt::SetTransactionReceiptStatusTxt()
 		   (txnInfo&TXN_INFO_HOST_DECLINED)&&
 		   (HOST_DECLINED==lHostDec))
 		{
-			 ReceiptStatusTXT+= "عملية مرفوضة";//+tr(UI_STR_ONLINE);
+			 ReceiptStatusTXT+= tr(UI_STR_QR_SALE_DECLINED_ar);
 		}
 		else
 		{
-			ReceiptStatusTXT+= "عملية مرفوضة";//+tr(UI_STR_OFFLINE);
+			ReceiptStatusTXT+= tr(UI_STR_QR_SALE_DECLINED_ar);
 		}
 	   //Translation::setLocale(1);
 	  // ReceiptStatusTXT+="\r\n";

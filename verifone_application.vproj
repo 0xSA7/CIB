@@ -418,9 +418,6 @@
                 },
                 {
                     "name": "OLD_CONFIG_INTERFACE"
-                },
-                {
-                    "name": "SIMULATE_QR_RESPONSE"
                 }
             ],
             "includePaths": [
@@ -1343,7 +1340,7 @@
                             "name": "CIB",
                             "control": {
                                 "control": "Package: CIB\nUser: usr1\nVersion: 4.0.0\nGroup: share\n",
-                                "start": "gdbserver"
+                                "start": "CIB.exe"
                             },
                             "content": [
                                 {

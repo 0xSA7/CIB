@@ -79,6 +79,7 @@ FlowReturn UPGRefundFlow::execute(){
 		return FLOW_RET_FAIL;
 	}
 	m_FlowContainer.SetDataString(TAG_UPG_SystemReference,lQR_TRX_SystemReference);
+	m_FlowContainer.SetDataString(TAG_UPG_QR_TXN_Orginal_SysRef,lQR_TRX_SystemReference); //--EMAD--181220--
 	m_FlowContainer.SetDataString(TAG_UPG_AmountTrxn, params.baseAmount.GetValue());
 	m_FlowContainer.SetDataString(TAG_UPG_Currency, "818");
 	m_FlowContainer.SetDataString(TAG_UPG_NetworkReference,"null");

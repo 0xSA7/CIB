@@ -15,6 +15,8 @@ struct MerchantPrintInfo
 {
 	std::string _strName;
 
+	std::string _strMerchNameOnly; //adding this string to use it in QR as needed Merch name only without Address //EMAD--171220--
+
 	std::string _strMID;
 	std::string _strTID;
 	std::string _strUserID;
@@ -106,7 +108,7 @@ public:
 	void AddUPGTotals(journal::UPGBatchTotals  &m_pBatchTotals);
 	void AddTrxDetails(std::string receiptNum,std::string trxDateTime,std::string cardNum,std::string ExpDate,std::string TrxName,std::string amount,std::string ahuthCode,std::string RRN);
 	void AddTrxDetails(const std::vector<std::string>& data);
-	void AddUPGTrxDetails(std::string apayername,std::string apaiedthrough,std::string atrxDateTime,std::string aTrxName,std::string aAmount,std::string aUPG_QR_TXN_SystemReference,std::string aUPG_SystemReference,std::string aUPG_PayerName,std::string aTrxID);
+	void AddUPGTrxDetails(std::string apayername,std::string apaiedthrough,std::string atrxDateTime,std::string aTrxName,std::string aAmount,std::string aUPG_QR_TXN_SystemReference,std::string aUPG_SystemReference,std::string aUPG_PayerName,std::string aTrxID,int lTrxID);
 	void AddConfigService(std::string service,bool addPadding= false);
 	void AddTransactionItem(const std::string &strName, const std::string &strVal);
 	void AddEMVItem(const std::string &strName, const std::string &strVal);
@@ -120,9 +122,19 @@ public:
 	void SetPayerNum(const std::string &strVal);
 	void SetPaidThrough(const std::string &strVal);
 	void SetRef(const std::string &strVal);
+
 	void SetPayerName(const std::string &strVal);
 	void SetMeezaTRXID(const std::string &strVal);
-
+	//--EMAD--171220--
+	/////////////////////////////
+	void SetRefFalse();
+	void SetToRefund(const std::string &strVal);
+	void SetToRefundFalse();
+	void SetOrginalRefID(const std::string &strVal);
+	void SetOrginalRefIDFalse();
+	void SetRefundRefID(const std::string &strVal);
+	void SetRefundRefIDFalse();
+////////////////////////////////
 
 	void SetPayerNameFalse();
 	void SetPayerNumFalse();

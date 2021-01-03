@@ -20,73 +20,100 @@
 				</tr>        
 				<!-- End [LOGO]-->
         
-				<!-- START Merchan details -->
-				<tr>
-					<td>
-						<div class="h3_black" style="<?var mrch_name_overflow?>;">
-							<table  border="0" cellpadding="0" cellspacing="0" style="width: 100%;">
-								<tr><td><div class="space_b_rows"></div></td></tr>    
-								<tr>
-									<td align="center">
-										<span class="h3_black" style="padding: 0;"><?var mrch_name?></span>
-									</td>
-								</tr>
-							</table>
-						</div>
-					</td>
-				</tr>
-				<!-- End [Merchan details]-->
-				
-				<!--START [DATE TIME]-->     
-				
-				<tr>   
-					<td>   
-						<div class="h5_black" style="<?var merch_details_overflow?>;">
-							<table cellpadding="0" cellspacing="0" border="0" style="width: 100%;">
-								<tr><td><div class="space_b_rows"></div></td></tr>  
-								<tr>
-									<td align="left">
-										<p>DATE: <?var date_val?></p>
-									</td>
-                
-									<td align="left">
-										<p>TIME: <?var time_val?></p>
-									</td>
-								</tr>
-								
-							</table>          
-						</div>        
-					</td>
-				</tr>
-				<!--END [DATE TIME]-->     
-				<!-- START Merch, Term & Batch details -->
-				<tr>   
-					<td>   
-						<div class="h5_black" style="<?var merch_details_overflow?>;">
-							<table cellpadding="0" cellspacing="0" border="0" style="width: 100%;">
-								<tr><td><div class="space_b_rows"></div></td></tr>  
-								<tr>
-									<td align="left">
-										<p>QR MID: <?var qr_merch_id_val?></p>
-									</td>
-									<td align="left">
-										<p>QR TID: <?var qr_term_id_val?></p>
-									</td>
-								</tr> 
-								<tr>
-									<td align="left">
-										<p>MID: <?var merch_id_val?></p>
-									</td>
-                
-									<td align="left">
-										<p>TID: <?var term_id_val?></p>
-									</td>
-								</tr>
-							</table>          
-						</div>        
-					</td>
-				</tr>
-				<!--END [Merch, Term & Batch details]-->   
+							         <!--START [merchant details]-->
+        <!--START [POS ID]-->
+		<tr>   
+        <td>   
+            <div class="h5_black_bold" style="<?var merch_details_overflow?>;">
+                <table
+                    cellpadding="0" 
+                    cellspacing="0" 
+                    border="0" 
+                    style="width: 100%;">
+                    <tr>
+                        <td><div class="space_b_rows"></div></td>
+                    </tr>  
+                    <tr>
+                        <td align="left">
+                            <p>POS ID: <?var term_id_val?></p>
+                        </td>
+                    </tr>         
+                </table>          
+            </div>        
+        </td>
+        </tr>
+		<!--END [POS ID]-->
+		
+		<!--START [Merchant name]-->
+		<tr>   
+        <td>   
+            <div class="h5_black_bold" style="<?var merch_details_overflow?>;">
+                <table
+                    cellpadding="0" 
+                    cellspacing="0" 
+                    border="0" 
+                    style="width: 100%;">
+                    <tr>
+                        <td><div class="space_b_rows"></div></td>
+                    </tr>  
+                    <tr>
+                        <td align="left">
+                            <p>Merchant Name : <?var mrch_name_only?></p>
+                        </td>
+                    </tr>         
+                </table>          
+            </div>        
+        </td>
+        </tr>
+		<!--END [Merchant name]-->
+		<tr>  
+		
+		<!--START [Merchant ID]-->
+		
+        <td>   
+            <div class="h5_black_bold" style="<?var merch_details_overflow?>;">
+                <table
+                    cellpadding="0" 
+                    cellspacing="0" 
+                    border="0" 
+                    style="width: 100%;">
+                    <tr>
+                        <td><div class="space_b_rows"></div></td>
+                    </tr>  
+                    <tr>
+                        <td align="left">
+                            <p>MID : <?var qr_merch_id_val?></p>
+                        </td>
+                    </tr>         
+                </table>          
+            </div>        
+        </td>
+        </tr>
+			<!--END [Merchant ID]-->
+			
+			<!--START [Terminal ID]-->
+		<tr>   
+        <td>   
+            <div class="h5_black_bold" style="<?var merch_details_overflow?>;">
+                <table
+                    cellpadding="0" 
+                    cellspacing="0" 
+                    border="0" 
+                    style="width: 100%;">
+                    <tr>
+                        <td><div class="space_b_rows"></div></td>
+                    </tr>  
+                    <tr>
+                        <td align="left">
+                            <p>TID : <?var qr_term_id_val?></p>
+                        </td>
+					 </tr>         
+                </table>          
+            </div>        
+        </td>
+        </tr>
+		<!--END [Terminal ID]-->
+	    <!--END [merchant details]-->
 				<tr>
 					<td colspan="2"><div class="space_b_rows"></div></td>
 				</tr>  

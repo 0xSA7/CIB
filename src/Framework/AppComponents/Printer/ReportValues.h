@@ -81,6 +81,8 @@ private:
 #define RFC_MRCH_NAME_OVERFLOW				"mrch_name_overflow"
 #define RFC_MRCH_NAME						"mrch_name"
 
+#define RFC_MRCH_NAME_ONLY						"mrch_name_only" //adding this variable to use it in QR as needed Merch name only without Address //EMAD--171220--
+
 #define RFC_MRCH_CUST_COPY					"mrch_cust_copy"
 #define RFC_MRCH_CUST_COPY_HEIGHT			"mrch_cust_copy_height"
 #define RFC_MRCH_CUST_COPY_OVERFLOW			"mrch_cust_copy_overflow"
@@ -268,3 +270,13 @@ private:
 #define RFC_MEEZA_TRX_ID_VAL                "meeza_trxid_val"
 
 #define RFC_BATCH_NAME_VAL                   "batch_name"
+
+#define RFC_TOREFUND_OVERFLOW	    		"torefund_overflow"
+#define RFC_TOREFUND						"torefund_val"
+
+#define RFC_ORGINAL_REF_ID_OVERFLOW	   		"orginal_ref_id_overflow"
+#define RFC_ORGINAL_REF_ID					"orginal_ref_id_val"
+
+#define RFC_REFUND_REF_ID_OVERFLOW	   		"refund_ref_id_overflow"
+#define RFC_REFUND_REF_ID					"refund_ref_id_val"
+

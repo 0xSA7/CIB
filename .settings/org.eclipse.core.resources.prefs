@@ -1,2 +1,4 @@
 eclipse.preferences.version=1
+encoding//rsc/Catalog/en.ctlg=UTF-8
 encoding//src/Framework/AppComponents/Acquirer/CIBAcquirer/Acquirer.cpp=UTF-8
+encoding//src/Framework/AppComponents/UPGTransactions/UPGTransactionReceipt.cpp=UTF-8

@@ -299,7 +299,7 @@ class Acquirer: public IAcquirer
 
     int ParseQRResponse(CIBJSONMessageID ID, std::string aMessageBuf,
         		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData);
-    int AnalyseQRResponse(
+    int AnalyseQRResponse(CIBJSONMessageID ID,
          		GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData);
     std::string getConnectedIP();
     void setConnectedIP(std::string ip);

@@ -212,6 +212,7 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 				 std::string lisPaid;
 				 std::string lMsg;
 				 do{
+					 //saving last Trx Ref ID in this parameter to use it for last Trx inquiry
 				 AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_UPG_QR_LAST_REF_ID, lQR_TRX_SystemReference); //EMAD--131220--
 				 lCheckPaymentFlowContainer.Reset();
 				 lCheckPaymentFlowContainer.SetDataString(TAG_UPG_SystemReference,lQR_TRX_SystemReference);

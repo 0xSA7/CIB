@@ -5498,8 +5498,8 @@ int setQRCheckStatusResponse(std::string& aResp,transaction::GenericDataContaine
 }
 int setQRRefundResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID){
 	vfiipc::JSObject lResp;
-	std::string lSysref;
-	TxnDataContainer.GetDataString(TAG_UPG_SystemReference,lSysref);
+	static int SystemRefID=5000;
+	std::string lSysref=lltostr(SystemRefID);
 	lResp("Message")="null";
 	lResp("Success")= "true";
 	lResp("ActionCode")= "test action";
@@ -5517,6 +5517,9 @@ int setQRRefundResponse(std::string& aResp,transaction::GenericDataContainer& /*
 	lResp("TxnDate")= "180829105047";
 
 	aResp=lResp.dump();
+	SystemRefID++;
+			if(SystemRefID>=10000)
+				SystemRefID=5000;
 	return SUCCESS;
 }
 int setQRReq2PayResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID){
@@ -5671,8 +5674,8 @@ int Acquirer::ProcessQR(transaction::GenericDataContainer& /*[in,out]*/TxnDataCo
 	}
 
 	//   DBGF_TRACE("AnalysePaymentResponse");
-
-	if ((result = AnalyseQRResponse(TxnDataContainer,lResData)) != SUCCESS) {
+//Adding MsgID to AnalyseQRResponse to be able to save the system refrence in a diffrent tag depends on the Trx Type //--EMAD--171220--
+	if ((result = AnalyseQRResponse(MsgID,TxnDataContainer,lResData)) != SUCCESS) {
 		DBGF_TRACE("QR AnalysePaymentResponse failed ");
 //		   TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT, "TRANSACTION DECLINED");
 //		   TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, "TRANSACTION DECLINED");
@@ -5998,7 +6001,7 @@ int Acquirer::ParseQRResponse(CIBJSONMessageID ID, std::string aMessageBuf,
 
 	return SUCCESS;
 }
-int Acquirer::AnalyseQRResponse(
+int Acquirer::AnalyseQRResponse(CIBJSONMessageID ID,
 		GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData) {
 	int result = 0;
 	std::map<std::string, std::string>::iterator respIter;
@@ -6201,7 +6204,14 @@ int Acquirer::AnalyseQRResponse(
 
 			}
 		else{
+
+			if (ID ==CIBJSONMSGID_CHCKPAYSTATUS ) // in case of paid success , save SysRef as refund ID //--EMAD--171220--
+			{
+				TxnDataContainer.SetDataString(TAG_UPG_QR_TXN_SysRef_ToRefund, respIter->second);
+			}
+			else
 			TxnDataContainer.SetDataString(TAG_UPG_SystemReference, respIter->second);
+
 		}
 ///////////////////////////////////////////////////////////////////////////////////////////
 		if((respIter=aResData.find(QR_FIELDS_STR[QR_NetworkReference])) == aResData.end())
@@ -6285,7 +6295,7 @@ int Acquirer::AnalyseQRResponse(
 				TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,tr(UI_STR_UPG_MEEZA)+" "+lTxnName);
 			}*/
 
-			std::string name = "QR " + lTxnName;
+			std::string name = lTxnName; //--Remove "QR" which was at the beginning of the trx type //--EMAD--171220--
 			TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,name);
 		}
 ////////////////////////////////////////////////////////////////////////////////////////

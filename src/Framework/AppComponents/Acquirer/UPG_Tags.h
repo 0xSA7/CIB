@@ -51,5 +51,7 @@
 #define TAG_UPG_HASHKEY							    "\x5E\x25"//"QR_HASHKEY"
 //"\x5E\x24"
 #define TAG_UPG_QR_TXN_SystemReference				"\x5E\x26"//"QR_TXN_SystemReference"
+#define TAG_UPG_QR_TXN_SysRef_ToRefund              "\x5E\x27" // this tag to save systemRef ID after Paid success //--EMAD--171220--
+#define TAG_UPG_QR_TXN_Orginal_SysRef               "\x5E\x28" // this tag to save The typed in case of refund trx //--EMAD--171220--
 
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_ACQUIRER_UPG_TAGS_H_ */

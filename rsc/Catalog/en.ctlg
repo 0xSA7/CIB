@@ -831,10 +831,12 @@ afcapp_ver=Application Version
 
 
 transaction_upg_qr_gen=Generate QR
-transaction_upg_chck_payment= SALE
-transaction_upg_refund= REFUND
-transaction_upg_meeza=TAHWEEL
+transaction_upg_chck_payment= meeza Digtal Sale
+transaction_upg_refund= meeza Digtal Refund
+transaction_upg_meeza=
 transaction_upg_mvisa=mVisa
 transaction_upg_details=UPG details
+approved_upg_trx=عملية مقبولة
+declined_upg_trx=عملية مرفوضة
 
 "
