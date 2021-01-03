@@ -20,6 +20,7 @@
 #include "Framework\AppComponents\Card\MerchantTags.h"
 #include "Framework\AppComponents\FinancialTransactions\Version.h"
 #include <vector>
+#include <sysinfo/sysinfo.h>
 #define MAX_INSTALLMENT 20
 class ConfigReport : public FinancialTransactionReceipt
 {
@@ -353,6 +354,9 @@ protected:
 			_view->AddTransactionItem("TMS VERSION:",swVer);
 
 
+			serial ="";
+			vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_SERIALNO,serial);
+			_view->AddTransactionItem("POS Serial:",serial);
 
     }
 
