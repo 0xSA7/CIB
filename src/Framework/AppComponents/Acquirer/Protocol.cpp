@@ -25,6 +25,7 @@
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/Acquirer.h"
 #include "Framework\AppComponents\AppComponents.h"
+#include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 using namespace std;
 
 
@@ -213,13 +214,29 @@ int Protocol::HostConnectWait()
     uint64_t HostConnectStartTime_t = utility::SystemUtils::GetUTCInMillisecs();
 
     DBGF_TRACE("com_ConnectWait... handle %d", Handle);
-    com_WaitStatus waitstatus=com_ConnectWait(Handle,150000, &errorCode) ;
+    /*com_WaitStatus waitstatus=com_ConnectWait(Handle,60000, &errorCode) ;
     if (waitstatus!= COM_CONNECTION_STATUS_CONNECT)
     {
         DBGF_TRACE("com_Connect Wait Error: [%d]", errorCode);
         ERROR_RETURN(HOST_COMM_CONNECT_ERROR);
-    }
+    }*/
 
+    com_WaitStatus waitstatus=COM_CONNECTION_STATUS_TIMEOUT;
+	do{
+		waitstatus=COM_CONNECTION_STATUS_TIMEOUT;
+		errorCode = COM_ERR_NONE;
+		waitstatus= com_ConnectWait(Handle, /*3 * 60000*/1000, &errorCode) ;
+		 DBGF_TRACE("com_ConnectWait... handle %d waitstatus:%d err:%s", Handle,waitstatus,com_GetErrorString(errorCode));
+	}while(waitstatus==COM_CONNECTION_STATUS_TIMEOUT);
+
+	if (waitstatus!= COM_CONNECTION_STATUS_CONNECT)
+	{
+		DBGF_TRACE("com_Connect Wait Error: [%d]", errorCode);
+
+		//generic::StatusVC::displayAlertStatus("Connection failed",com_GetErrorString(errorCode),generic::IconType::CROSS_ICON);
+		generic::AlertMessageViewController::displayError("Connection failed", com_GetErrorString(errorCode));
+		ERROR_RETURN(HOST_COMM_CONNECT_ERROR);
+	}
     if (SSL)
     {
         DBGF_TRACE("com_ConnectGetSslFD...");

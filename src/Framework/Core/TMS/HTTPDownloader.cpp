@@ -61,7 +61,8 @@ curl_socket_t opensocket_callback(void *clientp,curlsocktype purpose,struct curl
 	int result = 0;//acquirer->ConnectAsync(*pGenericDataContainer);
 	result = acquirer->ConnectAsyncWait(*pGenericDataContainer,common::ActiveMediaModes::TMS);
 	if (result != SUCCESS){//(result == HOST_COMM_CONNECT_ERROR) {
-		generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
+		//Conn TEST //generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
+
 		return CURL_SOCKET_BAD;
 	}
 	int lSocket=acquirer->GetHost()->GetSocketID();

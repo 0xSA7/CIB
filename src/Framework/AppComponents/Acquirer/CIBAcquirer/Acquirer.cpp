@@ -6392,6 +6392,18 @@ std::string Acquirer::getConnectedPort(){
 
 
 void Acquirer::AttachAvailableNetworkInterfaces(){
+/*	{
+		com_ErrorCodes  com_errno;
+		int features= 0;
+		if((0==com_GetDevicePropertyInt(COM_PROP_SUPPORTED_FEATURES_3  ,&features,&com_errno))&&
+							( features & COM_FEATURE3_AUTO_RECONNECT )){
+							DBGF_TRACE("RC ON");
+							}else{
+							DBGF_TRACE("RC OFF");
+							}
+	}*/
+
+
 	int lInterfaces=0;
     std::string lNetworkPath;
 	com_ErrorCodes com_errno;

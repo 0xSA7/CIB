@@ -84,7 +84,7 @@ bool Installment::execute(int& extendedError) {
 	DBGF_TRACE("Try to connect");
 	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
 	if(result != common::commSuccess){
-		generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
+		//Conn TEST //generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 		extendedError = -1;
 		return (result == SUCCESS);
 	}
