@@ -19,6 +19,7 @@
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\AppComponents\Card\MerchantTags.h"
 #include <vector>
+#include "Framework\AppComponents\FinancialTransactions\Version.h"
 class NoBatch : public FinancialTransactionReceipt
 {
 	std::string currencySymbol;
@@ -104,7 +105,7 @@ protected:
 			_view->SetDateTime(m_strDate, m_strTime);
 			//_view->SetCurrneySymbole(currencySymbol);
 			//_view->SetSoftwareVersion("7.17.11.19");
-
+			_view->SetSoftwareVersion(VERSION);
 
 			BuildFooter();
 

@@ -22,6 +22,7 @@
 #include <iomanip>
 #include "Framework\AppComponents\Acquirer\UPG_Tags.h"
 #include "Framework\AppComponents\Journal\UPGJournal.h"
+#include "Framework\AppComponents\FinancialTransactions\Version.h"
 class ReportReceipt : public FinancialTransactionReceipt
 {
 public:
@@ -331,7 +332,7 @@ protected:
 
 			//always set the date & time field
 			_view->SetDateTime(m_strDate, m_strTime);
-
+			_view->SetSoftwareVersion(VERSION);
 
 			BuildTransactionType(m_strCurrentTransactionName);
 			BuildBatchTime(m_batchOpenTime,m_batchLastTime);
@@ -475,7 +476,7 @@ protected:
 
 				//always set the date & time field
 				_view->SetDateTime(m_strDate, m_strTime);
-
+				_view->SetSoftwareVersion(VERSION);
 				BuildTransactionType(m_strCurrentTransactionName);
 				BuildBatchTime(m_batchOpenTime,m_batchLastTime);
 				//All receipt/report names are in uppercase
