@@ -3,4 +3,4 @@ src/Config/App_Config.db
 src/Config/App_Config_BkUp.db
 src/Config/comms_Config.db
 logs
-.sconsign.dblite
+.*
