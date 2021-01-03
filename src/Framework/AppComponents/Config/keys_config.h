@@ -17,6 +17,8 @@ extern const char* const CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER;
 extern const char* const CONFIG_HOST_MERCHANT_CONFIG_FIRST_LOGON_TIME;
 //
 extern const char* const CONFIG_HOST_MERCHANT_CONFIG_UPGMERID;
+extern const char* const CONFIG_HOST_MERCHANT_CONFIG_SIM1_SERIAL;
+extern const char* const CONFIG_HOST_MERCHANT_CONFIG_SIM2_SERIAL;
 /********************MerchantTable************************************/
 extern const char* const CONFIG_MERCHANT;
 extern const char* const CONFIG_MERCHANT_ID;

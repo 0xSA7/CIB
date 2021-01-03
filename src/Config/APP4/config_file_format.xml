@@ -30,6 +30,12 @@
 <field name="UPGMERID" type="TEXT">
 <xattr name="path" value="UPGMERID"/>
 </field>
+<field name="SIM1_SERIAL" type="TEXT">
+<xattr name="path" value="SIM1_SERIAL"/>
+</field>
+<field name="SIM2_SERIAL" type="TEXT">
+<xattr name="path" value="SIM2_SERIAL"/>
+</field>
 </record_type>
 <record_type name="HOST_MERCHANT_CONFIG_DEFINITION">
 <xattr name="path" value="/data/HOST_MERCHANT_CONFIG_DEFINITION/REC"/>

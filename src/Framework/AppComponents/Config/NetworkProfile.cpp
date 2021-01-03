@@ -312,6 +312,27 @@ void NetworkProfile::SetPassword(const char *Pwd)
 	setCFGNetworkParam(config::COMMS_GPRS_PROFILE_PASSWORD, MEDIA_GPRS, Pwd);
 }
 
+void NetworkProfile::GetSIMSerial(int currentSIM)
+{
+	char SIMSerial[30];
+	memset(SIMSerial,0,sizeof(SIMSerial));
+	com_ErrorCodes com_errno;
+	int res = -2,result = -2;
+	res = com_GetDevicePropertyString(COM_PROP_GSM_SIM_ID ,SIMSerial,sizeof(SIMSerial),& com_errno);
+	if(res < 0){
+		DBGF_TRACE("Failed to Get SIM Serial, %d, %d", res,com_errno);
+		strcpy(SIMSerial,"UNDEFINED");
+	}else{
+		DBGF_TRACE("SIM Serial is %s", SIMSerial);
+	}
+
+	if(currentSIM == 1)
+		setCFGParam(config::CONFIG_HOST_MERCHANT_CONFIG_SIM1_SERIAL,SIMSerial);
+	if(currentSIM == 2)
+		setCFGParam(config::CONFIG_HOST_MERCHANT_CONFIG_SIM2_SERIAL, SIMSerial);
+	//return std::string(SIMSerial);
+}
+
 std::string NetworkProfile::GetCurrentSIM()
 {
 	char mOperator[15];
@@ -337,6 +358,11 @@ std::string NetworkProfile::GetCurrentSIM()
 
 	std::string s="";
 	s.append(std::to_string(selectedSIM)).append(" ").append(mOperator);
+
+
+
+	GetSIMSerial(selectedSIM);
+
 	return s;
 }
 

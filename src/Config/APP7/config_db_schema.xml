@@ -13,6 +13,8 @@
 <column default="NA" name="BATCH_NUMBER" type="TEXT"/>
 <column default="NA" name="FIRST_LOGON_TIME" type="TEXT"/>
 <column default="NA" name="UPGMERID" type="TEXT"/>
+<column default="NA" name="SIM1_SERIAL" type="TEXT"/>
+<column default="NA" name="SIM2_SERIAL" type="TEXT"/>
 </table>
 <table create="true" name="HOST_MERCHANT_CONFIG_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

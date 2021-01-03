@@ -27,6 +27,7 @@
 //#include "Framework\AppComponents\UPGTransactions\UPGTransactionReceipt.h"
 #include "Framework\AppComponents\UPGTransactions\CheckPayment.h"
 #include "Framework\Presentation\Controllers\TextInputViewController.h"
+#include "Framework\Core\Utilities\SystemUtils.h"
 namespace RefPayApp {
 
 /*UPG_GenerateQR_Flow::UPG_GenerateQR_Flow() : BaseFlow() {
@@ -190,6 +191,7 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 				l_QR_INQ_INTEVAL_int=std::atoi(l_QR_INQ_INTERVAL.c_str());
 			}
 
+			uint64_t QRStartTime_t = utility::SystemUtils::GetUTCInMillisecs();
 			generic::QRImageController lQRImageController(lQRISO,lMerchant);
 			lQRImageController.setTimeout(/*l_QR_IDLE_TIME_OUT_int*/l_QR_INQ_INTEVAL_int);
 			lQRImageController.execute();
@@ -252,6 +254,15 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 						}
 						flowResult = FLOW_RET_OK;
 					}
+
+				 uint64_t QREndTime_t = utility::SystemUtils::GetUTCInMillisecs();
+				 uint64_t seconds = (QREndTime_t - QRStartTime_t)/1000;
+				 std::string m_QRTime = utility::ulltostr(seconds);
+				 DBGF_TRACE("QRTtime Out, time : %s",m_QRTime.c_str());
+				 if(seconds > l_QR_IDLE_TIME_OUT_int){
+					 showError("QR Timeout");
+					 return FLOW_RET_CANCEL;
+				 }
 				    lQRImageController.setTimeout(l_QR_INQ_INTEVAL_int);
 				 	lQRImageController.execute();
 				 	if(lQRImageController.getReturnType()==VC_EVT_RET_NO)

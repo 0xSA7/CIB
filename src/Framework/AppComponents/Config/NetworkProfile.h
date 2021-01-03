@@ -21,6 +21,7 @@ public:
 	std::string GetSIMSignal();
 	int GetIntSIMSignal();
 
+	void GetSIMSerial(int currentSIM);
 	bool Ping();
 	std::string ApplyCurrentProfile();
 	std::string ApplyProfile(common::ActiveMediaModes Mode);

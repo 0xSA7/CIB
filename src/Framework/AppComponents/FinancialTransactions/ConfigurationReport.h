@@ -20,6 +20,7 @@
 #include "Framework\AppComponents\Card\MerchantTags.h"
 #include "Framework\AppComponents\FinancialTransactions\Version.h"
 #include <vector>
+#include <sysinfo/sysinfo.h>
 #define MAX_INSTALLMENT 20
 class ConfigReport : public FinancialTransactionReceipt
 {
@@ -340,9 +341,23 @@ protected:
 			}
 
 
+			std::string serial="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_HOST_MERCHANT_CONFIG_SIM1_SERIAL,serial);
+			_view->AddTransactionItem("SIM 1:",serial);
+
+			serial="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_HOST_MERCHANT_CONFIG_SIM2_SERIAL,serial);
+			_view->AddTransactionItem("SIM 2:",serial);
+
 			std::string swVer= "";
 			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SW_VER,swVer);
 			_view->AddTransactionItem("TMS VERSION:",swVer);
+
+
+			serial ="";
+			vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_SERIALNO,serial);
+			_view->AddTransactionItem("POS Serial:",serial);
+
     }
 
 	bool ConstructReport(){
