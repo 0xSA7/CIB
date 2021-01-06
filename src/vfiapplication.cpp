@@ -32,7 +32,7 @@
 #include "Framework/Core/Card/EMVCTCardTransaction.h"
 #include "Framework/Core/Card/EMVCTLSCardTransaction.h"
 #include "Framework/AppComponents/Config/ConfigINI/ConfigINI.h"
-#include "Framework\AppComponents\FinancialTransactions\Version.h"
+#include "version.h"
 #include "Framework\Presentation\UI\Translation.h"
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "html/jsproc.h"

@@ -43,7 +43,7 @@
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Presentation\Controllers\TextInputViewController.h"
 #include "Framework\Presentation\Controllers\ButtonsVC.h"
-#include "Framework\AppComponents\FinancialTransactions\version.h"
+#include "version.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
@@ -1100,7 +1100,7 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 {
 	std::string tid = "";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID, tid);
-	if(VERSION == "0.00.00.00" && tid == "00000000"){
+	if(SOFTWARE_VERSION == "0.00.00.00" && tid == "00000000"){
 		generic::AlertMessageViewController::displayError("TMS Update","Invalid Terminal ID");
 		return FLOW_RET_FAIL;
 	}
@@ -1109,7 +1109,7 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		return FLOW_RET_FAIL;
 	}
 
-	if(VERSION != "0.00.00.00"){
+	if(SOFTWARE_VERSION != "0.00.00.00"){
 		std::string checkUpdate ="";
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, checkUpdate);
 		if(checkUpdate != "1"){
@@ -1127,7 +1127,7 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		isSlave = true;
 
 	FlowReturn paramsDone;
-	if(VERSION == "0.00.00.00")
+	if(SOFTWARE_VERSION == "0.00.00.00")
 		paramsDone = Process_Params("F");
 	else
 		paramsDone = Process_Params("P");
@@ -1224,7 +1224,7 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 		return FLOW_RET_FAIL;
 	}
 	int retVal =-1;
-	if(type =="P" || VERSION == "0.00.00.00" ){
+	if(type =="P" || SOFTWARE_VERSION == "0.00.00.00" ){
 		return FLOW_RET_OK;
 	}
 	retVal = ApplyConfigtoDB();
@@ -1579,7 +1579,7 @@ void TMSDownloadFlow::ApplyNewConfigIfExist(){
 			bool ret = false;
 			ret = config.get("1.TER.31.1",ver);
 			if(ret){
-				if(ver == VERSION){
+				if(ver == SOFTWARE_VERSION){
 					int retVal = -1;
 					retVal  = ApplyConfigtoDB();
 					if(retVal >=0){

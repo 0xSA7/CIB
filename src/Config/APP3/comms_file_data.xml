@@ -1310,6 +1310,10 @@
 <node_name>password</node_name>
 <value>pos</value>
 </key>
+<key>
+<node_name>restart_network_on_host_failure</node_name>
+<value>0</value>
+</key>
 </key>
 <key>
 <node_name>ORANGE</node_name>
@@ -1357,6 +1361,10 @@
 <node_name>password</node_name>
 <value>internet</value>
 </key>
+<key>
+<node_name>restart_network_on_host_failure</node_name>
+<value>0</value>
+</key>
 </key>
 <key>
 <node_name>ETISALAT</node_name>
@@ -1403,6 +1411,10 @@
 <key>
 <node_name>password</node_name>
 <value/>
+</key>
+<key>
+<node_name>restart_network_on_host_failure</node_name>
+<value>0</value>
 </key>
 </key>
 </key>

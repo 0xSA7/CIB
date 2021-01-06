@@ -231,7 +231,7 @@ int Protocol::HostConnectWait()
 
 	if (waitstatus!= COM_CONNECTION_STATUS_CONNECT)
 	{
-		DBGF_TRACE("com_Connect Wait Error: [%d]", errorCode);
+		DBGF_TRACE("com_Connect Wait Error: [%d %s]", errorCode,com_GetErrorString(errorCode));
 
 		//generic::StatusVC::displayAlertStatus("Connection failed",com_GetErrorString(errorCode),generic::IconType::CROSS_ICON);
 		generic::AlertMessageViewController::displayError("Connection failed", com_GetErrorString(errorCode));

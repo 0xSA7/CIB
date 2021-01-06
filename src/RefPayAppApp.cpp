@@ -24,7 +24,7 @@
 #include "Flows\WorkingKeyFlow.h"
 #include <sysinfo/sysinfo.h>
 #include <sysinfo/sysbar.h>
-#include "Framework\AppComponents\FinancialTransactions\Version.h"
+#include "version.h"
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
 	if (!ptr) {
@@ -71,7 +71,7 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 	AppComponents* appComponents = AppComponents::getInstance();
 	std::string tid="";
 	appComponents->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,tid);
-	if(VERSION != "0.00.00.00" && tid != "00000000")
+	if(SOFTWARE_VERSION != "0.00.00.00" && tid != "00000000")
 	{
 		std::string wkey ="";
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);

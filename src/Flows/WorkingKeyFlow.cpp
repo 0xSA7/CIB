@@ -47,8 +47,8 @@ FlowReturn WorkingKeyFlow::execute() {
 	DBGF_TRACE("Try to connect");
 	int result = acquirer->ConnectAsyncWait(m_pTxnDC);
 	if(result != common::commSuccess){
-		if(display)
-			generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
+		/*if(display)
+			generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");*/
 		return FLOW_RET_FAIL;
 	}
 

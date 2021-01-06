@@ -18,7 +18,7 @@
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework\AppComponents\Card\MerchantTags.h"
-#include "Framework\AppComponents\FinancialTransactions\Version.h"
+#include "version.h"
 #include <vector>
 #include <sysinfo/sysinfo.h>
 #define MAX_INSTALLMENT 20
@@ -381,7 +381,7 @@ protected:
 			//always set the date & time field
 			_view->SetDateTime(m_strDate, m_strTime);
 			_view->SetCurrneySymbole(currencySymbol);
-			_view->SetSoftwareVersion(VERSION);
+			_view->SetSoftwareVersion(SOFTWARE_VERSION);
 
 			BuildTrxDetials();
 

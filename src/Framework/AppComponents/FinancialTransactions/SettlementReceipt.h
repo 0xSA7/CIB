@@ -14,7 +14,7 @@
 #include "Framework/AppComponents/FinancialTransactions/FinancialTransactionReceipt.h"
 #include "Framework/Core/Card/Card.h"
 #include "Framework/Core/Shared/Common.h"
-#include "Framework\AppComponents\FinancialTransactions\Version.h"
+#include "version.h"
 
 class SettlementReceipt : public FinancialTransactionReceipt
 {
@@ -138,7 +138,7 @@ protected:
 			//always set the date & time field
 			_view->SetDateTime(m_strDate, m_strTime);
 
-			_view->SetSoftwareVersion(VERSION);
+			_view->SetSoftwareVersion(SOFTWARE_VERSION);
 
 			BuildTransactionType(m_strCurrentTransactionName);
 			//All receipt/report names are in uppercase
