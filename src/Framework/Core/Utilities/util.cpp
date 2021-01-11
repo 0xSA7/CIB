@@ -898,7 +898,15 @@ std::string getBatchHistoryLocation(std::string baseDir){
 		vfiafc::Application *app = getApplication();
 		baseDir = app->getApplicationBaseDire();
 	}
-	std::string location = "/mnt/flash/logs/share/"+baseDir.substr(8, baseDir.size()-9)+"BatchHistory.png";
+
+	std::string app = "";
+	if (baseDir.find(".flash")!= std::string::npos) {
+		app = baseDir.substr(8, baseDir.size() - 8 - 1);
+	}
+	else {
+		app = baseDir.substr(0, baseDir.size() - 1);
+	}
+	std::string location = "/mnt/flash/logs/share/"+app+"BatchHistory.png";
 	return location;
 }
 }
