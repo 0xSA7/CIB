@@ -43,6 +43,7 @@ const int LogoViewController::WORKINGKEY = 9;
 const int LogoViewController::SELECTAPP = 10;
 const int LogoViewController::QR = 11;
 const int LogoViewController::QR_MENU = 12;
+const int LogoViewController::CURRENT_IP = 13;
 LogoViewController::LogoViewController() :
     BViewController(view_controller::vcIDIdle) {
 	mConfigProvider = AppComponents::getInstance()->getConfig();
@@ -67,6 +68,7 @@ void LogoViewController::init() {
     view->setSelectAPPButtonRetcode(SELECTAPP);
     view->setWorkingButtonRetcode(WORKINGKEY);
     view->setQrMenuButtonRetcode(QR_MENU);
+    view->setCurrentIPButtonRetcode(CURRENT_IP);
     view->setMenuButtonCaption(tr(UI_STR_BUTTON_MENU)/* "OK"*/);
     view->setNegativeButtonCaption(tr(UI_STR_BUTTON_CANCEL)/*"CANCEL"*/);
     view->setCancelButtonRetcode(CANCEL);

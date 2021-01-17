@@ -40,6 +40,7 @@ public:
 	static const int SELECTAPP;
 	static const int QR;
 	static const int QR_MENU;
+	static const int CURRENT_IP;
 public:
 	/**
 	 * Class Constructor

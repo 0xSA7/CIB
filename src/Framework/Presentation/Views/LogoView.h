@@ -116,6 +116,7 @@ class LogoView : public BaseView
 	void setQRButtonRetcode(int retcode);
 	void setWorkingButtonRetcode(int retcode);
 	void setSelectAPPButtonRetcode(int retcode);
+	void setCurrentIPButtonRetcode(int retcode); //--EMAD--131220--
 	void setQrMenuButtonRetcode(int retcode); //--EMAD--131220--
     void setQrMenuButtonName(std::string caption);//--EMAD--131220--
 
@@ -246,6 +247,8 @@ private:
 	static const std::string VAR_SIM_SIGNAL;
 	static const std::string VAR_DISPNAME_OVERFLOW;
 	static const std::string VAR_DISPNAME;
+	static const std::string VAR_CURRENT_IP_BUTTON_RETCODE;
+
 //        std::vector<utility::IConvertableToMap*> kvVector;
 
 	void viewInit();

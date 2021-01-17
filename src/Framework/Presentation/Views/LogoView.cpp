@@ -25,6 +25,7 @@ using namespace LogoViewNS;
     const std::string LogoView::VAR_MENU_BUTTON_RETCODE = "bttn_menu_retcode";
     const std::string LogoView::VAR_CONFIGURATION_BUTTON_RETCODE = "bttn_config_retcode";
     const std::string LogoView::VAR_QR_BUTTON_RETCODE = "bttn_qr_retcode";
+    const std::string LogoView::VAR_CURRENT_IP_BUTTON_RETCODE = "bttn_current_ips_retcode"; //EMAD--131220--
     const std::string LogoView::VAR_QR_Menu_BUTTON_RETCODE = "bttn_qr_menu_retcode"; //EMAD--131220--
     const std::string LogoView::VAR_QR_Menu_DISPNAME_RETCODE = "qr_menu_dis_name"; //EMAD--131220--
     const std::string LogoView::VAR_SELECTAPP_BUTTON_RETCODE = "bttn_select_retcode";
@@ -210,6 +211,10 @@ using namespace LogoViewNS;
        {
            setHtmlVariables(VAR_MENU_BUTTON_NAME, caption);
        }
+    void LogoView::setCurrentIPButtonRetcode(int retcode)  //--EMAD--131220--
+         {
+             setHtmlVariables(VAR_CURRENT_IP_BUTTON_RETCODE, retcode);
+         }
     void LogoView::setQrMenuButtonRetcode(int retcode)  //--EMAD--131220--
        {
            setHtmlVariables(VAR_QR_Menu_BUTTON_RETCODE, retcode);
