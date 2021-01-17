@@ -537,7 +537,7 @@ void CIBAcquirerMessageData::GetField2Value(DL_UINT16  /*[in]*/msgId, /*[out]*/s
 	if(txnType == common::DCC){
 		std::string pan="";
 		m_dataContainer->GetDataString(TAG_CARD_PAN, pan);
-		fieldValue = pan.substr(0,6);
+		fieldValue = pan.substr(0,11);
 		fieldLength = fieldValue.length();
 		RequestData[FIELD_2_TAG] = fieldValue;
 	}else{
