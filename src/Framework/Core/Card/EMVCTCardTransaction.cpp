@@ -1106,7 +1106,7 @@ int EMVCTCardTransaction::ContinueCardTransaction()
 
 					int result = -1;
 					result = acquirer->SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
-					if(result == SUCCESS){
+					if(result == 1){
 						m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
 						stringstream strm;
 						std::string bcdAmt;
@@ -1156,9 +1156,12 @@ int EMVCTCardTransaction::ContinueCardTransaction()
 
 						m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_CUREXPONENT;  //raise the flag
 
-					}else{
+					}else if(result== 2){
 						m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
 						isDCC =0;
+					}else{
+						 DBGF_TRACE("Cancel DCC");
+						 ERROR_RETURN(CARD_REMOVED_ERROR);
 					}
 				}
             }

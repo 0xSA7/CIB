@@ -373,10 +373,13 @@ int MsrCardTransaction::ContinueCardTransaction()
 			m_CardContainer->GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, exchRate);
 			int result = -1;
 			result = acquirer->SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
-			if(result == SUCCESS){
+			if(result == 1){
 				m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
-			}else{
+			}else if(result == 2){
 				m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+			}else{
+				DBGF_TRACE("Cancel DCC");
+				ERROR_RETURN(result);
 			}
 		}
 	}
