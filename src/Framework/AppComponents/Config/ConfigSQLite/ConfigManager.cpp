@@ -1959,6 +1959,7 @@ bool ConfigManager::InitializeConfigDatabase()
     remove(journalPath.c_str());
 
     std::string batchHistoryLoc = utility::util::getBatchHistoryLocation(mBaseDir);
+    DBGF_TRACE("ConfigManager::Initialize BatchHistory location [%s]", batchHistoryLoc.c_str());
     remove(/*"/mnt/flash/logs/share/BatchHistory.png"*/batchHistoryLoc.c_str());
 
 	bool b = FOLEIO::BinFile::Copy(mDB_FILE_NAME_CONFIG.c_str(), mDB_FILE_NAME_CONFIG_BKUP.c_str());

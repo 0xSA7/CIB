@@ -5421,10 +5421,11 @@ int Acquirer::SelectCurrency(const common::Amount& txnAmount, const common::Amou
 	//vc.setNegativeCaption(txnAmount.GetSymbol());
 	vc.execute();
 	if(vc.getReturnType() == VC_EVT_RET_FORIGN){
-		return SUCCESS;
+		return 1;
 	}
 	if(vc.getReturnType() == VC_EVT_RET_LOCAL){
-		ERROR_RETURN(INVALID_RESPONSE_ERROR);
+		//ERROR_RETURN(INVALID_RESPONSE_ERROR);
+		return 2;
 	}
 	ERROR_RETURN(CANCEL_TXN);
 }

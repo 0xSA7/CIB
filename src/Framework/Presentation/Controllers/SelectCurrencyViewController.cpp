@@ -40,7 +40,8 @@ void SelectCurrencyViewController::init()
 	gridView->setLocalBttnRetcode(VC_EVT_RET_LOCAL);
 
 	//gridView->setPositiveButtonCaption("Yes");
-//	gridView->setNegativeButtonCaption("Cancel");
+	gridView->setNoBttnRetcode(VC_EVT_RET_NO);
+	gridView->setNegativeButtonCaption("Cancel");
 
     addView("main", view);
     setActiveViewByName("main");
