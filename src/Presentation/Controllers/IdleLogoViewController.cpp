@@ -8,7 +8,6 @@
 #ifdef _VRXEVO
 #include <svc_net.h>
 #endif
-
 #include "RefPayAppIdleViewController.h"
 #include "IdleLogoViewController.h"
 #include <stdlib.h>
@@ -163,6 +162,8 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		     		}
 
 	IdleViewController::BViewController::scheduleRefreshView();
+
+
 	}
 	else if(viewRetunValue == LogoViewController::WORKINGKEY) {
 		IAcquirer* acquirer =NULL;
@@ -306,6 +307,32 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 				BViewController::scheduleRefreshView();
 			}
 
+	}
+	//--EMAD--170120-- // pressing "8" shows the current IP of the Terminal
+	else if(viewRetunValue == LogoViewController::CURRENT_IP){
+		enum com_ErrorCodes com_errno;
+		struct com_NetworkInterfaceInfo *netinfo = NULL;
+		int ret;
+		const char* scope;
+
+		ret = com_GetNetworkInterfaceInfo(COM_INTERFACE_GPRS0 , &netinfo, &com_errno);
+		if (ret == -1) {
+		    LOGF_TRACE("Failed to get the interface Info of ETH0");
+
+		    }
+		// print received data
+		LOGF_TRACE("Interface status: \t%s", netinfo->status == COM_NETWORK_STATUS_START ? "started" : "stopped");
+		LOGF_TRACE("IPV4 Address:\t%s", netinfo->IPV4_Addr);
+
+		std::string IP_AD =netinfo->IPV4_Addr;
+
+
+
+		com_NetworkInterfaceInfo_Free(netinfo);
+
+
+		generic::AlertMessageViewController::displayNotification("POS ID", IP_AD);
+		IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else {
 		view->setSIMData(AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM());
