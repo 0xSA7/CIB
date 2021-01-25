@@ -87,6 +87,10 @@ int SerilaComm::Send(char* SendBuffer,int SendSize)
 	}
 
 
+	char tmp[1000];
+	memset(tmp,0,sizeof(tmp));
+	memcpy(tmp,SendBuffer,SendSize);
+	LOGF_TRACE("SerilaComm::Send: [%d] [%s]", retval, tmp);
 	return retval;
 }
 int SerilaComm::Receive(char* RecvBuffer,int RecvSize)
@@ -112,6 +116,9 @@ int SerilaComm::Receive(char* RecvBuffer,int RecvSize)
 	if(isEncrypted == "1")
 		EncryptDecryptXOR(RecvBuffer,retval);
 
+
+
+	LOGF_TRACE("SerilaComm::Receive: [%d] [%s]", retval, RecvBuffer);
 	return retval;
 }
 

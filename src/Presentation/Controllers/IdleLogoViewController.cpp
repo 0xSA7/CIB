@@ -323,6 +323,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 int RefPayAppLogoViewController::handleCOM1Event()
 {
+	LOGF_TRACE("handleCOM1Event()");
 	mConfigProvider = AppComponents::getInstance()->getConfig();
 	if(mConfigProvider)
 	{
@@ -361,8 +362,9 @@ int RefPayAppLogoViewController::handleCOM1Event()
 
 		if(! cashierMgr->Validate(szReceivedData,retval))
 		{
-			lSerCom->SendErrorResponse();
+			//lSerCom->SendErrorResponse();
 			BViewController::scheduleRefreshView();
+			bProcessing = false;
 			return 0;
 		}
 
