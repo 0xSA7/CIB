@@ -226,6 +226,10 @@ namespace common
 		 TECK_2G,
 		 TECK_3G,
 		 TECK_4G,
+		 CASHIER_MENU,
+		 CASHIER_STATUS,
+		 CASHIER_START,
+		 CASHIER_STOP,
 		// Should be at last
 		GET_DATA,
 		CVV_NOT_PROVIDED,

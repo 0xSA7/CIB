@@ -80,6 +80,7 @@ public:
     void signalCom1Event();
 
     void setCom1Handle(long handle);
+    void initCom1Handle();
     virtual long startTimer(unsigned long timeout);
     virtual void stopTimer(long handle);
 

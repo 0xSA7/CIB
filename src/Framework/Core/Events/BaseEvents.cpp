@@ -93,16 +93,14 @@ void BaseEvents::createEventTypes()
     pthread_mutex_unlock(&mEventLock);
 }
 
-void BaseEvents::setCom1Handle(long handle)
+void BaseEvents::initCom1Handle()
 {
 	pthread_mutex_lock(&mEventLock);
 
-	if(mpEvents)
-		mpEvents[kEventCOM1Index].handle = handle;
+    initEvent(&mpEvents[kEventCOM1Index],evt_make_uid_os(kRefAppId,kEventCOM1),0);
 
-	pthread_mutex_unlock(&mEventLock);
+    pthread_mutex_unlock(&mEventLock);
 }
-
 void BaseEvents::initEvent(Event* pEvent, UID eventId, long handle)
 {
     assert(pEvent!=NULL);
@@ -178,7 +176,7 @@ int BaseEvents::waitForEvents(int timeout, events::EventData& eventData)
      */
     uint32_t evtCount = (uint32_t)kEventsCount;
     WaiterHandle waiter = evt_init_waiter(mpEvents, evtCount);
-    int ret = evt_wait_by_handle(waiter, EVT_INFINITE_WAIT, WAIT_ANY);
+    int ret = evt_wait_by_handle(waiter, timeout, WAIT_ANY);	//Alhassan_210121
 
     if (ret == 0) {
         ret = evt_get_by_handle(waiter, mpEvents, evtCount);
@@ -369,3 +367,14 @@ void BaseEvents::signalNetworkUpEvent()
 //    int raised = evt_raise(&(mpEvents[kEventNetworkUpIndex]));
 //    pthread_mutex_unlock(&mEventLock);
 }
+
+void BaseEvents::setCom1Handle(long handle)
+{
+	pthread_mutex_lock(&mEventLock);
+
+	if(mpEvents)
+		mpEvents[kEventCOM1Index].handle = handle;
+
+	pthread_mutex_unlock(&mEventLock);
+}
+

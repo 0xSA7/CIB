@@ -213,7 +213,7 @@ bool CashierMngr::ConfirmAmount()
 
 int CashierMngr::Execute()
 {
-	SerilaComm* lSerCom = SerilaComm::GetInstance();
+	SerialComm* lSerCom = SerialComm::GetInstance();
 	int nReqType1 = atoi(m_cashierReqData.sReqType);
 	if ((nReqType1 != 9)&&(nReqType1 != 10)&&(nReqType1 != 5)&&(nReqType1 != 8) )
 	{

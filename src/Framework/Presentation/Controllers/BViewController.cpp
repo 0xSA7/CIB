@@ -20,6 +20,7 @@ generic::FacingType BViewController::_facingType = generic::MERCHANT_FACING;
 std::string BViewController::currentLayout = bviewControllerNS::mainLayout;
 
 int BViewController::idleTerminalTimeout=15;
+long BViewController::m_iWaitEventTimeout = EVT_INFINITE_WAIT;	//Alhassan_210121
 
 BViewController::BViewController(view_controller::VCID id) { //:app_controller::ApplicationContext(app_controller::ApplicationContextOwner::getApplicationContext()) {
     _id = id;
@@ -392,10 +393,15 @@ void BViewController::showActiveView()
         needToShowView = false ;
     }
 }
+//Alhassan_210121
+void BViewController::setWaitEventTimeout(int timeout)
+{
+	m_iWaitEventTimeout = timeout;
+}
 
 int BViewController::getEvent(events::EventData& eventData)
 {
-	return BaseEvents::getInstance()->waitForEvents(eventData);
+	return BaseEvents::getInstance()->waitForEvents(m_iWaitEventTimeout,eventData);	//Alhassan_210121
 }
 
 void BViewController::handleEvent(int event)
