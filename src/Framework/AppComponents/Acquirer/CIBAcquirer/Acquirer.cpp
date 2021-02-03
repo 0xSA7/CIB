@@ -653,6 +653,24 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0400[] = {
 {   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  } // INVOICE
 };
 
+//Rerversal Installment
+static DL_ISO8583_MSG_FIELD_DEF _fields0400_Installment[] = {
+{   0  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Message Type Indicator
+{   3  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Processing code
+{   4  , 1, com_verifone_TLVLite::ConstData("\xDF\x00", 2) }, // Transaction amount
+{   11 , 1, com_verifone_TLVLite::ConstData("\xDF\x11", 2)  }, // System Trace Audit Number (STAN)
+{   22 , 1, com_verifone_TLVLite::ConstData("\xDF\x22", 2)  }, // POS data
+{   24 , 1, com_verifone_TLVLite::ConstData("\xDF\x24", 2)  }, // NII
+{   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
+{   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
+{   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
+{   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
+{   52 , 0, com_verifone_TLVLite::ConstData("\xDF\x52", 2)  }, // Personal Identification Number (PIN) data
+{   55 , 0, com_verifone_TLVLite::ConstData("\xDF\x55", 2)  }, // ICC data
+{   62 , 0, com_verifone_TLVLite::ConstData("\xDF\x62", 2)  }, // INVOICE
+{   63 , 0, com_verifone_TLVLite::ConstData("\xDF\x63", 2)  } //
+};
+
 // CIB - 0210 - Financial transaction response
 
 static DL_ISO8583_MSG_FIELD_DEF _fields0410[] = {
@@ -1025,6 +1043,7 @@ DL_MSG_PARAM CIBReqParams[] = {
 	{220,  "783C058004C0C204", _fields0220_COMPLETION, (sizeof(_fields0220_COMPLETION)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{200,  "7024058020C01206", _fields0200_INSTALLMENT, (sizeof(_fields0200_INSTALLMENT)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{904,  "7000000008410000", _fields0904_DCC, (sizeof(_fields0904_DCC)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{400,  "7024058020C01206", _fields0400_Installment, (sizeof(_fields0400_Installment)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
     {0000, "0000000000000000", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
 
@@ -1042,6 +1061,7 @@ DL_MSG_PARAM CIBRspParams[] = {
 	{230,  "0000000000000000", _fields0230_COMPLETION, (sizeof(_fields0230_COMPLETION)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{210,  "0000000000000000", _fields0210_INSTALLMENT, (sizeof(_fields0210_INSTALLMENT)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{914,  "0000000000000000", _fields0914_DCC, (sizeof(_fields0914_DCC)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
+	{410, "0000000000000000", _fields0410, (sizeof(_fields0410)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
     {0000, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
 
@@ -1466,7 +1486,8 @@ static CIBBitmapDef CIB[] = {
 	{CIBMSGID_0220,        	  	CIBReqParams + CIBMSGID_0220,        	  	CIBRspParams + CIBMSGID_0220,        	  "0000000000000000", "000", false,  false}, // advice
 	{CIBMSGID_0220_COMPLETTION,	CIBReqParams + CIBMSGID_0220_COMPLETTION,   CIBRspParams + CIBMSGID_0220_COMPLETTION, "0000000000000000", "000", false,  false}, // completeion
 	{CIBMSGID_0200_INSTALLMENT,	CIBReqParams + CIBMSGID_0200_INSTALLMENT,   CIBRspParams + CIBMSGID_0200_INSTALLMENT, "0000000000000000", "000", false,  false}, // INSTALLMENT
-	{CIBMSGID_0904_DCC,			CIBReqParams + CIBMSGID_0904_DCC,		    CIBRspParams + CIBMSGID_0904_DCC, 		  "0000000000000000", "000", false,  false} // DCC
+	{CIBMSGID_0904_DCC,			CIBReqParams + CIBMSGID_0904_DCC,		    CIBRspParams + CIBMSGID_0904_DCC, 		  "0000000000000000", "000", false,  false}, // DCC
+	{CIBMSGID_0400_INSTALLMENT, CIBReqParams + CIBMSGID_0400_INSTALLMENT,   CIBRspParams + CIBMSGID_0400,        	  "0000000000000000", "000", false,  false}
 };
 
 bool Acquirer::SecInitialized=false;
@@ -3741,8 +3762,12 @@ int Acquirer::ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/Rev
     ReversalTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
     ReversalTxnData.SetDataInt(TAG_TXN_PARENT_TXN_TYPE, txnType);
 
-
-    if ((result = BuildMessage(CIBMSGID_0400, RequestMessage, ReqMsgSize, ReversalTxnData)) != SUCCESS){
+    CIBMessageID mid;
+    if(txnType == common::INSTALLMENT)
+    	mid = CIBMSGID_0400_INSTALLMENT;
+    else
+    	mid = CIBMSGID_0400;
+    if ((result = BuildMessage(mid/*CIBMSGID_0400*/, RequestMessage, ReqMsgSize, ReversalTxnData)) != SUCCESS){
     	ClearReversal();
         //ERROR_RETURN(result);
     	return SUCCESS;
