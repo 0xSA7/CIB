@@ -599,31 +599,45 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			}
 			case common::CLEAR_REVERSAL: {
 				backTrx = common::UNDEFINED;
-				//generic::AlertMessageViewController::displayNotification("Clear Reversal", "Clear Reversal");
-				IAcquirer *acquirer = NULL;
-				acquirer = AppComponents::getInstance()->getCIBAcquirer();
-				if (acquirer == NULL)
-					generic::AlertMessageViewController::displayError(
-							"Clear Reversal", "Failed to get Acquirer");
-				else {
-					//	generic::AlertMessageViewController::displayNotification("Clear Reversal", "Acquirer");
-					int result = -1;
-					generic::StatusVC::displayWaitingStatus("Clearing Reversal",
-							tr(UI_STR_PLEASE_WAIT),
-							tr(UI_STR_PROCESSING_MESSAGE));
-					result = acquirer->ClearReversal();
-					if (result == CLEAR_REVERSAL_ERROR)
-						generic::AlertMessageViewController::displayNotification(
-								"Clear Reversal", "There are no reversal");
-					else if (result == SUCCESS)
-						generic::AlertMessageViewController::displayNotification(
-								"Clear Reversal",
-								"Reversal Cleared Successfully");
-					else
-						generic::AlertMessageViewController::displayError(
-								"Clear Reversal", "Failed to Clear Reversal");
-				}
 
+				std::string sVal = "", PWD = "";
+				bool ret = false;
+				if (AppComponents::getInstance()->getConfig()->get(
+						config::CONFIG_TERMINAL_MANAGE_PWD, PWD)) {
+					std::string trxPassword = utility::util::getPassword();
+					if (trxPassword == PWD) {
+						IAcquirer *acquirer = NULL;
+						acquirer =
+								AppComponents::getInstance()->getCIBAcquirer();
+						if (acquirer == NULL)
+							generic::AlertMessageViewController::displayError(
+									"Clear Reversal", "Failed to get Acquirer");
+						else {
+							//	generic::AlertMessageViewController::displayNotification("Clear Reversal", "Acquirer");
+							int result = -1;
+							generic::StatusVC::displayWaitingStatus(
+									"Clearing Reversal", tr(UI_STR_PLEASE_WAIT),
+									tr(UI_STR_PROCESSING_MESSAGE));
+							result = acquirer->ClearReversal();
+							if (result == CLEAR_REVERSAL_ERROR)
+								generic::AlertMessageViewController::displayNotification(
+										"Clear Reversal",
+										"There are no reversal");
+							else if (result == SUCCESS)
+								generic::AlertMessageViewController::displayNotification(
+										"Clear Reversal",
+										"Reversal Cleared Successfully");
+							else
+								generic::AlertMessageViewController::displayError(
+										"Clear Reversal",
+										"Failed to Clear Reversal");
+						}
+					} else {
+						generic::AlertMessageViewController::displayError(
+								"Clear Reversal", "Invalid Password");
+					}
+
+				}
 				BViewController::scheduleRefreshView();
 				break;
 			}
@@ -1029,7 +1043,8 @@ int MainMenuVC::handleUIEvent(int retcode) {
 
 			}
 			case common::CASHIER_STATUS: {
-				netutils::SerialComm *serCom = netutils::SerialComm::GetInstance();
+				netutils::SerialComm *serCom =
+						netutils::SerialComm::GetInstance();
 				setWaitEventTimeout(60 * 1000);
 				if (serCom->isConnected())
 					generic::AlertMessageViewController::displayNotification(
@@ -1041,7 +1056,8 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			}
 				break;
 			case common::CASHIER_START: {
-				netutils::SerialComm *serCom = netutils::SerialComm::GetInstance();
+				netutils::SerialComm *serCom =
+						netutils::SerialComm::GetInstance();
 				if (serCom->Connect() == 0) {
 					generic::AlertMessageViewController::displayNotification(
 							"Cashier", "Started Successfully..");
@@ -1054,7 +1070,8 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				break;
 			case common::CASHIER_STOP: {
 
-				netutils::SerialComm *serCom = netutils::SerialComm::GetInstance();
+				netutils::SerialComm *serCom =
+						netutils::SerialComm::GetInstance();
 				if (serCom->Close() == 0) {
 					generic::AlertMessageViewController::displayNotification(
 							"Cashier", "Stopped Successfully..");

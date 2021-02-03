@@ -506,6 +506,11 @@ int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode)
 				{
 						SProcCode[1]='2';
 				}
+				else if (txnType == common::INSTALLMENT){
+					//SProcCode.replace(Pos,2,"22");
+					SProcCode[1]='2';
+					SProcCode[2]='2';
+				}
 				else
 				{
 						SProcCode[1]='2';
