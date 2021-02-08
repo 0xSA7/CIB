@@ -117,7 +117,7 @@ protected:
     static const int ContinueExecution = 0 ;
     std::string backBttnName;
     static generic::FacingType _facingType;
-
+    static void setWaitEventTimeout(int timeout);	//Alhassan_210121
 	/*
 	* Specifies the events to which the VC should listen.
 	*/
@@ -166,9 +166,10 @@ protected:
     std::string vcLayout;
 	static std::string currentLayout;
 
+
     virtual void beforeWaitEvent() { }
     virtual void afterWaitEvent() { }
-
+    virtual int getEvent(events::EventData& eventData);	//Alhassan_210121
 private:
     view_controller::VCID _id;
 	std::map<std::string, BaseView *> managedViews;
@@ -183,13 +184,15 @@ private:
 	 * Stays idle until any of events within eventMast occur.
 	 * @param[out] Returns eventMast or occurred events
 	 */
-	int getEvent(events::EventData& eventData);
+	//int getEvent(events::EventData& eventData);
 
 	/**
 	 * is called from execute when any event is returned from getEvent
 	 * @param[in] event id started with EVENT_. The single event is passed
 	 */
 	void handleEvent(int event);
+
+	static long m_iWaitEventTimeout;	//Alhassan_210121
 };
 
 //typedef AbstractFactory<BViewController, int> VCFactory2;

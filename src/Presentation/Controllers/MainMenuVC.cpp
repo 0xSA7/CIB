@@ -54,6 +54,8 @@
 #include "Flows\UPGRefundFlow.h"
 #include "Flows\UPGInquiryFlow.h"
 #include "Flows\UPGDetails.h"
+#include "Framework/AppComponents/Network/SerialComm.h"
+#include "Framework/AppComponents/Cashier/Cashier.h"
 /*extern "C"
  {
  #include "Framework\Core\CARD\d3des.h"
@@ -74,7 +76,7 @@ MainMenuVC::MainMenuVC() :
 		BViewController(view_controller::vcMainMenuVC), MainMenuId("MainMenu") {
 	vdefc::ScrollListView *listView = new vdefc::ScrollListView(MainMenuId);
 	backTrx = -1;
-	m_MainMenuView = dynamic_cast<BaseView *>(listView);
+	m_MainMenuView = dynamic_cast<BaseView*>(listView);
 	std::string val = "";
 	int timeout = 3000;
 	AppComponents::getInstance()->getConfig()->get(
@@ -103,7 +105,7 @@ void MainMenuVC::init() {
 	backTrx = -1;
 
 	vdefc::ScrollListView *view =
-			dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+			dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 	view->cleanButtonsList();
 	//view->addButton(generic::Button("TEST", common::TEST));
 	if (getApplication()->getApplicationsCount() > 1) {
@@ -175,7 +177,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				//	svcRestart();
 				backTrx = common::UNDEFINED;
 				vdefc::ScrollListView *view =
-						dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 				view->cleanButtonsList();
 
 				//if(utility::util::isTrxEnabled(common::PURCHASE))
@@ -230,7 +232,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 					AppComponents::getInstance()->getConfig()->get(
 							config::CONFIG_TERMINAL_CASHIERON, cashierOn);
 					if (cashierOn == "1") {
-						cashier::CashierMngr* cashierMgr =
+						cashier::CashierMngr *cashierMgr =
 								cashier::CashierMngr::GetInstance();
 						cashierMgr->setCashiertxnFalse();
 					}
@@ -297,7 +299,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			case common::BATCH_MENU: {
 				backTrx = common::UNDEFINED;
 				vdefc::ScrollListView *view =
-						dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 				view->cleanButtonsList();
 
 				view->addButton(
@@ -319,7 +321,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			case common::REPORTS_MENU: {
 				backTrx = common::UNDEFINED;
 				vdefc::ScrollListView *view =
-						dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 				view->cleanButtonsList();
 
 				view->addButton(
@@ -340,7 +342,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				backTrx = common::UNDEFINED;
 				if (utility::util::checkPassword(common::FUNCTIONS_MENU)) {
 					vdefc::ScrollListView *view =
-							dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+							dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 					view->cleanButtonsList();
 
 					view->addButton(
@@ -376,7 +378,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				backTrx = common::UNDEFINED;
 				//		if(utility::util::checkPassword(common::FUNCTIONS_MENU)){
 				vdefc::ScrollListView *view =
-						dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 				view->cleanButtonsList();
 				view->addButton(
 						generic::Button("Passwords Report",
@@ -393,6 +395,15 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				//view->addButton(generic::Button("VERICENTERADK",common::TMS_SWITCH_ADK));
 				view->addButton(
 						generic::Button("SIM Technology", common::SELECT_TECH));
+				std::string cashierOn = "";
+				AppComponents::getInstance()->getConfig()->get(
+						config::CONFIG_TERMINAL_CASHIERON, cashierOn);
+				if (cashierOn == "1") {
+					view->addButton(
+							generic::Button("Cashier Menu",
+									common::CASHIER_MENU));
+				}
+
 				//}
 				BViewController::scheduleRefreshView();
 				break;
@@ -440,7 +451,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				backTrx = common::UNDEFINED;
 				//if(utility::util::checkPassword(common::FUNCTIONS_MENU)){
 				vdefc::ScrollListView *view =
-						dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 				view->cleanButtonsList();
 
 				view->addButton(
@@ -458,7 +469,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				break;
 			}
 			case common::TMS_PART: {
-				journal::VFIJournal* ljournal =
+				journal::VFIJournal *ljournal =
 						(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
 				int isSuccess = -1;
 				transaction::GenericDataContainer tempDataContainer;
@@ -486,7 +497,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			}
 			case common::TMS_FULL: {
 
-				journal::VFIJournal* ljournal =
+				journal::VFIJournal *ljournal =
 						(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
 				int isSuccess = -1;
 				transaction::GenericDataContainer tempDataContainer;
@@ -588,31 +599,45 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			}
 			case common::CLEAR_REVERSAL: {
 				backTrx = common::UNDEFINED;
-				//generic::AlertMessageViewController::displayNotification("Clear Reversal", "Clear Reversal");
-				IAcquirer* acquirer = NULL;
-				acquirer = AppComponents::getInstance()->getCIBAcquirer();
-				if (acquirer == NULL)
-					generic::AlertMessageViewController::displayError(
-							"Clear Reversal", "Failed to get Acquirer");
-				else {
-					//	generic::AlertMessageViewController::displayNotification("Clear Reversal", "Acquirer");
-					int result = -1;
-					generic::StatusVC::displayWaitingStatus("Clearing Reversal",
-							tr(UI_STR_PLEASE_WAIT),
-							tr(UI_STR_PROCESSING_MESSAGE));
-					result = acquirer->ClearReversal();
-					if (result == CLEAR_REVERSAL_ERROR)
-						generic::AlertMessageViewController::displayNotification(
-								"Clear Reversal", "There are no reversal");
-					else if (result == SUCCESS)
-						generic::AlertMessageViewController::displayNotification(
-								"Clear Reversal",
-								"Reversal Cleared Successfully");
-					else
-						generic::AlertMessageViewController::displayError(
-								"Clear Reversal", "Failed to Clear Reversal");
-				}
 
+				std::string sVal = "", PWD = "";
+				bool ret = false;
+				if (AppComponents::getInstance()->getConfig()->get(
+						config::CONFIG_TERMINAL_MANAGE_PWD, PWD)) {
+					std::string trxPassword = utility::util::getPassword();
+					if (trxPassword == PWD) {
+						IAcquirer *acquirer = NULL;
+						acquirer =
+								AppComponents::getInstance()->getCIBAcquirer();
+						if (acquirer == NULL)
+							generic::AlertMessageViewController::displayError(
+									"Clear Reversal", "Failed to get Acquirer");
+						else {
+							//	generic::AlertMessageViewController::displayNotification("Clear Reversal", "Acquirer");
+							int result = -1;
+							generic::StatusVC::displayWaitingStatus(
+									"Clearing Reversal", tr(UI_STR_PLEASE_WAIT),
+									tr(UI_STR_PROCESSING_MESSAGE));
+							result = acquirer->ClearReversal();
+							if (result == CLEAR_REVERSAL_ERROR)
+								generic::AlertMessageViewController::displayNotification(
+										"Clear Reversal",
+										"There are no reversal");
+							else if (result == SUCCESS)
+								generic::AlertMessageViewController::displayNotification(
+										"Clear Reversal",
+										"Reversal Cleared Successfully");
+							else
+								generic::AlertMessageViewController::displayError(
+										"Clear Reversal",
+										"Failed to Clear Reversal");
+						}
+					} else {
+						generic::AlertMessageViewController::displayError(
+								"Clear Reversal", "Invalid Password");
+					}
+
+				}
 				BViewController::scheduleRefreshView();
 				break;
 			}
@@ -674,7 +699,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			}
 			case common::DETAILED_REPORT: {
 				backTrx = common::UNDEFINED;
-				IAcquirer* acquirer =
+				IAcquirer *acquirer =
 						AppComponents::getInstance()->getCIBAcquirer();
 				acquirer->FetchReport(common::DETAILED_REPORT);
 
@@ -683,7 +708,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			}
 			case common::SUMMRY_REPORT: {
 				backTrx = common::UNDEFINED;
-				IAcquirer* acquirer =
+				IAcquirer *acquirer =
 						AppComponents::getInstance()->getCIBAcquirer();
 				acquirer->FetchReport(common::SUMMRY_REPORT);
 
@@ -741,7 +766,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				backTrx = common::UNDEFINED;
 
 				vdefc::ScrollListView *view =
-						dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 				view->cleanButtonsList();
 
 				view->addButton(
@@ -961,7 +986,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			case common::SELECT_TECH: {
 				backTrx = common::UNDEFINED;
 				vdefc::ScrollListView *view =
-						dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 				view->cleanButtonsList();
 
 				view->addButton(
@@ -1000,6 +1025,62 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				BViewController::scheduleRefreshView();
 				break;
 			}
+			case common::CASHIER_MENU: {
+				backTrx = common::UNDEFINED;
+				vdefc::ScrollListView *view =
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
+				view->cleanButtonsList();
+
+				view->setTitle("Cashier Menu");
+				view->addButton(
+						generic::Button("Status", common::CASHIER_STATUS));
+				view->addButton(
+						generic::Button("Start", common::CASHIER_START));
+				view->addButton(generic::Button("End", common::CASHIER_STOP));
+
+				BViewController::scheduleRefreshView();
+				break;
+
+			}
+			case common::CASHIER_STATUS: {
+				netutils::SerialComm *serCom =
+						netutils::SerialComm::GetInstance();
+				setWaitEventTimeout(60 * 1000);
+				if (serCom->isConnected())
+					generic::AlertMessageViewController::displayNotification(
+							"Cashier", "Connected");
+				else
+					generic::AlertMessageViewController::displayError("Cashier",
+							"Not Connected");
+
+			}
+				break;
+			case common::CASHIER_START: {
+				netutils::SerialComm *serCom =
+						netutils::SerialComm::GetInstance();
+				if (serCom->Connect() == 0) {
+					generic::AlertMessageViewController::displayNotification(
+							"Cashier", "Started Successfully..");
+					setWaitEventTimeout(60 * 1000);
+				} else
+					generic::AlertMessageViewController::displayError("Cashier",
+							"Failed To Start!");
+
+			}
+				break;
+			case common::CASHIER_STOP: {
+
+				netutils::SerialComm *serCom =
+						netutils::SerialComm::GetInstance();
+				if (serCom->Close() == 0) {
+					generic::AlertMessageViewController::displayNotification(
+							"Cashier", "Stopped Successfully..");
+					setWaitEventTimeout(-1);
+				} else
+					generic::AlertMessageViewController::displayError("Cashier",
+							"Failed to Stop!");
+			}
+				break;
 
 			}  //switch
 		}  //if
@@ -1008,12 +1089,12 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			if (retcode == VC_EVT_RET_NEXT_PAGE_BUTTON) {
 				DBGF_TRACE("VC_EVT_RET_NEXT_PAGE_BUTTON");
 				vdefc::ScrollListView *view =
-						dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 				view->switchToNextPage();
 			} else if (retcode == VC_EVT_RET_PREV_PAGE_BUTTON) {
 				DBGF_TRACE("VC_EVT_RET_PREV_PAGE_BUTTON");
 				vdefc::ScrollListView *view =
-						dynamic_cast<vdefc::ScrollListView *>(getActiveView());
+						dynamic_cast<vdefc::ScrollListView*>(getActiveView());
 				view->switchToPrevPage();
 			}
 
@@ -1027,8 +1108,8 @@ int MainMenuVC::handleUIEvent(int retcode) {
 }
 
 int MainMenuVC::CheckWorkingKey() {
-	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
+	IAcquirer *acquirer = AppComponents::getInstance()->getCIBAcquirer();
+	journal::IJournal *journal = AppComponents::getInstance()->getJournal();
 
 	DBGF_TRACE("Check acquirer");
 	if (acquirer == NULL) {
@@ -1057,9 +1138,9 @@ int MainMenuVC::CheckWorkingKey() {
 	DBGF_TRACE("Try to connect");
 	int result = acquirer->ConnectAsyncWait(m_pTxnDC);
 
-	if(result != common::commSuccess){
+	if (result != common::commSuccess) {
 		//Conn TEST //generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
-	//	extendedError = -1;
+		//	extendedError = -1;
 		return HOST_COMM_CONNECT_ERROR;
 	}
 

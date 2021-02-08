@@ -59,7 +59,8 @@ RefPayAppLogoViewController::RefPayAppLogoViewController() {
 	std::string cashierOn = "";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
 	if(cashierOn == "1"){
-		SerilaComm* serCom = SerilaComm::GetInstance();
+		setWaitEventTimeout(60 * 1000);
+		SerialComm* serCom = SerialComm::GetInstance();
 		serCom->Connect();
 	}
 }
@@ -352,12 +353,11 @@ int RefPayAppLogoViewController::handleCOM1Event()
 {
 	LOGF_TRACE("handleCOM1Event()");
 	mConfigProvider = AppComponents::getInstance()->getConfig();
-	if(mConfigProvider)
+	if(!mConfigProvider)
 	{
-//		std:string cashierEnabled;
-//		if(mConfigProvider->get(std::string(config::CONFIG_TERMINAL_LOGGING_ENABLED), cashierEnabled))
-//		if(cashierEnabled == "0")
-//			return 0;
+		DBGF_TRACE("ConfigProvider is NULL");
+
+		return ContinueExecution;
 	}
 
 
@@ -372,11 +372,10 @@ int RefPayAppLogoViewController::handleCOM1Event()
 	if(bProcessing)
 	{
 		BViewController::scheduleRefreshView();
-		return 0;
+		return ContinueExecution;
 	}
 
-	CashierMngr* cashierMgr = CashierMngr::GetInstance();
-	SerilaComm* lSerCom = SerilaComm::GetInstance();
+	SerialComm* lSerCom = SerialComm::GetInstance();
 
 	char szReceivedData[1024];
 	memset(szReceivedData, 0, sizeof(szReceivedData));
@@ -387,12 +386,13 @@ int RefPayAppLogoViewController::handleCOM1Event()
 		bProcessing = true;
 		LOGF_TRACE("received data: [%d] [%s]", retval, szReceivedData);
 
+		CashierMngr* cashierMgr = CashierMngr::GetInstance();
 		if(! cashierMgr->Validate(szReceivedData,retval))
 		{
 			//lSerCom->SendErrorResponse();
 			BViewController::scheduleRefreshView();
 			bProcessing = false;
-			return 0;
+			return ContinueExecution;
 		}
 
 		std::string isEncryptEnabled = "";
@@ -409,7 +409,7 @@ int RefPayAppLogoViewController::handleCOM1Event()
 
 			BViewController::scheduleRefreshView();
 			bProcessing = false;
-			return 0;
+			return ContinueExecution;
 		}
 
 		if(isEncryptEnabled == "0")
@@ -422,7 +422,8 @@ int RefPayAppLogoViewController::handleCOM1Event()
 
 	BViewController::scheduleRefreshView();
 	bProcessing = false;
-	return 0;
+
+	return ContinueExecution;
 }
 
 

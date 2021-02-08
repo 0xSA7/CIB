@@ -107,7 +107,7 @@ FlowReturn SettlementFlow::execute() {
 		if(cashierOn == "1"){
 			CashierMngr* cashierMgr = CashierMngr::GetInstance();
 			if(cashierMgr->isCashierTxn()){
-				SerilaComm* lSerCom = SerilaComm::GetInstance();
+				SerialComm* lSerCom = SerialComm::GetInstance();
 				lSerCom->SendOKResponse();
 			}
 		}
@@ -168,7 +168,7 @@ FlowReturn SettlementFlow::execute() {
 	if(cashierOn == "1"){
 		CashierMngr* cashierMgr = CashierMngr::GetInstance();
 		if(cashierMgr->isCashierTxn()){
-			SerilaComm* lSerCom = SerilaComm::GetInstance();
+			SerialComm* lSerCom = SerialComm::GetInstance();
 			lSerCom->SendOKResponse();
 		}
 	}

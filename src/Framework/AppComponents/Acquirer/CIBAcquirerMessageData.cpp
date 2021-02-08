@@ -491,6 +491,18 @@ int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode) {
 					SProcCode[1] = '2';
 				} else {
 					SProcCode[1] = '2';
+				if(common::PURCHASE== txnType)
+				{
+						SProcCode[1]='2';
+				}
+				else if (txnType == common::INSTALLMENT){
+					//SProcCode.replace(Pos,2,"22");
+					SProcCode[1]='2';
+					SProcCode[2]='2';
+				}
+				else
+				{
+						SProcCode[1]='2';
 				}
 			}
 
@@ -2224,6 +2236,7 @@ void CIBAcquirerMessageData::GetField62Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
 void CIBAcquirerMessageData::GetField63Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
 		std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	int type = common::UNDEFINED;
+	int parent_type = common::UNDEFINED;
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, type);
 
 	fieldLength = 8;
@@ -2232,6 +2245,18 @@ void CIBAcquirerMessageData::GetField63Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
 		Get0500Field63Value(fieldValue, fieldLength);
 	} else if (type == common::INSTALLMENT) {
 		GetInstallmentField63Value(fieldValue, fieldLength);
+	m_dataContainer->GetDataInt(TAG_TXN_PARENT_TXN_TYPE, parent_type);
+	fieldLength = 0;
+	    //fieldValue.append(fieldLength, (char)0x0);
+	if(msgId == 500)
+	{
+		fieldLength = 8;
+		fieldValue.append(fieldLength, (char)0x0);
+		 Get0500Field63Value(fieldValue,fieldLength);
+	}else if(type == common::INSTALLMENT || parent_type == common::INSTALLMENT){
+		fieldLength = 8;
+		fieldValue.append(fieldLength, (char)0x0);
+		GetInstallmentField63Value(fieldValue,fieldLength);
 	}
 	DBGF_TRACE("GetField64Value - fieldLength %d  fieldValue : %s", fieldLength,
 			fieldValue.c_str());

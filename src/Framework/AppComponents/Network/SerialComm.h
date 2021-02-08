@@ -14,12 +14,12 @@ namespace netutils
 {
 
 
-class SerilaComm
+class SerialComm
 {
 private:
-	SerilaComm();
+	SerialComm();
 public:
-	static SerilaComm* GetInstance();
+	static SerialComm* GetInstance();
 
 	int Connect();
 	int Receive(char* RecvBuffer,int RecvSize);
@@ -33,10 +33,10 @@ public:
 	short SendErrorResponse();
 	short SendReqIDResponse();
 protected:
-    ~SerilaComm();
+    ~SerialComm();
 private:
     void  EncryptDecryptXOR(char * buff , int bSize);
-	static SerilaComm* obj;
+	static SerialComm* obj;
 	com_ConnectHandle *mCom1handle;
 };
 
