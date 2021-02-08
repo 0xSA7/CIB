@@ -38,6 +38,7 @@
 #include "Flows\UPGRefundFlow.h"
 #include "Flows\UPGInquiryFlow.h"
 #include "Flows\UPGDetails.h"
+#include "Flows\UPGFilterTRXFlow.h"
 /*extern "C"
 {
 #include "Framework\Core\CARD\d3des.h"
@@ -96,6 +97,7 @@ void QrMenu::init()
 	view->addButton(generic::Button("Refund",common::UPG_REFUND));
 	view->addButton(generic::Button("Last Trx Inquiry",common::UPG_LAST_TRX_INQ));
 	view->addButton(generic::Button("Print Summry Report",common::UPG_SUMMARY));
+	view->addButton(generic::Button("Get Last 10 TRXs",common::UPG_FILTER_TRX));
 
 
 	BViewController::scheduleRefreshView();
@@ -178,6 +180,13 @@ int QrMenu::handleUIEvent(int retcode)
 				acquirer->FetchUPGReport(common::SUMMRY_REPORT);
 				BViewController::scheduleRefreshView();
 								break;
+			}
+			case common::UPG_FILTER_TRX:{
+				UPGFilterTRXFlow lUPGFilterTRXFlow;
+
+				lUPGFilterTRXFlow.execute();
+				BViewController::scheduleRefreshView();
+				 break;
 			}
 
 

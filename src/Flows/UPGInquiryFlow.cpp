@@ -102,7 +102,7 @@ FlowReturn UPGInquiryFlow::execute() {
 	{
 		DBGF_TRACE("UPGInquiryFlow failed, error = %d", extendedError);
 		std::string statusAdditionalText;
-		m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+		m_FlowContainer.GetDataString(TAG_UPG_FAILED_MSG, statusAdditionalText);
 		showError("Failed\n"+statusAdditionalText);
 		flowResult = FLOW_RET_FAIL;
 	}

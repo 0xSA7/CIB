@@ -83,6 +83,7 @@ void UPGTransaction::InitDataContainer(transaction::GenericDataContainer * dataC
 							dateTime->tm_year,dateTime->tm_hour,dateTime->tm_min,dateTime->tm_sec);
 			strftime(buffer,sizeof(buffer),"%y%m%d%H%M%S",dateTime);
 			dataContainer->SetDataString(TAG_UPG_DateTimeLocalTrxn,buffer);
+
 }
 bool UPGTransaction::PrintMerchantCopy(transaction::GenericDataContainer *transactionDataParam)
 {

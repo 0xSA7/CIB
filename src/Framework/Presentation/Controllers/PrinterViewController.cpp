@@ -161,7 +161,6 @@ void PrinterViewController::execute()
 
 //	if(!isPrinterAvailable())
 //		return;
-
 	if(_view == NULL)
 	{
 		if(!ConstructReport())
@@ -421,7 +420,6 @@ void PrinterViewController::UpdateFields()
 		tm dateTime = {0};
 		m_pTxnDataCtr->GetDateTime(TAG_TXN_DATE_TIME, dateTime);
 		FormatDateTime(&dateTime);
-
 /*
 		//Software version
 		utility::component_info::getVersion(NULL, _merchantPrintInfo._strSWVersion, 

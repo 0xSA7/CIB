@@ -1534,3 +1534,81 @@ void PrinterView::AddUPGTrxDetails(std::string aPayerNum,std::string aPaiedthrou
 	trxDetailsUPG.push_back(l_singleTrxDetails);
 	//trxDetails.push_back("<br>");
 }
+
+void PrinterView::AddUPGFilterTrxDetails(UPGFilterTrxDetails& aUPGFilterTrxDetails){
+	singleTrxDetails l_singleTrxDetails;
+	std::vector<std::string> l_singleLine;
+	l_singleLine.clear();
+
+    l_singleLine.push_back(aUPGFilterTrxDetails._TrxName);
+	//l_singleLine.push_back(aUPGFilterTrxDetails._Paidthrough);
+	l_singleTrxDetails.push_back(l_singleLine);
+	//trxDetails.push_back(stan+receiptNum + " "+ trxDateTime);
+
+    l_singleLine.clear();
+    l_singleLine.push_back(aUPGFilterTrxDetails._TrxDateTime);
+    l_singleTrxDetails.push_back(l_singleLine);
+
+    if(aUPGFilterTrxDetails._TrxId.length()>0)
+    {
+        l_singleLine.clear();
+        l_singleLine.push_back("MEEZA Digital REF ID: ");
+        l_singleLine.push_back(aUPGFilterTrxDetails._TrxId);
+        l_singleTrxDetails.push_back(l_singleLine);
+    }
+
+    if(aUPGFilterTrxDetails._UPG_SystemReference.length()>0)
+    {
+    l_singleLine.clear();
+    l_singleLine.push_back("To refund use: ");
+    l_singleLine.push_back(aUPGFilterTrxDetails._UPG_SystemReference);
+    l_singleTrxDetails.push_back(l_singleLine);
+    }
+
+
+    if(aUPGFilterTrxDetails._UPG_QR_TXN_SystemReference.length()>0)
+    {
+    l_singleLine.clear();
+    l_singleLine.push_back("TRX Ref ID: ");
+    l_singleLine.push_back(aUPGFilterTrxDetails._UPG_QR_TXN_SystemReference);
+    l_singleTrxDetails.push_back(l_singleLine);
+    }
+
+	/* if(aUPGFilterTrxDetails._UPG_Original_SystemReference.length()&&("null"!=aUPGFilterTrxDetails._UPG_Original_SystemReference))
+	 {
+
+		    l_singleLine.clear();
+		    l_singleLine.push_back("Original transaction reference: ");
+		    l_singleLine.push_back(aUPGFilterTrxDetails._UPG_Original_SystemReference);
+		    l_singleTrxDetails.push_back(l_singleLine);
+	 }*/
+    l_singleLine.clear();
+    l_singleLine.push_back("Amount: ");
+    l_singleLine.push_back(aUPGFilterTrxDetails._Amount);
+    l_singleTrxDetails.push_back(l_singleLine);
+
+	l_singleLine.clear();
+
+	 if(aUPGFilterTrxDetails._PayerNum.length()>8){
+		 //need to mask
+		 std::string lMaskedPayerNum;
+		 lMaskedPayerNum=aUPGFilterTrxDetails._PayerNum.substr(0,5);
+		 lMaskedPayerNum+="***";
+		 lMaskedPayerNum+=aUPGFilterTrxDetails._PayerNum.substr(5+3);
+		 l_singleLine.push_back("Payer Num.:");
+	 l_singleLine.push_back(lMaskedPayerNum);
+	 }
+//	 if(aUPGFilterTrxDetails._UPG_PayerName.length()&&("null"!=aUPGFilterTrxDetails._UPG_PayerName))
+//	 {
+//		l_singleLine.push_back(aUPGFilterTrxDetails._UPG_PayerName);
+//
+//	 }
+		l_singleTrxDetails.push_back(l_singleLine);
+
+
+		l_singleLine.clear();
+			l_singleLine.push_back("<br>");
+			l_singleTrxDetails.push_back(l_singleLine);
+			trxDetailsUPG.push_back(l_singleTrxDetails);
+			//trxDetails.push_back("<br>");
+}

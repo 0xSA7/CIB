@@ -776,6 +776,19 @@ private:
 	*/
 	void GetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void SetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+/*
+ * FetchType
+ * */
+	void GetField_FetchType_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	void GetField_DisplayLength_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	void GetField_QR_DisplayStart_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	void GetField_QR_FromDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_QR_ToDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
 
 	/*-----------------------------------------------------------------------
 
@@ -825,6 +838,24 @@ private:
 													mVisa block
 	*/
 	void SetField_IsmVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*------------------------------------------------------------------------
+	Transactions		 *The array of transactions returned
+	                              from applying search parameters
+	*/
+
+	void SetField_Transactions_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*------------------------------------------------------------------------
+	 TotalCountAllTransaction 		Integer	 		1-10 		The total count of returned transactions
+																																											from search result
+	 -----------------------------------------------------------------------	*/
+	void SetField_TotalCountAllTransaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+
 
 };
 #endif /* defined(AcquirerMessageData_) */

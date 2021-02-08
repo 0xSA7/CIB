@@ -1288,6 +1288,58 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Req2Pay_req[] =
 
 };
 
+
+// Filter QR request
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Filter_req[] =
+{
+
+		{ QR_TerminalId, 1 },  	  	 /*TerminalId string 6-8 M The UPG terminal ID*/
+
+		{ QR_MerchantId, 1 },        /*MerchantId String 11-18 M The UPG merchant ID*/
+
+		{ QR_FetchType,1},          /*FetchType string 1-1 * 0 = Fetch by Transaction Number
+                                                           * 1 = Fetch for Merchant
+                                                           * 2 = Fetch within dates range
+                                                           */
+
+		{ QR_DisplayLength, 1 },        /*DisplayLength String 1-5 M Number of Transactions
+		                                                      required to be returned for the request*/
+
+		{ QR_DisplayStart, 1 },     /*DisplayStart String 1-5 M The index to start fetch data from*/
+
+
+		{ QR_DateTimeLocalTrxn, 1 },/*DateTimeLocalTrxn String 12-12 M The request execution date
+											                                   and time with format
+											                                   â€œYYMMDDHHMMSSâ€� and it
+																			  should be unique per
+																			  terminal requests*/
+
+		{ QR_SecureHash, 1 },  /*SecureHash String 20-250 M A keyed hash message
+															authorization code (HMAC) is
+															a specific type of message
+															authorization code (MAC)
+															involving a cryptographic
+															hash function and a secret
+															cryptographic key. It is used
+															to verify both the data
+															integrity and the
+															authorization of a message.
+															-Crypto key is created per
+															merchant.
+															For more information on
+															how to generate secure hash
+															read Appendix C*/
+
+		{ QR_FromDate, 1 },/*DateFrom String 12-12 M The transaction execution date and time with format
+		                                                                “yyyyMMdd” to start search from*/
+
+		{ QR_ToDate, 1 }/*DateTo String 12-12 M The transaction execution date and time with format
+		                                                                   “yyyyMMdd” to end search to*/
+
+
+};
+
+
 static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_GenerateQR_res[] = {
 		{QR_Message, 1 },			/*Message String 0-250 M The message describes the
 																transaction execution result
@@ -1417,6 +1469,49 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Req2Pay_res[] = {
 																			transaction*/
 };
 /////
+
+
+// Filter QR response
+static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Filter_res[] = {
+
+
+
+		{QR_Message, 1 },		  		/*Message String 0-250 M The message describes the
+												  	  	  	  	  	  	  transaction execution result*/
+
+		{QR_Success, 1 },		  		/*Success Boolean 4-5 M True, if the transaction
+																			executed successfully*/
+
+		{QR_TotalCountAllTransaction,1},
+
+
+		{QR_Transactions, 1 },		  		/**/
+
+//		{QR_SystemReference, 0 }, 	   /*SystemReference Integer 1-10 O The UPG Transactions ID*/
+//		{QR_TxnDate, 0},		  	   /*TxnDate String 12-12 M The original transaction
+//																execution date and time with
+//																format â€œYYMMDDHHMMSSâ€�*/
+//		{QR_MobileNumber, 1 },/*MobileNumber String 9-14 O Registered																		Consumer/Merchant Mobile
+//																			Number or Merchant Id for
+//																			Tahweel transactions and
+//																			masked mVisa card number
+//																			for mVisa transactions*/
+//		{QR_ReceiverName, 0 },			/*ReceiverName String 1-64 O Receiver consumer name as
+//																	per receiver scheme response
+//																	for Tahweel transactions or
+//																	receiver name for mVisa
+//																	transactions*/
+//
+//		{QR_MerchantReference, 0 },		/*MerchantReference String 0-300 O Merchant Reference for this
+//																			transaction*/
+//		{QR_TxnDateTime, 1 },
+//
+//		{QR_IsRefund,1},
+
+
+};
+
+//////////////
 DL_JSON_MSG_PARAM JSONReqParams[] =
 		{ { _CIBfields_UPG_GenerateQR_req, (sizeof(_CIBfields_UPG_GenerateQR_req)
 						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
@@ -1425,7 +1520,9 @@ DL_JSON_MSG_PARAM JSONReqParams[] =
 		{ _CIBfields_UPG_Refund_req, (sizeof(_CIBfields_UPG_Refund_req)
 						/ sizeof(DL_JSON_MSG_FIELD_DEF))},
 		{_CIBfields_UPG_Req2Pay_req, (sizeof(_CIBfields_UPG_Req2Pay_req)
-								/ sizeof(DL_JSON_MSG_FIELD_DEF))}
+								/ sizeof(DL_JSON_MSG_FIELD_DEF))},
+		{_CIBfields_UPG_Filter_req, (sizeof(_CIBfields_UPG_Filter_req)
+						  	/ sizeof(DL_JSON_MSG_FIELD_DEF))}
 		};
 
 DL_JSON_MSG_PARAM JSONRspParams[] =
@@ -1436,7 +1533,9 @@ DL_JSON_MSG_PARAM JSONRspParams[] =
 		{ _CIBfields_UPG_Refund_res, (sizeof(_CIBfields_UPG_Refund_res)
 						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
 		{ _CIBfields_UPG_Req2Pay_res, (sizeof(_CIBfields_UPG_Req2Pay_res)
-								/ sizeof(DL_JSON_MSG_FIELD_DEF)) }};
+								/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{ _CIBfields_UPG_Filter_res, (sizeof(_CIBfields_UPG_Filter_res)
+									/ sizeof(DL_JSON_MSG_FIELD_DEF)) }};
 
 static CIBJSONBitmapDef JSONBitmapDef[] = {
 
@@ -1451,7 +1550,11 @@ static CIBJSONBitmapDef JSONBitmapDef[] = {
 				&JSONRspParams[CIBJSONMSGID_REFUND - 1] },
 		{ CIBJSONMSGID_R2PAY,
 						&JSONReqParams[CIBJSONMSGID_R2PAY - 1],
-						&JSONRspParams[CIBJSONMSGID_R2PAY - 1] }};
+						&JSONRspParams[CIBJSONMSGID_R2PAY - 1] },
+		{ CIBJSONMSGID_FILTER,
+						&JSONReqParams[CIBJSONMSGID_FILTER - 1],
+						&JSONRspParams[CIBJSONMSGID_FILTER - 1] }
+																		};
 
 
 static CIBBitmapDef CIB[] = {
@@ -5544,6 +5647,12 @@ int setQRReq2PayResponse(std::string& aResp,transaction::GenericDataContainer& /
 	aResp=lResp.dump();
 	return SUCCESS;
 }
+int setQRDetailsResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID){
+
+	aResp="{\"Message\":null,\"Success\":true,\"TotalCountAllTransaction\":10,\"Transactions\":[{\"Date\":\"13\/10\/2020\",\"DateTotalAmount\":\"2700\",\"DateTransactions\":[{\"Amnt\":\"1000\",\"AmountTrxn\":\"1000\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"f9ce9598-cef2-4ae8-8b1c-14491977513f\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":true,\"IsRefundEnabled\":false,\"IsSend\":true,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"98010\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"Test reason\",\"RefundSource\":\"API\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":null,\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"MOMKEN\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Refund (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"98013\",\"TxnDateTime\":\"13\/10\/20  11:55\",\"TxnIcon\":1},{\"Amnt\":\"1000\",\"AmountTrxn\":\"1000\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"190032c7-c1a8-40a7-8206-84dbca527996\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":false,\"IsRefundEnabled\":false,\"IsSend\":false,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"\",\"RefundSource\":\"\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":null,\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"EBCsvaMER\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Receive (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"98010\",\"TxnDateTime\":\"13\/10\/20  11:54\",\"TxnIcon\":3},{\"Amnt\":\"1500\",\"AmountTrxn\":\"1500\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"eba34cbc-c8d5-441b-b904-d77b8b621ba0\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":true,\"IsRefundEnabled\":false,\"IsSend\":true,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"98002\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"Test reason\",\"RefundSource\":\"API\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":null,\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"MOMKEN\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Refund (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"98009\",\"TxnDateTime\":\"13\/10\/20  11:46\",\"TxnIcon\":1},{\"Amnt\":\"500\",\"AmountTrxn\":\"500\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"8f10aa39-e54b-430c-b879-5ef22dbd868f\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":true,\"IsRefundEnabled\":false,\"IsSend\":true,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"98004\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"Test reason\",\"RefundSource\":\"API\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":null,\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"MOMKEN\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Refund (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"98007\",\"TxnDateTime\":\"13\/10\/20  11:44\",\"TxnIcon\":1},{\"Amnt\":\"1000\",\"AmountTrxn\":\"1000\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"bfaef808-d2cf-4c87-8fb3-786640e64715\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":false,\"IsRefundEnabled\":true,\"IsSend\":false,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"\",\"RefundSource\":\"\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":\"500\",\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"EBCsvaMER\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Receive (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"98004\",\"TxnDateTime\":\"13\/10\/20  11:42\",\"TxnIcon\":2},{\"Amnt\":\"1500\",\"AmountTrxn\":\"1500\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"bc11369a-e15f-425c-9082-db4868598044\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":false,\"IsRefundEnabled\":false,\"IsSend\":false,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"\",\"RefundSource\":\"\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":null,\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"EBCsvaMER\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Receive (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"98002\",\"TxnDateTime\":\"13\/10\/20  11:34\",\"TxnIcon\":3},{\"Amnt\":\"1600\",\"AmountTrxn\":\"1600\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"18526850-4c45-4fa8-9cdc-63c192568dd2\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":false,\"IsRefundEnabled\":true,\"IsSend\":false,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"\",\"RefundSource\":\"\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":\"1600\",\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"EBCsvaMER\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Receive (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"98000\",\"TxnDateTime\":\"13\/10\/20  11:32\",\"TxnIcon\":2},{\"Amnt\":\"500\",\"AmountTrxn\":\"500\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"eefc318f-18b5-4dd2-ab05-94bd0232893f\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":true,\"IsRefundEnabled\":false,\"IsSend\":true,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"97993\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"Test reason\",\"RefundSource\":\"API\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":null,\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"MOMKEN\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Refund (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"97996\",\"TxnDateTime\":\"13\/10\/20  11:18\",\"TxnIcon\":1},{\"Amnt\":\"1000\",\"AmountTrxn\":\"1000\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"5a54e546-06cf-4bec-8ca2-f753d29c9c3f\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":false,\"IsRefundEnabled\":true,\"IsSend\":false,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"\",\"RefundSource\":\"\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":\"500\",\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"EBCsvaMER\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Receive (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"97993\",\"TxnDateTime\":\"13\/10\/20  11:17\",\"TxnIcon\":2},{\"Amnt\":\"100\",\"AmountTrxn\":\"100\",\"CardNo\":null,\"CardType\":null,\"Currency\":\"EGP\",\"ExternalTxnId\":\"b1d3c619-3823-4ca2-ab95-fa35dfda56b6\",\"FeeAmnt\":\"0\",\"HasToken\":false,\"ISForceSendCVCForRefund\":false,\"IsRefund\":false,\"IsRefundEnabled\":true,\"IsSend\":false,\"MerchantReference\":null,\"MobileNumber\":\"410000057\",\"OriginalTxnId\":\"\",\"RRN\":null,\"ReceiptNo\":null,\"RefundButton\":0,\"RefundReason\":\"\",\"RefundSource\":\"\",\"RefundUserCreator\":\"\",\"RemainingRefundAmount\":\"100\",\"ResCodeDesc\":\"Approved\",\"STAN\":null,\"SenderName\":\"EBCsvaMER\",\"Status\":\"Approved\",\"TipAmnt\":\"0\",\"TransType\":\"Meeza Digital Receive (M)\",\"TransactionChannel\":\"Tahweel\",\"TransactionId\":\"97991\",\"TxnDateTime\":\"13\/10\/20  11:11\",\"TxnIcon\":2}]}]}";
+
+	return SUCCESS;
+}
 int setQRresponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBJSONMessageID aMsgID)
 {
 
@@ -5562,6 +5671,9 @@ int setQRresponse(std::string& aResp,transaction::GenericDataContainer& /*[in,ou
 		case CIBJSONMSGID_R2PAY:
 			setQRReq2PayResponse(aResp,TxnDataContainer,aMsgID);
 			break;
+		case CIBJSONMSGID_FILTER:
+					setQRDetailsResponse(aResp,TxnDataContainer,aMsgID);
+					break;
 		default:
 			break;
 	}
@@ -5713,7 +5825,7 @@ int CURL_debug_callback(CURL *handle, curl_infotype type, char *data,
 		break;
 	case CURLINFO_DATA_IN: /* 3 */
 		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_DATA_IN");
-		((Acquirer*) userdata)->SetCurlRespData(std::string(data_buff));
+		((Acquirer*) userdata)->AddCurlRespData(std::string(data_buff));
 		break;
 	case CURLINFO_DATA_OUT: /* 4 */
 		DBGF_TRACE("curl_infotype :%s", "*************CURLINFO_DATA_OUT");
@@ -5819,6 +5931,9 @@ int Acquirer::GetQRTransactionMsgID(
 	case common::UPG_R2PAY:
 		ID = CIBJSONMSGID_R2PAY;
 		break;
+	case common::UPG_FILTER_TRX:
+			ID = CIBJSONMSGID_FILTER;
+			break;
 	default:
 		ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR);
 		;
@@ -5879,6 +5994,9 @@ int Acquirer::BuildQRMessage(CIBJSONMessageID MsgID,
 		break;
 	case CIBJSONMSGID_R2PAY:
 		lUPG_Url+="RequestToPay";
+		break;
+	case CIBJSONMSGID_FILTER:
+		lUPG_Url+="FilterTransactions";
 		break;
 
 	}
@@ -6353,6 +6471,15 @@ int Acquirer::AnalyseQRResponse(CIBJSONMessageID ID,
 		else{
 			TxnDataContainer.SetDataString(TAG_UPG_QR_IsmVisaQR, respIter->second);
 		}
+//////////////////////////////////////////////////////////////////////////////////////////
+		  	  		if((respIter=aResData.find(QR_FIELDS_STR[QR_Transactions])) == aResData.end())
+		  	  			{
+		  	  				DBGF_TRACE("can't find :%s",QR_FIELDS_STR[QR_Transactions].c_str());
+
+		  	  			}
+		  	  		else{
+		  	  			TxnDataContainer.SetDataString(TAG_UPG_Transactions, respIter->second);
+		  	  		}
 
 	//UpdateConfigState();
 

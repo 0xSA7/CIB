@@ -31,6 +31,20 @@ struct MerchantPrintInfo
 
 };
 
+struct UPGFilterTrxDetails
+{
+	std::string _PayerNum;
+	std::string _Paidthrough;
+	std::string _TrxDateTime;
+	std::string _TrxName;
+	std::string _Amount;
+	std::string _UPG_QR_TXN_SystemReference;
+	std::string _UPG_SystemReference;
+	std::string _UPG_Original_SystemReference;
+	std::string _UPG_PayerName;
+	std::string _TrxId;
+};
+
 class PrinterView : public BaseView
 {
 public:
@@ -138,6 +152,8 @@ public:
 
 	void SetPayerNameFalse();
 	void SetPayerNumFalse();
+	/////////////////////////////////////////////////////
+	void AddUPGFilterTrxDetails(UPGFilterTrxDetails& aUPGFilterTrxDetails);
 	//UPG end
 protected:
 	virtual void OnBeforePrint() {}

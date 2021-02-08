@@ -45,7 +45,23 @@ enum QR_FIELDS_index {
 	QR_Scheme,
 	QR_SystemTxnId,
 	QR_IsTahweelQR,
-	QR_IsmVisaQR
+	QR_IsmVisaQR,
+	QR_FetchType,
+	QR_DisplayLength,
+	QR_DisplayStart,
+	QR_FromDate,
+	QR_ToDate,
+	QR_TransType,
+	QR_TotalCountAllTransaction,
+	QR_ExternalTxnId,
+	QR_TransactionId,
+	QR_TxnDateTime,
+	QR_IsRefund,
+	QR_Transactions,
+	QR_DateTransactions,
+	QR_TransactionChannel,
+	QR_OriginalTxnId,
+	QR_Date
 };
 static std::string QR_FIELDS_STR[] = {
 
@@ -245,8 +261,44 @@ static std::string QR_FIELDS_STR[] = {
  	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 	 */
 /*35*/			"IsTahweelQR", /*IsTahweelQR Boolean 4-5 M True if the returned QR contain
 															Tahweel block*/
-/*36*/			"IsmVisaQR"/*IsmVisaQR Boolean 4-5 M True if the returned QR contain
+/*36*/			"IsmVisaQR",/*IsmVisaQR Boolean 4-5 M True if the returned QR contain
 															mVisa block*/
+/*37*/          "FetchType",/*FetchType string 1-1 * 0 = Fetch by Transaction Number
+                                                   * 1 = Fetch for Merchant
+                                                    * 2 = Fetch within dates range
+                                                                                   */
+
+/*38*/          "DisplayLength",/*DisplayLength String 1-5 M Number of Transactions
+		                                                      required to be returned for the request*/
+
+/*39*/          "DisplayStart",/*DisplayStart String 1-5 M The index to start fetch data from*/
+
+/*40*/          "DateFrom",/*DateFrom String 12-12 M The transaction execution date and time with format
+		                                                                “yyyyMMdd” to start search from*/
+
+/*41*/          "DateTo",/*DateTo String 12-12 M The transaction execution date and time with format
+		                                                                   “yyyyMMdd” to end search to*/
+/*42*/         "TransType", /*TransType String 1-25 M The transaction type (Refund or sale ) in case of Filter TRX*/
+
+/*43*/         "TotalCountAllTransaction", /*TotalCountAllTransaction Integer 1-10 M TThe total count of returned transactions from search result*/
+
+/*44*/         "ExternalTxnId", /*ExternalTxnId */
+
+/*45*/         "TransactionId", /*TransactionId */
+
+/*46*/         "TxnDateTime",    /*TxnDateTime*/
+
+/*47*/         "IsRefund",    /*IsRefund string false or true to recognize the type of trx*/
+
+/*48*/         "Transactions", /* *The array of transactions returned from applying search parameters*/
+
+/*49*/         "DateTransactions", /*DateTransactions The array of the transactions */
+
+/*50*/         "TransactionChannel", /*TransactionChannel like PaidThrough String 	4-50 M The source of transaction
+									  	  	  	  	  	  	  execution (Card, Tahweel, mVisa*/
+
+/*51*/         "OriginalTxnId",	/*OriginalTxnId		*/
+/*52*/          "Date" /*Date*/
 };
 
 

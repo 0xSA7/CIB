@@ -53,5 +53,7 @@
 #define TAG_UPG_QR_TXN_SystemReference				"\x5E\x26"//"QR_TXN_SystemReference"
 #define TAG_UPG_QR_TXN_SysRef_ToRefund              "\x5E\x27" // this tag to save systemRef ID after Paid success //--EMAD--171220--
 #define TAG_UPG_QR_TXN_Orginal_SysRef               "\x5E\x28" // this tag to save The typed in case of refund trx //--EMAD--171220--
+#define TAG_UPG_Transactions                        "\x5E\x29" // this tag to save The array of filter Trx
+#define TAG_UPG_FAILED_MSG                          "\x5E\x30" // this tag saves the reason of failure MsG
 
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_ACQUIRER_UPG_TAGS_H_ */

@@ -136,7 +136,7 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 	{
 		DBGF_TRACE("UPG_GenerateQR failed, error = %d", extendedError);
 		std::string statusAdditionalText;
-		m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+		m_FlowContainer.GetDataString(TAG_UPG_FAILED_MSG, statusAdditionalText);
 		showError("Failed\n"+statusAdditionalText);
 		flowResult = FLOW_RET_FAIL;
 
@@ -169,7 +169,7 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 				{
 					DBGF_TRACE("UPG_GenerateQR failed, error = %d", extendedError);
 					std::string statusAdditionalText;
-					m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+					m_FlowContainer.GetDataString(TAG_UPG_FAILED_MSG, statusAdditionalText);
 					showError("Failed\n"+statusAdditionalText);
 					//flowResult = FLOW_RET_FAIL;
 

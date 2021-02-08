@@ -690,5 +690,236 @@ private:
 	journal::UPGBatchTotals * m_pBatchTotals;
 };
 
+/////////////////////////////////////////////////////////////////////
+class UPGFilterReceipt : public FinancialTransactionReceipt
+{
+public:
+	UPGFilterReceipt(std::string aHTMLFile): FinancialTransactionReceipt(aHTMLFile){
+		m_pFilterTransactions=NULL;
+	};
+
+	UPGFilterReceipt(std::string aHTMLFile,transaction::GenericDataContainer *pTDC): FinancialTransactionReceipt(aHTMLFile){
+		m_pFilterTransactions=NULL;
+
+
+	};
+    virtual ~UPGFilterReceipt(){};
+
+
+    void SetUPGFilterTransactions(vfiipc::JSObject* aIssuerTotals){
+    	m_pFilterTransactions=aIssuerTotals;
+    };
+protected:
+    void UpdateFields()
+{
+	if(m_pTxnDataCtr)
+	{
+		transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+
+        // Receipt Header
+        std::string header;
+      //  m_pTxnDataCtr->GetDataString(TAG_TXN_RECEIPT_HEADER, header);
+      //  utility::replaceStringInPlace(header, "/", "\n");
+       // _merchantPrintInfo._strName = header;
+
+        //Merchant name and address
+		std::string MerchName="";
+		std::string MerchNameOnly="";
+		std::string MerchAddress="";
+		std::string MerchCity ="";
+		std::string MerchCountry ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, MerchName);
+		_merchantPrintInfo._strMerchNameOnly = MerchName;
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, MerchAddress);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, MerchCity);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, MerchCountry);
+		MerchCity = MerchCity + " " + MerchCountry;
+		MerchName+="\n"+MerchAddress+"\n"+MerchCity;
+
+		_merchantPrintInfo._strName = MerchName;
+
+        //get terminal id
+		m_pTxnDataCtr->GetDataString(TAG_ACQ_M_TID, _merchantPrintInfo._strTID);
+
+		//merchant id
+		m_pTxnDataCtr->GetDataString(TAG_ACQ_M_MID, _merchantPrintInfo._strMID);
+
+
+		m_pTxnDataCtr->GetDataString(TAG_UPG_TerminalId, _merchantPrintInfo._str_QR_TID);
+
+		m_pTxnDataCtr->GetDataString(TAG_UPG_MerchantId, _merchantPrintInfo._str_QR_MID);
+
+		//Merchant name and address
+	/*	std::string MerchName;
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_MER_NAME, MerchName);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+
+			std::string MerchAddress;
+			if( m_pTxnDataCtr->GetDataString(TAG_MER_ADDRESS, MerchAddress) == transaction::TAG_FOUND)
+			{
+				MerchName+="\n"+MerchAddress;
+			}
+			_merchantPrintInfo._strName = MerchName;
+		}*/
+
+		//Transaction time
+		tm dateTime = {0};
+		m_pTxnDataCtr->GetDateTime(TAG_TXN_DATE_TIME, dateTime);
+		FormatDateTime(&dateTime);
+
+
+//////////////////////////////////////////////////////////////////////////
+	}
+}
+	void BuildUPGTotals(){
+
+	    		common::Amount amount;
+	    		DBGF_TRACE("Sale count: %d", m_pBatchTotals.GetSaleCount());
+	    		DBGF_TRACE("Refund count: %d", m_pBatchTotals.GetRefundCount());
+
+	    		amount = m_pBatchTotals.GetSaleAmount();
+	    		DBGF_TRACE("Sale amount: %s", amount.GetValue().c_str());
+
+	    		amount = m_pBatchTotals.GetRefundAmount();
+	    		DBGF_TRACE("Refund amount: %s", amount.GetValue().c_str());
+         		_view->AddUPGTotals(m_pBatchTotals);
+
+	    }
+	virtual bool ConstructReport(){
+				if(m_pTxnDataCtr == NULL)
+					return false;
+
+				if(!CreateNewReport())
+					return false;
+
+				if(!OnBeforeBuild())
+					return false;
+
+			//Generate report
+				BuildHeader();
+
+				BuildMerchantDetails();
+
+				//always set the date & time field
+				_view->SetDateTime(m_strDate, m_strTime);
+
+				BuildTransactionType(m_strCurrentTransactionName);
+
+				m_batchOpenTime=((*m_pFilterTransactions)(QR_FIELDS_STR[QR_Date])).getString();
+				//BuildBatchTime(m_batchOpenTime,m_batchLastTime);
+				//All receipt/report names are in uppercase
+				//utility::toUpper(m_strCurrentTransactionName);
+
+				//_view->SetTransactionType(m_strCurrentTransactionName);
+				//_view->SetBatchTime(m_batchOpenTime,m_batchLastTime);
+				//_view->SetBatchName("QR Batch");
+
+				BuildTrxDetials();
+
+
+				BuildUPGTotals();
+
+				BuildFooter();
+
+				if(!OnAfterBuild())
+					return false;
+
+				return true;
+
+		};
+    virtual void BuildTrxDetials(){
+    	IAcquirer* acquirer = AppComponents::getInstance()->getAcquirer();
+
+    	long txnInfo = 0;
+    	int result =0;
+    	bool startfromFirst=true;
+    	vfiipc::JSObject lDateTransactions=(*m_pFilterTransactions)(QR_FIELDS_STR[QR_DateTransactions]);
+    	std::string lData;
+    	for(int i=0;i<lDateTransactions.size();i++)
+    	{
+    		vfiipc::JSObject lDayTransactionData;
+    		if(lDayTransactionData.load(lDateTransactions[i]))
+    		{
+
+    		  	UPGFilterTrxDetails lUPGFilterTrxDetails;
+			//std::string payerNum="",paiedthrough="",trxDateTime="",TrxName="",amount="",l_UPG_QR_TXN_SystemReference="",l_UPG_SystemReference="",l_UPG_PayerName="",l_TrxID="";
+
+
+			//TrxName.clear();
+    			//lUPGFilterTrxDetails._TrxName=lDayTransactionData(QR_FIELDS_STR[QR_TransType]).getString();
+
+    			lUPGFilterTrxDetails._PayerNum=lDayTransactionData(QR_FIELDS_STR[QR_MobileNumber]).getString();
+
+
+    			lUPGFilterTrxDetails._Paidthrough=lDayTransactionData(QR_FIELDS_STR[QR_TransactionChannel]).getString();
+
+			//amount.clear();
+			lData=lDayTransactionData(QR_FIELDS_STR[QR_AmountTrxn]).getString();
+			common::Amount totalAmt;
+
+			if(lData.length()>0)
+			{
+
+				totalAmt.SetValue(lData);
+				lUPGFilterTrxDetails._Amount=totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL);
+
+
+			}
+
+			lUPGFilterTrxDetails._TrxDateTime=lDayTransactionData(QR_FIELDS_STR[QR_TxnDateTime]).getString();
+
+
+
+
+			bool lTrxIsRefund=lDayTransactionData(QR_FIELDS_STR[QR_IsRefund]).getBool();
+
+    		if(!lTrxIsRefund){
+
+    			lUPGFilterTrxDetails._TrxName="QR Sale TRX";
+    			lUPGFilterTrxDetails._UPG_SystemReference=lDayTransactionData(QR_FIELDS_STR[QR_TransactionId]).getString();
+    			lUPGFilterTrxDetails._UPG_PayerName=lDayTransactionData(QR_FIELDS_STR[QR_PayerName]).getString();
+        		m_pBatchTotals.SetSaleCount(m_pBatchTotals.GetSaleCount()+1);
+        		m_pBatchTotals.SetSaleAmount(m_pBatchTotals.GetSaleAmount()+totalAmt);
+    		}
+    		else
+    		{
+    			lUPGFilterTrxDetails._TrxName="QR Refund TRX";
+    			lUPGFilterTrxDetails._UPG_QR_TXN_SystemReference=lDayTransactionData(QR_FIELDS_STR[QR_TransactionId]).getString();
+        		m_pBatchTotals.SetRefundCount(m_pBatchTotals.GetRefundCount()+1);
+        		m_pBatchTotals.SetRefundAmount(m_pBatchTotals.GetRefundAmount()+totalAmt);
+        		//add original transaction id for refund
+    			lUPGFilterTrxDetails._UPG_Original_SystemReference=lDayTransactionData(QR_FIELDS_STR[QR_OriginalTxnId]).getString();
+    		}
+
+			std::string l_TrxID=lDayTransactionData(QR_FIELDS_STR[QR_ExternalTxnId]).getString();
+			if("null"==l_TrxID)
+			{
+				l_TrxID.clear();
+			}
+			 ///////////////////////////////////////////////////////////////////////////
+
+			 	 if(l_TrxID.length())
+			 	 {
+			 		 std::string lTrxID;
+			 		if((l_TrxID.length()-1)>l_TrxID.find_last_of("-"))
+			 		    lTrxID=l_TrxID.substr(l_TrxID.find_last_of("-")+1);
+			 		else
+			 			lTrxID=l_TrxID;
+			 		l_TrxID=lTrxID;
+			 	 }
+			 	lUPGFilterTrxDetails._TrxId=l_TrxID;
+    		 _view->AddUPGFilterTrxDetails(lUPGFilterTrxDetails);
+    		}
+    	}
+    }
+
+
+
+private:
+    vfiipc::JSObject * m_pFilterTransactions;
+    journal::UPGBatchTotals m_pBatchTotals;
+};
+
 
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_REPORTRECEIPT_H_ */

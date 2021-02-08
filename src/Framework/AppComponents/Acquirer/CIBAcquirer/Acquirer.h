@@ -86,7 +86,9 @@ enum CIBJSONMessageID
 	CIBJSONMSGID_CHCKPAYSTATUS,
 	CIBJSONMSGID_REFUND,
 	CIBJSONMSGID_R2PAY,
+	CIBJSONMSGID_FILTER,
 	CIBJSONMSGID_END
+
 };
 struct CIBJSONBitmapDef
 {
@@ -295,6 +297,8 @@ class Acquirer: public IAcquirer
     int InitCurl();
     int CleanCurl();
     void SetCurlRespData(std::string aCurl_Resp_data_buff){mCurl_Resp_data_buff=aCurl_Resp_data_buff;};
+    void AddCurlRespData(std::string aCurl_Resp_data_buff){mCurl_Resp_data_buff.append(aCurl_Resp_data_buff);};
+
     _protocol::Protocol *Host;
 
     int ParseQRResponse(CIBJSONMessageID ID, std::string aMessageBuf,
