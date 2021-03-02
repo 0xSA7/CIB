@@ -76,6 +76,9 @@ class IAcquirer
         *
         * @param[in,out] TxnDataContainer   Transaction data container with transaction details
         */
+
+        //RM
+        virtual int ProcessRM(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer){return 0;};
         virtual int ProcessQR(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) {return 0;};
         virtual int ProcessPayment(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ProcessSettlement(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;

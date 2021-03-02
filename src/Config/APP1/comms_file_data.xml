@@ -1,1425 +1,1517 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <data>
-<registry>
-<key>
-<node_name>com</node_name>
-<key>
-<node_name>con</node_name>
-<key>
-<node_name>CIB</node_name>
-<key>
-<node_name>ETH</node_name>
-<key>
-<node_name>CLEAR</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/ETH</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>192.168.137.3</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>8484</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>SSL</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>SSL</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/ETH</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>113.197.126.77</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>49603</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>ssl_ca_cert_file</node_name>
-<value>ca_cert.pem</value>
-</key>
-<key>
-<node_name>ssl_own_cert</node_name>
-<value/>
-</key>
-<key>
-<node_name>ssl_own_pkey</node_name>
-<value/>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_0</value>
-</key>
-<key>
-<node_name>ssl_cipher_list</node_name>
-<value/>
-</key>
-</key>
-</key>
-<key>
-<node_name>TMS</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/ETH</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>192.168.160.247</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>80</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>5000</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>TMSAPP</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/ETH</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>192.168.160.247</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>8097</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>5000</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>DCC</node_name>
-<key>
-<node_name>CLEAR</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/ETH</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.254.16.51</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>60</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>TLS</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>SSL</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/ETH</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.254.16.51</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>60</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>ssl_ca_cert_file</node_name>
-<value>ca_cert.pem</value>
-</key>
-<key>
-<node_name>ssl_own_cert</node_name>
-<value/>
-</key>
-<key>
-<node_name>ssl_own_pkey</node_name>
-<value/>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_0</value>
-</key>
-<key>
-<node_name>ssl_cipher_list</node_name>
-<value/>
-</key>
-</key>
-</key>
-</key>
-</key>
-<key>
-<node_name>GPRS</node_name>
-<key>
-<node_name>VODAFONE</node_name>
-<key>
-<node_name>TMS</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.254.16.45</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>4006</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>TMSAPP</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.254.16.45</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>8013</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>CLEAR</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.254.16.44</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>6945</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-<key>
-<node_name>1</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.254.16.44</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>6946</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>SSL</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>SSL</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.254.16.52</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3004</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>ssl_ca_cert_file</node_name>
-<value>./flash/CIB_CA_CERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_cert</node_name>
-<value>./flash/CIBPOSCERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_pkey</node_name>
-<value>./flash/CIBPOSKEY_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>8</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-<key>
-<node_name>1</node_name>
-<key>
-<node_name>type</node_name>
-<value>SSL</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.224.246.237</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3004</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>ssl_ca_cert_file</node_name>
-<value>./flash/CIB_CA_CERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_cert</node_name>
-<value>./flash/CIBPOSCERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_pkey</node_name>
-<value>./flash/CIBPOSKEY_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>8</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>DCC</node_name>
-<key>
-<node_name>CLEAR</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.254.16.52</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3000</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-</key>
-<key>
-<node_name>UPG</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.224.246.237</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3003</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>mutual</node_name>
-<value>0</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>99</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-<key>
-<node_name>1</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.224.246.237</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3003</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>mutual</node_name>
-<value>0</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>99</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-</key>
-<key>
-<node_name>ORANGE</node_name>
-<key>
-<node_name>TMS</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ORANGE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.58.145.3</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>4006</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>TMSAPP</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.58.145.3</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>8013</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>CLEAR</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ORANGE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.58.145.1</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>6947</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-<key>
-<node_name>1</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ORANGE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.58.145.1</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>6948</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>SSL</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>SSL</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ORANGE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.58.145.12</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3004</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>ssl_ca_cert_file</node_name>
-<value>./flash/CIB_CA_CERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_cert</node_name>
-<value>./flash/CIBPOSCERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_pkey</node_name>
-<value>./flash/CIBPOSKEY_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>8</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-<key>
-<node_name>1</node_name>
-<key>
-<node_name>type</node_name>
-<value>SSL</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ORANGE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.58.145.2</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3004</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>ssl_ca_cert_file</node_name>
-<value>./flash/CIB_CA_CERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_cert</node_name>
-<value>./flash/CIBPOSCERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_pkey</node_name>
-<value>./flash/CIBPOSKEY_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>8</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>DCC</node_name>
-<key>
-<node_name>CLEAR</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ORANGE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.58.145.12</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3000</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-</key>
-<key>
-<node_name>UPG</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ORANGE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.58.145.2</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3003</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>mutual</node_name>
-<value>0</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>99</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-<key>
-<node_name>1</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ORANGE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.58.145.2</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3003</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>mutual</node_name>
-<value>0</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>99</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-</key>
-<key>
-<node_name>ETISALAT</node_name>
-<key>
-<node_name>TMS</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ETISALAT</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.94.255.86</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>4006</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>TMSAPP</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/VODAFONE</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.94.255.86</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>8013</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>CLEAR</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ETISALAT</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.94.255.81</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>6948</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-<key>
-<node_name>1</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ETISALAT</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.94.255.81</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>6947</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>SSL</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>SSL</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ETISALAT</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.94.254.39</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3004</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>ssl_ca_cert_file</node_name>
-<value>./flash/CIB_CA_CERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_cert</node_name>
-<value>./flash/CIBPOSCERT_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_pkey</node_name>
-<value>./flash/CIBPOSKEY_NEW.PEM</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>8</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-<key>
-<node_name>1</node_name>
-<key>
-<node_name>type</node_name>
-<value>SSL</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ETISALAT</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.94.254.36</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3001</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>ssl_ca_cert_file</node_name>
-<value>./flash/CIB_CA_CERT.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_cert</node_name>
-<value>./flash/CIBPOSCERT.PEM</value>
-</key>
-<key>
-<node_name>ssl_own_pkey</node_name>
-<value>./flash/CIBPOSKEY.PEM</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>8</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-<key>
-<node_name>DCC</node_name>
-<key>
-<node_name>CLEAR</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ETISALAT</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.94.254.39</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3000</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-</key>
-<key>
-<node_name>UPG</node_name>
-<key>
-<node_name>0</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ETISALAT</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.94.254.36</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3003</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>mutual</node_name>
-<value>0</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>99</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-<key>
-<node_name>1</node_name>
-<key>
-<node_name>type</node_name>
-<value>TCP</value>
-</key>
-<key>
-<node_name>network</node_name>
-<value>com/networks/CIB/GPRS/ETISALAT</value>
-</key>
-<key>
-<node_name>address</node_name>
-<value>10.94.254.36</value>
-</key>
-<key>
-<node_name>port</node_name>
-<value>3003</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>mutual</node_name>
-<value>0</value>
-</key>
-<key>
-<node_name>ssl_prot_version</node_name>
-<value>TLS1_2</value>
-</key>
-<key>
-<node_name>ssl_policy</node_name>
-<value>99</value>
-</key>
-<key>
-<node_name>bind</node_name>
-<value>1</value>
-</key>
-</key>
-</key>
-</key>
-</key>
-</key>
-</key>
-<key>
-<node_name>networks</node_name>
-<key>
-<node_name>CIB</node_name>
-<key>
-<node_name>ETH</node_name>
-<key>
-<node_name>type</node_name>
-<value>LAN</value>
-</key>
-<key>
-<node_name>device_name</node_name>
-<value>eth0</value>
-</key>
-<key>
-<node_name>startup_mode</node_name>
-<value>auto</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>dhcp_enabled</node_name>
-<value>1</value>
-</key>
-<key>
-<node_name>ip_address</node_name>
-<value>0.0.0.0</value>
-</key>
-<key>
-<node_name>gateway</node_name>
-<value>0.0.0.0</value>
-</key>
-<key>
-<node_name>netmask</node_name>
-<value>0.0.0.0</value>
-</key>
-<key>
-<node_name>dns_1</node_name>
-<value>0.0.0.0</value>
-</key>
-<key>
-<node_name>dns_2</node_name>
-<value>0.0.0.0</value>
-</key>
-<key>
-<node_name>SPEED</node_name>
-<value/>
-</key>
-</key>
-<key>
-<node_name>GPRS</node_name>
-<key>
-<node_name>VODAFONE</node_name>
-<key>
-<node_name>name</node_name>
-<value>VDEGprs</value>
-</key>
-<key>
-<node_name>gprs_dial_str</node_name>
-<value>*99***1#</value>
-</key>
-<key>
-<node_name>type</node_name>
-<value>GPRS</value>
-</key>
-<key>
-<node_name>device_name</node_name>
-<value>GPRS0</value>
-</key>
-<key>
-<node_name>startup_mode</node_name>
-<value>AUTO</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>idle_timeout</node_name>
-<value>0</value>
-</key>
-<key>
-<node_name>username</node_name>
-<value>pos</value>
-</key>
-<key>
-<node_name>apn</node_name>
-<value>CIB-POS.VODAFONE.NET</value>
-</key>
-<key>
-<node_name>authentication</node_name>
-<value>PAP</value>
-</key>
-<key>
-<node_name>password</node_name>
-<value>pos</value>
-</key>
-<key>
-<node_name>restart_network_on_host_failure</node_name>
-<value>0</value>
-</key>
-</key>
-<key>
-<node_name>ORANGE</node_name>
-<key>
-<node_name>name</node_name>
-<value>VDEGprs</value>
-</key>
-<key>
-<node_name>gprs_dial_str</node_name>
-<value>*99***1#</value>
-</key>
-<key>
-<node_name>type</node_name>
-<value>GPRS</value>
-</key>
-<key>
-<node_name>device_name</node_name>
-<value>GPRS0</value>
-</key>
-<key>
-<node_name>startup_mode</node_name>
-<value>AUTO</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>idle_timeout</node_name>
-<value>0</value>
-</key>
-<key>
-<node_name>username</node_name>
-<value>internet</value>
-</key>
-<key>
-<node_name>apn</node_name>
-<value>CWS0037</value>
-</key>
-<key>
-<node_name>authentication</node_name>
-<value>PAP</value>
-</key>
-<key>
-<node_name>password</node_name>
-<value>internet</value>
-</key>
-<key>
-<node_name>restart_network_on_host_failure</node_name>
-<value>0</value>
-</key>
-</key>
-<key>
-<node_name>ETISALAT</node_name>
-<key>
-<node_name>name</node_name>
-<value>VDEGprs</value>
-</key>
-<key>
-<node_name>gprs_dial_str</node_name>
-<value>*99***1#</value>
-</key>
-<key>
-<node_name>type</node_name>
-<value>GPRS</value>
-</key>
-<key>
-<node_name>device_name</node_name>
-<value>GPRS0</value>
-</key>
-<key>
-<node_name>startup_mode</node_name>
-<value>AUTO</value>
-</key>
-<key>
-<node_name>timeout</node_name>
-<value>30000</value>
-</key>
-<key>
-<node_name>idle_timeout</node_name>
-<value>0</value>
-</key>
-<key>
-<node_name>username</node_name>
-<value/>
-</key>
-<key>
-<node_name>apn</node_name>
-<value>CIB.POS</value>
-</key>
-<key>
-<node_name>authentication</node_name>
-<value>PAP</value>
-</key>
-<key>
-<node_name>password</node_name>
-<value/>
-</key>
-<key>
-<node_name>restart_network_on_host_failure</node_name>
-<value>0</value>
-</key>
-</key>
-</key>
-</key>
-</key>
-</key>
-</registry>
+	<registry>
+		<key>
+			<node_name>com</node_name>
+			<key>
+				<node_name>con</node_name>
+				<key>
+					<node_name>CIB</node_name>
+					<key>
+						<node_name>ETH</node_name>
+						<key>
+							<node_name>CLEAR</node_name>
+							<key>
+								<node_name>0</node_name>
+								<key>
+									<node_name>type</node_name>
+									<value>TCP</value>
+								</key>
+								<key>
+									<node_name>network</node_name>
+									<value>com/networks/CIB/ETH</value>
+								</key>
+								<key>
+									<node_name>address</node_name>
+									<value>192.168.137.3</value>
+								</key>
+								<key>
+									<node_name>port</node_name>
+									<value>8484</value>
+								</key>
+								<key>
+									<node_name>timeout</node_name>
+									<value>30000</value>
+								</key>
+								<key>
+									<node_name>bind</node_name>
+									<value>1</value>
+								</key>
+							</key>
+						</key>
+						<key>
+							<node_name>SSL</node_name>
+							<key>
+								<node_name>0</node_name>
+								<key>
+									<node_name>type</node_name>
+									<value>SSL</value>
+								</key>
+								<key>
+									<node_name>network</node_name>
+									<value>com/networks/CIB/ETH</value>
+								</key>
+								<key>
+									<node_name>address</node_name>
+									<value>113.197.126.77</value>
+								</key>
+								<key>
+									<node_name>port</node_name>
+									<value>49603</value>
+								</key>
+								<key>
+									<node_name>timeout</node_name>
+									<value>30000</value>
+								</key>
+								<key>
+									<node_name>ssl_ca_cert_file</node_name>
+									<value>ca_cert.pem</value>
+								</key>
+								<key>
+									<node_name>ssl_own_cert</node_name>
+									<value />
+								</key>
+								<key>
+									<node_name>ssl_own_pkey</node_name>
+									<value />
+								</key>
+								<key>
+									<node_name>ssl_prot_version</node_name>
+									<value>TLS1_0</value>
+								</key>
+								<key>
+									<node_name>ssl_cipher_list</node_name>
+									<value />
+								</key>
+							</key>
+						</key>
+						<key>
+							<node_name>TMS</node_name>
+							<key>
+								<node_name>0</node_name>
+								<key>
+									<node_name>type</node_name>
+									<value>TCP</value>
+								</key>
+								<key>
+									<node_name>network</node_name>
+									<value>com/networks/CIB/ETH</value>
+								</key>
+								<key>
+									<node_name>address</node_name>
+									<value>192.168.160.247</value>
+								</key>
+								<key>
+									<node_name>port</node_name>
+									<value>80</value>
+								</key>
+								<key>
+									<node_name>timeout</node_name>
+									<value>5000</value>
+								</key>
+							</key>
+						</key>
+						<key>
+							<node_name>TMSAPP</node_name>
+							<key>
+								<node_name>0</node_name>
+								<key>
+									<node_name>type</node_name>
+									<value>TCP</value>
+								</key>
+								<key>
+									<node_name>network</node_name>
+									<value>com/networks/CIB/ETH</value>
+								</key>
+								<key>
+									<node_name>address</node_name>
+									<value>192.168.160.247</value>
+								</key>
+								<key>
+									<node_name>port</node_name>
+									<value>8097</value>
+								</key>
+								<key>
+									<node_name>timeout</node_name>
+									<value>5000</value>
+								</key>
+							</key>
+						</key>
+						<key>
+							<node_name>DCC</node_name>
+							<key>
+								<node_name>CLEAR</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/ETH</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.254.16.51</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>60</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>TLS</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>SSL</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/ETH</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.254.16.51</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>60</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>ssl_ca_cert_file</node_name>
+										<value>ca_cert.pem</value>
+									</key>
+									<key>
+										<node_name>ssl_own_cert</node_name>
+										<value />
+									</key>
+									<key>
+										<node_name>ssl_own_pkey</node_name>
+										<value />
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_0</value>
+									</key>
+									<key>
+										<node_name>ssl_cipher_list</node_name>
+										<value />
+									</key>
+								</key>
+							</key>
+						</key>
+					</key>
+					<key>
+						<node_name>GPRS</node_name>
+						<key>
+							<node_name>VODAFONE</node_name>
+							<key>
+								<node_name>TMS</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.254.16.45</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>4006</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>TMSAPP</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.254.16.45</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>8013</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>CLEAR</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.254.16.44</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>6945</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+								<key>
+									<node_name>1</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.254.16.44</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>6946</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>SSL</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>SSL</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.254.16.52</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3004</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>ssl_ca_cert_file</node_name>
+										<value>./flash/CIB_CA_CERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_cert</node_name>
+										<value>./flash/CIBPOSCERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_pkey</node_name>
+										<value>./flash/CIBPOSKEY_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>8</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+								<key>
+									<node_name>1</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>SSL</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.224.246.237</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3004</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>ssl_ca_cert_file</node_name>
+										<value>./flash/CIB_CA_CERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_cert</node_name>
+										<value>./flash/CIBPOSCERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_pkey</node_name>
+										<value>./flash/CIBPOSKEY_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>8</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>DCC</node_name>
+								<key>
+									<node_name>CLEAR</node_name>
+									<key>
+										<node_name>0</node_name>
+										<key>
+											<node_name>type</node_name>
+											<value>TCP</value>
+										</key>
+										<key>
+											<node_name>network</node_name>
+											<value>com/networks/CIB/GPRS/VODAFONE</value>
+										</key>
+										<key>
+											<node_name>address</node_name>
+											<value>10.254.16.52</value>
+										</key>
+										<key>
+											<node_name>port</node_name>
+											<value>3000</value>
+										</key>
+										<key>
+											<node_name>timeout</node_name>
+											<value>30000</value>
+										</key>
+										<key>
+											<node_name>bind</node_name>
+											<value>1</value>
+										</key>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>UPG</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.224.246.237</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3003</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>mutual</node_name>
+										<value>0</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>99</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+								<key>
+									<node_name>1</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.224.246.237</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3003</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>mutual</node_name>
+										<value>0</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>99</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>RM</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.254.16.42</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3000</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>5000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+						</key>
+						<key>
+							<node_name>ORANGE</node_name>
+							<key>
+								<node_name>TMS</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ORANGE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.58.145.3</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>4006</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>TMSAPP</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.58.145.3</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>8013</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>CLEAR</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ORANGE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.58.145.1</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>6947</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+								<key>
+									<node_name>1</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ORANGE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.58.145.1</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>6948</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>SSL</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>SSL</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ORANGE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.58.145.12</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3004</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>ssl_ca_cert_file</node_name>
+										<value>./flash/CIB_CA_CERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_cert</node_name>
+										<value>./flash/CIBPOSCERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_pkey</node_name>
+										<value>./flash/CIBPOSKEY_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>8</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+								<key>
+									<node_name>1</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>SSL</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ORANGE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.58.145.2</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3004</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>ssl_ca_cert_file</node_name>
+										<value>./flash/CIB_CA_CERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_cert</node_name>
+										<value>./flash/CIBPOSCERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_pkey</node_name>
+										<value>./flash/CIBPOSKEY_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>8</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>DCC</node_name>
+								<key>
+									<node_name>CLEAR</node_name>
+									<key>
+										<node_name>0</node_name>
+										<key>
+											<node_name>type</node_name>
+											<value>TCP</value>
+										</key>
+										<key>
+											<node_name>network</node_name>
+											<value>com/networks/CIB/GPRS/ORANGE</value>
+										</key>
+										<key>
+											<node_name>address</node_name>
+											<value>10.58.145.12</value>
+										</key>
+										<key>
+											<node_name>port</node_name>
+											<value>3000</value>
+										</key>
+										<key>
+											<node_name>timeout</node_name>
+											<value>30000</value>
+										</key>
+										<key>
+											<node_name>bind</node_name>
+											<value>1</value>
+										</key>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>UPG</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ORANGE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.58.145.2</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3003</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>mutual</node_name>
+										<value>0</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>99</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+								<key>
+									<node_name>1</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ORANGE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.58.145.2</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3003</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>mutual</node_name>
+										<value>0</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>99</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>RM</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ORANGE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.254.16.42</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3000</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>5000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+						</key>
+						
+						<key>
+							<node_name>ETISALAT</node_name>
+							<key>
+								<node_name>TMS</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ETISALAT</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.94.255.86</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>4006</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>TMSAPP</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/VODAFONE</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.94.255.86</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>8013</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>CLEAR</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ETISALAT</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.94.255.81</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>6948</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+								<key>
+									<node_name>1</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ETISALAT</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.94.255.81</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>6947</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>SSL</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>SSL</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ETISALAT</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.94.254.39</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3004</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>ssl_ca_cert_file</node_name>
+										<value>./flash/CIB_CA_CERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_cert</node_name>
+										<value>./flash/CIBPOSCERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_pkey</node_name>
+										<value>./flash/CIBPOSKEY_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>8</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+								<key>
+									<node_name>1</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>SSL</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ETISALAT</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.94.254.36</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3001</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>ssl_ca_cert_file</node_name>
+										<value>./flash/CIB_CA_CERT.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_cert</node_name>
+										<value>./flash/CIBPOSCERT.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_pkey</node_name>
+										<value>./flash/CIBPOSKEY.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>8</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>DCC</node_name>
+								<key>
+									<node_name>CLEAR</node_name>
+									<key>
+										<node_name>0</node_name>
+										<key>
+											<node_name>type</node_name>
+											<value>TCP</value>
+										</key>
+										<key>
+											<node_name>network</node_name>
+											<value>com/networks/CIB/GPRS/ETISALAT</value>
+										</key>
+										<key>
+											<node_name>address</node_name>
+											<value>10.94.254.39</value>
+										</key>
+										<key>
+											<node_name>port</node_name>
+											<value>3000</value>
+										</key>
+										<key>
+											<node_name>timeout</node_name>
+											<value>30000</value>
+										</key>
+										<key>
+											<node_name>bind</node_name>
+											<value>1</value>
+										</key>
+									</key>
+								</key>
+							</key>
+							<key>
+								<node_name>UPG</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ETISALAT</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.94.254.36</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3003</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>mutual</node_name>
+										<value>0</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>99</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+								<key>
+									<node_name>1</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ETISALAT</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.94.254.36</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3003</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>30000</value>
+									</key>
+									<key>
+										<node_name>mutual</node_name>
+										<value>0</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>99</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
+										<key>
+				<node_name>RM</node_name>
+				<key>
+					<node_name>0</node_name>
+					<key>
+						<node_name>type</node_name>
+						<value>TCP</value>
+					</key>
+					<key>
+						<node_name>network</node_name>
+						<value>com/networks/CIB/GPRS/ETISALAT</value>
+					</key>
+					<key>
+						<node_name>address</node_name>
+						<value>10.94.255.67</value>
+					</key>
+					<key>
+						<node_name>port</node_name>
+						<value>3000</value>
+					</key>
+					<key>
+						<node_name>timeout</node_name>
+						<value>5000</value>
+					</key>
+					<key>
+						<node_name>bind</node_name>
+						<value>1</value>
+					</key>
+				</key>
+			</key>
+							
+						</key>
+					</key>
+				</key>
+			</key>
+			<key>
+				<node_name>networks</node_name>
+				<key>
+					<node_name>CIB</node_name>
+					<key>
+						<node_name>ETH</node_name>
+						<key>
+							<node_name>type</node_name>
+							<value>LAN</value>
+						</key>
+						<key>
+							<node_name>device_name</node_name>
+							<value>eth0</value>
+						</key>
+						<key>
+							<node_name>startup_mode</node_name>
+							<value>auto</value>
+						</key>
+						<key>
+							<node_name>timeout</node_name>
+							<value>30000</value>
+						</key>
+						<key>
+							<node_name>dhcp_enabled</node_name>
+							<value>1</value>
+						</key>
+						<key>
+							<node_name>ip_address</node_name>
+							<value>0.0.0.0</value>
+						</key>
+						<key>
+							<node_name>gateway</node_name>
+							<value>0.0.0.0</value>
+						</key>
+						<key>
+							<node_name>netmask</node_name>
+							<value>0.0.0.0</value>
+						</key>
+						<key>
+							<node_name>dns_1</node_name>
+							<value>0.0.0.0</value>
+						</key>
+						<key>
+							<node_name>dns_2</node_name>
+							<value>0.0.0.0</value>
+						</key>
+						<key>
+							<node_name>SPEED</node_name>
+							<value />
+						</key>
+					</key>
+					<key>
+						<node_name>GPRS</node_name>
+						<key>
+							<node_name>VODAFONE</node_name>
+							<key>
+								<node_name>name</node_name>
+								<value>VDEGprs</value>
+							</key>
+							<key>
+								<node_name>gprs_dial_str</node_name>
+								<value>*99***1#</value>
+							</key>
+							<key>
+								<node_name>type</node_name>
+								<value>GPRS</value>
+							</key>
+							<key>
+								<node_name>device_name</node_name>
+								<value>GPRS0</value>
+							</key>
+							<key>
+								<node_name>startup_mode</node_name>
+								<value>AUTO</value>
+							</key>
+							<key>
+								<node_name>timeout</node_name>
+								<value>30000</value>
+							</key>
+							<key>
+								<node_name>idle_timeout</node_name>
+								<value>0</value>
+							</key>
+							<key>
+								<node_name>username</node_name>
+								<value>pos</value>
+							</key>
+							<key>
+								<node_name>apn</node_name>
+								<value>CIB-POS.VODAFONE.NET</value>
+							</key>
+							<key>
+								<node_name>authentication</node_name>
+								<value>PAP</value>
+							</key>
+							<key>
+								<node_name>password</node_name>
+								<value>pos</value>
+							</key>
+							<key>
+								<node_name>restart_network_on_host_failure</node_name>
+								<value>0</value>
+							</key>
+						</key>
+						<key>
+							<node_name>ORANGE</node_name>
+							<key>
+								<node_name>name</node_name>
+								<value>VDEGprs</value>
+							</key>
+							<key>
+								<node_name>gprs_dial_str</node_name>
+								<value>*99***1#</value>
+							</key>
+							<key>
+								<node_name>type</node_name>
+								<value>GPRS</value>
+							</key>
+							<key>
+								<node_name>device_name</node_name>
+								<value>GPRS0</value>
+							</key>
+							<key>
+								<node_name>startup_mode</node_name>
+								<value>AUTO</value>
+							</key>
+							<key>
+								<node_name>timeout</node_name>
+								<value>30000</value>
+							</key>
+							<key>
+								<node_name>idle_timeout</node_name>
+								<value>0</value>
+							</key>
+							<key>
+								<node_name>username</node_name>
+								<value>internet</value>
+							</key>
+							<key>
+								<node_name>apn</node_name>
+								<value>CWS0037</value>
+							</key>
+							<key>
+								<node_name>authentication</node_name>
+								<value>PAP</value>
+							</key>
+							<key>
+								<node_name>password</node_name>
+								<value>internet</value>
+							</key>
+							<key>
+								<node_name>restart_network_on_host_failure</node_name>
+								<value>0</value>
+							</key>
+						</key>
+						<key>
+							<node_name>ETISALAT</node_name>
+							<key>
+								<node_name>name</node_name>
+								<value>VDEGprs</value>
+							</key>
+							<key>
+								<node_name>gprs_dial_str</node_name>
+								<value>*99***1#</value>
+							</key>
+							<key>
+								<node_name>type</node_name>
+								<value>GPRS</value>
+							</key>
+							<key>
+								<node_name>device_name</node_name>
+								<value>GPRS0</value>
+							</key>
+							<key>
+								<node_name>startup_mode</node_name>
+								<value>AUTO</value>
+							</key>
+							<key>
+								<node_name>timeout</node_name>
+								<value>30000</value>
+							</key>
+							<key>
+								<node_name>idle_timeout</node_name>
+								<value>0</value>
+							</key>
+							<key>
+								<node_name>username</node_name>
+								<value />
+							</key>
+							<key>
+								<node_name>apn</node_name>
+								<value>CIB.POS</value>
+							</key>
+							<key>
+								<node_name>authentication</node_name>
+								<value>PAP</value>
+							</key>
+							<key>
+								<node_name>password</node_name>
+								<value />
+							</key>
+							<key>
+								<node_name>restart_network_on_host_failure</node_name>
+								<value>0</value>
+							</key>
+						</key>
+					</key>
+				</key>
+			</key>
+		</key>
+	</registry>
 </data>

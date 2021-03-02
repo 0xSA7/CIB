@@ -50,6 +50,7 @@
 #include "Flows\SettlementFlow.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
+#include "Flows/RMGeolocation.h"
 using namespace RefPayApp;
 using namespace netutils;
 using namespace cashier;
@@ -87,6 +88,9 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 	if(viewRetunValue == VC_EVT_RET_TIMEOUT)
 		{
+
+		RM_Geolocation().execute(); //--EMAD--100221-- //adding Geolocatio
+
 		if(utility::util::CheckSettelmentStatus(0)){
 			SettlementFlow SettlFlow(0) ;
 			SettlFlow.execute();

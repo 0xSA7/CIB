@@ -776,19 +776,6 @@ private:
 	*/
 	void GetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void SetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
-/*
- * FetchType
- * */
-	void GetField_FetchType_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
-
-	void GetField_DisplayLength_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
-
-	void GetField_QR_DisplayStart_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
-
-	void GetField_QR_FromDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
-	void GetField_QR_ToDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
-
-
 
 	/*-----------------------------------------------------------------------
 
@@ -839,23 +826,68 @@ private:
 	*/
 	void SetField_IsmVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 
-
-	/*------------------------------------------------------------------------
-	Transactions		 *The array of transactions returned
-	                              from applying search parameters
-	*/
-
-	void SetField_Transactions_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
-
-
-	/*------------------------------------------------------------------------
-	 TotalCountAllTransaction 		Integer	 		1-10 		The total count of returned transactions
-																																											from search result
-	 -----------------------------------------------------------------------	*/
-	void SetField_TotalCountAllTransaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
-
-
-
-
 };
+
+class RM_MessageData : public _MessagePacker::JSONMessagePacker::IAcquirerMessageData{
+public:
+	RM_MessageData(const AcquirerMessageDataConfigParams& configParams);
+	virtual ~RM_MessageData();
+	// get the value of a Field
+	virtual void GetFieldValue ( uint16_t fieldNum, std::string& fieldValue, uint16_t& fieldLength );
+	// set the value of a Field
+	virtual void SetFieldValue (  uint16_t fieldNum, std::string fieldValue, uint16_t fieldLength );
+
+	void setTransactionDataContainer(transaction::GenericDataContainer* /*[in]*/TxnDataContainer);
+
+	transaction::GenericDataContainer* getTransactionDataContainer(void);
+
+//	void setMessageParams(MessageParams* /*[in]*/MsgDef);
+
+	void Initialize(void);
+
+	void GetRequestData(std::map<std::string, std::string> &ReqData);
+
+	void GetResponseData(std::map<std::string, std::string> &RespData);
+
+
+private:
+	common::TransactionType m_Type;
+	transaction::GenericDataContainer *m_dataContainer;
+
+	AcquirerMessageDataConfigParams m_configParams;
+
+	std::map<std::string, std::string> RequestData;
+	std::map<std::string, std::string> ResponseData;
+
+	void GetField_Vendor_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TermType_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TermSerial_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_StatMsgInterval_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_Software_Ver_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_Software_UTD_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_Software_LUDT_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_Firmware_Ver_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_Firmware_UTD_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_Firmware_LUDT_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	void GetField_AppData_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TermID_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_MerchantID_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_MasterApp_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_Config_Ver_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_Config_UTD_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TraceNo_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_Config_LUDT_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_BatchData_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TNeeded_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TEnquiry_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TChoosed_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TicketID_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_AutoTicket_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TVisit_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_TVisitorId_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_SimData_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_CellTowersData_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+};
+
 #endif /* defined(AcquirerMessageData_) */

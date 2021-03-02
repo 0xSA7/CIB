@@ -66,6 +66,8 @@ std::string NetworkProfile::GetCurrentMediaDynamic(common::ActiveMediaModes Mode
 		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_TMSAPP);
 	case common::ActiveMediaModes::UPG:
 		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_UPG);
+	case common::ActiveMediaModes::RM:
+		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_RM);
 	default:
 		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA);
 	}
@@ -488,7 +490,6 @@ std::string NetworkProfile::GetConnectionString(common::ActiveMediaModes Mode)
 	DBGF_TRACE("conectionString is %s", strCS.c_str());
 	return strCS;
 }
-
 std::string NetworkProfile::getNetwork(){
 
 	std::string NetworkProfilePath =getCFGParam(config::CONFIG_ACQUIRER_NETWORK_PROFILE_PATH);

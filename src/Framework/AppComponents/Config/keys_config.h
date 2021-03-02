@@ -114,6 +114,7 @@ extern const char* const CONFIG_ACQUIRER_DISPNAME;
 extern const char* const CONFIG_ACQUIRER_MAPPS;
 extern const char* const CONFIG_ACQUIRER_UPGTERMID;
 extern const char* const CONFIG_ACQUIRER_ACTIVE_MEDIA_UPG;
+extern const char* const CONFIG_ACQUIRER_ACTIVE_MEDIA_RM;
 /*extern const char* const CONFIG_ACQUIRER_MAPPS1;
 extern const char* const CONFIG_ACQUIRER_MAPPS2;
 extern const char* const CONFIG_ACQUIRER_MAPPS3;

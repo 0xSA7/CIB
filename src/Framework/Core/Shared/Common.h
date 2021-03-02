@@ -29,7 +29,8 @@ namespace common
 		DCC,
 		TMS,
 		TMSAPP,
-		UPG
+		UPG,
+		RM
 	};
 
 	enum AllowedServices{
@@ -230,14 +231,18 @@ namespace common
 		 CASHIER_STATUS,
 		 CASHIER_START,
 		 CASHIER_STOP,
-		// Should be at last
 		GET_DATA,
 		CVV_NOT_PROVIDED,
 		CVV_PRESENT_BUT_ILLEGIBLE,
 		CVV_NO_CVV2_VALUE_IS_PRESENT,
-		TRANSACTION_END,
 		UPG_LAST_TRX_INQ, //--EMAD--131220--
-		UPG_FILTER_TRX    //--EMAD--310121--
+		UPG_FILTER_TRX,    //--EMAD--310121--
+		RM_GEO,
+
+
+		// Should be at last
+		TRANSACTION_END
+
 	};
 	
 	enum TransactionStatus

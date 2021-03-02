@@ -17,6 +17,7 @@ public:
 
 	std::string GetConnectionString(common::ActiveMediaModes Mode);
 
+
 	std::string GetCurrentSIM();
 	std::string GetSIMSignal();
 	int GetIntSIMSignal();

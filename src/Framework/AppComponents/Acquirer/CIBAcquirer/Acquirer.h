@@ -88,9 +88,11 @@ enum CIBJSONMessageID
 	CIBJSONMSGID_REFUND,
 	CIBJSONMSGID_R2PAY,
 	CIBJSONMSGID_FILTER,
+	CIBJSONMSGID_RM_GEO,//RM
 	CIBJSONMSGID_END
 
 };
+
 struct CIBJSONBitmapDef
 {
 	CIBJSONMessageID MsgID;
@@ -358,6 +360,23 @@ class Acquirer: public IAcquirer
     int ValidateField(int FieldId);
     int SetHostResponseText(GenericDataContainer& /*[out]*/TxnDataContainer, std::string RespCode);
     CIBResponseCodeStatus GetSPSResponseCode(const std::string rc, ResponseCode &responseCode);
+
+    ///RM
+        int AnalyseRMResponse(
+    			GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData);
+        int BuildRMMessage(CIBJSONMessageID MsgID,
+        		std::string& MessageBuf, DL_UINT16& MessageSize,
+        		GenericDataContainer& /*[in,out]*/TxnDataContainer);
+
+
+    	  int ParseRMResponse(CIBJSONMessageID ID, std::string aMessageBuf,
+    	         		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData);
+    	  int GetRMTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer, CIBJSONMessageID &ID);
+    	    int ProcessRM(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+
+
+
+        ///
 
 
 

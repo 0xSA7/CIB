@@ -1576,6 +1576,52 @@ static CIBJSONBitmapDef JSONBitmapDef[] = {
 						&JSONRspParams[CIBJSONMSGID_FILTER - 1] }
 																		};
 
+static DL_JSON_MSG_FIELD_DEF _CIBfields_RM_GEO_req[] ={
+		   {RM_Vendor,1},
+		   {RM_TermType,1},
+		   {RM_TermSerial,1},
+		   {RM_StatMsgInterval,1},
+		   {RM_Software_Ver,1},
+		   {RM_Software_UTD,1},
+		   {RM_Software_LUDT,1},
+		   {RM_Firmware_Ver,1},
+		   {RM_Firmware_UTD,1},
+		   {RM_Firmware_LUDT,1},
+		   {RM_AppData,1},
+		   {RM_TNeeded,1},
+		   {RM_TEnquiry,1},
+		   {RM_TChoosed,1},
+		   {RM_TicketID,1},
+		   {RM_AutoTicket,1},
+		   {RM_TVisit,1},
+		   {RM_TVisitorId,1},
+		   {RM_SimData,1},
+		   {RM_CellTowersData,1}
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_RM_GEO_res[] ={
+		   {RM_Vendor,0}
+};
+DL_JSON_MSG_PARAM JSON_RM_ReqParams[] =
+{
+		{ _CIBfields_RM_GEO_req, (sizeof(_CIBfields_RM_GEO_req)
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
+
+
+};
+DL_JSON_MSG_PARAM JSON_RM_RspParams[] =
+{
+		{ _CIBfields_RM_GEO_res, (sizeof(_CIBfields_RM_GEO_res)
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
+
+};
+static CIBJSONBitmapDef JSON_RM_BitmapDef[] = {
+		{ CIBJSONMSGID_RM_GEO,
+				&JSON_RM_ReqParams[CIBJSONMSGID_RM_GEO - 1],
+				&JSON_RM_RspParams[CIBJSONMSGID_RM_GEO - 1] }
+};
+
+/////
+
 
 static CIBBitmapDef CIB[] = {
 	{CIBMSGID_0200,        	  	CIBReqParams + CIBMSGID_0200,				CIBRspParams + CIBMSGID_0200,        	  "0000000000000000", "000", false,  false},
@@ -6775,3 +6821,295 @@ bool Acquirer::AttachNetworkInterface(int aInterface,std::string aNetwork){
 			DBGF_TRACE(" AttachNetworkInterface com_error: %s",com_GetErrorString(com_errno));
 return res;
 }
+
+///RM////////////////////////////////////////RM////////////////////////////////////////////////////////////////////////
+///RM
+int Acquirer::GetRMTransactionMsgID(
+		GenericDataContainer /*[in]*/TxnDataContainer, CIBJSONMessageID &ID) {
+	int txnType = common::UNDEFINED;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	switch (txnType) {
+	case common::RM_GEO:
+		ID = CIBJSONMSGID_RM_GEO;
+		break;
+
+
+	default:
+		ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR)
+		;
+	}
+	return SUCCESS;
+}
+
+  int Acquirer::BuildRMMessage(CIBJSONMessageID MsgID,
+  		std::string& MessageBuf, DL_UINT16& MessageSize,
+  		GenericDataContainer& /*[in,out]*/TxnDataContainer) {
+  	DBGF_TRACE("inside BuildRMMessage");
+  	CIBJSONBitmapDef* BmpDef = NULL;
+  	int result = 0;
+  	DL_UINT16 HeaderSize = 0;
+  	bool EncryptionEnabled = false;
+
+  	AcquirerMessageDataConfigParams defaultConfigParams; // Sets default config data in constructor
+  	defaultConfigParams.FetchAcquirerMessageDataConfigParams(); //--HSHM--190418--
+
+  	_MessagePacker::RM_JSONMessagePacker lMsgPacker;
+
+  	RM_MessageData lMsgData(defaultConfigParams);
+
+  	lMsgData.setTransactionDataContainer(&TxnDataContainer);
+  	lMsgPacker.SetAcquirerMessageData(
+  			(_MessagePacker::JSONMessagePacker::IAcquirerMessageData*) &lMsgData);
+
+  	DBGF_TRACE("GetBitmapDef...");
+  	if((result = GetBitmapDef(MsgID, &BmpDef)) != SUCCESS) {
+  		DBGF_TRACE("GetBitmapDef failed");
+  		ERROR_RETURN(result);
+  	}
+
+  //	std::string privacyLevel = "N";
+  //	privacyLevel = m_configParams.privacyLevel;
+  //	if ("F" == privacyLevel) {
+  //		EncryptionEnabled = true;
+  //	}
+
+  	//  ptrAcqMsgData->setMessageParams(&MessageDef);
+
+
+
+  	EncryptionEnabled = false;
+  	//curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, "https://192.168.160.231:8081/portal/API/Portal/Start");
+  	//curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, "https://196.219.199.83:8081/portal/API/Portal/Start");
+  	//std::string lUPG_Url("https://196.43.201.47:4006/cube/paylink.svc/api/");
+  	std::string lUPG_Url("http://10.254.16.17:3000/pos/api/Request/MonitoringSystem");
+
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL,lUPG_Url.c_str());
+  			//"https://196.43.201.47:4006/cube/paylink.svc/api/GenerateQR");
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_USERAGENT, "POS");
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_MAXREDIRS, 50L);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTP_VERSION,
+  			(long) CURL_HTTP_VERSION_2_0);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_USE_SSL, CURLUSESSL_TRY);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYPEER, 0L);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYHOST, 0L);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYSTATUS, 0L);
+
+  //	curl_easy_setopt(mptrCurlHnd, CURLOPT_INTERFACE, "ppp1");
+  //	std::string lGPRS_IP;
+  //	Asq_getGPRSIP(lGPRS_IP);
+  //	if(lGPRS_IP.length()>0)
+  //	{
+  //		curl_easy_setopt(mptrCurlHnd, CURLOPT_INTERFACE, lGPRS_IP.c_str());
+  //	}
+
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETFUNCTION, QR_opensocket_callback);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
+
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION, QR_closesocket_callback);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION, QR_sockopt_callback);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_VERBOSE, 1L);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_TCP_KEEPALIVE, 0L);
+
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGDATA, this);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGFUNCTION, CURL_debug_callback);
+  //	curl_easy_setopt(mptrCurlHnd, CURLOPT_WRITEFUNCTION, CURL_write_callback);
+  //	curl_easy_setopt(mptrCurlHnd, CURLOPT_WRITEDATA, this);
+
+  	result = lMsgPacker.Pack(*BmpDef->ReqParams, MessageBuf, &MessageSize);
+  	if (result != SUCCESS) {
+  		DBGF_TRACE("Pack failed");
+  		MessageSize = 0;
+  		ERROR_RETURN(result);
+  	}
+
+
+  	//-is flow allowed for card
+  		std::string lisLogON="0";
+  	//	unsigned char ch_hex=0;
+  //	AppComponents::getInstance()->getConfig()->get(CONFIG_TERMINAL_LOGGING_ENABLED,lisLogON);
+
+  		//ISO log of request
+  		std::map<string, std::string> lReqData;
+  		std::string lTrxName;
+  		lMsgData.GetRequestData(lReqData);
+  		TxnDataContainer.GetDataString(TAG_TXN_TRN_NAME,lTrxName);
+  		if ("1"==lisLogON)
+  			{
+  		lMsgPacker.DumpQRLog(lReqData,lTrxName);
+  	   }
+  	MessageSize += HeaderSize;
+
+  	return SUCCESS;
+
+  }
+
+  int Acquirer::AnalyseRMResponse(
+    		GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData) {
+    	int result = 0;
+    	std::map<std::string, std::string>::iterator respIter;
+
+    	DBGF_TRACE("CIB AnalyseRMResponse...");
+
+       	//UpdateConfigState();
+
+    	//UpdateRKILogonState();
+    	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
+
+    	int txnStatus = common::UNKNOWN;
+    	TxnDataContainer.GetDataInt(TAG_TXN_TRN_STATUS, txnStatus);
+    	bool failed = false;
+    	if (txnStatus != common::DECLINED) {
+    		failed = false;
+    	} else {
+    		failed = true;
+    	}
+
+    	// Reset reversal flag
+    	long txnInfo = 0L;
+    	TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+    	txnInfo &= ~TXN_INFO_REVERSAL;
+    	TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+    	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE, common::HOST_COMM_COMPLETE);
+
+    	if (failed)
+    		return 3;
+
+    	return SUCCESS;
+}
+  int Acquirer::ParseRMResponse(CIBJSONMessageID ID, std::string aMessageBuf,
+  		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData) {
+  	int result = 0;
+  	std::string lTrxName;
+
+  	DBGF_TRACE("Message After Decryption: %d", aMessageBuf.length());
+  	utility::util::printHexLog((unsigned char*) aMessageBuf.c_str(), aMessageBuf.length());
+
+  	return SUCCESS;
+  }
+  int Acquirer::ProcessRM(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer){
+  	DBGF_TRACE("Acquirer ProcessRM entry");
+
+  	DBGF_TRACE("DisplayProcessing...");
+  	generic::StatusVC statusMsg;
+
+  	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+  			tr(UI_STR_PLEASE_WAIT),
+  			tr(UI_STR_PROCESSING_MESSAGE));
+	string M_ID="";
+
+	//--HSHM--190418--
+	//this->FetchAcquirerConfig();//moved to UPGtransaction
+
+	if(false == GetMerchantID(M_ID))
+		{
+		    DBGF_TRACE("Get M_ID failed");
+			ERROR_RETURN(MERCHANT_CONFIG_ERROR);
+		}
+
+	TxnDataContainer.SetDataString(TAG_ACQ_M_MID, M_ID);
+	TxnDataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+	TxnDataContainer.SetDataString(TAG_MER_ADDRESS, m_configParams.merchantAddress);
+  //
+  //	AppComponents::getInstance()->getNetworkProfile()->SetCurrentMedia(AppComponents::getInstance()->getNetworkProfile()->getCFGParam(config::CONFIG_ACQUIRER_QR_MEDIA).c_str());
+  //
+  //	AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
+  	DL_UINT16 ReqMsgSize = 0;
+  	int RespMsgSize = 0;
+
+  	//DL_UINT8 RequestMessage[MSG_SIZE] = { 0 };
+  	std::string RequestMessage;
+  	std::string ResponseMessage;
+
+  	int result = 0;
+
+  	CIBJSONMessageID MsgID;
+
+  	DBGF_TRACE("msg data initialize");
+  	ptrAcqMsgData->Initialize();
+  	//memset(RequestMessage, 0, sizeof(RequestMessage));
+  	//memset(ResponseMessage, 0, sizeof(ResponseMessage));
+
+  	DBGF_TRACE("GetTransactionMsgID");
+  	if ((result = GetRMTransactionMsgID(TxnDataContainer, MsgID)) != SUCCESS)
+  	{
+  		DBGF_TRACE("Cant get msgId");
+  		ERROR_RETURN(result);
+  	}
+  	//MsgID = CIBJSONMSGID_UPLOADRECEIPT;
+  	DBGF_TRACE("MsgID %d", MsgID);
+
+  	InitCurl();
+  	if (NULL >= mptrCurlHnd) {
+  		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+  		ERROR_RETURN(CURLE_FAILED_INIT);
+  	}
+  	DBGF_TRACE("CIB RM BuildMessage");
+  	if ((result = BuildRMMessage(MsgID, RequestMessage, ReqMsgSize,
+  			TxnDataContainer)) != SUCCESS) {
+  		CleanCurl();
+
+  		DBGF_TRACE("Cant build a message");
+
+  		ERROR_RETURN(result);
+  	}
+  	//RequestMessage="{\"AppData\":[{\"BatchData\":[{\"ApprovedTrans\":5,\"BatchNo\":1,\"RejectedTrans\":\"\"},{\"ApprovedTrans\":0,\"BatchNo\":2,\"RejectedTrans\":\"\"}],\"Config_LUDT\":\"05/11/2020 14:35:32\",\"Config_UTD\":true,\"Config_Ver\":\"1\",\"MasterApp\":true,\"MerchantID\":\"001700000002\",\"TermID\":\"80000010\"}],\"AutoTicket\":0,\"CellTowersData\":[{\"CID\":19323,\"LAC\":14254,\"MCC\":602,\"MNC\":1,\"SigStrength\":\"-51\"}],\"Firmware_LUDT\":\"05/11/2020 14:35:32\",\"Firmware_UTD\":true,\"Firmware_Ver\":\"QT010400\",\"SimData\":[{\"CurrentSim\":true,\"LocalIP\":\"10.124.9.158\",\"SimChangedCount\":2,\"SimMCCMNC\":\"60201\",\"SimSerial\":\"8920018519816523807\",\"SimSuccConnCount\":10}],\"Software_LUDT\":\"05/11/2020 14:35:32\",\"Software_UTD\":true,\"Software_Ver\":\"9.06.10.20\",\"StatMsgInterval\":\"000100\",\"TChoosed\":1,\"TEnquiry\":false,\"TNeeded\":false,\"TVisit\":false,\"TVisitorId\":0,\"TermSerial\":\"281-447-833\",\"TermType\":\"VX520\",\"TicketID\":0,\"Vendor\":\"VERIFONE\"}";
+  //	RequestMessage="{\"AppData\":[{\"BatchData\":[{\"ApprovedTrans\":\"5\",\"BatchNo\":\"1\",\"RejectedTrans\":\"0\"}], \"Config_LUDT\":\"26/08/2020 07:00:00\",\"Config_UTD\":\"true\",\"Config_Ver\":\"7.19.12.19\",\"MasterApp\":\"true\",\"MerchantID\":\"001700000002\",\"TermID\":\"80000001\"}],\"AutoTicket\":0,\"CellTowersData\":[{\"CID\":19323,\"LAC\":14254,\"MCC\":602,\"MNC\":1,\"SigStrength\":\"-51\"}],\"Firmware_LUDT\":\"05/11/2020 14:35:32\",\"Firmware_UTD\":true,\"Firmware_Ver\":\"QT010400\",\"SimData\":[{\"CurrentSim\":\"true\",\"LocalIP\":\"10.124.9.158\",\"SimChangedCount\":2,\"SimMCCMNC\":\"60201\",\"SimSerial\":\"8920018519816523807\",\"SimSuccConnCount\":10}],\"Software_LUDT\":\"05/11/2020 14:35:32\",\"Software_UTD\":\"true\",\"Software_Ver\":\"9.06.10.20\",\"StatMsgInterval\":\"000100\",\"TChoosed\":1,\"TEnquiry\":\"false\",\"TNeeded\":\"false\",\"TVisit\":\"false\",\"TVisitorId\":0,\"TermSerial\":\"281-447-833\",\"TermType\":\"VX520\",\"TicketID\":0,\"Vendor\":\"VERIFONE\"}";
+  	DBGF_TRACE("FullMessageRM - MessageSize %d  Message : %s", ReqMsgSize,
+  			RequestMessage.c_str());
+
+  	DBGF_TRACE("msg size %d", ReqMsgSize);
+  	if (ReqMsgSize <= 0) {
+  		CleanCurl();
+  		ERROR_RETURN(MSG_PACK_ERROR);
+  	}
+
+  	if (NULL >= mptrCurlHnd) {
+  		CleanCurl();
+  		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+  		ERROR_RETURN(CURLE_FAILED_INIT);
+  	}
+
+  	struct curl_slist *list = NULL;
+  	list = curl_slist_append(list, "Content-Type: application/json");
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPHEADER, list);
+  	mCurl_Resp_data_buff.clear();
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDS, RequestMessage.c_str());
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDSIZE_LARGE,
+  			(curl_off_t) RequestMessage.length());
+  	CURLcode ret = curl_easy_perform(mptrCurlHnd);
+  	DBGF_TRACE("curl_easy_perform retval:%d", ret);
+  	curl_slist_free_all(list); /* free the list again */
+
+
+  	//statusMsg.executeAsMessage();
+  	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+  			tr(UI_STR_PLEASE_WAIT),
+  			tr(UI_STR_PROCESSING_MESSAGE));
+
+  	if (CURLE_OK != ret) {
+  		ProcessProtocolException(TxnDataContainer, ret);
+  	 	CleanCurl();
+  		ERROR_RETURN(ret);
+  	}
+  	DBGF_TRACE("RM ParseResponse");
+  	std::map<string, std::string> lResData;
+  	if ((result = ParseRMResponse(MsgID, mCurl_Resp_data_buff,TxnDataContainer,lResData)) != SUCCESS)
+  	{
+  	 	CleanCurl();
+  		ERROR_RETURN(result);
+  	}
+ 	CleanCurl();
+  	//   DBGF_TRACE("AnalysePaymentResponse");
+
+  	if ((result = AnalyseRMResponse(TxnDataContainer,lResData)) != SUCCESS) {
+  		DBGF_TRACE("RM AnalysePaymentResponse failed ");
+
+  		ERROR_RETURN(result);
+  	}
+  	DBGF_TRACE("RM ProcessRM done");
+  	return SUCCESS;
+  }
+
+

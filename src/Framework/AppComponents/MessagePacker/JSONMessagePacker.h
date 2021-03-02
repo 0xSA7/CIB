@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include "Portal_Fields.h"
 #include "QR_Fields.h"
+#include "RM_Fields.h"
 #include "IMessagePacker.h"
 #include "Framework\Core\Shared\GenericDataContainer.h"
 #define k_JSON_SUCCESS					0x00000000
@@ -82,6 +83,17 @@ public:
 	// returns: none
 	QR_JSONMessagePacker():JSONMessagePacker(QR_FIELDS_STR){};
 };
+
+class RM_JSONMessagePacker: public JSONMessagePacker
+{
+
+public:
+	// Initializes the instance
+	// returns: none
+	RM_JSONMessagePacker():JSONMessagePacker(QR_FIELDS_STR){};
+};
+
 } /* namespace _MessagePacker */
+
 
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_MESSAGEPACKER_JSONMESSAGEPACKER_H_ */

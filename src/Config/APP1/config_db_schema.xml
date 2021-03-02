@@ -175,6 +175,7 @@
 <column default="NA" name="MAPPS20" type="TEXT"/>
 <column default="NA" name="UPGTERMID" type="TEXT"/>
 <column default="NA" name="ACTIVE_MEDIA_UPG" type="TEXT"/>
+<column default="NA" name="ACTIVE_MEDIA_RM" type="TEXT"/>
 </table>
 <table create="true" name="ACQUIRER_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

@@ -21,6 +21,8 @@ public:
 
 protected:
 	virtual int handleUIEvent(int retcode);
+	void SetIdleTimeOut(BaseView *bview,int aTimeoutSec=-1);
+
 
 };
 } //namespace RefPayApp

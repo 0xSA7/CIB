@@ -63,7 +63,7 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 	 * to return before that, please make sure that you reset the screen saver timer before leaving.
 	 */
 	int ret = ContinueExecution;
-	if (viewRetunValue == vfigui::UI_ERR_WAIT_TIMEOUT) {
+	 if (viewRetunValue == vfigui::UI_ERR_WAIT_TIMEOUT) {
 		if (view)
 			view->clearData();
 	}
@@ -242,4 +242,29 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 	}
 	return ret;
 }
+void RefPayAppIdleViewController::SetIdleTimeOut(BaseView *bview,int aTimeoutSec){
+
+
+	std::string val;
+	if(!bview)
+		return;
+	long long lTimeOut=-1LL;
+	if(aTimeoutSec>0)
+	{
+		lTimeOut=aTimeoutSec;
+	}
+	else{
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_IDLE_TIMEOUT), val);
+		if(val != ""){
+
+		   utility::strtoll(val.c_str(),lTimeOut,10);
+
+		}
+	}
+	if(lTimeOut>0){
+	bview->SetTimeoutInMillisecs(lTimeOut*1000);
+	   }
+
+}
+
 } //namespace RefPayApp
