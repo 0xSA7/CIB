@@ -1270,7 +1270,8 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 	URL.append(IP);
 	URL.append(":");
 	URL.append(Port);
-	URL.append("/TMS/TerminalServices.asmx/GetTerminalPars2?terminalId=");
+	//URL.append("/tms1/TerminalServices.asmx/GetTerminalPars2?terminalId=");//TEST Salah
+	URL.append("/TMS/TerminalServices.asmx/GetTerminalPars2?terminalId=");//LIVE
 	URL.append(TID);
 	URL.append("&famnm=");
 	URL.append(term_model);
@@ -1390,9 +1391,17 @@ int TMSDownloadFlow::UpdateParameters(std::map<std::string,std::string>& params)
 
 		for(std::map<std::string,std::string>::iterator it = params.begin();it != params.end();++it){
 			std::string s = it->first + "=" +it->second +"\n";
-			fputs(s.c_str(), fp);
+			if(it->first =="tmsLocalTime"){
 
-			LOGF_INFO("fputs %s",s.c_str());
+				LOGF_INFO("udpating DateTime %s",s.c_str());
+				utility::util::setClock(it->second);
+			}else{
+				fputs(s.c_str(), fp);
+				LOGF_INFO("fputs %s",s.c_str());
+			}
+
+
+
 		}
 		fclose(fp);
 		return 0;

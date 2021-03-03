@@ -71,6 +71,8 @@ int setComTech(int simTech);
 void terminalRestart(std::string message="");
 
 std::string getBatchHistoryLocation(std::string baseDir="");
+
+void setClock(std::string date);
 }
 }
 #endif /* UTIL_H_ */

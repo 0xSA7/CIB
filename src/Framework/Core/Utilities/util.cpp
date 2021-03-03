@@ -23,6 +23,7 @@
 
 
 #include <sysinfo/sysinfo.h>
+#include <sysinfo/sysbar.h>
 #include "Framework\AppComponents\Acquirer\AcquirerTags.h"
 #include "Framework/AppComponents/Config/ConfigSQLite/ConfigManager.h"
 #include "Framework/AppComponents/Config/keys_config.h"
@@ -908,6 +909,19 @@ std::string getBatchHistoryLocation(std::string baseDir){
 	}
 	std::string location = "/mnt/flash/logs/share/"+app+"BatchHistory.png";
 	return location;
+}
+
+void setClock(std::string date){
+
+	char currDateTime[15];  //yyyymmddhhmmss
+	memset(currDateTime,0,sizeof(currDateTime));
+
+	std::string formattedDate = date.substr(0, 4) + date.substr(5, 2) + date.substr(8, 2) + date.substr(11, 2) + date.substr(14, 2) + date.substr(17, 2);
+
+	memcpy(currDateTime,formattedDate.c_str(),14);
+	vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC, currDateTime);
+	vfisysinfo::sysRefreshStatusBar(1);
+	DBGF_TRACE("DateTime: %s",currDateTime);
 }
 }
 
