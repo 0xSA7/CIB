@@ -4609,7 +4609,7 @@ uint16_t& fieldLength) {
 
 
 	vfiipc::JSObject LL_data;
-		LL_data[0]=l_JS_AppData;
+	LL_data[0]=l_JS_AppData;
 	fieldValue = LL_data.dump();
 	fieldLength = fieldValue.length();
 	DBGF_TRACE("GetField_AppDataprepare_Value - fieldLength %d  fieldValue : %s",
@@ -4871,7 +4871,7 @@ void RM_MessageData::GetField_CellTowersData_Value(
 	memset(lData, 0, sizeof(lData));
 	com_GetDevicePropertyString(COM_PROP_GSM_MNC, lData, sizeof(lData) - 1,
 			&com_errno);
-	l_JS_CellTowersData(RM_FIELDS_STR[RM_MNC]) = l_JS_CellTowersData;
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_MNC]) = lData;
     ///////////////////////////////////////////////////////////////////////////
 	/*memset(lData, 0, sizeof(lData));
 	com_GetDevicePropertyInt(COM_PROP_GSM_SIGNAL_DBM, &l_int_Data, &com_errno);
