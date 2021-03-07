@@ -23,6 +23,65 @@
 #include "Framework\Core\Shared\FileIO.h"
 #include <ipc/jsobject.h>
 #include "Framework\AppComponents\Config\ConfigINI\ConfigINI.h"
+#include <com/libcom.h>
+#include "version.h"
+////////////////////////////////////////
+#include <iostream>
+#include <cstdlib>
+#include <algorithm>
+#include <cstdio>
+#include <string>
+#include <cstring>
+#include <set>
+#include <map>
+#include <vector>
+#include <sstream>
+#include <string>
+#include <iomanip>
+
+#ifdef _VRXEVO
+#include <ceif.h>
+#include <eoslog.h>
+#include <svc_net.h>
+#endif
+
+#include "Framework/Core/Utilities/String_utils.h"
+
+#include "Framework/Core/Shared/Common.h"
+#include "Framework/Core/Shared/AppException.h"
+#include "Framework/Core/Shared/Amount.h"
+
+#include "tlv-lite/ConstData.h"
+#include "tlv-lite/TagLenVal.hpp"
+#include <tlv-lite/Pool.hpp>
+
+#include <sec/libseccmd.h>
+#include "openssl/hmac.h"
+#include "version.h"
+#include "Framework\Core\Utilities\bcd_utils.h"
+//#include "Framework/Core/Utilities/util.h"
+//#include "Transaction/AcquirerTags.h"
+//#include "Transaction/TransactionTags.h"
+//#include "Transaction/MerchantTags.h"
+#include "Framework\Core\Card\CardTags.h"
+#include "Framework\Core\Card\Card.h"
+#include "Framework\Core\Shared\TransactionInfo.h"
+//#include "Journal/Bendigo/BendigoJournal.h"
+//#include "Journal/Bendigo/BendigoJournalError.h"
+#include "Framework\Core\Shared\Amount.h"
+#include "Framework/AppComponents/Journal/VFIHostTotals.h"
+#include "Framework/AppComponents/Journal/VFIJournal.h"
+
+#include "Framework\AppComponents\Config\IConfigProvider.h"//--HSHM--190418--
+#include "Framework\AppComponents\AppComponents.h"//--HSHM--190418--
+#include "Framework\AppComponents\Config\keys_config.h"//--HSHM--190418--
+#include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"//--HSHM--190418--
+#include "Framework\Core\Utilities\util.h"
+#include "Framework\AppComponents\Acquirer\UPG_Tags.h"
+
+///////////////////////////////////////
+
+
 #include "svc.h"
 namespace _MessagePacker {
 

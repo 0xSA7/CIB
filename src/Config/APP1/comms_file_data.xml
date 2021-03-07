@@ -212,6 +212,36 @@
 								</key>
 							</key>
 						</key>
+						<key>
+							<node_name>RM</node_name>
+							<key>
+								<node_name>0</node_name>
+								<key>
+									<node_name>type</node_name>
+									<value>TCP</value>
+								</key>
+								<key>
+									<node_name>network</node_name>
+									<value>com/networks/CIB/ETH</value>
+								</key>
+								<key>
+									<node_name>address</node_name>
+									<value>192.168.160.246</value>
+								</key>
+								<key>
+									<node_name>port</node_name>
+									<value>8014</value>
+								</key>
+								<key>
+									<node_name>timeout</node_name>
+									<value>30000</value>
+								</key>
+								<key>
+									<node_name>bind</node_name>
+									<value>1</value>
+								</key>
+							</key>
+						</key>
 					</key>
 					<key>
 						<node_name>GPRS</node_name>
@@ -937,7 +967,6 @@
 								</key>
 							</key>
 						</key>
-						
 						<key>
 							<node_name>ETISALAT</node_name>
 							<key>
@@ -1268,37 +1297,36 @@
 									</key>
 								</key>
 							</key>
-										<key>
-				<node_name>RM</node_name>
-				<key>
-					<node_name>0</node_name>
-					<key>
-						<node_name>type</node_name>
-						<value>TCP</value>
-					</key>
-					<key>
-						<node_name>network</node_name>
-						<value>com/networks/CIB/GPRS/ETISALAT</value>
-					</key>
-					<key>
-						<node_name>address</node_name>
-						<value>10.94.255.67</value>
-					</key>
-					<key>
-						<node_name>port</node_name>
-						<value>3000</value>
-					</key>
-					<key>
-						<node_name>timeout</node_name>
-						<value>5000</value>
-					</key>
-					<key>
-						<node_name>bind</node_name>
-						<value>1</value>
-					</key>
-				</key>
-			</key>
-							
+							<key>
+								<node_name>RM</node_name>
+								<key>
+									<node_name>0</node_name>
+									<key>
+										<node_name>type</node_name>
+										<value>TCP</value>
+									</key>
+									<key>
+										<node_name>network</node_name>
+										<value>com/networks/CIB/GPRS/ETISALAT</value>
+									</key>
+									<key>
+										<node_name>address</node_name>
+										<value>10.94.255.67</value>
+									</key>
+									<key>
+										<node_name>port</node_name>
+										<value>3000</value>
+									</key>
+									<key>
+										<node_name>timeout</node_name>
+										<value>5000</value>
+									</key>
+									<key>
+										<node_name>bind</node_name>
+										<value>1</value>
+									</key>
+								</key>
+							</key>
 						</key>
 					</key>
 				</key>

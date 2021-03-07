@@ -1065,6 +1065,40 @@ DL_MSG_PARAM CIBRspParams[] = {
     {0000, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
 
+//RM
+//RM Request
+static DL_JSON_MSG_FIELD_DEF _CIBfields_RM_GEO_req[] ={
+		   {RM_AppData,1},
+		   {RM_CellTowersData,1},
+		   {RM_Firmware_LUDT,1},
+		   {RM_Firmware_Ver,1},
+		   {RM_SimData,1},
+		   {RM_Software_LUDT,1},
+		   {RM_Software_UTD,1},
+		   {RM_Software_Ver,1},
+		   {RM_StatMsgInterval,1},
+		   {RM_TChoosed,1},
+		   {RM_TEnquiry,1},
+   		   {RM_TNeeded,1},
+		   {RM_TVisit,1},
+		   {RM_TVisitorId,1},
+		   {RM_TermSerial,1},
+		   {RM_TermType,1},
+		   {RM_TicketID,1},
+		   {RM_Vendor,1}
+
+		   //{RM_Firmware_UTD,1},
+		   //{RM_AutoTicket,1},
+
+
+};
+
+// RM Response
+static DL_JSON_MSG_FIELD_DEF _CIBfields_RM_GEO_res[] ={
+		   {RM_Vendor,0}
+};
+
+
 ///UPG
 
 static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_GenerateQR_req[] =
@@ -1489,7 +1523,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Req2Pay_res[] = {
 																			transaction*/
 };
 /////
-
+//RM res
 
 // Filter QR response
 static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Filter_res[] = {
@@ -1536,12 +1570,14 @@ DL_JSON_MSG_PARAM JSONReqParams[] =
 		{ { _CIBfields_UPG_GenerateQR_req, (sizeof(_CIBfields_UPG_GenerateQR_req)
 						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
 		{ _CIBfields_UPG_CheckPaymentStatus_req, (sizeof(_CIBfields_UPG_CheckPaymentStatus_req)
-						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+					    	/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
 		{ _CIBfields_UPG_Refund_req, (sizeof(_CIBfields_UPG_Refund_req)
-						/ sizeof(DL_JSON_MSG_FIELD_DEF))},
+				     		/ sizeof(DL_JSON_MSG_FIELD_DEF))},
 		{_CIBfields_UPG_Req2Pay_req, (sizeof(_CIBfields_UPG_Req2Pay_req)
-								/ sizeof(DL_JSON_MSG_FIELD_DEF))},
+							/ sizeof(DL_JSON_MSG_FIELD_DEF))},
 		{_CIBfields_UPG_Filter_req, (sizeof(_CIBfields_UPG_Filter_req)
+						  	/ sizeof(DL_JSON_MSG_FIELD_DEF))},
+		{_CIBfields_RM_GEO_req, (sizeof(_CIBfields_RM_GEO_req)
 						  	/ sizeof(DL_JSON_MSG_FIELD_DEF))}
 		};
 
@@ -1555,7 +1591,10 @@ DL_JSON_MSG_PARAM JSONRspParams[] =
 		{ _CIBfields_UPG_Req2Pay_res, (sizeof(_CIBfields_UPG_Req2Pay_res)
 								/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
 		{ _CIBfields_UPG_Filter_res, (sizeof(_CIBfields_UPG_Filter_res)
-									/ sizeof(DL_JSON_MSG_FIELD_DEF)) }};
+									/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{ _CIBfields_RM_GEO_res, (sizeof(_CIBfields_RM_GEO_res)
+									/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
+		};
 
 static CIBJSONBitmapDef JSONBitmapDef[] = {
 
@@ -1573,53 +1612,12 @@ static CIBJSONBitmapDef JSONBitmapDef[] = {
 						&JSONRspParams[CIBJSONMSGID_R2PAY - 1] },
 		{ CIBJSONMSGID_FILTER,
 						&JSONReqParams[CIBJSONMSGID_FILTER - 1],
-						&JSONRspParams[CIBJSONMSGID_FILTER - 1] }
-																		};
-
-static DL_JSON_MSG_FIELD_DEF _CIBfields_RM_GEO_req[] ={
-		   {RM_Vendor,1},
-		   {RM_TermType,1},
-		   {RM_TermSerial,1},
-		   {RM_StatMsgInterval,1},
-		   {RM_Software_Ver,1},
-		   {RM_Software_UTD,1},
-		   {RM_Software_LUDT,1},
-		   {RM_Firmware_Ver,1},
-		   {RM_Firmware_UTD,1},
-		   {RM_Firmware_LUDT,1},
-		   {RM_AppData,1},
-		   {RM_TNeeded,1},
-		   {RM_TEnquiry,1},
-		   {RM_TChoosed,1},
-		   {RM_TicketID,1},
-		   {RM_AutoTicket,1},
-		   {RM_TVisit,1},
-		   {RM_TVisitorId,1},
-		   {RM_SimData,1},
-		   {RM_CellTowersData,1}
-};
-static DL_JSON_MSG_FIELD_DEF _CIBfields_RM_GEO_res[] ={
-		   {RM_Vendor,0}
-};
-DL_JSON_MSG_PARAM JSON_RM_ReqParams[] =
-{
-		{ _CIBfields_RM_GEO_req, (sizeof(_CIBfields_RM_GEO_req)
-						/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
-
-
-};
-DL_JSON_MSG_PARAM JSON_RM_RspParams[] =
-{
-		{ _CIBfields_RM_GEO_res, (sizeof(_CIBfields_RM_GEO_res)
-						/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
-
-};
-static CIBJSONBitmapDef JSON_RM_BitmapDef[] = {
+						&JSONRspParams[CIBJSONMSGID_FILTER - 1] },
 		{ CIBJSONMSGID_RM_GEO,
-				&JSON_RM_ReqParams[CIBJSONMSGID_RM_GEO - 1],
-				&JSON_RM_RspParams[CIBJSONMSGID_RM_GEO - 1] }
-};
+						&JSONReqParams[CIBJSONMSGID_RM_GEO - 1],
+						&JSONRspParams[CIBJSONMSGID_RM_GEO - 1] }
 
+																		};
 /////
 
 
@@ -6011,6 +6009,42 @@ int Acquirer::GetQRTransactionMsgID(
 	}
 	return SUCCESS;
 }
+curl_socket_t RM_opensocket_callback(void *clientp,//datacontainer
+curlsocktype purpose,
+struct curl_sockaddr *address){
+
+	Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+	if((!acquirer) || (!clientp))
+		return CURL_SOCKET_BAD;
+	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
+//	int result = acquirer->ConnectAsync(*pGenericDataContainer);
+	int result = acquirer->ConnectAsyncWait(*pGenericDataContainer,common::ActiveMediaModes::RM);
+	if (result != SUCCESS){//(result == HOST_COMM_CONNECT_ERROR) {
+
+		return CURL_SOCKET_BAD;
+	}
+	int lSocket=acquirer->Host->GetSocketID();
+	if(-1== lSocket)
+		return CURL_SOCKET_BAD;
+	return lSocket;
+
+}
+int RM_closesocket_callback(void *clientp, curl_socket_t item){
+
+	Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+	if((!acquirer) || (!clientp))
+		return 0;
+	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
+	int result = acquirer->Disconnect();
+
+	return 0;
+
+}
+int RM_sockopt_callback(void *clientp,
+curl_socket_t curlfd,
+curlsocktype purpose){
+	return CURL_SOCKOPT_OK;
+}
 int Acquirer::BuildQRMessage(CIBJSONMessageID MsgID,
 		std::string& MessageBuf, DL_UINT16& MessageSize,
 		GenericDataContainer& /*[in,out]*/TxnDataContainer) {
@@ -6867,24 +6901,13 @@ int Acquirer::GetRMTransactionMsgID(
   		ERROR_RETURN(result);
   	}
 
-  //	std::string privacyLevel = "N";
-  //	privacyLevel = m_configParams.privacyLevel;
-  //	if ("F" == privacyLevel) {
-  //		EncryptionEnabled = true;
-  //	}
-
-  	//  ptrAcqMsgData->setMessageParams(&MessageDef);
-
 
 
   	EncryptionEnabled = false;
-  	//curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, "https://192.168.160.231:8081/portal/API/Portal/Start");
-  	//curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, "https://196.219.199.83:8081/portal/API/Portal/Start");
-  	//std::string lUPG_Url("https://196.43.201.47:4006/cube/paylink.svc/api/");
-  	std::string lUPG_Url("http://10.254.16.17:3000/pos/api/Request/MonitoringSystem");
+  	std::string GeoLocation("http://192.168.160.246:8094/Glocation/api/sync/start");
+  	//std::string lUPG_Url("http://10.254.16.17:3000/pos/api/Request/MonitoringSystem");
 
-  	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL,lUPG_Url.c_str());
-  			//"https://196.43.201.47:4006/cube/paylink.svc/api/GenerateQR");
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL,GeoLocation.c_str());
   	curl_easy_setopt(mptrCurlHnd, CURLOPT_USERAGENT, "POS");
   	curl_easy_setopt(mptrCurlHnd, CURLOPT_MAXREDIRS, 50L);
   	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTP_VERSION,
@@ -6902,11 +6925,11 @@ int Acquirer::GetRMTransactionMsgID(
   //		curl_easy_setopt(mptrCurlHnd, CURLOPT_INTERFACE, lGPRS_IP.c_str());
   //	}
 
-  	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETFUNCTION, QR_opensocket_callback);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETFUNCTION, RM_opensocket_callback);
   	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
 
-  	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION, QR_closesocket_callback);
-  	curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION, QR_sockopt_callback);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION, RM_closesocket_callback);
+  	curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION, RM_sockopt_callback);
   	curl_easy_setopt(mptrCurlHnd, CURLOPT_VERBOSE, 1L);
   	curl_easy_setopt(mptrCurlHnd, CURLOPT_TCP_KEEPALIVE, 0L);
 
@@ -6922,21 +6945,6 @@ int Acquirer::GetRMTransactionMsgID(
   		ERROR_RETURN(result);
   	}
 
-
-  	//-is flow allowed for card
-  		std::string lisLogON="0";
-  	//	unsigned char ch_hex=0;
-  //	AppComponents::getInstance()->getConfig()->get(CONFIG_TERMINAL_LOGGING_ENABLED,lisLogON);
-
-  		//ISO log of request
-  		std::map<string, std::string> lReqData;
-  		std::string lTrxName;
-  		lMsgData.GetRequestData(lReqData);
-  		TxnDataContainer.GetDataString(TAG_TXN_TRN_NAME,lTrxName);
-  		if ("1"==lisLogON)
-  			{
-  		lMsgPacker.DumpQRLog(lReqData,lTrxName);
-  	   }
   	MessageSize += HeaderSize;
 
   	return SUCCESS;

@@ -16,6 +16,15 @@
 #include "RM_Fields.h"
 #include "IMessagePacker.h"
 #include "Framework\Core\Shared\GenericDataContainer.h"
+
+
+////////////////////
+#include <sysinfo/sysinfo.h>
+
+#include <com/libcom.h>
+#include <html/gui.h>
+
+///////////////////
 #define k_JSON_SUCCESS					0x00000000
 #define	k_JSON_ERR_PACK					0x00080001
 #define	k_JSON_ERR_UNPACK				0x00080002
@@ -51,7 +60,8 @@ public:
 	// de-allocating memory as req
 	// returns: none
 	virtual ~JSONMessagePacker ();
-
+    //--EMAD--050321--
+	DL_ERR PackGeo(/*[in]*/DL_JSON_MSG_PARAM& msgParam, /*[out]*/std::string& oPackBuf, /*[out]*/uint16_t *oPackedSize);
 	void SetAcquirerMessageData(IAcquirerMessageData* _ptrAcqMsgData);
 
 	//Pack the message data
@@ -81,7 +91,7 @@ class QR_JSONMessagePacker: public JSONMessagePacker
 public:
 	// Initializes the instance
 	// returns: none
-	QR_JSONMessagePacker():JSONMessagePacker(QR_FIELDS_STR){};
+	QR_JSONMessagePacker():JSONMessagePacker(RM_FIELDS_STR){};
 };
 
 class RM_JSONMessagePacker: public JSONMessagePacker
@@ -90,7 +100,7 @@ class RM_JSONMessagePacker: public JSONMessagePacker
 public:
 	// Initializes the instance
 	// returns: none
-	RM_JSONMessagePacker():JSONMessagePacker(QR_FIELDS_STR){};
+	RM_JSONMessagePacker():JSONMessagePacker(RM_FIELDS_STR){};
 };
 
 } /* namespace _MessagePacker */

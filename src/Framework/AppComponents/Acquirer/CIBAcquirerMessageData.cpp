@@ -18,8 +18,6 @@
 #include <string>
 #include <iomanip>
 
-
-
 #ifdef _VRXEVO
 #include <ceif.h>
 #include <eoslog.h>
@@ -54,7 +52,6 @@
 #include "Framework/AppComponents/Journal/VFIHostTotals.h"
 #include "Framework/AppComponents/Journal/VFIJournal.h"
 
-
 #include "Framework\AppComponents\Config\IConfigProvider.h"//--HSHM--190418--
 #include "Framework\AppComponents\AppComponents.h"//--HSHM--190418--
 #include "Framework\AppComponents\Config\keys_config.h"//--HSHM--190418--
@@ -62,75 +59,63 @@
 #include "Framework\Core\Utilities\util.h"
 #include "Framework\AppComponents\Acquirer\UPG_Tags.h"
 
-
 using namespace std;
 using namespace com_verifone_TLVLite;
 using namespace common;
 using namespace journal;
 using namespace utility;
 
-////////////////////
-#include <sys/types.h>
-#include <sysinfo/sysinfo.h>
-#include <log/liblog.h>
-#include <com/libcom.h>
-#include <html/gui.h>
 
-///////////////////
 // TODO Justin
 
 extern void printHexLog(unsigned char *data, const short dataLen);
-int AcquirerMessageDataConfigParams::FetchAcquirerMessageDataConfigParams()
-	{
+int AcquirerMessageDataConfigParams::FetchAcquirerMessageDataConfigParams() {
 
-	config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
-		if(!configProvider)
-		{
-			DBGF_TRACE("Instance of configManager is not available");
-			ERROR_RETURN(NULL);
-		}
-
-		std::string strConfigParam;
-		int iConfigParam=0;
-		long lConfigParam=0L;
-		strConfigParam.clear();
-
-		if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL, strConfigParam)==true) && (strConfigParam != "NA"))
-		{
-			this->businessDayTerminal=strConfigParam; //CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL = "0000"
-		}
-		strConfigParam.clear();
-
-
-
-		if ((configProvider->get(config::CONFIG_ACQUIRER_NII, strConfigParam)==true) && (strConfigParam != "NA"))
-		{
-			this->nii=strConfigParam; // CONFIG_ACQUIRER_NII = "524" - "Network International Identifier"
-		}
-		strConfigParam.clear();
-
-
-		if ((configProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE, strConfigParam)==true) && (strConfigParam != "NA"))
-		{
-			this->currencyCode=strConfigParam;			// CONFIG_TERMINAL_CURRENCY_CODE = "36" // Looks like Australia currency.
-		}
-		strConfigParam.clear();
-
-
-		if ((configProvider->get(config::CONFIG_TERMINAL_UMT_OFFSET_ACTION, iConfigParam)==true))
-		{
-			this->umtOffsetAction=iConfigParam;				// CONFIG_TERMINAL_UMT_OFFSET_ACTION = "0"
-		}
-
-		if ((configProvider->get(config::CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES, iConfigParam)==true))
-		{
-			this->umtOffsetInMinutes=iConfigParam;				// CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES = "0"
-		}
-
-		return SUCCESS;
+	config::IConfigProvider* configProvider =
+			AppComponents::getInstance()->getConfig();
+	if (!configProvider) {
+		DBGF_TRACE("Instance of configManager is not available");
+		ERROR_RETURN(NULL);
 	}
-CIBAcquirerMessageData::CIBAcquirerMessageData(const AcquirerMessageDataConfigParams& configParams)
-{
+
+	std::string strConfigParam;
+	int iConfigParam = 0;
+	long lConfigParam = 0L;
+	strConfigParam.clear();
+
+	if ((configProvider->get(
+			config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL,
+			strConfigParam) == true) && (strConfigParam != "NA")) {
+		this->businessDayTerminal = strConfigParam; //CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL = "0000"
+	}
+	strConfigParam.clear();
+
+	if ((configProvider->get(config::CONFIG_ACQUIRER_NII, strConfigParam)
+			== true) && (strConfigParam != "NA")) {
+		this->nii = strConfigParam; // CONFIG_ACQUIRER_NII = "524" - "Network International Identifier"
+	}
+	strConfigParam.clear();
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE,
+			strConfigParam) == true) && (strConfigParam != "NA")) {
+		this->currencyCode = strConfigParam; // CONFIG_TERMINAL_CURRENCY_CODE = "36" // Looks like Australia currency.
+	}
+	strConfigParam.clear();
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_UMT_OFFSET_ACTION,
+			iConfigParam) == true)) {
+		this->umtOffsetAction = iConfigParam; // CONFIG_TERMINAL_UMT_OFFSET_ACTION = "0"
+	}
+
+	if ((configProvider->get(config::CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES,
+			iConfigParam) == true)) {
+		this->umtOffsetInMinutes = iConfigParam; // CONFIG_TERMINAL_UMT_OFFSET_IN_MINUTES = "0"
+	}
+
+	return SUCCESS;
+}
+CIBAcquirerMessageData::CIBAcquirerMessageData(
+		const AcquirerMessageDataConfigParams& configParams) {
 	this->m_Type = common::UNDEFINED;
 	this->m_journalReference = NULL;
 	this->m_dataContainer = NULL;
@@ -138,41 +123,39 @@ CIBAcquirerMessageData::CIBAcquirerMessageData(const AcquirerMessageDataConfigPa
 	this->m_configParams = configParams;
 }
 
-CIBAcquirerMessageData::~CIBAcquirerMessageData()
-{
+CIBAcquirerMessageData::~CIBAcquirerMessageData() {
 	// No-op
 }
 
-void CIBAcquirerMessageData::setTransactionDataContainer(transaction::GenericDataContainer* /*[in]*/TxnDataContainer)
-{
+void CIBAcquirerMessageData::setTransactionDataContainer(
+		transaction::GenericDataContainer* /*[in]*/TxnDataContainer) {
 	m_dataContainer = TxnDataContainer;
 }
 
-transaction::GenericDataContainer*	CIBAcquirerMessageData::getTransactionDataContainer(void)
-{
+transaction::GenericDataContainer* CIBAcquirerMessageData::getTransactionDataContainer(
+		void) {
 	return m_dataContainer;
 }
 
-void CIBAcquirerMessageData::setJournalReference(journal::IJournal *journalReference)
-{
-    m_journalReference = journalReference;
+void CIBAcquirerMessageData::setJournalReference(
+		journal::IJournal *journalReference) {
+	m_journalReference = journalReference;
 }
 
-void CIBAcquirerMessageData::setMessageParams(MessageParams* /*[in]*/MsgDef)
-{
+void CIBAcquirerMessageData::setMessageParams(MessageParams* /*[in]*/MsgDef) {
 	m_messageParams = MsgDef;
 }
 
 // get the value of a Field
-void CIBAcquirerMessageData::GetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16 /*[in]*/fieldNum, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16 & fieldLength )
-{
-	RequestData[MSG_ID_TAG] = intToString(msgId,4);
+void CIBAcquirerMessageData::GetFieldValue(DL_UINT16 /*[in]*/msgId,
+		DL_UINT16 /*[in]*/fieldNum, /*[out]*/std::string& fieldValue, /*[out]*/
+		DL_UINT16 & fieldLength) {
+	RequestData[MSG_ID_TAG] = intToString(msgId, 4);
 
 	m_dataContainer->SetDataInt(TAG_ACQ_M_MSG_ID, msgId);
 
 //	DBGF_TRACE("GetFieldValue %d", fieldNum);
-	switch(fieldNum)
-	{
+	switch (fieldNum) {
 	case 1:
 		GetField1Value(msgId, fieldValue, fieldLength);
 		break;
@@ -231,12 +214,12 @@ void CIBAcquirerMessageData::GetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16
 		break;
 
 	case 25:
-        GetField25Value(msgId, fieldValue, fieldLength);
-        break;
+		GetField25Value(msgId, fieldValue, fieldLength);
+		break;
 
-    case 30:
-        GetField30Value(msgId, fieldValue, fieldLength);
-        break;
+	case 30:
+		GetField30Value(msgId, fieldValue, fieldLength);
+		break;
 
 	case 32:
 		GetField32Value(msgId, fieldValue, fieldLength);
@@ -246,17 +229,17 @@ void CIBAcquirerMessageData::GetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16
 		GetField35Value(msgId, fieldValue, fieldLength);
 		break;
 
-    case 37:
-        GetField37Value(msgId, fieldValue, fieldLength);
-        break;
+	case 37:
+		GetField37Value(msgId, fieldValue, fieldLength);
+		break;
 
-    case 38:
-        GetField38Value(msgId, fieldValue, fieldLength);
-        break;
+	case 38:
+		GetField38Value(msgId, fieldValue, fieldLength);
+		break;
 
-    case 39:
-        GetField39Value(msgId, fieldValue, fieldLength);
-        break;
+	case 39:
+		GetField39Value(msgId, fieldValue, fieldLength);
+		break;
 
 	case 41:
 		GetField41Value(msgId, fieldValue, fieldLength);
@@ -270,9 +253,9 @@ void CIBAcquirerMessageData::GetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16
 		GetField48Value(msgId, fieldValue, fieldLength);
 		break;
 
-    case 49:
-        GetField49Value(msgId, fieldValue, fieldLength);
-        break;
+	case 49:
+		GetField49Value(msgId, fieldValue, fieldLength);
+		break;
 
 	case 50:
 		GetField50Value(msgId, fieldValue, fieldLength);
@@ -286,13 +269,13 @@ void CIBAcquirerMessageData::GetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16
 		GetField54Value(msgId, fieldValue, fieldLength);
 		break;
 
-    case 55:
-        GetField55Value(msgId, fieldValue, fieldLength);
-        break;
+	case 55:
+		GetField55Value(msgId, fieldValue, fieldLength);
+		break;
 
-    case 56:
-        GetField56Value(msgId, fieldValue, fieldLength);
-        break;
+	case 56:
+		GetField56Value(msgId, fieldValue, fieldLength);
+		break;
 
 	case 60:
 		GetField60Value(msgId, fieldValue, fieldLength);
@@ -310,16 +293,17 @@ void CIBAcquirerMessageData::GetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16
 
 	}
 
-	DBGF_TRACE("GetField[%2d] (%3d) %s", fieldNum, fieldLength, fieldValue.c_str());
+	DBGF_TRACE("GetField[%2d] (%3d) %s", fieldNum, fieldLength,
+			fieldValue.c_str());
 }
 
 // set the value of a Field
-void CIBAcquirerMessageData::SetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16 /*[in]*/fieldNum, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
-	ResponseData[MSG_ID_TAG] = intToString(msgId,4);
+void CIBAcquirerMessageData::SetFieldValue(DL_UINT16 /*[in]*/msgId,
+		DL_UINT16 /*[in]*/fieldNum, std::string /*[in]*/fieldValue, /*[in]*/
+		DL_UINT16 fieldLength) {
+	ResponseData[MSG_ID_TAG] = intToString(msgId, 4);
 	DBGF_TRACE("SetFieldValue %d", fieldNum);
-	switch(fieldNum)
-	{
+	switch (fieldNum) {
 
 	case 3:
 		SetField3Value(msgId, fieldValue, fieldLength);
@@ -390,7 +374,7 @@ void CIBAcquirerMessageData::SetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16
 	case 46:
 		SetField46Value(msgId, fieldValue, fieldLength);
 		break;
-		
+
 	case 50:
 		SetField50Value(msgId, fieldValue, fieldLength);
 		break;
@@ -450,8 +434,7 @@ void CIBAcquirerMessageData::SetFieldValue ( DL_UINT16  /*[in]*/msgId, DL_UINT16
 	}
 }
 
-int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode)
-{
+int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode) {
 	int txnType = 0;
 	unsigned char accountSelected = 0;
 
@@ -462,113 +445,99 @@ int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode)
 
 	m_dataContainer->GetDataChar(TAG_TXN_ACCOUNT_TYPE, accountSelected);
 
-	if (txnType == common::VOID)
-	{
-	    m_dataContainer->GetDataInt(TAG_TXN_PARENT_TXN_TYPE, txnType);
-	    DBGF_TRACE("Parent Txn Type [%d]", txnType);
+	if (txnType == common::VOID) {
+		m_dataContainer->GetDataInt(TAG_TXN_PARENT_TXN_TYPE, txnType);
+		DBGF_TRACE("Parent Txn Type [%d]", txnType);
 	}
 
 	int index = 0;
-    while(PROC_CODE[index].TxnType != TRANSACTION_END)
-    {
-        if((txnType == PROC_CODE[index].TxnType))
-        {
-        	SProcCode = PROC_CODE[index].ProcCode;
+	while (PROC_CODE[index].TxnType != TRANSACTION_END) {
+		if ((txnType == PROC_CODE[index].TxnType)) {
+			SProcCode = PROC_CODE[index].ProcCode;
 
 //			if((unsigned long long)cashAmt > 0)
 //				SProcCode.replace(0,2,"09");
 
 			int Pos = SProcCode.find('x');
 
-			switch (accountSelected)
-			{
-				case CREDIT:
-					SProcCode.replace(Pos,2,"30");
-					break;
-				case CHEQUE:
-					SProcCode.replace(Pos,2,"20");
-					break;
-				case SAVINGS:
-					SProcCode.replace(Pos,2,"10");
-					break;
-				default:
-					SProcCode.replace(Pos,2,"00");
-					break;
+			switch (accountSelected) {
+			case CREDIT:
+				SProcCode.replace(Pos, 2, "30");
+				break;
+			case CHEQUE:
+				SProcCode.replace(Pos, 2, "20");
+				break;
+			case SAVINGS:
+				SProcCode.replace(Pos, 2, "10");
+				break;
+			default:
+				SProcCode.replace(Pos, 2, "00");
+				break;
 			}
 //--aelshal
 			m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
-			if (txnType == common::PRE_AUTH){
-				SProcCode.replace(Pos,2,"30");
+			if (txnType == common::PRE_AUTH) {
+				SProcCode.replace(Pos, 2, "30");
 				return SUCCESS;
-			}
-			else if (txnType == common::INSTALLMENT){
-				SProcCode.replace(Pos,2,"20");
+			} else if (txnType == common::INSTALLMENT) {
+				SProcCode.replace(Pos, 2, "20");
 				return SUCCESS;
-			}
-			else if (txnType == common::VOID)
-			{
+			} else if (txnType == common::VOID) {
 				m_dataContainer->GetDataInt(TAG_TXN_PARENT_TXN_TYPE, txnType);
 
-				if(common::PURCHASE== txnType)
-				{
-						SProcCode[1]='2';
-				}
-				else if (txnType == common::INSTALLMENT){
+				if (common::PURCHASE == txnType) {
+					SProcCode[1] = '2';
+				} else if (txnType == common::INSTALLMENT) {
 					//SProcCode.replace(Pos,2,"22");
-					SProcCode[1]='2';
-					SProcCode[2]='2';
-				}
-				else
-				{
-						SProcCode[1]='2';
+					SProcCode[1] = '2';
+					SProcCode[2] = '2';
+				} else {
+					SProcCode[1] = '2';
 				}
 			}
 
 			return SUCCESS;
 		}
-        index++;
-    }
-    ERROR_RETURN(ACQ_PROC_CODE_NOT_SUPPORTED_ERROR);
+		index++;
+	}
+	ERROR_RETURN(ACQ_PROC_CODE_NOT_SUPPORTED_ERROR);
 }
 
-
-void CIBAcquirerMessageData::GetField1Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField1Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue = m_messageParams->SecondaryBitmap;
 	fieldLength = m_messageParams->SecondaryBitmap.length();
 	RequestData[FIELD_1_TAG] = fieldValue;
 }
 
-void CIBAcquirerMessageData::GetField2Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField2Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue = "";
 	fieldLength = 0;
 
 	int txnType = common::UNDEFINED;
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
-	if(txnType == common::DCC){
-		std::string pan="";
+	if (txnType == common::DCC) {
+		std::string pan = "";
 		m_dataContainer->GetDataString(TAG_CARD_PAN, pan);
-		fieldValue = pan.substr(0,11);
+		fieldValue = pan.substr(0, 11);
 		fieldLength = fieldValue.length();
 		RequestData[FIELD_2_TAG] = fieldValue;
-	}else{
+	} else {
 		int cardEntryMode = 0;
-
 
 		m_dataContainer->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
-		int type = common::UNDEFINED ;
+		int type = common::UNDEFINED;
 
 		m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, type);
-		if( (cardEntryMode == card::ICard::MANUAL && type == common::PURCHASE)  || (type != common::PURCHASE))
-		{
+		if ((cardEntryMode == card::ICard::MANUAL && type == common::PURCHASE)
+				|| (type != common::PURCHASE)) {
 			m_dataContainer->GetDataString(TAG_CARD_PAN, fieldValue);
 			fieldLength = fieldValue.length();
 			RequestData[FIELD_2_TAG] = fieldValue;
-		}
-		else if (msgId == 320 || msgId == 220){
+		} else if (msgId == 320 || msgId == 220) {
 			m_dataContainer->GetDataString(TAG_CARD_PAN, fieldValue);
 			fieldLength = fieldValue.length();
 			RequestData[FIELD_2_TAG] = fieldValue;
@@ -577,13 +546,13 @@ void CIBAcquirerMessageData::GetField2Value(DL_UINT16  /*[in]*/msgId, /*[out]*/s
 	}
 }
 
-int CIBAcquirerMessageData::GetField3Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+int CIBAcquirerMessageData::GetField3Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	int Result;
 	fieldValue.clear();
 	fieldLength = 0;
 
-	if((Result = GetProcessingCode(fieldValue)) != SUCCESS)
+	if ((Result = GetProcessingCode(fieldValue)) != SUCCESS)
 		ERROR_RETURN(Result);
 
 	fieldLength = fieldValue.length();
@@ -594,9 +563,9 @@ int CIBAcquirerMessageData::GetField3Value(DL_UINT16  /*[in]*/msgId, /*[out]*/st
 	return SUCCESS;
 }
 
-void CIBAcquirerMessageData::GetField4Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    int txnType = common::UNDEFINED;
+void CIBAcquirerMessageData::GetField4Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	int txnType = common::UNDEFINED;
 	stringstream strm;
 	fieldValue = "";
 	fieldLength = 0;
@@ -606,100 +575,103 @@ void CIBAcquirerMessageData::GetField4Value(DL_UINT16  /*[in]*/msgId, /*[out]*/s
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 	int isDCC = 0;
 	m_dataContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
-	if(isDCC == 1){
+	if (isDCC == 1) {
 		m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, txnAmt);
-	}else{
+	} else {
 		m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
 	}
 
-/*	std::string issuerName="";
-	m_dataContainer->GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
-	if(issuerName == "AMEX"){
-		unsigned long long lamt =0;
-		txnAmt.GetValue(lamt);
-		lamt *=10;
-		txnAmt.SetValue(std::to_string(lamt));
-	}*/
+	/*	std::string issuerName="";
+	 m_dataContainer->GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+	 if(issuerName == "AMEX"){
+	 unsigned long long lamt =0;
+	 txnAmt.GetValue(lamt);
+	 lamt *=10;
+	 txnAmt.SetValue(std::to_string(lamt));
+	 }*/
 
-	if((!txnAmt.GetValue().empty()) && (txnType != common::CANCELLATION))
+	if ((!txnAmt.GetValue().empty()) && (txnType != common::CANCELLATION))
 		strm << setfill('0') << setw(12) << std::right << txnAmt.GetValue();
 	else
-	    strm << setfill('0') << setw(12) << std::right << 0;
+		strm << setfill('0') << setw(12) << std::right << 0;
 
-    fieldValue = strm.str().c_str();
-    fieldLength = fieldValue.length();
-    RequestData[FIELD_4_TAG] = fieldValue;
+	fieldValue = strm.str().c_str();
+	fieldLength = fieldValue.length();
+	RequestData[FIELD_4_TAG] = fieldValue;
 
 	//DBGF_TRACE("elshal fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	//DBGF_TRACE("elshal amount %d  amountValue : %s", fieldLength, txnAmt.GetValue());
 }
 
-void CIBAcquirerMessageData::GetField5Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField5Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 
 	int isDCC = 0;
 	m_dataContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
-	if(isDCC == 1){
+	if (isDCC == 1) {
 		fieldValue = "";
 		fieldLength = 0;
 
-	    int txnType = common::UNDEFINED;
+		int txnType = common::UNDEFINED;
 		stringstream strm;
 		common::Amount txnAmt;
 
 		m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 		m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
-		if((!txnAmt.GetValue().empty()) && (txnType != common::CANCELLATION))
+		if ((!txnAmt.GetValue().empty()) && (txnType != common::CANCELLATION))
 			strm << setfill('0') << setw(12) << std::right << txnAmt.GetValue();
 		else
 			strm << setfill('0') << setw(12) << std::right << 0;
 
 		fieldValue = strm.str().c_str();
-	    fieldLength = fieldValue.length();
-	    RequestData[FIELD_5_TAG] = fieldValue;
+		fieldLength = fieldValue.length();
+		RequestData[FIELD_5_TAG] = fieldValue;
 
 	}
-
-
 
 	//DBGF_TRACE("elshal fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	//DBGF_TRACE("elshal amount %d  amountValue : %s", fieldLength, txnAmt.GetValue());
 }
 
-void CIBAcquirerMessageData::GetField7Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-	char buffer[10 + 1] = {0};
-	struct tm UMTDateAndTime = {0};
+void CIBAcquirerMessageData::GetField7Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	char buffer[10 + 1] = { 0 };
+	struct tm UMTDateAndTime = { 0 };
 
-    time_t t = time(0);
-    struct tm *dateTime = ::localtime(&t);
-    assert(dateTime != NULL);
+	time_t t = time(0);
+	struct tm *dateTime = ::localtime(&t);
+	assert(dateTime != NULL);
 
-    dateTime->tm_mon += 1;
-    dateTime->tm_year += 1900;
+	dateTime->tm_mon += 1;
+	dateTime->tm_year += 1900;
 
-	DBGF_TRACE("Month:%d Day:%d Hour:%d Min:%d Sec:%d", dateTime->tm_mon, dateTime->tm_mday, dateTime->tm_hour, dateTime->tm_min, dateTime->tm_sec);
+	DBGF_TRACE("Month:%d Day:%d Hour:%d Min:%d Sec:%d", dateTime->tm_mon,
+			dateTime->tm_mday, dateTime->tm_hour, dateTime->tm_min,
+			dateTime->tm_sec);
 
 	ConvertToUMTDate(*dateTime, UMTDateAndTime);
 	// UMT date and time
-	sprintf(buffer, "%02d%02d%02d%02d%02d", UMTDateAndTime.tm_mon, UMTDateAndTime.tm_mday, UMTDateAndTime.tm_hour, UMTDateAndTime.tm_min, UMTDateAndTime.tm_sec);
+	sprintf(buffer, "%02d%02d%02d%02d%02d", UMTDateAndTime.tm_mon,
+			UMTDateAndTime.tm_mday, UMTDateAndTime.tm_hour,
+			UMTDateAndTime.tm_min, UMTDateAndTime.tm_sec);
 
 	fieldValue.clear();
 	fieldValue.append(buffer);
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_7_TAG] = fieldValue;
 
-	m_dataContainer->SetDateTime(TAG_ACQ_TX_DATE_TIME, UMTDateAndTime);        // transmission date and time
+	m_dataContainer->SetDateTime(TAG_ACQ_TX_DATE_TIME, UMTDateAndTime); // transmission date and time
 
 //	DBGF_TRACE("GetField7Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 
 }
 
-void CIBAcquirerMessageData::GetField11Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField11Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	long stan = 0;
 	stringstream strm;
-	if(m_dataContainer->GetDataLong(TAG_ACQ_M_STAN,stan)==transaction::TAG_FOUND)
+	if (m_dataContainer->GetDataLong(TAG_ACQ_M_STAN, stan)
+			== transaction::TAG_FOUND)
 		strm << setfill('0') << setw(6) << std::right << stan;
 
 	fieldValue.clear();
@@ -710,123 +682,118 @@ void CIBAcquirerMessageData::GetField11Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 //	DBGF_TRACE("GetField11Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField12Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField12Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 
-	int isVoid =0;
-	m_dataContainer->GetDataInt(TAG_TXN_IS_VOID,isVoid);		// Local transaction date and time
-	if(isVoid == 1){
-		m_dataContainer->GetDataString(TAG_TXN_FIELD_12,fieldValue);		// Local transaction date and time
-	}else{
+	int isVoid = 0;
+	m_dataContainer->GetDataInt(TAG_TXN_IS_VOID, isVoid); // Local transaction date and time
+	if (isVoid == 1) {
+		m_dataContainer->GetDataString(TAG_TXN_FIELD_12, fieldValue); // Local transaction date and time
+	} else {
 		std::ostringstream stream;
-			fieldValue.clear();
+		fieldValue.clear();
 
-			DBGF_TRACE("GetField12Value");
-			struct tm txndateTime = {0};
+		DBGF_TRACE("GetField12Value");
+		struct tm txndateTime = { 0 };
 
-			DBGF_TRACE("Initial txndateTime yyyy-mm-dd %d-%d-%d hh:MM:ss %d:%d:%d",
-			            txndateTime.tm_year,
-			            txndateTime.tm_mon,
-			            txndateTime.tm_mday,
-			            txndateTime.tm_hour,
-			            txndateTime.tm_min,
-			            txndateTime.tm_sec);
+		DBGF_TRACE("Initial txndateTime yyyy-mm-dd %d-%d-%d hh:MM:ss %d:%d:%d",
+				txndateTime.tm_year, txndateTime.tm_mon, txndateTime.tm_mday,
+				txndateTime.tm_hour, txndateTime.tm_min, txndateTime.tm_sec);
 
-			m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME,txndateTime);		// Local transaction date and time
+		m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME, txndateTime); // Local transaction date and time
 
-		    DBGF_TRACE("Received txndateTime yyyy-mm-dd %d-%d-%d hh:MM:ss %d:%d:%d",
-		                txndateTime.tm_year,
-		                txndateTime.tm_mon,
-		                txndateTime.tm_mday,
-		                txndateTime.tm_hour,
-		                txndateTime.tm_min,
-		                txndateTime.tm_sec);
+		DBGF_TRACE("Received txndateTime yyyy-mm-dd %d-%d-%d hh:MM:ss %d:%d:%d",
+				txndateTime.tm_year, txndateTime.tm_mon, txndateTime.tm_mday,
+				txndateTime.tm_hour, txndateTime.tm_min, txndateTime.tm_sec);
 
-			//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_year%100;
-			//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mon + 1;
-			//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mday;
-			stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_hour;
-			stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_min;
-			stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_sec;
+		//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_year%100;
+		//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mon + 1;
+		//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mday;
+		stream << std::setw(2) << std::setfill('0') << std::right
+				<< txndateTime.tm_hour;
+		stream << std::setw(2) << std::setfill('0') << std::right
+				<< txndateTime.tm_min;
+		stream << std::setw(2) << std::setfill('0') << std::right
+				<< txndateTime.tm_sec;
 
-			DBGF_TRACE("formated with sstream %s", stream.str().c_str());
+		DBGF_TRACE("formated with sstream %s", stream.str().c_str());
 		//	DBGF_TRACE("use hardcoded 155959 for now");
-			fieldValue = stream.str();
+		fieldValue = stream.str();
 
 	}
-	
+
 	fieldLength = fieldValue.length();
 
 	RequestData[FIELD_12_TAG] = fieldValue;
-	
-	DBGF_TRACE("GetField12Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+
+	DBGF_TRACE("GetField12Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 
 }
-void CIBAcquirerMessageData::GetField13Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-	int isVoid =0;
-		m_dataContainer->GetDataInt(TAG_TXN_IS_VOID,isVoid);		// Local transaction date and time
-		if(isVoid == 1){
-			m_dataContainer->GetDataString(TAG_TXN_FIELD_13,fieldValue);		// Local transaction date and time
-		}else{
-			std::ostringstream stream;
-				fieldValue.clear();
+void CIBAcquirerMessageData::GetField13Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	int isVoid = 0;
+	m_dataContainer->GetDataInt(TAG_TXN_IS_VOID, isVoid);// Local transaction date and time
+	if (isVoid == 1) {
+		m_dataContainer->GetDataString(TAG_TXN_FIELD_13, fieldValue);// Local transaction date and time
+	} else {
+		std::ostringstream stream;
+		fieldValue.clear();
 
-				DBGF_TRACE("GetField13Value");
-				struct tm txndateTime = {0};
+		DBGF_TRACE("GetField13Value");
+		struct tm txndateTime = { 0 };
 
+		m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME, txndateTime);// Local transaction date and time
 
-				m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME,txndateTime);		// Local transaction date and time
+		stream << std::setw(2) << std::setfill('0') << std::right
+				<< txndateTime.tm_mon + 1;
+		stream << std::setw(2) << std::setfill('0') << std::right
+				<< txndateTime.tm_mday;
+		//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_year%100;
 
+		DBGF_TRACE("formated with sstream %s", stream.str().c_str());
 
-				stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mon + 1;
-				stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_mday;
-				//stream << std::setw(2) << std::setfill('0') << std::right << txndateTime.tm_year%100;
+		fieldValue = stream.str();
 
-
-				DBGF_TRACE("formated with sstream %s", stream.str().c_str());
-
-				fieldValue = stream.str();
-
-		}
-		fieldLength = fieldValue.length();
+	}
+	fieldLength = fieldValue.length();
 
 	RequestData[FIELD_13_TAG] = fieldValue;
 
-	DBGF_TRACE("GetField13Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("GetField13Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
-void CIBAcquirerMessageData::GetField14Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField14Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	int cardEntryMode = 0;
 	fieldValue = "";
 	fieldLength = 0;
 
 	m_dataContainer->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
-	int type = common::UNDEFINED ;
+	int type = common::UNDEFINED;
 
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, type);
-	if( (cardEntryMode == card::ICard::MANUAL/* && type == common::PURCHASE*/)  || (type != common::PURCHASE) || msgId == 320)
-	{
+	if ((cardEntryMode == card::ICard::MANUAL/* && type == common::PURCHASE*/)
+			|| (type != common::PURCHASE) || msgId == 320) {
 		m_dataContainer->GetDataString(TAG_CARD_EXPIRY_DATE, fieldValue);
 		fieldLength = fieldValue.length();
 		RequestData[FIELD_14_TAG] = fieldValue;
 	}
 }
 
-void CIBAcquirerMessageData::GetField18Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField18Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue = m_configParams.businessDayTerminal;
 	fieldLength = fieldValue.length();
 
 	RequestData[FIELD_18_TAG] = fieldValue;
-	
+
 //	DBGF_TRACE("GetField18Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-
-void CIBAcquirerMessageData::GetField19Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField19Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue = "";
 	fieldLength = 0;
 
@@ -839,8 +806,8 @@ void CIBAcquirerMessageData::GetField19Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 
 }
 
-void CIBAcquirerMessageData::GetField22Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField22Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	long transactionInfo = 0;
 	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
 	int len;
@@ -853,91 +820,86 @@ void CIBAcquirerMessageData::GetField22Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	txnData.GetDataChar(TAG_TXN_PIN_STATUS, pinStatus);
 	txnData.GetDataLong(TAG_TXN_INFO, transactionInfo);
 
-
-	if(cardEntryMode == card::ICard::CONTACT)
+	if (cardEntryMode == card::ICard::CONTACT)
 		str.append("051");
-	else if(cardEntryMode == card::ICard::CTLS){
+	else if (cardEntryMode == card::ICard::CTLS) {
 		long txnInfo = 0;
 		txnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-		if (txnInfo & TXN_INFO_CTLS_MSD)
-		{
+		if (txnInfo & TXN_INFO_CTLS_MSD) {
 			str.append("911");
-		}else{
+		} else {
 			str.append("071");
 		}
 	}
 
-	else if(cardEntryMode == card::ICard::MSR)
-	{
+	else if (cardEntryMode == card::ICard::MSR) {
 		std::string serviceCode;
 		txnData.GetDataString(TAG_CARD_SERVICE_CODE, serviceCode);
-		if ((serviceCode.at(0) & card::ICard::crInternationalInterchangeWithChip) ||
-				(serviceCode.at(0) & card::ICard::crNationalInterchangeExceptBilateralWithChip))
-		{
+		if ((serviceCode.at(0) & card::ICard::crInternationalInterchangeWithChip)
+				|| (serviceCode.at(0)
+						& card::ICard::crNationalInterchangeExceptBilateralWithChip)) {
 			str.append("801");
 
-		}
-		else if ((serviceCode.at(0) & card::ICard::crInternationalInterchange))
-		{
+		} else if ((serviceCode.at(0) & card::ICard::crInternationalInterchange)) {
 			str.append("021");
-		}
-		else
+		} else
 
 			str.append("001");
 	}
 
-
-	else if(cardEntryMode == card::ICard::MANUAL)
-			str.append("011");
+	else if (cardEntryMode == card::ICard::MANUAL)
+		str.append("011");
 	else
 		str.append("001");
-
 
 	fieldValue.clear();
 	fieldValue.append(str);
 	fieldLength = str.size();
 	RequestData[FIELD_22_TAG] = fieldValue;
-	DBGF_TRACE("GetField12Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("GetField12Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 
 }
 
-void CIBAcquirerMessageData::GetField23Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField23Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue = "";
 	fieldLength = 0;
 	stringstream strm;
 	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
-    transaction::GenericDataContainer txnData = *m_dataContainer;
+	transaction::GenericDataContainer txnData = *m_dataContainer;
 
-    std::string txnID = "";
-    txnData.GetDataString(TAG_TXN_PARENT_ID, txnID);
-    if(!txnID.empty())
-    {
-        DBGF_TRACE("Parent Txn ID [%s]", txnID.c_str());
-        std::map<std::string, std::string> txnReference;
-        txnReference[TAG_TXN_ID] = txnID;
-        int totalCount = 0;
-        int result = m_journalReference->GetTxn(txnReference, txnData, totalCount);
-    }
+	std::string txnID = "";
+	txnData.GetDataString(TAG_TXN_PARENT_ID, txnID);
+	if (!txnID.empty()) {
+		DBGF_TRACE("Parent Txn ID [%s]", txnID.c_str());
+		std::map < std::string, std::string > txnReference;
+		txnReference[TAG_TXN_ID] = txnID;
+		int totalCount = 0;
+		int result = m_journalReference->GetTxn(txnReference, txnData,
+				totalCount);
+	}
 
-    long txnInfo = 0;
-    txnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+	long txnInfo = 0;
+	txnData.GetDataLong(TAG_TXN_INFO, txnInfo);
 
-    if ((txnInfo & TXN_INFO_EARLY_EMV) || (txnInfo & TXN_INFO_CTLS_MSD))
-        return;
-
+	if ((txnInfo & TXN_INFO_EARLY_EMV) || (txnInfo & TXN_INFO_CTLS_MSD))
+		return;
 
 	txnData.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
-	if ((cardEntryMode != card::ICard::CONTACT) && (cardEntryMode != card::ICard::CTLS))
+	if ((cardEntryMode != card::ICard::CONTACT)
+			&& (cardEntryMode != card::ICard::CTLS))
 		return;
 
-	if (txnData.GetDataBinary(TAG_CARD_5F34_PAN_SEQ_NO, fieldValue) == transaction::TAG_NOTFOUND)
-	    return;
+	if (txnData.GetDataBinary(TAG_CARD_5F34_PAN_SEQ_NO, fieldValue)
+			== transaction::TAG_NOTFOUND)
+		return;
 
 	uint64_t value = 0L;
-	utility::bcd::bcd_to_int((const unsigned char *)fieldValue.c_str(), 1, value);
-	strm << std::setw(3) << std::setfill('0') << std::right << (int)value;
+	utility::bcd::bcd_to_int((const unsigned char *) fieldValue.c_str(), 1,
+			value);
+	strm << std::setw(3) << std::setfill('0') << std::right << (int) value;
 
 	fieldValue.clear();
 	fieldValue = strm.str();
@@ -948,35 +910,35 @@ void CIBAcquirerMessageData::GetField23Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 
 }
 
-void CIBAcquirerMessageData::GetField24Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-/*	int txnType;
-	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE,txnType);
-	std::string authCode;
-	m_dataContainer->GetDataString(TAG_ACQ_M_AUTH_CODE,authCode);
-	long txnInfo;
-	m_dataContainer->GetDataLong(TAG_TXN_INFO,txnInfo);
-	fieldValue = "";
+void CIBAcquirerMessageData::GetField24Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	/*	int txnType;
+	 m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE,txnType);
+	 std::string authCode;
+	 m_dataContainer->GetDataString(TAG_ACQ_M_AUTH_CODE,authCode);
+	 long txnInfo;
+	 m_dataContainer->GetDataLong(TAG_TXN_INFO,txnInfo);
+	 fieldValue = "";
 
-	if(txnType == common::VOUCHER_ENTRY_PURCHASE || txnType == common::VOUCHER_ENTRY_REFUND )
-	{
-		if(authCode.length()==0)
-			fieldValue = "211";
-		else
-			fieldValue = "210";
-	}
+	 if(txnType == common::VOUCHER_ENTRY_PURCHASE || txnType == common::VOUCHER_ENTRY_REFUND )
+	 {
+	 if(authCode.length()==0)
+	 fieldValue = "211";
+	 else
+	 fieldValue = "210";
+	 }
 
-	if(txnInfo & TXN_INFO_EFB_APPROVED)
-	{
-		if(authCode.length()==0)
-			fieldValue = "201";
-		else
-			fieldValue = "200";
-	}
+	 if(txnInfo & TXN_INFO_EFB_APPROVED)
+	 {
+	 if(authCode.length()==0)
+	 fieldValue = "201";
+	 else
+	 fieldValue = "200";
+	 }
 
-	fieldLength = fieldValue.length();
-//	DBGF_TRACE("GetField24Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
- * */
+	 fieldLength = fieldValue.length();
+	 //	DBGF_TRACE("GetField24Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	 * */
 
 	fieldValue = "";
 	fieldLength = 0;
@@ -985,113 +947,120 @@ void CIBAcquirerMessageData::GetField24Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	fieldLength = fieldValue.length();
 
 	RequestData[FIELD_24_TAG] = fieldValue;
-	DBGF_TRACE("GetField24Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("GetField24Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField25Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    fieldValue = "";
-    fieldLength = 0;
+void CIBAcquirerMessageData::GetField25Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	fieldValue = "";
+	fieldLength = 0;
 
-    long txnInfo = 0L;
-    m_dataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
-    /*if (!(txnInfo & TXN_INFO_CARD_FALLBACK_CT))
-    {
-        return;
-    }*/
-
+	long txnInfo = 0L;
+	m_dataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+	/*if (!(txnInfo & TXN_INFO_CARD_FALLBACK_CT))
+	 {
+	 return;
+	 }*/
 
 	int txnType = common::UNDEFINED;
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
-	if(txnType == common::PRE_AUTH)
+	if (txnType == common::PRE_AUTH)
 		fieldValue = "06";
 	else
 		fieldValue = "00";
-    fieldLength = fieldValue.length();
-    RequestData[FIELD_25_TAG] = fieldValue;
+	fieldLength = fieldValue.length();
+	RequestData[FIELD_25_TAG] = fieldValue;
 
-    DBGF_TRACE("GetField25Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("GetField25Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 
 }
 
-void CIBAcquirerMessageData::GetField30Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    fieldValue.clear();
-    stringstream strm;
+void CIBAcquirerMessageData::GetField30Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	fieldValue.clear();
+	stringstream strm;
 
-    int txnType = UNDEFINED;
-    m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	int txnType = UNDEFINED;
+	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
-    common::Amount originalAmt;
-    switch(txnType)
-    {
-        case COMPLETION:
-            m_dataContainer->GetDataAmount(TAG_TXN_PARENT_TOTAL_AMT, originalAmt);
-            strm << std::setw(12) << std::setfill('0') << std::right << originalAmt.GetValue() << std::setw(12) << std::setfill('0') << std::right << fieldValue;
-            break;
+	common::Amount originalAmt;
+	switch (txnType) {
+	case COMPLETION:
+		m_dataContainer->GetDataAmount(TAG_TXN_PARENT_TOTAL_AMT, originalAmt);
+		strm << std::setw(12) << std::setfill('0') << std::right
+				<< originalAmt.GetValue() << std::setw(12) << std::setfill('0')
+				<< std::right << fieldValue;
+		break;
 
-        case TIP_ADJUST:
-        case CANCELLATION:
-            m_dataContainer->GetDataAmount(TAG_TXN_BASE_AMT, originalAmt);
-            strm << std::setw(12) << std::setfill('0') << std::right << originalAmt.GetValue() << std::setw(12) << std::setfill('0') << std::right << fieldValue;
-            break;
-    }
+	case TIP_ADJUST:
+	case CANCELLATION:
+		m_dataContainer->GetDataAmount(TAG_TXN_BASE_AMT, originalAmt);
+		strm << std::setw(12) << std::setfill('0') << std::right
+				<< originalAmt.GetValue() << std::setw(12) << std::setfill('0')
+				<< std::right << fieldValue;
+		break;
+	}
 
-    fieldValue = strm.str();
-    RequestData[FIELD_30_TAG] = fieldValue;
-    fieldLength = fieldValue.length();
+	fieldValue = strm.str();
+	RequestData[FIELD_30_TAG] = fieldValue;
+	fieldLength = fieldValue.length();
 //    DBGF_TRACE("GetField30Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 
 }
 
-void CIBAcquirerMessageData::GetField32Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField32Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 
 	fieldValue.clear();
 	fieldValue = m_configParams.aiic;
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_32_TAG] = fieldValue;
 	m_dataContainer->SetDataString(TAG_ACQ_M_AIIC, fieldValue);
-	
+
 //	DBGF_TRACE("GetField32Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField35Value(DL_UINT16  msgId, std::string& fieldValue, DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField35Value(DL_UINT16 msgId,
+		std::string& fieldValue, DL_UINT16& fieldLength) {
 	int length = 0;
-        int cardEntryMode = 0;
+	int cardEntryMode = 0;
 	fieldValue = "";
 	fieldLength = 0;
 
 	m_dataContainer->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
-	if((cardEntryMode == card::ICard::MSR) ||(cardEntryMode == card::ICard::CONTACT) || (cardEntryMode == card::ICard::CTLS))
-	{
-	    m_dataContainer->GetDataString(TAG_CARD_TRACK2_DATA, fieldValue);
-	    m_dataContainer->GetDataInt(TAG_CARD_TRACK2_LENGTH, length);
-	    fieldLength = length;
-	    if(fieldLength>37){
-	    	fieldLength =37;
-	    	fieldValue[37]='\0';
-	    }
-	    RequestData[FIELD_35_TAG] = fieldValue;
+	if ((cardEntryMode == card::ICard::MSR)
+			|| (cardEntryMode == card::ICard::CONTACT)
+			|| (cardEntryMode == card::ICard::CTLS)) {
+		m_dataContainer->GetDataString(TAG_CARD_TRACK2_DATA, fieldValue);
+		m_dataContainer->GetDataInt(TAG_CARD_TRACK2_LENGTH, length);
+		fieldLength = length;
+		if (fieldLength > 37) {
+			fieldLength = 37;
+			fieldValue[37] = '\0';
+		}
+		RequestData[FIELD_35_TAG] = fieldValue;
 	}
 
 //	DBGF_TRACE("GetField35Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField37Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    fieldValue = "";
-    fieldLength = 0;
+void CIBAcquirerMessageData::GetField37Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	fieldValue = "";
+	fieldLength = 0;
 
 	int txnType = common::UNDEFINED;
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
-	if(txnType == common::DCC){
-		if((transaction::TAG_FOUND == m_dataContainer->GetDataString(TAG_ACQ_M_RRN, fieldValue)) && (fieldValue.length() > 0))
-		{
+	if (txnType == common::DCC) {
+		if ((transaction::TAG_FOUND
+				== m_dataContainer->GetDataString(TAG_ACQ_M_RRN, fieldValue))
+				&& (fieldValue.length() > 0)) {
 			utility::replaceStringInPlace(fieldValue, " ", "");
 			stringstream strm;
-			strm << std::setw(6) << std::setfill('0') << std::right << fieldValue.c_str();
+			strm << std::setw(6) << std::setfill('0') << std::right
+					<< fieldValue.c_str();
 			strm << std::setw(6) << std::setfill(' ') << std::left;
 			fieldValue.clear();
 			fieldValue = strm.str();
@@ -1099,12 +1068,14 @@ void CIBAcquirerMessageData::GetField37Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 
 			RequestData[FIELD_37_TAG] = fieldValue;
 		}
-	}else{
-		if((transaction::TAG_FOUND == m_dataContainer->GetDataString(TAG_ACQ_M_RRN, fieldValue)) && (fieldValue.length() > 0))
-		{
+	} else {
+		if ((transaction::TAG_FOUND
+				== m_dataContainer->GetDataString(TAG_ACQ_M_RRN, fieldValue))
+				&& (fieldValue.length() > 0)) {
 			utility::replaceStringInPlace(fieldValue, " ", "");
 			stringstream strm;
-			strm << std::setw(12) << std::setfill('0') << std::right << fieldValue.c_str();
+			strm << std::setw(12) << std::setfill('0') << std::right
+					<< fieldValue.c_str();
 			fieldValue.clear();
 			fieldValue = strm.str();
 			fieldLength = fieldValue.length();
@@ -1113,49 +1084,51 @@ void CIBAcquirerMessageData::GetField37Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 		}
 	}
 
-	DBGF_TRACE("GetField37Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("GetField37Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField38Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    fieldValue = "";
-    fieldLength = 0;
+void CIBAcquirerMessageData::GetField38Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	fieldValue = "";
+	fieldLength = 0;
 
-    //if((/*transaction::TAG_FOUND == */m_dataContainer->GetDataString(TAG_ACQ_M_AUTH_CODE, fieldValue)) /*&& (fieldValue.length() > 0)*/)
-    {
-    	m_dataContainer->GetDataString(TAG_ACQ_M_AUTH_CODE, fieldValue);
-    	stringstream strm;
-    	strm << std::setw(6) << std::setfill('0') << std::right << fieldValue.c_str();
+	//if((/*transaction::TAG_FOUND == */m_dataContainer->GetDataString(TAG_ACQ_M_AUTH_CODE, fieldValue)) /*&& (fieldValue.length() > 0)*/)
+	{
+		m_dataContainer->GetDataString(TAG_ACQ_M_AUTH_CODE, fieldValue);
+		stringstream strm;
+		strm << std::setw(6) << std::setfill('0') << std::right
+				<< fieldValue.c_str();
 
-    	fieldValue.clear();
-    	fieldValue = strm.str();
-    	fieldLength = fieldValue.length();
-	
-    	RequestData[FIELD_38_TAG] = fieldValue;
-    }
-    DBGF_TRACE("GetField38Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+		fieldValue.clear();
+		fieldValue = strm.str();
+		fieldLength = fieldValue.length();
+
+		RequestData[FIELD_38_TAG] = fieldValue;
+	}
+	DBGF_TRACE("GetField38Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField39Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    fieldValue = "";
-    fieldLength = 0;
-    m_dataContainer->GetDataString(TAG_TXN_DE39_DATA,fieldValue);
+void CIBAcquirerMessageData::GetField39Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	fieldValue = "";
+	fieldLength = 0;
+	m_dataContainer->GetDataString(TAG_TXN_DE39_DATA, fieldValue);
 	fieldLength = fieldValue.length();
 
-    RequestData[FIELD_39_TAG] = fieldValue;
+	RequestData[FIELD_39_TAG] = fieldValue;
 
 //    DBGF_TRACE("GetField39Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField41Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField41Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue.clear();
-	m_dataContainer->GetDataString(TAG_ACQ_M_TID,fieldValue);
-	if (fieldValue.length() == 0)
-	{
-	    DBGF_TRACE("Cannot get TID. use 12345678");
-	    fieldValue = "12345678";
+	m_dataContainer->GetDataString(TAG_ACQ_M_TID, fieldValue);
+	if (fieldValue.length() == 0) {
+		DBGF_TRACE("Cannot get TID. use 12345678");
+		fieldValue = "12345678";
 	}
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_41_TAG] = fieldValue;
@@ -1163,181 +1136,180 @@ void CIBAcquirerMessageData::GetField41Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 //	DBGF_TRACE("GetField41Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField42Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField42Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue.clear();
-	m_dataContainer->GetDataString(TAG_ACQ_M_MID,fieldValue);
+	m_dataContainer->GetDataString(TAG_ACQ_M_MID, fieldValue);
 
 	int txnType = common::UNDEFINED;
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 	//if(txnType == common::DCC){
-		stringstream strm;
-		strm << std::setw(15) << std::setfill(' ') << std::left << fieldValue;
-		fieldValue = "";
-		fieldValue = strm.str();
+	stringstream strm;
+	strm << std::setw(15) << std::setfill(' ') << std::left << fieldValue;
+	fieldValue = "";
+	fieldValue = strm.str();
 	/*}
-	else{
-		//Forcefully set fixed length
+	 else{
+	 //Forcefully set fixed length
 
-		fieldValue.resize(15);
-	}*/
-
+	 fieldValue.resize(15);
+	 }*/
 
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_42_TAG] = fieldValue;
 //	DBGF_TRACE("GetField42Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField48Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField48Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	int txnType = common::UNDEFINED;
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
-	if(txnType == common::DCC){
+	if (txnType == common::DCC) {
 		fieldValue = "";
 		fieldLength = 0;
-		config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
-		if(!configProvider)
-		{
+		config::IConfigProvider* configProvider =
+				AppComponents::getInstance()->getConfig();
+		if (!configProvider) {
 			DBGF_TRACE("Instance of configManager is not available");
 			return;
 		}
 
-		if ((configProvider->get(config::CONFIG_ACQUIRER_ACQUIRER_NAME, fieldValue)==true) && (fieldValue != "NA"))
-		{
+		if ((configProvider->get(config::CONFIG_ACQUIRER_ACQUIRER_NAME,
+				fieldValue) == true) && (fieldValue != "NA")) {
 			fieldLength = fieldValue.length();
 			RequestData[FIELD_48_TAG] = fieldValue;
 		}
-	}else{
+	} else {
 		std::string cvm = "0000", temp, password;
-			std::string extTxnType ="9999", cvvReasonVal ="00";
-			std::string userIdTagHeader = "000102", pswdTagHeader = "000202";
-			std::stringstream strm;
-			int txnType = 0, cvvReason = 0, userId = 0;
-			int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
-			bool sendUserId = false, sendPassword = false;
+		std::string extTxnType = "9999", cvvReasonVal = "00";
+		std::string userIdTagHeader = "000102", pswdTagHeader = "000202";
+		std::stringstream strm;
+		int txnType = 0, cvvReason = 0, userId = 0;
+		int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
+		bool sendUserId = false, sendPassword = false;
 
-			m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
-			m_dataContainer->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+		m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+		m_dataContainer->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
-			if(m_dataContainer->GetDataInt(TAG_TXN_USER_ID, userId)== transaction::TAG_FOUND)
-			{
-		//		cMgr->get(config::CONFIG_USER_MANAGEMENT_SEND_UID, sendUserId);
-		//		cMgr->get(config::CONFIG_USER_MANAGEMENT_HOST_PASSWORD_VALIDATION, sendPassword);
-				sendUserId = (sendPassword ? true : sendUserId);
-			}
+		if (m_dataContainer->GetDataInt(TAG_TXN_USER_ID, userId)
+				== transaction::TAG_FOUND) {
+			//		cMgr->get(config::CONFIG_USER_MANAGEMENT_SEND_UID, sendUserId);
+			//		cMgr->get(config::CONFIG_USER_MANAGEMENT_HOST_PASSWORD_VALIDATION, sendPassword);
+			sendUserId = (sendPassword ? true : sendUserId);
+		}
 
-			// Send DE48 only for manual entry or merchant deposit or if user processing is enabled
-			if(!((cardEntryMode == card::ICard::MANUAL) || (txnType == common::MERCHANT_DEPOSIT) || sendUserId))
-				return;
+		// Send DE48 only for manual entry or merchant deposit or if user processing is enabled
+		if (!((cardEntryMode == card::ICard::MANUAL)
+				|| (txnType == common::MERCHANT_DEPOSIT) || sendUserId))
+			return;
 
-			if(m_dataContainer->GetDataString(TAG_CARD_CVV, cvm) != transaction::TAG_FOUND)
+		if (m_dataContainer->GetDataString(TAG_CARD_CVV, cvm)
+				!= transaction::TAG_FOUND)
+			cvvReasonVal = "00";
+		else if (m_dataContainer->GetDataInt(TAG_CARD_CVV_BYPASS_REASON,
+				cvvReason) == transaction::TAG_FOUND) {
+			DBGF_TRACE("GetField48Value cvvReason %d ", cvvReason);
+			if (cvvReason == card::ICard::CVV_REASON_UNDEFINED
+					|| cvvReason == card::ICard::CVV_NOT_PROVIDED)
 				cvvReasonVal = "00";
-			else if (m_dataContainer->GetDataInt(TAG_CARD_CVV_BYPASS_REASON, cvvReason) == transaction::TAG_FOUND)
-			{
-				DBGF_TRACE("GetField48Value cvvReason %d ",cvvReason);
-				if(cvvReason == card::ICard::CVV_REASON_UNDEFINED || cvvReason == card::ICard::CVV_NOT_PROVIDED)
-					cvvReasonVal = "00";
-				else if(cvvReason == card::ICard::CVV_NOT_READABLE)
-					cvvReasonVal = "02";
-				else if(cvvReason == card::ICard::CVV_NOT_ON_CARD)
-					cvvReasonVal = "09";
-				else
-					cvvReasonVal = "01";
-			}
-			else if(cardEntryMode == card::ICard::MANUAL)
+			else if (cvvReason == card::ICard::CVV_NOT_READABLE)
+				cvvReasonVal = "02";
+			else if (cvvReason == card::ICard::CVV_NOT_ON_CARD)
+				cvvReasonVal = "09";
+			else
 				cvvReasonVal = "01";
+		} else if (cardEntryMode == card::ICard::MANUAL)
+			cvvReasonVal = "01";
 
-			m_dataContainer->GetDataString(TAG_CARD_CVV, cvm);
-			fieldValue.append("                   ");
-			fieldValue.append("00");
+		m_dataContainer->GetDataString(TAG_CARD_CVV, cvm);
+		fieldValue.append("                   ");
+		fieldValue.append("00");
 
-			strm << std::setw(4) << std::setfill('0') << std::right << cvm;
+		strm << std::setw(4) << std::setfill('0') << std::right << cvm;
+		temp.clear();
+		utility::bcd::string_to_bcd(strm.str(), temp, 2);
+		fieldValue.append(temp);
+
+		temp.clear();
+		utility::bcd::string_to_bcd(cvvReasonVal, temp, 1);
+		fieldValue.append(temp);
+
+		if (txnType == common::MERCHANT_DEPOSIT)
+			extTxnType = "9000";
+
+		temp.clear();
+		utility::bcd::string_to_bcd(extTxnType, temp, 2);
+		fieldValue.append(temp);
+
+		// Add user id and password
+		if (sendUserId) {
+			temp.clear();
+			utility::bcd::string_to_bcd(userIdTagHeader, temp, 3);
+			fieldValue.append(temp);
+
+			strm.str(std::string());
+			strm << std::setw(4) << std::setfill('0') << std::right << userId;
+
 			temp.clear();
 			utility::bcd::string_to_bcd(strm.str(), temp, 2);
 			fieldValue.append(temp);
+		}
 
-			temp.clear();
-			utility::bcd::string_to_bcd(cvvReasonVal, temp, 1);
-			fieldValue.append(temp);
-
-			if(txnType == common::MERCHANT_DEPOSIT)
-				extTxnType = "9000";
-
-			temp.clear();
-			utility::bcd::string_to_bcd(extTxnType, temp, 2);
-			fieldValue.append(temp);
-
-			// Add user id and password
-			if(sendUserId)
+#if 0
+		if(sendPassword)
+		{
+			password = m_configParams.password;
+			if(password != NULL)
 			{
 				temp.clear();
-				utility::bcd::string_to_bcd(userIdTagHeader, temp, 3);
+				utility::bcd::string_to_bcd(pswdTagHeader, temp, 3);
 				fieldValue.append(temp);
-
-				strm.str(std::string());
-				strm << std::setw(4) << std::setfill('0') << std::right << userId;
 
 				temp.clear();
-				utility::bcd::string_to_bcd(strm.str(), temp, 2);
+				utility::bcd::string_to_bcd(password, temp, 2);
 				fieldValue.append(temp);
 			}
+		}
+#endif
 
-		#if 0
-			if(sendPassword)
-			{
-				password = m_configParams.password;
-				if(password != NULL)
-				{
-					temp.clear();
-					utility::bcd::string_to_bcd(pswdTagHeader, temp, 3);
-					fieldValue.append(temp);
-
-					temp.clear();
-					utility::bcd::string_to_bcd(password, temp, 2);
-					fieldValue.append(temp);
-				}
-			}
-		#endif
-
-			fieldLength = fieldValue.length();
-			RequestData[FIELD_48_TAG] = fieldValue;
+		fieldLength = fieldValue.length();
+		RequestData[FIELD_48_TAG] = fieldValue;
 
 		//	DBGF_TRACE("GetField48Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	}
-	
+
 }
 
-void CIBAcquirerMessageData::GetField49Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField49Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	int isDCC = 0;
 	m_dataContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
-	if(isDCC == 1){
+	if (isDCC == 1) {
 		fieldValue.clear();
-		int type  = 0;
+		int type = 0;
 		m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, type);
 		//if(type == common::PURCHASE){
-			m_dataContainer->GetDataString(TAG_TXN_DCC_CURRENCY_CODE, fieldValue);
+		m_dataContainer->GetDataString(TAG_TXN_DCC_CURRENCY_CODE, fieldValue);
 		/*}else{
-			fieldValue = m_configParams.currencyCode;
-		}*/
+		 fieldValue = m_configParams.currencyCode;
+		 }*/
 		fieldLength = fieldValue.length();
 		RequestData[FIELD_49_TAG] = fieldValue;
 	}
 
-
 //    DBGF_TRACE("GetField49Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField50Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField50Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 #if 0
-		fieldValue = m_configParams.currencyCode;
-		fieldLength = fieldValue.length();
+	fieldValue = m_configParams.currencyCode;
+	fieldLength = fieldValue.length();
 #endif
 
 	int isDCC = 0;
 	m_dataContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
-	if(isDCC == 1){
+	if (isDCC == 1) {
 		fieldValue.clear();
 		fieldValue = m_configParams.currencyCode;
 		fieldLength = fieldValue.length();
@@ -1346,16 +1318,15 @@ void CIBAcquirerMessageData::GetField50Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 
 }
 
-void CIBAcquirerMessageData::GetField52Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    long txnInfo = 0L;
-    m_dataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+void CIBAcquirerMessageData::GetField52Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	long txnInfo = 0L;
+	m_dataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
 
-    if (!(txnInfo & TXN_INFO_CVM_ONLINE_PIN))
-    {
-        DBGF_TRACE("GetField52Value:No online PIN [%08X]", txnInfo);
-        return;
-    }
+	if (!(txnInfo & TXN_INFO_CVM_ONLINE_PIN)) {
+		DBGF_TRACE("GetField52Value:No online PIN [%08X]", txnInfo);
+		return;
+	}
 //--HSHM--071117-- we no longer use ADK-SEC
 //	com_verifone_seccmd::PINBlockParams pinBlockPara;
 //	com_verifone_seccmd::PropData       propData;
@@ -1404,28 +1375,30 @@ void CIBAcquirerMessageData::GetField52Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 //	fieldValue.append((char *)pinBlock.pPINBlock, pinBlock.ucPINBlockLen);
 //	fieldLength = pinBlock.ucPINBlockLen;
 
-    string strPinBlock;
-    char pinBlock[9];
-    int len=0;
-    memset(pinBlock,0,sizeof(pinBlock));
-    if(transaction::TAG_NOTFOUND== m_dataContainer->GetDataString(TAG_CARD_ONLINE_PIN_BLOCK, strPinBlock))
-    {
-    	   DBGF_TRACE("TAG_CARD_ONLINE_PIN_BLOCK:Not found online PIN");
-    	        return;
-    }
-    utility::bcd::ascii_to_hex_buffer((unsigned char *)strPinBlock.c_str(), (unsigned char *)pinBlock, &len);
-    DBGF_TRACE("strPinBlock:%s  (len):%d",strPinBlock.c_str(),len);
-    DBGF_TRACE("pinBlock:%X%X%X%X%X%X%X%X",pinBlock[0],pinBlock[1],pinBlock[2],pinBlock[3],pinBlock[4],pinBlock[5],pinBlock[6],pinBlock[7]);
-    fieldValue.append((char *)pinBlock, len);
-    fieldLength = len;
+	string strPinBlock;
+	char pinBlock[9];
+	int len = 0;
+	memset(pinBlock, 0, sizeof(pinBlock));
+	if (transaction::TAG_NOTFOUND
+			== m_dataContainer->GetDataString(TAG_CARD_ONLINE_PIN_BLOCK,
+					strPinBlock)) {
+		DBGF_TRACE("TAG_CARD_ONLINE_PIN_BLOCK:Not found online PIN");
+		return;
+	}
+	utility::bcd::ascii_to_hex_buffer((unsigned char *) strPinBlock.c_str(),
+			(unsigned char *) pinBlock, &len);
+	DBGF_TRACE("strPinBlock:%s  (len):%d", strPinBlock.c_str(), len);
+	DBGF_TRACE("pinBlock:%X%X%X%X%X%X%X%X", pinBlock[0], pinBlock[1],
+			pinBlock[2], pinBlock[3], pinBlock[4], pinBlock[5], pinBlock[6],
+			pinBlock[7]);
+	fieldValue.append((char *) pinBlock, len);
+	fieldLength = len;
 	RequestData[FIELD_52_TAG] = fieldValue;
 }
 
-
-
 //TODO: Need to remove char buffers.
-void CIBAcquirerMessageData::GetField54Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField54Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 #if 0
 	long txnInfo;
 	unsigned char accountSelected, additionalAmount[20], amountSign = 'D';
@@ -1442,32 +1415,32 @@ void CIBAcquirerMessageData::GetField54Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	m_dataContainer->GetDataAmount(TAG_TXN_TIP_AMOUNT, tipAmt);
 
 	m_dataContainer->GetDataChar(TAG_TXN_ACCOUNT_TYPE, accountSelected);
-    m_dataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
-    currencyCode = m_configParams.currencyCode;
+	m_dataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+	currencyCode = m_configParams.currencyCode;
 
 	if(accountSelected == CREDIT)
-		strm << "30";
+	strm << "30";
 	else if(accountSelected == CHEQUE)
-		strm << "20";
+	strm << "20";
 	else if(accountSelected == SAVINGS)
-		strm << "10";
+	strm << "10";
 	else
-		strm << "00";
+	strm << "00";
 	strm << "40";
 	strm << std::setw(3) << std::setfill('0') << std::right << currencyCode;
 	DBGF_TRACE("inside GetField54Value");
 	m_dataContainer->GetDataInt(TAG_CARD_CARD_TYPE, cardType);
 
 	if(cardType == common::CREDIT_CARD)
-		amountSign = 'C';
+	amountSign = 'C';
 
 	strm << setw(1) << std::hex << amountSign;
 	if((unsigned long long)cashAmt > 0L)
-		strm << setw(12) << std::setfill('0') << std::dec << std::right << cashAmt.GetValue();
+	strm << setw(12) << std::setfill('0') << std::dec << std::right << cashAmt.GetValue();
 	else if(((unsigned long long)tipAmt > 0) && (TXN_INFO_TIP_ADJUSTED & txnInfo))
-		strm << setw(12) << std::setfill('0') << std::dec << std::right << tipAmt.GetValue();
+	strm << setw(12) << std::setfill('0') << std::dec << std::right << tipAmt.GetValue();
 	else
-		return;
+	return;
 
 	fieldValue = strm.str().c_str();
 	fieldLength = fieldValue.length();
@@ -1477,181 +1450,164 @@ void CIBAcquirerMessageData::GetField54Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 #endif
 }
 
-int CIBAcquirerMessageData::DeserializeSchemeAdditionalTags(transaction::GenericDataContainer & txnData)
-{
+int CIBAcquirerMessageData::DeserializeSchemeAdditionalTags(
+		transaction::GenericDataContainer & txnData) {
 #if 0
-    std::string tlv;
-    if (txnData.GetDataBinary(TAG_CARD_SCHEME_ADD_TLV, tlv) == transaction::TAG_NOTFOUND)
-    {
-        return SUCCESS;
-    }
+	std::string tlv;
+	if (txnData.GetDataBinary(TAG_CARD_SCHEME_ADD_TLV, tlv) == transaction::TAG_NOTFOUND)
+	{
+		return SUCCESS;
+	}
 
-    printHexLog((unsigned char *)tlv.c_str(), tlv.length());
+	printHexLog((unsigned char *)tlv.c_str(), tlv.length());
 
-    unsigned short i = 0;
-    size_t tlvLength = tlv.length();
-    std::string tagTemp;
-    for (; (tlv[i] != 0x00) && (i < tlvLength); )
-    {
-        unsigned char c = (unsigned char )tlv[i++];
-        tagTemp.append((const char *)&c, 1);
-        if ((c & 0x1F) != 0x1F)
-        {
-            if (tlv[i] > 0)
-            {
-                printHexLog((unsigned char *)&tlv[i - tagTemp.length()], (short int)tlv[i] + 1 + tagTemp.length());
-                txnData.SetDataBinary(tagTemp, tlv[i], (const char *)&tlv[i+1]);
-            }
+	unsigned short i = 0;
+	size_t tlvLength = tlv.length();
+	std::string tagTemp;
+	for (; (tlv[i] != 0x00) && (i < tlvLength); )
+	{
+		unsigned char c = (unsigned char )tlv[i++];
+		tagTemp.append((const char *)&c, 1);
+		if ((c & 0x1F) != 0x1F)
+		{
+			if (tlv[i] > 0)
+			{
+				printHexLog((unsigned char *)&tlv[i - tagTemp.length()], (short int)tlv[i] + 1 + tagTemp.length());
+				txnData.SetDataBinary(tagTemp, tlv[i], (const char *)&tlv[i+1]);
+			}
 
-            i += (1 + tlv[i]);
-            tagTemp.clear();
-        }
-    }
+			i += (1 + tlv[i]);
+			tagTemp.clear();
+		}
+	}
 
 #endif
-    return SUCCESS;
+	return SUCCESS;
 }
 
-std::vector<std::string> CIBAcquirerMessageData::InitializeTagListCtls(transaction::GenericDataContainer & txnData)
-{
-    unsigned char mandateTagArray[] = {
-                                       // "\x9F\x02\x9F\x03\x82\x9F\x36\x9F\x26\x9F\x27\x9F\x34\x9F\x1E"
-                                        //"\x9F\x09\x9F\x33\x9F\x1A\x95\x5F\x2A\x9A\x9F\x37\x9C\x9F\x10\x9F\x35\x84\x9F\x6E\x5F\x34"
-										"\x5F\x2A\x82\x84\x95\x9A\x9C\x9F\x02\x9F\x03\x9F\x09\x9F\x10\x9F\x1A\x9F\x26\x9F\x27"
-										"\x9F\x33\x9F\x34\x9F\x35\x9F\x36\x9F\x37\x9F\x6E\x9F\x1E\x5F\x34"
-                                      };
+std::vector<std::string> CIBAcquirerMessageData::InitializeTagListCtls(
+		transaction::GenericDataContainer & txnData) {
+	unsigned char mandateTagArray[] =
+			{
+			// "\x9F\x02\x9F\x03\x82\x9F\x36\x9F\x26\x9F\x27\x9F\x34\x9F\x1E"
+			//"\x9F\x09\x9F\x33\x9F\x1A\x95\x5F\x2A\x9A\x9F\x37\x9C\x9F\x10\x9F\x35\x84\x9F\x6E\x5F\x34"
+					"\x5F\x2A\x82\x84\x95\x9A\x9C\x9F\x02\x9F\x03\x9F\x09\x9F\x10\x9F\x1A\x9F\x26\x9F\x27"
+							"\x9F\x33\x9F\x34\x9F\x35\x9F\x36\x9F\x37\x9F\x6E\x9F\x1E\x5F\x34" };
 
-    std::string addMandateTagArrayHex;
-    std::string tagArray;
+	std::string addMandateTagArrayHex;
+	std::string tagArray;
 
-    tagArray.assign((const char *)mandateTagArray, sizeof(mandateTagArray)-1); // To eliminate null size is reduced by 1
+	tagArray.assign((const char *) mandateTagArray,
+			sizeof(mandateTagArray) - 1); // To eliminate null size is reduced by 1
 
-    if (txnData.GetDataBinary(TAG_CARD_SCHEME_ADD_TAG, addMandateTagArrayHex) == transaction::TAG_FOUND)
-    {
-        tagArray.append(addMandateTagArrayHex);
-    }
+	if (txnData.GetDataBinary(TAG_CARD_SCHEME_ADD_TAG, addMandateTagArrayHex)
+			== transaction::TAG_FOUND) {
+		tagArray.append(addMandateTagArrayHex);
+	}
 
-    std::string tagTemp;
-    std::vector<std::string> tagList = std::vector<std::string> ();
+	std::string tagTemp;
+	std::vector < std::string > tagList = std::vector<std::string>();
 
-    for (unsigned int i = 0; i < tagArray.length(); i++)
-    {
-        unsigned char c = (unsigned char )tagArray[i];
-        tagTemp.append((const char *)&c, 1);
-        if ((c & 0x1F) != 0x1F)
-        {
-            if (std::find(tagList.begin(), tagList.end(), tagTemp) == tagList.end()) // Removing the duplicate entry
-            {
-                tagList.push_back(tagTemp);
-            }
-            tagTemp.clear();
-        }
-    }
+	for (unsigned int i = 0; i < tagArray.length(); i++) {
+		unsigned char c = (unsigned char) tagArray[i];
+		tagTemp.append((const char *) &c, 1);
+		if ((c & 0x1F) != 0x1F) {
+			if (std::find(tagList.begin(), tagList.end(), tagTemp)
+					== tagList.end()) // Removing the duplicate entry
+					{
+				tagList.push_back(tagTemp);
+			}
+			tagTemp.clear();
+		}
+	}
 
-
-    return tagList;
+	return tagList;
 }
 
-std::vector<std::string> CIBAcquirerMessageData::InitializeMandateTagList(transaction::GenericDataContainer & txnData)
-{
+std::vector<std::string> CIBAcquirerMessageData::InitializeMandateTagList(
+		transaction::GenericDataContainer & txnData) {
 
-
-	std::vector<std::string> tagList2 = std::vector<std::string> ();
-	std::string issuerName ="";
+	std::vector < std::string > tagList2 = std::vector<std::string>();
+	std::string issuerName = "";
 	txnData.GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
 	/*if(issuerName == "VISA"){
-			tagList2.push_back(TAG_CARD_5F2A_TRANS_CURRENCY);
-			tagList2.push_back(TAG_CARD_82_AIP);
-			tagList2.push_back(TAG_CARD_84_DEDICATED_FILE_NAME);
-			tagList2.push_back(TAG_CARD_95_TVR);
-			tagList2.push_back(TAG_CARD_9A_DATE);
-			tagList2.push_back(TAG_CARD_9C_TRANS_TYPE);
-			tagList2.push_back(TAG_CARD_9F02_TXN_AMOUNT);
-			tagList2.push_back(TAG_CARD_9F03_TXN_ADD_AMOUNT);
-			//tagList2.push_back(TAG_CARD_9F09_VERSION_NUMBER);
-			tagList2.push_back(TAG_CARD_9F10_ISS_APPL_DATA);
-			tagList2.push_back(TAG_CARD_9F1A_TERM_COUNTRY_CODE);
-			tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
-			tagList2.push_back(TAG_CARD_9F26_CRYPTOGRAM);
-			tagList2.push_back(TAG_CARD_9F27_CID);
-			tagList2.push_back(TAG_CARD_9F33_TERM_CAPABILITY);
-			tagList2.push_back(TAG_CARD_9F34_CVM_RES);
+	 tagList2.push_back(TAG_CARD_5F2A_TRANS_CURRENCY);
+	 tagList2.push_back(TAG_CARD_82_AIP);
+	 tagList2.push_back(TAG_CARD_84_DEDICATED_FILE_NAME);
+	 tagList2.push_back(TAG_CARD_95_TVR);
+	 tagList2.push_back(TAG_CARD_9A_DATE);
+	 tagList2.push_back(TAG_CARD_9C_TRANS_TYPE);
+	 tagList2.push_back(TAG_CARD_9F02_TXN_AMOUNT);
+	 tagList2.push_back(TAG_CARD_9F03_TXN_ADD_AMOUNT);
+	 //tagList2.push_back(TAG_CARD_9F09_VERSION_NUMBER);
+	 tagList2.push_back(TAG_CARD_9F10_ISS_APPL_DATA);
+	 tagList2.push_back(TAG_CARD_9F1A_TERM_COUNTRY_CODE);
+	 tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
+	 tagList2.push_back(TAG_CARD_9F26_CRYPTOGRAM);
+	 tagList2.push_back(TAG_CARD_9F27_CID);
+	 tagList2.push_back(TAG_CARD_9F33_TERM_CAPABILITY);
+	 tagList2.push_back(TAG_CARD_9F34_CVM_RES);
 
-			tagList2.push_back(TAG_CARD_9F36_ATC);
-			tagList2.push_back(TAG_CARD_9F37_RANDOM_NUMBER);
-			//tagList2.push_back(TAG_CARD_9F41_TRANS_COUNT);
-			//tagList2.push_back(TAG_CARD_9F53_MER_CATECORY_CODE);
+	 tagList2.push_back(TAG_CARD_9F36_ATC);
+	 tagList2.push_back(TAG_CARD_9F37_RANDOM_NUMBER);
+	 //tagList2.push_back(TAG_CARD_9F41_TRANS_COUNT);
+	 //tagList2.push_back(TAG_CARD_9F53_MER_CATECORY_CODE);
 
-			//tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
-			tagList2.push_back(TAG_CARD_5F34_PAN_SEQ_NO);
-	}else{*/
+	 //tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
+	 tagList2.push_back(TAG_CARD_5F34_PAN_SEQ_NO);
+	 }else{*/
 
-	int txnType= 0;
+	int txnType = 0;
 	txnData.GetDataInt(TAG_TXN_IS_VOID, txnType);
-		tagList2.push_back(TAG_CARD_5F2A_TRANS_CURRENCY);
-			tagList2.push_back(TAG_CARD_82_AIP);
-			if(txnType != 1)
-				tagList2.push_back(TAG_CARD_84_DEDICATED_FILE_NAME);
-			tagList2.push_back(TAG_CARD_95_TVR);
-			tagList2.push_back(TAG_CARD_9A_DATE);
-			tagList2.push_back(TAG_CARD_9C_TRANS_TYPE);
-			tagList2.push_back(TAG_CARD_9F02_TXN_AMOUNT);
-			tagList2.push_back(TAG_CARD_9F03_TXN_ADD_AMOUNT);
-			tagList2.push_back(TAG_CARD_9F09_VERSION_NUMBER);
-			tagList2.push_back(TAG_CARD_9F10_ISS_APPL_DATA);
-			tagList2.push_back(TAG_CARD_9F1A_TERM_COUNTRY_CODE);
-			tagList2.push_back(TAG_CARD_9F26_CRYPTOGRAM);
-			if(txnType != 1)
-				tagList2.push_back(TAG_CARD_9F27_CID);
-			tagList2.push_back(TAG_CARD_9F33_TERM_CAPABILITY);
-			if(txnType != 1){
-				tagList2.push_back(TAG_CARD_9F34_CVM_RES);
-				tagList2.push_back(TAG_CARD_9F35_TERM_TYPE);
-			}
-			tagList2.push_back(TAG_CARD_9F36_ATC);
+	tagList2.push_back(TAG_CARD_5F2A_TRANS_CURRENCY);
+	tagList2.push_back(TAG_CARD_82_AIP);
+	if (txnType != 1)
+		tagList2.push_back(TAG_CARD_84_DEDICATED_FILE_NAME);
+	tagList2.push_back(TAG_CARD_95_TVR);
+	tagList2.push_back(TAG_CARD_9A_DATE);
+	tagList2.push_back(TAG_CARD_9C_TRANS_TYPE);
+	tagList2.push_back(TAG_CARD_9F02_TXN_AMOUNT);
+	tagList2.push_back(TAG_CARD_9F03_TXN_ADD_AMOUNT);
+	tagList2.push_back(TAG_CARD_9F09_VERSION_NUMBER);
+	tagList2.push_back(TAG_CARD_9F10_ISS_APPL_DATA);
+	tagList2.push_back(TAG_CARD_9F1A_TERM_COUNTRY_CODE);
+	tagList2.push_back(TAG_CARD_9F26_CRYPTOGRAM);
+	if (txnType != 1)
+		tagList2.push_back(TAG_CARD_9F27_CID);
+	tagList2.push_back(TAG_CARD_9F33_TERM_CAPABILITY);
+	if (txnType != 1) {
+		tagList2.push_back(TAG_CARD_9F34_CVM_RES);
+		tagList2.push_back(TAG_CARD_9F35_TERM_TYPE);
+	}
+	tagList2.push_back(TAG_CARD_9F36_ATC);
 
-				tagList2.push_back(TAG_CARD_9F37_RANDOM_NUMBER);
+	tagList2.push_back(TAG_CARD_9F37_RANDOM_NUMBER);
 
-			if(txnType != 1)
-				tagList2.push_back(TAG_CARD_9F41_TRANS_COUNT);
-			tagList2.push_back(TAG_CARD_9F53_MER_CATECORY_CODE);
+	if (txnType != 1)
+		tagList2.push_back(TAG_CARD_9F41_TRANS_COUNT);
+	tagList2.push_back(TAG_CARD_9F53_MER_CATECORY_CODE);
 
-			tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
-			tagList2.push_back(TAG_CARD_5F34_PAN_SEQ_NO);
+	tagList2.push_back(TAG_CARD_9F1E_IFD_NUMBER);
+	tagList2.push_back(TAG_CARD_5F34_PAN_SEQ_NO);
 	//}
-
-
 
 	//tagList2.push_back(TAG_CARD_9F0D_IAC_DEFAULT);
 	//tagList2.push_back(TAG_CARD_9F0E_IAC_DENIAL);
 	//tagList2.push_back(TAG_CARD_9F0F_IAC_ONLINE);
 
-
-
-
-
-
-
 	//tagList2.push_back(TAG_CARD_9F06_AID);
-
-
-
-
-
 
 	/*
 
-	  */
+	 */
 
 	std::string addMandateTagArrayHex;
-	if (txnData.GetDataBinary(TAG_CARD_SCHEME_ADD_TAG, addMandateTagArrayHex) == transaction::TAG_FOUND)
-	{
+	if (txnData.GetDataBinary(TAG_CARD_SCHEME_ADD_TAG, addMandateTagArrayHex)
+			== transaction::TAG_FOUND) {
 		tagList2.push_back(TAG_CARD_SCHEME_ADD_TAG);
 	}
 
-
-
-    return tagList2;
+	return tagList2;
 
 //    unsigned char mandateTagArray[] = {
 //                                           "\x9F\x02\x9f\x03\x82\x9f\x36\x9f\x26\x9f\x27\x9f\x34\x9f\x1e\x9f\x0d\x9f\x0e"
@@ -1688,272 +1644,260 @@ std::vector<std::string> CIBAcquirerMessageData::InitializeMandateTagList(transa
 //    return tagList;
 }
 
-bool CIBAcquirerMessageData::AppendTLV(std::string tag, std::string & tlv, transaction::GenericDataContainer & txnData)
-{
-    std::string tagValue;
-    bool result = false;
-    tlv.append(tag);
-    if (txnData.GetDataBinary(tag, tagValue) != transaction::TAG_NOTFOUND)
-    {
-        tlv.append(1, (char)tagValue.length());
-        tlv.append((const char *)tagValue.c_str(), tagValue.length());
-        result = true;
-    }
-    else
-    {
-        tlv.append(1, (char)0x00);
-    }
+bool CIBAcquirerMessageData::AppendTLV(std::string tag, std::string & tlv,
+		transaction::GenericDataContainer & txnData) {
+	std::string tagValue;
+	bool result = false;
+	tlv.append(tag);
+	if (txnData.GetDataBinary(tag, tagValue) != transaction::TAG_NOTFOUND) {
+		tlv.append(1, (char) tagValue.length());
+		tlv.append((const char *) tagValue.c_str(), tagValue.length());
+		result = true;
+	} else {
+		tlv.append(1, (char) 0x00);
+	}
 
-    return result;
+	return result;
 }
 
-
-void CIBAcquirerMessageData::GetField55Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField55Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue = "";
 	fieldLength = 0;
 
-    transaction::GenericDataContainer txnData = *m_dataContainer;
+	transaction::GenericDataContainer txnData = *m_dataContainer;
 
-	int txnType= 0;
+	int txnType = 0;
 	txnData.GetDataInt(TAG_TXN_IS_VOID, txnType);
-    if(txnType == 1 || msgId ==400){
-    	std::string issuerName="";
-    	txnData.GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
-		if(issuerName == "VISA"){
-			return ;
+	if (txnType == 1 || msgId == 400) {
+		std::string issuerName = "";
+		txnData.GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+		if (issuerName == "VISA") {
+			return;
 		}
 
-    }
-    std::string txnID = "";
-    txnData.GetDataString(TAG_TXN_PARENT_ID, txnID);
-    if(!txnID.empty())
-    {
-        std::map<std::string, std::string> txnReference;
-        txnReference[TAG_TXN_ID] = txnID;
-        int totalCount = 0;
-        int result = m_journalReference->GetTxn(txnReference, txnData, totalCount);
-    }
+	}
+	std::string txnID = "";
+	txnData.GetDataString(TAG_TXN_PARENT_ID, txnID);
+	if (!txnID.empty()) {
+		std::map < std::string, std::string > txnReference;
+		txnReference[TAG_TXN_ID] = txnID;
+		int totalCount = 0;
+		int result = m_journalReference->GetTxn(txnReference, txnData,
+				totalCount);
+	}
 
-    long txnInfo = 0;
-    txnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-	if ((txnInfo & TXN_INFO_EARLY_EMV) || (txnInfo & TXN_INFO_CTLS_MSD))
-	{
-	    return;
+	long txnInfo = 0;
+	txnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+	if ((txnInfo & TXN_INFO_EARLY_EMV) || (txnInfo & TXN_INFO_CTLS_MSD)) {
+		return;
 	}
 
 	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
 
-    txnData.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+	txnData.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
-    std::string strAid;
-    bool isEpal = false;
+	std::string strAid;
+	bool isEpal = false;
 
-    if ((txnData.GetDataBinary(TAG_CARD_9F06_AID, strAid) == transaction::TAG_FOUND) && (std::memcmp(strAid.c_str(), RID_EPAL, 5) == 0))
-        isEpal = true;
+	if ((txnData.GetDataBinary(TAG_CARD_9F06_AID, strAid)
+			== transaction::TAG_FOUND)
+			&& (std::memcmp(strAid.c_str(), RID_EPAL, 5) == 0))
+		isEpal = true;
 
-    if (cardEntryMode == card::ICard::CTLS)
-    {
-        // For CTLS, All tags need to be considered as optional tag
-        DeserializeSchemeAdditionalTags(txnData);
-       // fieldValue.append("\x9F\x6E\x07\x08\x18\x00\x00\x30\x30\x00", 10);
-        std::vector<std::string> tagList = InitializeTagListCtls(txnData);
-        if (tagList.size())
-        {
-            // Form a field 55 packet
-            std::vector<std::string>::iterator it = tagList.begin();
-            for (; it != tagList.end(); ++it)
-            {
-                if ((std::memcmp(it->c_str(), TAG_CARD_95_TVR, it->length()) == 0) && isEpal)
-                {
-                    // For ePAL, set the TVR to 00 00 00 00 00 before sending to the host
-                    fieldValue.append("\x95\x05\x00\x00\x00\x00\x00", 7);
-                }
-                else
-                {
-                    std::string tlv;
-                    if (AppendTLV(*it, tlv, txnData))
-                    {
-                        fieldValue.append(tlv);
-                    }
-                }
+	if (cardEntryMode == card::ICard::CTLS) {
+		// For CTLS, All tags need to be considered as optional tag
+		DeserializeSchemeAdditionalTags(txnData);
+		// fieldValue.append("\x9F\x6E\x07\x08\x18\x00\x00\x30\x30\x00", 10);
+		std::vector < std::string > tagList = InitializeTagListCtls(txnData);
+		if (tagList.size()) {
+			// Form a field 55 packet
+			std::vector<std::string>::iterator it = tagList.begin();
+			for (; it != tagList.end(); ++it) {
+				if ((std::memcmp(it->c_str(), TAG_CARD_95_TVR, it->length())
+						== 0) && isEpal) {
+					// For ePAL, set the TVR to 00 00 00 00 00 before sending to the host
+					fieldValue.append("\x95\x05\x00\x00\x00\x00\x00", 7);
+				} else {
+					std::string tlv;
+					if (AppendTLV(*it, tlv, txnData)) {
+						fieldValue.append(tlv);
+					}
+				}
 
-            }
-        }
+			}
+		}
 
-        fieldLength = fieldValue.length();
+		fieldLength = fieldValue.length();
 
-        fieldLength = fieldValue.length();
-    }
-    else if ((cardEntryMode == card::ICard::CONTACT))
-	{
-        DeserializeSchemeAdditionalTags(txnData);
-        // Adding Mandate Tags
-        std::vector<std::string> tagList = InitializeMandateTagList(txnData);
-        // SPS donot want zero length tags in DE 55. Code ported from Bendigo 3.0
+		fieldLength = fieldValue.length();
+	} else if ((cardEntryMode == card::ICard::CONTACT)) {
+		DeserializeSchemeAdditionalTags(txnData);
+		// Adding Mandate Tags
+		std::vector < std::string > tagList = InitializeMandateTagList(txnData);
+		// SPS donot want zero length tags in DE 55. Code ported from Bendigo 3.0
 #if 0
-        if (tagList.size())
-        {
-            // Form a field 55 packet
-            std::vector<std::string>::iterator it = tagList.begin();
-            for (; it != tagList.end(); ++it)
-            {
-                std::string tlv;
-                AppendTLV(*it, tlv, txnData);
-                fieldValue.append(tlv);
-            }
-        }
+		if (tagList.size())
+		{
+			// Form a field 55 packet
+			std::vector<std::string>::iterator it = tagList.begin();
+			for (; it != tagList.end(); ++it)
+			{
+				std::string tlv;
+				AppendTLV(*it, tlv, txnData);
+				fieldValue.append(tlv);
+			}
+		}
 
-        //Optional Tags
-        tagList.clear();
+		//Optional Tags
+		tagList.clear();
 #endif
-      //  tagList.push_back("\x9F\x10");
-       // tagList.push_back("\x8A"); //aelshal remove this
+		//  tagList.push_back("\x9F\x10");
+		// tagList.push_back("\x8A"); //aelshal remove this
 
-        // Enable 84 tag only for EPAL transaction - ADKRA-3316
-        if(isEpal)
-            tagList.push_back("\x84");
+		// Enable 84 tag only for EPAL transaction - ADKRA-3316
+		if (isEpal)
+			tagList.push_back("\x84");
 
-        if (tagList.size())
-        {
-            // Form a field 55 packet
-            std::vector<std::string>::iterator it = tagList.begin();
-            for (; it != tagList.end(); ++it)
-            {
-                std::string tlv;
-                if (AppendTLV(*it, tlv, txnData))
-                {
-                    fieldValue.append(tlv);
-                }
-            }
-        }
-        fieldLength = fieldValue.length();
-    }
+		if (tagList.size()) {
+			// Form a field 55 packet
+			std::vector<std::string>::iterator it = tagList.begin();
+			for (; it != tagList.end(); ++it) {
+				std::string tlv;
+				if (AppendTLV(*it, tlv, txnData)) {
+					fieldValue.append(tlv);
+				}
+			}
+		}
+		fieldLength = fieldValue.length();
+	}
 
 //    DBGF_TRACE("GetField55Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetField56Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    int result = -1;
-    fieldValue = "";
-    fieldLength = 0;
-    bool processParentInfo = false;
+void CIBAcquirerMessageData::GetField56Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	int result = -1;
+	fieldValue = "";
+	fieldLength = 0;
+	bool processParentInfo = false;
 
-    if(!m_dataContainer || !m_journalReference)
-        return;
+	if (!m_dataContainer || !m_journalReference)
+		return;
 
-    transaction::GenericDataContainer parentTxnData;
+	transaction::GenericDataContainer parentTxnData;
 
-    // Copy parent transaction data
-    parentTxnData = *m_dataContainer;
+	// Copy parent transaction data
+	parentTxnData = *m_dataContainer;
 
-    std::string txnID = "";
-    m_dataContainer->GetDataString(TAG_TXN_PARENT_ID, txnID);
-    if(txnID.empty())
-    {
-        processParentInfo = true;
-        result = SUCCESS;
-    }
-    else
-    {
-        std::map<std::string, std::string> txnReference;
-        txnReference[TAG_TXN_ID] = txnID;
-        int totalCount = 0;
-        result = m_journalReference->GetTxn(txnReference, parentTxnData, totalCount);
-    }
+	std::string txnID = "";
+	m_dataContainer->GetDataString(TAG_TXN_PARENT_ID, txnID);
+	if (txnID.empty()) {
+		processParentInfo = true;
+		result = SUCCESS;
+	} else {
+		std::map < std::string, std::string > txnReference;
+		txnReference[TAG_TXN_ID] = txnID;
+		int totalCount = 0;
+		result = m_journalReference->GetTxn(txnReference, parentTxnData,
+				totalCount);
+	}
 
-    if(result == SUCCESS)
-    {
-        std::ostringstream strm;
+	if (result == SUCCESS) {
+		std::ostringstream strm;
 
-        // Original transaction message type
-        int msgId = 0;
-        if(parentTxnData.GetDataInt(processParentInfo ? TAG_ACQ_M_PARENT_MSG_ID : TAG_ACQ_M_MSG_ID, msgId) != transaction::TAG_FOUND)
-            return;
+		// Original transaction message type
+		int msgId = 0;
+		if (parentTxnData.GetDataInt(
+				processParentInfo ? TAG_ACQ_M_PARENT_MSG_ID : TAG_ACQ_M_MSG_ID,
+				msgId) != transaction::TAG_FOUND)
+			return;
 
-        strm << setfill('0') << std::setw(4) << msgId;
-        fieldValue.append(strm.str());
+		strm << setfill('0') << std::setw(4) << msgId;
+		fieldValue.append(strm.str());
 
-        long stan = 0L;
-        if(parentTxnData.GetDataLong(processParentInfo ? TAG_ACQ_M_PARENT_STAN : TAG_ACQ_M_STAN, stan) != transaction::TAG_FOUND)
-        {
-            fieldValue = "";
-            fieldLength = 0;
-            return;
-        }
+		long stan = 0L;
+		if (parentTxnData.GetDataLong(
+				processParentInfo ? TAG_ACQ_M_PARENT_STAN : TAG_ACQ_M_STAN,
+				stan) != transaction::TAG_FOUND) {
+			fieldValue = "";
+			fieldLength = 0;
+			return;
+		}
 
-        strm.clear();
-        strm.str(std::string());
-        strm << setfill('0') << std::setw(6) << std::right << stan;
-        DBGF_TRACE("STAN: %s %d", strm.str().c_str());
-        fieldValue.append(strm.str());
+		strm.clear();
+		strm.str(std::string());
+		strm << setfill('0') << std::setw(6) << std::right << stan;
+		DBGF_TRACE("STAN: %s %d", strm.str().c_str());
+		fieldValue.append(strm.str());
 
-        // Original transaction date and time
-        struct tm dateTime;
-        if(parentTxnData.GetDateTime(processParentInfo ? TAG_ACQ_PARENT_TX_DATE_TIME : TAG_ACQ_TX_DATE_TIME, dateTime) != transaction::TAG_FOUND)
-        {
-            fieldValue = "";
-            fieldLength = 0;
-            return;
-        }
+		// Original transaction date and time
+		struct tm dateTime;
+		if (parentTxnData.GetDateTime(
+				processParentInfo ?
+				TAG_ACQ_PARENT_TX_DATE_TIME :
+									TAG_ACQ_TX_DATE_TIME, dateTime)
+				!= transaction::TAG_FOUND) {
+			fieldValue = "";
+			fieldLength = 0;
+			return;
+		}
 
-        // YYYYMMDDHHMMSS
-        strm.clear();
-        strm.str(std::string());
-        strm << setfill('0') << std::setw(2) << std::right << dateTime.tm_mon
-                << setfill('0') << std::setw(2) << std::right << dateTime.tm_mday
-                << setfill('0') << std::setw(2) << std::right << dateTime.tm_hour
-                << setfill('0') << std::setw(2) << std::right << dateTime.tm_min
-                << setfill('0') << std::setw(2) << std::right << dateTime.tm_sec;
+		// YYYYMMDDHHMMSS
+		strm.clear();
+		strm.str(std::string());
+		strm << setfill('0') << std::setw(2) << std::right << dateTime.tm_mon
+				<< setfill('0') << std::setw(2) << std::right
+				<< dateTime.tm_mday << setfill('0') << std::setw(2)
+				<< std::right << dateTime.tm_hour << setfill('0')
+				<< std::setw(2) << std::right << dateTime.tm_min << setfill('0')
+				<< std::setw(2) << std::right << dateTime.tm_sec;
 
-        DBGF_TRACE("Date and Time: %s", strm.str().c_str());
-        fieldValue.append(strm.str());
+		DBGF_TRACE("Date and Time: %s", strm.str().c_str());
+		fieldValue.append(strm.str());
 
-        // Original transaction AIIC
-        std::string aiic = "";
-        if(parentTxnData.GetDataString(processParentInfo ? TAG_ACQ_M_PARENT_AIIC : TAG_ACQ_M_AIIC, aiic) != transaction::TAG_FOUND)
-        {
-            fieldValue = "";
-            fieldLength = 0;
-            return;
-        }
+		// Original transaction AIIC
+		std::string aiic = "";
+		if (parentTxnData.GetDataString(
+				processParentInfo ? TAG_ACQ_M_PARENT_AIIC : TAG_ACQ_M_AIIC,
+				aiic) != transaction::TAG_FOUND) {
+			fieldValue = "";
+			fieldLength = 0;
+			return;
+		}
 
-        strm.clear();
-        strm.str(std::string());
-        strm << setfill('0') << std::setw(11) << std::right << aiic;
-        DBGF_TRACE("AIIC: %s %d", strm.str().c_str());
-        fieldValue.append(strm.str());
-    }
+		strm.clear();
+		strm.str(std::string());
+		strm << setfill('0') << std::setw(11) << std::right << aiic;
+		DBGF_TRACE("AIIC: %s %d", strm.str().c_str());
+		fieldValue.append(strm.str());
+	}
 
-    RequestData[FIELD_56_TAG] = fieldValue;
-    fieldLength = fieldValue.length();
+	RequestData[FIELD_56_TAG] = fieldValue;
+	fieldLength = fieldValue.length();
 //    DBGF_TRACE("GetField56Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-int  CIBAcquirerMessageData::GetField60Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+int CIBAcquirerMessageData::GetField60Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 
 	DBGF_TRACE("GetField60Value - NMIC %s", m_messageParams->NMIC.c_str());
 
-	if(msgId == 500)
-	{
-		 Get500Field60Value(fieldValue,fieldLength);
-	}
-	else if(msgId == 320)
-	{
-		 Get320Field60Value(fieldValue,fieldLength);
-	}
-	else{
+	if (msgId == 500) {
+		Get500Field60Value(fieldValue, fieldLength);
+	} else if (msgId == 320) {
+		Get320Field60Value(fieldValue, fieldLength);
+	} else {
 		common::Amount txnAmt;
-			m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
+		m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
 
-			stringstream strm;
-			strm << setfill('0') << setw(txnAmt.GetValue().size()) << std::right << txnAmt.GetValue();
+		stringstream strm;
+		strm << setfill('0') << setw(txnAmt.GetValue().size()) << std::right
+				<< txnAmt.GetValue();
 
-			fieldValue.clear();
-			fieldValue = strm.str().c_str();
-			fieldLength = fieldValue.length();
+		fieldValue.clear();
+		fieldValue = strm.str().c_str();
+		fieldLength = fieldValue.length();
 		//	DBGF_TRACE("GetField60Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	}
 
@@ -1961,174 +1905,184 @@ int  CIBAcquirerMessageData::GetField60Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	return 0;
 }
 
-void CIBAcquirerMessageData::Get500Field60Value(std::string& fieldValue, DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::Get500Field60Value(std::string& fieldValue,
+		DL_UINT16& fieldLength) {
 	long l_BatchNumber = 0;
 	stringstream strm;
-	if(m_dataContainer->GetDataLong(TAG_ACQ_M_BATCH_NUMBER,l_BatchNumber)==transaction::TAG_FOUND)
+	if (m_dataContainer->GetDataLong(TAG_ACQ_M_BATCH_NUMBER, l_BatchNumber)
+			== transaction::TAG_FOUND)
 		strm << setfill('0') << setw(6) << std::right << l_BatchNumber;
 
 	fieldValue.clear();
 	fieldValue = strm.str().c_str();
 	fieldLength = fieldValue.length();
-	DBGF_TRACE("Hisham Get500Field60Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("Hisham Get500Field60Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 
 }
-void CIBAcquirerMessageData::Get320Field60Value(std::string& fieldValue, DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::Get320Field60Value(std::string& fieldValue,
+		DL_UINT16& fieldLength) {
 
 	int txnType = 0;
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
-	if (txnType == common::VOID){
+	if (txnType == common::VOID) {
 		long stan = 0;
-		stringstream strm,msgIDstrm;
-		m_dataContainer->GetDataLong(TAG_ACQ_M_STAN,stan);
+		stringstream strm, msgIDstrm;
+		m_dataContainer->GetDataLong(TAG_ACQ_M_STAN, stan);
 		strm << setfill('0') << setw(4) << std::right << "0200";
 		strm << setfill('0') << setw(6) << std::right << stan;
 		strm << setfill('0') << setw(12) << std::right << " ";
 
-
 		fieldValue.clear();
 		fieldValue = strm.str().c_str();
 		fieldLength = fieldValue.length();
-	}
-	else{
+	} else {
 		common::Amount txnAmt;
 		m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
 
 		stringstream strm;
-		strm << setfill('0') << setw(txnAmt.GetValue().size()) << std::right << txnAmt.GetValue();
+		strm << setfill('0') << setw(txnAmt.GetValue().size()) << std::right
+				<< txnAmt.GetValue();
 
 		fieldValue.clear();
 		fieldValue = strm.str().c_str();
 		fieldLength = fieldValue.length();
 	}
 
-	DBGF_TRACE("Hisham Get320Field60Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("Hisham Get320Field60Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 
 }
 /**
  * @param fieldValue (out)
  * @param fieldLength (out)
  */
-int CIBAcquirerMessageData::Get191Field60Value(std::string& fieldValue, DL_UINT16& fieldLength)
-{
-    DBGF_TRACE("Get191Field60Value entry");
+int CIBAcquirerMessageData::Get191Field60Value(std::string& fieldValue,
+		DL_UINT16& fieldLength) {
+	DBGF_TRACE("Get191Field60Value entry");
 //   DL_UINT16 field60Len = 0;
 //   DL_UINT16 fieldOffset = 0;
-   unsigned char KeyDataBuffer[MAX_BUFF] = {0};
-   std::ostringstream stream;
-   u_long KeyDataBufferLen = MAX_BUFF;
+	unsigned char KeyDataBuffer[MAX_BUFF] = { 0 };
+	std::ostringstream stream;
+	u_long KeyDataBufferLen = MAX_BUFF;
 
-   char PPID[CC_PPID_LEN+1] = {0};
-   int sSKmanPKtcuModulousLen = 0, sSKmanPKtcuExponentLen = 0, PKtcuExponentLen = 0, PPIDLen = 0;
-   char sSKmanPKtcuModulous[HEX_sSK_PKtcu_MOD_LEN + 1] = {0};
-   char sSKmanPKtcuExponent[HEX_sSK_PKtcu_EXP_LEN + 1] = {0};
-   char PKtcuExponent[HEX_PKtcu_EXP_LEN+1] = {0};
-   u_long len = 0;
+	char PPID[CC_PPID_LEN + 1] = { 0 };
+	int sSKmanPKtcuModulousLen = 0, sSKmanPKtcuExponentLen = 0,
+			PKtcuExponentLen = 0, PPIDLen = 0;
+	char sSKmanPKtcuModulous[HEX_sSK_PKtcu_MOD_LEN + 1] = { 0 };
+	char sSKmanPKtcuExponent[HEX_sSK_PKtcu_EXP_LEN + 1] = { 0 };
+	char PKtcuExponent[HEX_PKtcu_EXP_LEN + 1] = { 0 };
+	u_long len = 0;
 
+	int retVal = -1;
+	unsigned char errCode;
+	DBGF_TRACE("Sec_GetKeyData KeyTypeTCURSAPublic ...");
+	retVal = com_verifone_seccmd::Sec_GetKeyData(HostID, KeyTypeTCURSAPublic,
+			(char*) KeyDataBuffer, &KeyDataBufferLen, &errCode, SC_APITimeOut);
+	if (retVal != 0 || errCode != 0) {
+		DBGF_TRACE("Sec_GetKeyData retVal %d errCode %d", retVal, errCode);
+		ERROR_RETURN(ACQ_SEC_API_GET_KEY_DATA_191_ERROR);
+	}
+	DBGF_TRACE("Sec_GetKeyData Success. RetVal:%x Length:%d ErrCode:%d", retVal,
+			KeyDataBufferLen, errCode);
 
-   int retVal = -1;
-   unsigned char errCode;
-   DBGF_TRACE("Sec_GetKeyData KeyTypeTCURSAPublic ...");
-   retVal = com_verifone_seccmd::Sec_GetKeyData( HostID, KeyTypeTCURSAPublic, (char*)KeyDataBuffer, &KeyDataBufferLen, &errCode, SC_APITimeOut);
-   if(retVal != 0 || errCode != 0)
-   {
-       DBGF_TRACE("Sec_GetKeyData retVal %d errCode %d", retVal, errCode);
-       ERROR_RETURN(ACQ_SEC_API_GET_KEY_DATA_191_ERROR);
-   }
-   DBGF_TRACE("Sec_GetKeyData Success. RetVal:%x Length:%d ErrCode:%d",retVal, KeyDataBufferLen, errCode);
+	sSKmanPKtcuModulousLen = FindTLV((const char*) KeyDataBuffer,
+			KeyDataBufferLen,
+			TAG_SSKMAN_PKTCU_MOD, strlen(TAG_SSKMAN_PKTCU_MOD),
+			sSKmanPKtcuModulous, sizeof(sSKmanPKtcuModulous));
 
-   sSKmanPKtcuModulousLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,
-                                    TAG_SSKMAN_PKTCU_MOD,
-                                    strlen(TAG_SSKMAN_PKTCU_MOD),
-                                    sSKmanPKtcuModulous,
-                                    sizeof(sSKmanPKtcuModulous));
+	if (sSKmanPKtcuModulousLen <= 0) {
+		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_191_ERROR);
+	}
 
-   if(sSKmanPKtcuModulousLen <= 0)
-   {
-      ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_191_ERROR);
-   }
+	if ((sSKmanPKtcuExponentLen = FindTLV((const char*) KeyDataBuffer,
+			KeyDataBufferLen, TAG_SSKMAN_PKTCU_EXP,
+			strlen(TAG_SSKMAN_PKTCU_EXP), sSKmanPKtcuExponent,
+			sizeof(sSKmanPKtcuExponent))) <= 0)
+		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_191_ERROR);
 
+	if ((PKtcuExponentLen = FindTLV((const char*) KeyDataBuffer,
+			KeyDataBufferLen, TAG_PKTCU_EXP, strlen(TAG_PKTCU_EXP),
+			PKtcuExponent, sizeof(PKtcuExponent))) <= 0)
+		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_191_ERROR);
 
-   if((sSKmanPKtcuExponentLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,TAG_SSKMAN_PKTCU_EXP, strlen(TAG_SSKMAN_PKTCU_EXP), sSKmanPKtcuExponent, sizeof(sSKmanPKtcuExponent))) <= 0)
-	ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_191_ERROR);
+	if ((PPIDLen = FindTLV((const char*) KeyDataBuffer, KeyDataBufferLen,
+	TAG_PPID, strlen(TAG_PPID), PPID, sizeof(PPID))) <= 0)
+		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_191_ERROR);
 
-   if((PKtcuExponentLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,TAG_PKTCU_EXP, strlen(TAG_PKTCU_EXP), PKtcuExponent, sizeof(PKtcuExponent))) <= 0)
-	ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_191_ERROR);
+	memset(KeyDataBuffer, 0, sizeof(KeyDataBuffer));
 
-   if((PPIDLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,TAG_PPID, strlen(TAG_PPID), PPID, sizeof(PPID))) <= 0)
-	ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_191_ERROR);
+	len = sSKmanPKtcuModulousLen + sSKmanPKtcuExponentLen;
+	utility::bcd::int_to_bcd(len, KeyDataBuffer, 2);
+	fieldLength += 2;
 
-   memset(KeyDataBuffer,0,sizeof(KeyDataBuffer));
+	memcpy(KeyDataBuffer + fieldLength, sSKmanPKtcuModulous,
+			sSKmanPKtcuModulousLen);
+	fieldLength += sSKmanPKtcuModulousLen;
 
-   len = sSKmanPKtcuModulousLen + sSKmanPKtcuExponentLen;
-   utility::bcd::int_to_bcd(len, KeyDataBuffer, 2);
-   fieldLength += 2;
+	memcpy(KeyDataBuffer + fieldLength, sSKmanPKtcuExponent,
+			sSKmanPKtcuExponentLen);
+	fieldLength += sSKmanPKtcuExponentLen;
 
-   memcpy(KeyDataBuffer + fieldLength, sSKmanPKtcuModulous, sSKmanPKtcuModulousLen);
-   fieldLength += sSKmanPKtcuModulousLen;
+	memcpy(KeyDataBuffer + fieldLength, PPID, PPIDLen);
+	fieldLength += PPIDLen;
 
-   memcpy(KeyDataBuffer + fieldLength, sSKmanPKtcuExponent, sSKmanPKtcuExponentLen);
-   fieldLength += sSKmanPKtcuExponentLen;
-  
-   memcpy(KeyDataBuffer + fieldLength, PPID, PPIDLen);
-   fieldLength += PPIDLen;
+	len = PKtcuExponentLen;
+	utility::bcd::int_to_bcd(len, KeyDataBuffer + fieldLength, 2);
+	fieldLength += 2;
 
-   len = PKtcuExponentLen;
-   utility::bcd::int_to_bcd(len, KeyDataBuffer + fieldLength, 2);
-   fieldLength += 2;
+	memcpy(KeyDataBuffer + fieldLength, PKtcuExponent, PKtcuExponentLen);
+	fieldLength += PKtcuExponentLen;
 
-   memcpy(KeyDataBuffer + fieldLength, PKtcuExponent, PKtcuExponentLen);
-   fieldLength += PKtcuExponentLen;
+	utility::util::printHexLog(KeyDataBuffer, fieldLength);
 
-   utility::util::printHexLog(KeyDataBuffer ,fieldLength);
-
-   fieldValue.clear();
-   fieldValue.append((char*)KeyDataBuffer,fieldLength);
+	fieldValue.clear();
+	fieldValue.append((char*) KeyDataBuffer, fieldLength);
 
 //   DBGF_TRACE("Field Length:%d ",fieldLength);
 
-   utility::util::printHexLog((unsigned char*)fieldValue.c_str(),fieldLength);
+	utility::util::printHexLog((unsigned char*) fieldValue.c_str(),
+			fieldLength);
 
-   return SUCCESS;
+	return SUCCESS;
 }
 
-int CIBAcquirerMessageData::Get192Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    DBGF_TRACE("Get192Field60Value entry");
+int CIBAcquirerMessageData::Get192Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/
+DL_UINT16& fieldLength) {
+	DBGF_TRACE("Get192Field60Value entry");
 //  DL_UINT16 fieldOffset = 0;
-  unsigned char KeyDataBuffer[MAX_BUFF] = {0};
-  u_long KeyDataBufferLen = MAX_BUFF;
+	unsigned char KeyDataBuffer[MAX_BUFF] = { 0 };
+	u_long KeyDataBufferLen = MAX_BUFF;
 
-  char PPID[8+1] = {0};
-  int sSKtcuDataLen = 0, PPIDLen = 0;
-  char sSKtcuData[HEX_sSKtcu_Data_LEN + 1] = {0};
+	char PPID[8 + 1] = { 0 };
+	int sSKtcuDataLen = 0, PPIDLen = 0;
+	char sSKtcuData[HEX_sSKtcu_Data_LEN + 1] = { 0 };
 //  short len = 0;
 
+	int retVal = 0;
+	unsigned char errCode;
+	DBGF_TRACE("Sec_GetKeyData KeyTypeEncryptedKI ...");
+	retVal = com_verifone_seccmd::Sec_GetKeyData(HostID, KeyTypeEncryptedKI,
+			(char*) KeyDataBuffer, &KeyDataBufferLen, &errCode, SC_APITimeOut);
+	if (retVal != 0 || errCode != 0) {
+		DBGF_TRACE("Sec_GetKeyData retVal %d errCode %d", retVal, errCode);
+		ERROR_RETURN(ACQ_SEC_API_GET_KEY_DATA_192_ERROR);
+	}
+	DBGF_TRACE("Sec_GetKeyData Success. RetVal:%x ErrCode:%d", retVal, errCode);
 
-   int retVal = 0;
-   unsigned char errCode;
-   DBGF_TRACE("Sec_GetKeyData KeyTypeEncryptedKI ...");
-   retVal = com_verifone_seccmd::Sec_GetKeyData( HostID, KeyTypeEncryptedKI, (char*)KeyDataBuffer, &KeyDataBufferLen, &errCode, SC_APITimeOut);
-   if(retVal != 0 || errCode != 0)
-   {
-       DBGF_TRACE("Sec_GetKeyData retVal %d errCode %d", retVal, errCode);
-       ERROR_RETURN(ACQ_SEC_API_GET_KEY_DATA_192_ERROR);
-   }
-   DBGF_TRACE("Sec_GetKeyData Success. RetVal:%x ErrCode:%d",retVal, errCode);
-
-
-	if((sSKtcuDataLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,TAG_SSKTCU_DATA, strlen(TAG_SSKTCU_DATA), sSKtcuData, sizeof(sSKtcuData))) <= 0)
+	if ((sSKtcuDataLen = FindTLV((const char*) KeyDataBuffer, KeyDataBufferLen,
+	TAG_SSKTCU_DATA, strlen(TAG_SSKTCU_DATA), sSKtcuData, sizeof(sSKtcuData)))
+			<= 0)
 		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_192_ERROR);
 
-	if((PPIDLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,TAG_PPID, strlen(TAG_PPID), PPID, sizeof(PPID))) <= 0)
+	if ((PPIDLen = FindTLV((const char*) KeyDataBuffer, KeyDataBufferLen,
+	TAG_PPID, strlen(TAG_PPID), PPID, sizeof(PPID))) <= 0)
 		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_192_ERROR);
 
-	memset(KeyDataBuffer,0,sizeof(KeyDataBuffer));
+	memset(KeyDataBuffer, 0, sizeof(KeyDataBuffer));
 
-	utility::bcd::int_to_bcd(sSKtcuDataLen, KeyDataBuffer , 2);
+	utility::bcd::int_to_bcd(sSKtcuDataLen, KeyDataBuffer, 2);
 	fieldLength += 2;
 
 	memcpy(KeyDataBuffer + fieldLength, sSKtcuData, sSKtcuDataLen);
@@ -2138,228 +2092,244 @@ int CIBAcquirerMessageData::Get192Field60Value(/*[out]*/std::string& fieldValue,
 	fieldLength += PPIDLen;
 
 	fieldValue.clear();
-	fieldValue.append((char*)KeyDataBuffer,fieldLength);
+	fieldValue.append((char*) KeyDataBuffer, fieldLength);
 
-	utility::util::printHexLog((unsigned char*)fieldValue.c_str(),fieldLength);
+	utility::util::printHexLog((unsigned char*) fieldValue.c_str(),
+			fieldLength);
 	return SUCCESS;
 }
 
-int CIBAcquirerMessageData::Get193Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-    DBGF_TRACE("Get193Field60Value entry");
+int CIBAcquirerMessageData::Get193Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/
+DL_UINT16& fieldLength) {
+	DBGF_TRACE("Get193Field60Value entry");
 //   DL_UINT16 fieldOffset = 0;
-	  unsigned char KeyDataBuffer[MAX_BUFF] = {0};
-	  u_long KeyDataBufferLen = MAX_BUFF;
+	unsigned char KeyDataBuffer[MAX_BUFF] = { 0 };
+	u_long KeyDataBufferLen = MAX_BUFF;
 
-	  char PPID[CC_PPID_LEN+1] = {0};
-	  int KCVKIADataLen = 0, PPIDLen = 0;
-	  char KCVKIAData[KVC_KIA_LEN+1] = {0};
+	char PPID[CC_PPID_LEN + 1] = { 0 };
+	int KCVKIADataLen = 0, PPIDLen = 0;
+	char KCVKIAData[KVC_KIA_LEN + 1] = { 0 };
 //   short len = 0;
 
+	int retVal = 0;
+	unsigned char errCode;
+	DBGF_TRACE("Sec_GetKeyData KeyTypeKVCOfKIA ...");
+	retVal = com_verifone_seccmd::Sec_GetKeyData(HostID, KeyTypeKVCOfKIA,
+			(char*) KeyDataBuffer, &KeyDataBufferLen, &errCode, SC_APITimeOut);
+	if (retVal != 0 || errCode != 0) {
+		DBGF_TRACE("Sec_GetKeyData retVal %d errCode %d", retVal, errCode);
+		ERROR_RETURN(ACQ_SEC_API_GET_KEY_DATA_193_ERROR);
+	}
+	DBGF_TRACE("Sec_GetKeyData Success. RetVal:%x ErrCode:%d", retVal, errCode);
 
-   int retVal = 0;
-   unsigned char errCode;
-   DBGF_TRACE("Sec_GetKeyData KeyTypeKVCOfKIA ...");
-   retVal = com_verifone_seccmd::Sec_GetKeyData( HostID, KeyTypeKVCOfKIA, (char*)KeyDataBuffer, &KeyDataBufferLen, &errCode, SC_APITimeOut);
-   if(retVal != 0 || errCode != 0)
-   {
-       DBGF_TRACE("Sec_GetKeyData retVal %d errCode %d", retVal, errCode);
-       ERROR_RETURN(ACQ_SEC_API_GET_KEY_DATA_193_ERROR);
-   }
-   DBGF_TRACE("Sec_GetKeyData Success. RetVal:%x ErrCode:%d",retVal, errCode);
+	if ((KCVKIADataLen = FindTLV((const char*) KeyDataBuffer, KeyDataBufferLen,
+	TAG_KVC_KIA, strlen(TAG_KVC_KIA), KCVKIAData, sizeof(KCVKIAData))) <= 0)
+		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_193_ERROR);
 
-   if((KCVKIADataLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,TAG_KVC_KIA, strlen(TAG_KVC_KIA), KCVKIAData, sizeof(KCVKIAData))) <= 0)
-			ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_193_ERROR);
+	if ((PPIDLen = FindTLV((const char*) KeyDataBuffer, KeyDataBufferLen,
+	TAG_PPID, strlen(TAG_PPID), PPID, sizeof(PPID))) <= 0)
+		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_193_ERROR);
 
-		if((PPIDLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,TAG_PPID, strlen(TAG_PPID), PPID, sizeof(PPID))) <= 0)
-			ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_193_ERROR);
+	memset(KeyDataBuffer, 0, sizeof(KeyDataBuffer));
 
-		memset(KeyDataBuffer,0,sizeof(KeyDataBuffer));
+	memcpy(KeyDataBuffer + fieldLength, PPID, PPIDLen);
+	fieldLength += PPIDLen;
 
-		memcpy(KeyDataBuffer + fieldLength, PPID, PPIDLen);
-		fieldLength += PPIDLen;
+	memcpy(KeyDataBuffer + fieldLength, KCVKIAData, KCVKIADataLen);
+	fieldLength += KCVKIADataLen;
 
-		memcpy(KeyDataBuffer + fieldLength, KCVKIAData, KCVKIADataLen);
-		fieldLength += KCVKIADataLen;
+	fieldValue.clear();
+	fieldValue.append((char*) KeyDataBuffer, fieldLength);
 
-		fieldValue.clear();
-		fieldValue.append((char*)KeyDataBuffer,fieldLength);
+	utility::util::printHexLog((unsigned char*) fieldValue.c_str(),
+			fieldLength);
 
-		utility::util::printHexLog((unsigned char*)fieldValue.c_str(),fieldLength);
-
-		return SUCCESS;
+	return SUCCESS;
 }
 
-
-int CIBAcquirerMessageData::Get001or101Field60Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+int CIBAcquirerMessageData::Get001or101Field60Value(
+/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 //   DL_UINT16 fieldOffset = 0;
-	  unsigned char KeyDataBuffer[MAX_BUFF] = {0};
-	  u_long KeyDataBufferLen = MAX_BUFF;
+	unsigned char KeyDataBuffer[MAX_BUFF] = { 0 };
+	u_long KeyDataBufferLen = MAX_BUFF;
 
-	  char PPID[CC_PPID_LEN+1] = {0};
-	  char PPASNData[ePPASN_LEN+1] = {0};
-	  unsigned char KEKFlag = 1;
-	  int PPASNDataLen = 0, PPIDLen = 0;
+	char PPID[CC_PPID_LEN + 1] = { 0 };
+	char PPASNData[ePPASN_LEN + 1] = { 0 };
+	unsigned char KEKFlag = 1;
+	int PPASNDataLen = 0, PPIDLen = 0;
 //   short len = 0;
 
+	int retVal = 0;
+	unsigned char errCode;
+	retVal = com_verifone_seccmd::Sec_GetKeyData(HostID, KeyTypeEncryptedPPASN,
+			KEKFlag, (char*) KeyDataBuffer, &KeyDataBufferLen, &errCode,
+			SC_APITimeOut);
+	if (retVal != 0 || errCode != 0) {
+		ERROR_RETURN(ACQ_SEC_API_GET_KEY_DATA_001_101_ERROR);
+	}
+	DBGF_TRACE("Sec_GetKeyData Success. RetVal:%x ErrCode:%d", retVal, errCode);
 
-   int retVal = 0;
-   unsigned char errCode;
-   retVal = com_verifone_seccmd::Sec_GetKeyData( HostID, KeyTypeEncryptedPPASN, KEKFlag,(char*)KeyDataBuffer, &KeyDataBufferLen, &errCode, SC_APITimeOut);   if(retVal != 0 || errCode != 0)
-   {
-      ERROR_RETURN(ACQ_SEC_API_GET_KEY_DATA_001_101_ERROR);
-   }
-   DBGF_TRACE("Sec_GetKeyData Success. RetVal:%x ErrCode:%d",retVal, errCode);
+	if ((PPIDLen = FindTLV((const char*) KeyDataBuffer, KeyDataBufferLen,
+	TAG_PPID, strlen(TAG_PPID), PPID, sizeof(PPID))) <= 0)
+		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_001_101_ERROR);
 
-   if((PPIDLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,TAG_PPID, strlen(TAG_PPID), PPID, sizeof(PPID))) <= 0)
-			ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_001_101_ERROR);
+	if ((PPASNDataLen = FindTLV((const char*) KeyDataBuffer, KeyDataBufferLen,
+	TAG_eKIAn_PPASN, strlen(TAG_eKIAn_PPASN), PPASNData, sizeof(PPASNData)))
+			<= 0)
+		ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_001_101_ERROR);
 
-		if((PPASNDataLen = FindTLV((const char*)KeyDataBuffer, KeyDataBufferLen,TAG_eKIAn_PPASN, strlen(TAG_eKIAn_PPASN), PPASNData, sizeof(PPASNData))) <= 0)
-			ERROR_RETURN(ACQ_SEC_GET_KEY_DATA_TLV_001_101_ERROR);
-	
-		memset(KeyDataBuffer,0,sizeof(KeyDataBuffer));
+	memset(KeyDataBuffer, 0, sizeof(KeyDataBuffer));
 
-		memcpy(KeyDataBuffer + fieldLength, PPID, PPIDLen);
-		fieldLength += PPIDLen;
+	memcpy(KeyDataBuffer + fieldLength, PPID, PPIDLen);
+	fieldLength += PPIDLen;
 
-		KeyDataBuffer[fieldLength] = KEKFlag + 0x30;
-		fieldLength++;
+	KeyDataBuffer[fieldLength] = KEKFlag + 0x30;
+	fieldLength++;
 
-		memcpy(KeyDataBuffer + fieldLength, PPASNData, PPASNDataLen);
-		fieldLength += PPASNDataLen;
-		
-		fieldValue.clear();
-		fieldValue.append((char*)KeyDataBuffer,fieldLength);
+	memcpy(KeyDataBuffer + fieldLength, PPASNData, PPASNDataLen);
+	fieldLength += PPASNDataLen;
 
-		utility::util::printHexLog((unsigned char*)fieldValue.c_str(),fieldLength);
+	fieldValue.clear();
+	fieldValue.append((char*) KeyDataBuffer, fieldLength);
 
-		return SUCCESS;
+	utility::util::printHexLog((unsigned char*) fieldValue.c_str(),
+			fieldLength);
+
+	return SUCCESS;
 }
 
-void CIBAcquirerMessageData::GetField62Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField62Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	long stan = 0;
 	stringstream strm;
 
-
 	int type = common::UNDEFINED;
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, type);
-	if (msgId == 220)
-	{
-		if(m_dataContainer->GetDataLong(TAG_ACQ_M_INVOICE_NUM,stan)==transaction::TAG_FOUND)
-				strm << setfill('0') << setw(6) << std::right << stan;
+	if (msgId == 220) {
+		if (m_dataContainer->GetDataLong(TAG_ACQ_M_INVOICE_NUM, stan)
+				== transaction::TAG_FOUND)
+			strm << setfill('0') << setw(6) << std::right << stan;
 
-	}
-	else{
-		if(m_dataContainer->GetDataLong(TAG_ACQ_M_STAN,stan)==transaction::TAG_FOUND)
-				strm << setfill('0') << setw(6) << std::right << stan;
+	} else {
+		if (m_dataContainer->GetDataLong(TAG_ACQ_M_STAN, stan)
+				== transaction::TAG_FOUND)
+			strm << setfill('0') << setw(6) << std::right << stan;
 
 	}
 
 	fieldValue.clear();
 	fieldValue = strm.str().c_str();
 	fieldLength = fieldValue.length();
-	DBGF_TRACE("GetField62Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("GetField62Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 	RequestData[FIELD_62_TAG] = fieldValue;
 }
-void CIBAcquirerMessageData::GetField63Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField63Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	int type = common::UNDEFINED;
 	int parent_type = common::UNDEFINED;
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, type);
 	m_dataContainer->GetDataInt(TAG_TXN_PARENT_TXN_TYPE, parent_type);
 	fieldLength = 0;
-	    //fieldValue.append(fieldLength, (char)0x0);
-	if(msgId == 500)
-	{
+	//fieldValue.append(fieldLength, (char)0x0);
+	if (msgId == 500) {
 		fieldLength = 8;
-		fieldValue.append(fieldLength, (char)0x0);
-		 Get0500Field63Value(fieldValue,fieldLength);
-	}else if(type == common::INSTALLMENT || parent_type == common::INSTALLMENT){
+		fieldValue.append(fieldLength, (char) 0x0);
+		Get0500Field63Value(fieldValue, fieldLength);
+	} else if (type == common::INSTALLMENT
+			|| parent_type == common::INSTALLMENT) {
 		fieldLength = 8;
-		fieldValue.append(fieldLength, (char)0x0);
-		GetInstallmentField63Value(fieldValue,fieldLength);
+		fieldValue.append(fieldLength, (char) 0x0);
+		GetInstallmentField63Value(fieldValue, fieldLength);
 	}
-	DBGF_TRACE("GetField64Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("GetField64Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 	RequestData[FIELD_63_TAG] = fieldValue;
 }
 /**
  * Specialized field 63 for 0500 for batch totals
  *
  */
-void CIBAcquirerMessageData::Get0500Field63Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::Get0500Field63Value(
+/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	//HSHM batch totals
-	unsigned long long AmountVal=0ul;
+	unsigned long long AmountVal = 0ul;
 	stringstream strm;
 	int debitsCount = 0;
 	debitsCount = DebitsNumber - DebitsRevNumber;
-	long long int debitAmount =0 , debitsRevAmount =0 , creditAmount =0 , creditRevAmount =0 ;
+	long long int debitAmount = 0, debitsRevAmount = 0, creditAmount = 0,
+			creditRevAmount = 0;
 	DebitsAmount.GetValue(debitAmount);
 	DebitsRevAmount.GetValue(debitsRevAmount);
 
 	CreditsAmount.GetValue(creditAmount);
 	CreditsRevAmount.GetValue(creditRevAmount);
-	strm << setfill('0') << setw(30) << std::right<<"000000000000000000000000000000";
-	strm << setfill('0') << setw(3) << std::right << DebitsNumber - DebitsRevNumber;
-	strm << setfill('0') << setw(12) << std::right << std::to_string(debitAmount - debitsRevAmount).c_str();
-	strm << setfill('0') << setw(3) << std::right << CreditsNumber - CreditsRevNumber;
-	strm << setfill('0') << setw(12) << std::right << std::to_string(creditAmount - creditRevAmount).c_str();
+	strm << setfill('0') << setw(30) << std::right
+			<< "000000000000000000000000000000";
+	strm << setfill('0') << setw(3) << std::right
+			<< DebitsNumber - DebitsRevNumber;
+	strm << setfill('0') << setw(12) << std::right
+			<< std::to_string(debitAmount - debitsRevAmount).c_str();
+	strm << setfill('0') << setw(3) << std::right
+			<< CreditsNumber - CreditsRevNumber;
+	strm << setfill('0') << setw(12) << std::right
+			<< std::to_string(creditAmount - creditRevAmount).c_str();
 	//fieldValue="000000000000000000000000000000001000000001000000000000000000";
 	fieldValue.clear();
 	fieldValue = strm.str().c_str();
-	fieldLength=fieldValue.length();
-	DBGF_TRACE("Get0500Field63Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	fieldLength = fieldValue.length();
+	DBGF_TRACE("Get0500Field63Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::GetInstallmentField63Value(/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-	std::string name ="", beneficary, period;
+void CIBAcquirerMessageData::GetInstallmentField63Value(
+/*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	std::string name = "", beneficary, period;
 
-	m_dataContainer->GetDataString(TAG_TXN_INSTALLMENT_NAME,name);
-	m_dataContainer->GetDataString(TAG_TXN_INSTALLMENT_BENEFICIARY,beneficary);
-	m_dataContainer->GetDataString(TAG_TXN_INSTALLMENT_PERIOD,period);
+	m_dataContainer->GetDataString(TAG_TXN_INSTALLMENT_NAME, name);
+	m_dataContainer->GetDataString(TAG_TXN_INSTALLMENT_BENEFICIARY, beneficary);
+	m_dataContainer->GetDataString(TAG_TXN_INSTALLMENT_PERIOD, period);
 
+	struct tm txndateTime = { 0 };
+	m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME, txndateTime);// Local transaction date and time
 
-	struct tm txndateTime = {0};
-	m_dataContainer->GetDateTime(TAG_TXN_DATE_TIME,txndateTime);		// Local transaction date and time
-
-	std::string date="";
-	date = std::to_string(txndateTime.tm_year-100) + std::to_string(txndateTime.tm_mon+1) + std::to_string(txndateTime.tm_mday);
+	std::string date = "";
+	date = std::to_string(txndateTime.tm_year - 100)
+			+ std::to_string(txndateTime.tm_mon + 1)
+			+ std::to_string(txndateTime.tm_mday);
 
 	stringstream strm;
 
 	//strm << setfill('0') << setw(2) <<std::hex << 0x18;
-	strm << setfill('0') << setw(2) << std::right<<"56";
-	strm << setfill('0') << setw(6) << std::right << date;//"190922";
+	strm << setfill('0') << setw(2) << std::right << "56";
+	strm << setfill('0') << setw(6) << std::right << date;		//"190922";
 	strm << setfill('0') << setw(1) << beneficary;
 	strm << setfill(' ') << setw(6) << std::left << name;
 	strm << setfill('0') << setw(2) << std::right << period;
 	strm << setfill('0') << setw(1) << "0";
 	//fieldValue="000000000000000000000000000000001000000001000000000000000000";
 	fieldValue.clear();
-	fieldValue ="  ";
+	fieldValue = "  ";
 
 	std::string s = strm.str().c_str();
 	fieldValue[0] = 0x00;
 	fieldValue[1] = 0x18;
 	fieldValue.append(s);
-	fieldLength=fieldValue.length();
-	DBGF_TRACE("GetInstallmentField63Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	fieldLength = fieldValue.length();
+	DBGF_TRACE("GetInstallmentField63Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
-void CIBAcquirerMessageData::GetField64Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField64Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldLength = 8;
-	fieldValue.append(fieldLength, (char)0x0);
+	fieldValue.append(fieldLength, (char) 0x0);
 
 //	DBGF_TRACE("GetField64Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	RequestData[FIELD_64_TAG] = fieldValue;
 }
 
-
-void CIBAcquirerMessageData::GetField70Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField70Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue = m_messageParams->NMIC;
 	fieldLength = m_messageParams->NMIC.length();
 
@@ -2367,8 +2337,8 @@ void CIBAcquirerMessageData::GetField70Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	RequestData[FIELD_70_TAG] = fieldValue;
 }
 
-void CIBAcquirerMessageData::GetField71Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField71Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	m_dataContainer->GetDataString(TAG_ACQ_M_SEQ_NUM, fieldValue);
 	fieldLength = fieldValue.length();
 
@@ -2376,32 +2346,31 @@ void CIBAcquirerMessageData::GetField71Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	RequestData[FIELD_71_TAG] = fieldValue;
 }
 
-void CIBAcquirerMessageData::GetField72Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField72Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	int length = strlen(SOFTWARE_VERSION);
-	unsigned char tagLength[3] = {0};
+	unsigned char tagLength[3] = { 0 };
 	utility::bcd::int_to_bcd(length, tagLength, 2);
 
 	fieldValue.append("\x01\x40", 2);
-	fieldValue.append((const char *)tagLength,  2);
+	fieldValue.append((const char *) tagLength, 2);
 	fieldValue.append(SOFTWARE_VERSION);
 	fieldLength = fieldValue.length();
 
 	std::string buffers;
-	m_dataContainer->GetDataBinary(TAG_TXN_DE72_BAD_TAG_DATA,buffers);
-	if(buffers.length() > 0)
-	{
+	m_dataContainer->GetDataBinary(TAG_TXN_DE72_BAD_TAG_DATA, buffers);
+	if (buffers.length() > 0) {
 		fieldValue.clear();
-		fieldValue.append(buffers.c_str(),buffers.length());
-		fieldLength=buffers.length();
+		fieldValue.append(buffers.c_str(), buffers.length());
+		fieldLength = buffers.length();
 //		DBGF_TRACE("GetField72Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
-		std::string reset="";
+		std::string reset = "";
 		m_dataContainer->SetDataString(TAG_TXN_DE72_BAD_TAG_DATA, reset);
 	}
 }
 
-void CIBAcquirerMessageData::GetField74Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField74Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	std::stringstream Stream;
 
 	Stream << std::setw(10) << std::setfill('0') << std::right << CreditsNumber;
@@ -2414,11 +2383,12 @@ void CIBAcquirerMessageData::GetField74Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	return;
 }
 
-void CIBAcquirerMessageData::GetField75Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField75Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	std::stringstream Stream;
 
-	Stream << std::setw(10) << std::setfill('0') << std::right << CreditsRevNumber;
+	Stream << std::setw(10) << std::setfill('0') << std::right
+			<< CreditsRevNumber;
 
 	fieldValue = Stream.str();
 	fieldLength = fieldValue.length();
@@ -2429,8 +2399,8 @@ void CIBAcquirerMessageData::GetField75Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 
 }
 
-void CIBAcquirerMessageData::GetField76Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField76Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	std::stringstream Stream;
 
 	Stream << std::setw(10) << std::setfill('0') << std::right << DebitsNumber;
@@ -2444,11 +2414,12 @@ void CIBAcquirerMessageData::GetField76Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 
 }
 
-void CIBAcquirerMessageData::GetField77Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField77Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	std::stringstream Stream;
-	
-	Stream << std::setw(10) << std::setfill('0') << std::right << DebitsRevNumber;
+
+	Stream << std::setw(10) << std::setfill('0') << std::right
+			<< DebitsRevNumber;
 
 	fieldValue = Stream.str();
 	fieldLength = fieldValue.length();
@@ -2458,103 +2429,104 @@ void CIBAcquirerMessageData::GetField77Value(DL_UINT16  /*[in]*/msgId, /*[out]*/
 	return;
 }
 
-
-void CIBAcquirerMessageData::GetField86Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField86Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	std::stringstream Stream;
 	Amount creditAmt(CreditsAmount);
-	
-	Stream << std::setw(16) << std::setfill('0') << std::right << creditAmt.GetValue();
+
+	Stream << std::setw(16) << std::setfill('0') << std::right
+			<< creditAmt.GetValue();
 
 	fieldValue = Stream.str();
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_86_TAG] = fieldValue;
-	
+
 //	DBGF_TRACE("GetField86Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	return;
 }
 
-void CIBAcquirerMessageData::GetField87Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField87Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	std::stringstream Stream;
-    Amount creditsRevAmt(CreditsRevAmount);
+	Amount creditsRevAmt(CreditsRevAmount);
 
-	Stream << std::setw(16) << std::setfill('0') << std::right << creditsRevAmt.GetValue();
+	Stream << std::setw(16) << std::setfill('0') << std::right
+			<< creditsRevAmt.GetValue();
 
 	fieldValue = Stream.str();
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_87_TAG] = fieldValue;
-	
+
 //	DBGF_TRACE("GetField87Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	return;
 
 }
 
-void  CIBAcquirerMessageData::GetField88Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField88Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	std::stringstream Stream;
-    Amount debitsAmt(DebitsAmount);
+	Amount debitsAmt(DebitsAmount);
 
-	Stream << std::setw(16) << std::setfill('0') << std::right << debitsAmt.GetValue();
+	Stream << std::setw(16) << std::setfill('0') << std::right
+			<< debitsAmt.GetValue();
 
 	fieldValue = Stream.str();
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_76_TAG] = fieldValue;
-	
+
 //	DBGF_TRACE("GetField76Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	return;
 }
 
-void CIBAcquirerMessageData::GetField89Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField89Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	std::stringstream Stream;
 	Amount debitsRevAmt(DebitsRevAmount);
 
-	Stream << std::setw(16) << std::setfill('0') << std::right << debitsRevAmt.GetValue();
+	Stream << std::setw(16) << std::setfill('0') << std::right
+			<< debitsRevAmt.GetValue();
 
 	fieldValue = Stream.str();
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_89_TAG] = fieldValue;
-	
+
 //	DBGF_TRACE("GetField89Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	return;
 }
 
-void CIBAcquirerMessageData::GetField97Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField97Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	std::stringstream Stream;
 	std::string sNetSettlementAmount;
 	Amount netSettleAmt(NetSettlementAmount);
 
-	Stream << std::setw(16) << std::setfill('0') << std::right << netSettleAmt.GetValue();
-	
+	Stream << std::setw(16) << std::setfill('0') << std::right
+			<< netSettleAmt.GetValue();
+
 	sNetSettlementAmount = Stream.str();
 
-	if (NetSettlementAmount > (long long)0)
-	{
-		fieldValue.append("43",2);
-		fieldValue.append(sNetSettlementAmount.c_str(),16);
-	}
-	else
-	{
-		fieldValue.append("44",2);
-		
+	if (NetSettlementAmount > (long long) 0) {
+		fieldValue.append("43", 2);
+		fieldValue.append(sNetSettlementAmount.c_str(), 16);
+	} else {
+		fieldValue.append("44", 2);
+
 		int Pos = sNetSettlementAmount.find('-');
-		if(Pos != std::string::npos)
-			sNetSettlementAmount.replace(Pos,1,"0");
-		
-		fieldValue.append(sNetSettlementAmount.c_str(),16);
+		if (Pos != std::string::npos)
+			sNetSettlementAmount.replace(Pos, 1, "0");
+
+		fieldValue.append(sNetSettlementAmount.c_str(), 16);
 	}
 
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_97_TAG] = fieldValue;
-	
+
 //	DBGF_TRACE("GetField97Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 	return;
 }
 
-void CIBAcquirerMessageData::GetField101Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField101Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	//m_dataContainer->GetDataString(TAG_ACQ_M_FILE_NAME, fieldValue);
 //	cMgr->get(config::CONFIG_TERMINAL_CONFIG_UPDATE_TYPE,fieldValue);
 	fieldLength = fieldValue.length();
@@ -2563,333 +2535,374 @@ void CIBAcquirerMessageData::GetField101Value(DL_UINT16  /*[in]*/msgId, /*[out]*
 	RequestData[FIELD_101_TAG] = fieldValue;
 }
 
-void CIBAcquirerMessageData::GetField109Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+void CIBAcquirerMessageData::GetField109Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue.clear();
 	fieldLength = 0;
-	if(CreditsFeeAmount > (long long)0)
-	{
-	    Amount creditFeeAmt(CreditsFeeAmount);
+	if (CreditsFeeAmount > (long long) 0) {
+		Amount creditFeeAmt(CreditsFeeAmount);
 		std::stringstream Stream;
-		Stream << std::setw(16) << std::setfill('0') << std::right << creditFeeAmt.GetValue();
-		
-		fieldValue  = Stream.str();
+		Stream << std::setw(16) << std::setfill('0') << std::right
+				<< creditFeeAmt.GetValue();
+
+		fieldValue = Stream.str();
 		fieldLength = fieldValue.length();
 	}
- 
-	 RequestData[FIELD_109_TAG] = fieldValue;
- }
- 
-void CIBAcquirerMessageData::GetField110Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
-	fieldValue.clear();
-	fieldLength = 0;
-	if(DebitsFeeAmount > (long long)0)
-	{
-        Amount debitFeeAmt(CreditsFeeAmount);
-		std::stringstream Stream;
-		Stream << std::setw(16) << std::setfill('0') << std::right << debitFeeAmt.GetValue();
-		
-		fieldValue  = Stream.str();
-		fieldLength = fieldValue.length();
-	}
- 
-	 RequestData[FIELD_110_TAG] = fieldValue;
+
+	RequestData[FIELD_109_TAG] = fieldValue;
 }
- void CIBAcquirerMessageData::GetField128Value(DL_UINT16  /*[in]*/msgId, /*[out]*/std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength)
-{
+
+void CIBAcquirerMessageData::GetField110Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
+	fieldValue.clear();
+	fieldLength = 0;
+	if (DebitsFeeAmount > (long long) 0) {
+		Amount debitFeeAmt(CreditsFeeAmount);
+		std::stringstream Stream;
+		Stream << std::setw(16) << std::setfill('0') << std::right
+				<< debitFeeAmt.GetValue();
+
+		fieldValue = Stream.str();
+		fieldLength = fieldValue.length();
+	}
+
+	RequestData[FIELD_110_TAG] = fieldValue;
+}
+void CIBAcquirerMessageData::GetField128Value(DL_UINT16 /*[in]*/msgId, /*[out]*/
+std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 	fieldValue = "00000000";
 	fieldLength = fieldValue.length();
 	RequestData[FIELD_128_TAG] = fieldValue;
 }
 
-void CIBAcquirerMessageData::SetField3Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField3Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_3_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField3Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField3Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField4Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField4Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_4_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField4Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField4Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField5Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField5Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_5_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField5Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField5Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField7Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField7Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_7_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField7Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField7Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField11Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField11Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_11_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField11Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField11Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField12Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField12Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_12_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField12Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField12Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
-void CIBAcquirerMessageData::SetField13Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField13Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_13_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField13Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField13Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
-void CIBAcquirerMessageData::SetField14Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField14Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_14_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField14Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField14Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
-void CIBAcquirerMessageData::SetField18Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField18Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_18_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField18Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField18Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField19Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField19Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_19_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField19Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField19Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField24Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField24Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_24_TAG] = fieldValue;
-	DBGF_TRACE("SetField24Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField24Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
-void CIBAcquirerMessageData::SetField32Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField32Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_32_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField32Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField32Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField37Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField37Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_37_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField37Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField37Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField38Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField38Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_38_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField38Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField38Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField39Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
- {
+void CIBAcquirerMessageData::SetField39Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_39_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField39Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
- }
+	DBGF_TRACE("SetField39Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
+}
 
-void CIBAcquirerMessageData::SetField41Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField41Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_41_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField41Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField41Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField42Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField42Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_42_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField42Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField42Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField44Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField44Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_44_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField44Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField44Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField46Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField46Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_46_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField46Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField46Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField50Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField50Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_50_TAG] = fieldValue;
-	utility::util::printHexLog((unsigned char*)ResponseData[FIELD_50_TAG].c_str(),fieldLength);
-	DBGF_TRACE("SetField50Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	utility::util::printHexLog(
+			(unsigned char*) ResponseData[FIELD_50_TAG].c_str(), fieldLength);
+	DBGF_TRACE("SetField50Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
+void CIBAcquirerMessageData::SetField55Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
+	ResponseData[FIELD_55_TAG].append(fieldValue.c_str(), fieldLength); //ResponseData[FIELD_55_TAG] = fieldValue;
+	utility::util::printHexLog(
+			(unsigned char*) ResponseData[FIELD_55_TAG].c_str(), fieldLength);
 
-void CIBAcquirerMessageData::SetField55Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
-	ResponseData[FIELD_55_TAG].append(fieldValue.c_str(),fieldLength); //ResponseData[FIELD_55_TAG] = fieldValue;
-	utility::util::printHexLog((unsigned char*)ResponseData[FIELD_55_TAG].c_str(),fieldLength);
-
-	DBGF_TRACE("SetField55Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField55Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField56Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
-	ResponseData[FIELD_56_TAG].append(fieldValue.c_str(),fieldLength);
-	utility::util::printHexLog((unsigned char*)ResponseData[FIELD_56_TAG].c_str(),fieldLength);
+void CIBAcquirerMessageData::SetField56Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
+	ResponseData[FIELD_56_TAG].append(fieldValue.c_str(), fieldLength);
+	utility::util::printHexLog(
+			(unsigned char*) ResponseData[FIELD_56_TAG].c_str(), fieldLength);
 
-	DBGF_TRACE("SetField56Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField56Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField57Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
-	ResponseData[FIELD_57_TAG].append(fieldValue.c_str(),fieldLength);
-	utility::util::printHexLog((unsigned char*)ResponseData[FIELD_57_TAG].c_str(),fieldLength);
+void CIBAcquirerMessageData::SetField57Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
+	ResponseData[FIELD_57_TAG].append(fieldValue.c_str(), fieldLength);
+	utility::util::printHexLog(
+			(unsigned char*) ResponseData[FIELD_57_TAG].c_str(), fieldLength);
 
-	DBGF_TRACE("SetField57Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField57Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField58Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
-	ResponseData[FIELD_58_TAG].append(fieldValue.c_str(),fieldLength);
-	utility::util::printHexLog((unsigned char*)ResponseData[FIELD_58_TAG].c_str(),fieldLength);
+void CIBAcquirerMessageData::SetField58Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
+	ResponseData[FIELD_58_TAG].append(fieldValue.c_str(), fieldLength);
+	utility::util::printHexLog(
+			(unsigned char*) ResponseData[FIELD_58_TAG].c_str(), fieldLength);
 
-	DBGF_TRACE("SetField58Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField58Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField59Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
-	ResponseData[FIELD_59_TAG].append(fieldValue.c_str(),fieldLength);
-	utility::util::printHexLog((unsigned char*)ResponseData[FIELD_59_TAG].c_str(),fieldLength);
+void CIBAcquirerMessageData::SetField59Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
+	ResponseData[FIELD_59_TAG].append(fieldValue.c_str(), fieldLength);
+	utility::util::printHexLog(
+			(unsigned char*) ResponseData[FIELD_59_TAG].c_str(), fieldLength);
 
-	DBGF_TRACE("SetField59Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField59Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField60Value(DL_UINT16 msgId, std::string fieldValue, DL_UINT16 fieldLength )
-{
-	DBGF_TRACE("SetField60Value - fieldLength %d  fieldValue : %s MsgId:%d", fieldLength, fieldValue.c_str(),msgId);
+void CIBAcquirerMessageData::SetField60Value(DL_UINT16 msgId,
+		std::string fieldValue, DL_UINT16 fieldLength) {
+	DBGF_TRACE("SetField60Value - fieldLength %d  fieldValue : %s MsgId:%d",
+			fieldLength, fieldValue.c_str(), msgId);
 
-	ResponseData[FIELD_60_TAG].append(fieldValue.c_str(),fieldLength);
+	ResponseData[FIELD_60_TAG].append(fieldValue.c_str(), fieldLength);
 
-	utility::util::printHexLog((unsigned char*)ResponseData[FIELD_60_TAG].c_str(),fieldLength);
+	utility::util::printHexLog(
+			(unsigned char*) ResponseData[FIELD_60_TAG].c_str(), fieldLength);
 
-	DBGF_TRACE("SetField60Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField60Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField62Value(DL_UINT16 msgId, std::string fieldValue, DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField62Value(DL_UINT16 msgId,
+		std::string fieldValue, DL_UINT16 fieldLength) {
 	ResponseData[FIELD_62_TAG] = fieldValue;
-	utility::util::printHexLog((unsigned char*)ResponseData[FIELD_62_TAG].c_str(),fieldLength);
-	DBGF_TRACE("SetField62Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	utility::util::printHexLog(
+			(unsigned char*) ResponseData[FIELD_62_TAG].c_str(), fieldLength);
+	DBGF_TRACE("SetField62Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
-void CIBAcquirerMessageData::SetField64Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField64Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_64_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField64Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField64Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField68Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField68Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_68_TAG] = fieldValue;
 	//cMgr->set(config::CONFIG_TERMINAL_CONFIG_UPDATE_STATE,fieldValue);
 
-	DBGF_TRACE("SetField68Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField68Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField70Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField70Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_70_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField70Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField70Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField71Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField71Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_71_TAG] = fieldValue;
 
-	DBGF_TRACE("SetField71Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField71Value - fieldLength %d  fieldValue : %s", fieldLength,
+			fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField72Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField72Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_72_TAG] = fieldValue;
 
-	utility::util::printHexLog( (unsigned char *)fieldValue.c_str(), fieldLength);
+	utility::util::printHexLog((unsigned char *) fieldValue.c_str(),
+			fieldLength);
 
-	DBGF_TRACE("SetField72Value - fieldLength %d  fieldValue : %s[%d]", fieldLength, fieldValue.c_str(), fieldValue.length());
+	DBGF_TRACE("SetField72Value - fieldLength %d  fieldValue : %s[%d]",
+			fieldLength, fieldValue.c_str(), fieldValue.length());
 }
 
-void CIBAcquirerMessageData::SetField97Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField97Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_97_TAG] = fieldValue;
 
-	utility::util::printHexLog( (unsigned char *)fieldValue.c_str(), fieldLength);
+	utility::util::printHexLog((unsigned char *) fieldValue.c_str(),
+			fieldLength);
 
-	DBGF_TRACE("SetField97Value - fieldLength %d  fieldValue : %s[%d]", fieldLength, fieldValue.c_str(), fieldValue.length());
+	DBGF_TRACE("SetField97Value - fieldLength %d  fieldValue : %s[%d]",
+			fieldLength, fieldValue.c_str(), fieldValue.length());
 }
 
-
-void CIBAcquirerMessageData::SetField101Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField101Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_101_TAG] = fieldValue;
 	//cMgr->set(config::CONFIG_TERMINAL_CONFIG_UPDATE_TYPE,fieldValue);
 
-	DBGF_TRACE("SetField101Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField101Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 
-void CIBAcquirerMessageData::SetField128Value( DL_UINT16  /*[in]*/msgId, std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength )
-{
+void CIBAcquirerMessageData::SetField128Value(DL_UINT16 /*[in]*/msgId,
+		std::string /*[in]*/fieldValue, /*[in]*/DL_UINT16 fieldLength) {
 	ResponseData[FIELD_128_TAG] = fieldValue;
-	
-	utility::util::printHexLog( (unsigned char *)fieldValue.c_str(), fieldLength);
 
-	DBGF_TRACE("SetField128Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	utility::util::printHexLog((unsigned char *) fieldValue.c_str(),
+			fieldLength);
+
+	DBGF_TRACE("SetField128Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 
-std::string CIBAcquirerMessageData::intToString(DL_SINT32 /*[in]*/value, size_t /*[in]*/width)
-{
+std::string CIBAcquirerMessageData::intToString(DL_SINT32 /*[in]*/value,
+		size_t /*[in]*/width) {
 	std::ostringstream strm;
 
-	if(width <= 0)
-	{
+	if (width <= 0) {
 		strm << value;
-	}
-	else
-	{
+	} else {
 		strm << std::setw(width) << std::setfill('0') << std::right << value;
 	}
 
 	return strm.str();
 }
 
-int CIBAcquirerMessageData::CalculateHHMMValue(int inputValue, int inputOffsetValue, int inputModulus, int& outputValue)
-{
+int CIBAcquirerMessageData::CalculateHHMMValue(int inputValue,
+		int inputOffsetValue, int inputModulus, int& outputValue) {
 	outputValue = inputValue + inputOffsetValue;
 
-	DBGF_TRACE("inputValue%d inputOffsetValue:%d inputModulus:%d outputValue:%d",inputValue, inputOffsetValue, inputModulus, outputValue);
+	DBGF_TRACE(
+			"inputValue%d inputOffsetValue:%d inputModulus:%d outputValue:%d",
+			inputValue, inputOffsetValue, inputModulus, outputValue);
 
-	if (outputValue < 0)
-	{
+	if (outputValue < 0) {
 		outputValue += inputModulus;
 		return -1;
-	}
-	else if (outputValue >= inputModulus)
-	{
+	} else if (outputValue >= inputModulus) {
 		outputValue -= inputModulus;
 		return 1;
 	}
@@ -2897,19 +2910,18 @@ int CIBAcquirerMessageData::CalculateHHMMValue(int inputValue, int inputOffsetVa
 	return 0;
 }
 
-int CIBAcquirerMessageData::CalculateMMDDValue(int inputValue, int inputOffsetValue, int inputModulus, int& outputValue)
-{
+int CIBAcquirerMessageData::CalculateMMDDValue(int inputValue,
+		int inputOffsetValue, int inputModulus, int& outputValue) {
 	outputValue = inputValue + inputOffsetValue;
 
-	DBGF_TRACE("inputValue%d inputOffsetValue:%d inputModulus:%d outputValue:%d",inputValue, inputOffsetValue, inputModulus, outputValue);
+	DBGF_TRACE(
+			"inputValue%d inputOffsetValue:%d inputModulus:%d outputValue:%d",
+			inputValue, inputOffsetValue, inputModulus, outputValue);
 
-	if (outputValue <= 0)
-	{
+	if (outputValue <= 0) {
 		outputValue += inputModulus;
 		return -1;
-	}
-	else if (outputValue > inputModulus)
-	{
+	} else if (outputValue > inputModulus) {
 		outputValue -= inputModulus;
 		return 1;
 	}
@@ -2917,31 +2929,27 @@ int CIBAcquirerMessageData::CalculateMMDDValue(int inputValue, int inputOffsetVa
 	return 0;
 }
 
-int CIBAcquirerMessageData::DaysInAMonth(int month, int year)
-{
+int CIBAcquirerMessageData::DaysInAMonth(int month, int year) {
 	DL_UINT32 numberOfDays = 0;
 
-	if (month == 4 || month == 6 || month == 9 || month == 11)
-	{
+	if (month == 4 || month == 6 || month == 9 || month == 11) {
 		numberOfDays = 30;
-	}
-	else if (month == 2)
-	{
-		bool isLeapYear = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+	} else if (month == 2) {
+		bool isLeapYear = (year % 4 == 0 && year % 100 != 0)
+				|| (year % 400 == 0);
 
 		if (isLeapYear)
 			numberOfDays = 29;
 		else
 			numberOfDays = 28;
-	}
-	else
-	  numberOfDays = 31;
+	} else
+		numberOfDays = 31;
 
 	return numberOfDays;
 }
 
-void CIBAcquirerMessageData::ConvertToUMTDate(struct tm dateAndTime, struct tm& UMTDateAndTime)
-{
+void CIBAcquirerMessageData::ConvertToUMTDate(struct tm dateAndTime,
+		struct tm& UMTDateAndTime) {
 	int carry = 0;
 	int UMTOffsetAction = 0;
 	int UMTOffsetInMinutes = 0;
@@ -2954,15 +2962,13 @@ void CIBAcquirerMessageData::ConvertToUMTDate(struct tm dateAndTime, struct tm& 
 	DBGF_TRACE("UMTOffsetInMinutes: %d", UMTOffsetInMinutes);
 
 	// Calculate offset of hours and Minutes based on host configuration
-	if (UMTOffsetInMinutes > 0)
-	{
+	if (UMTOffsetInMinutes > 0) {
 		offsetHours = (UMTOffsetInMinutes / 60) % 24;
 		offsetMinutes = UMTOffsetInMinutes % 60;
 	}
 
 	// Decrement offset of hours and Minutes based on host configuration
-	if (UMTOffsetAction != 0x0D)
-	{
+	if (UMTOffsetAction != 0x0D) {
 		offsetHours = -offsetHours;
 		offsetMinutes = -offsetMinutes;
 	}
@@ -2974,120 +2980,125 @@ void CIBAcquirerMessageData::ConvertToUMTDate(struct tm dateAndTime, struct tm& 
 	UMTDateAndTime.tm_mon = dateAndTime.tm_mon;
 
 	// Calculate UMT minutes
-	carry = CalculateHHMMValue(dateAndTime.tm_min, offsetMinutes, 60, UMTDateAndTime.tm_min);
+	carry = CalculateHHMMValue(dateAndTime.tm_min, offsetMinutes, 60,
+			UMTDateAndTime.tm_min);
 
 	// Calculate UMT hours
-	carry = CalculateHHMMValue(dateAndTime.tm_hour, offsetHours + carry, 24, UMTDateAndTime.tm_hour);
+	carry = CalculateHHMMValue(dateAndTime.tm_hour, offsetHours + carry, 24,
+			UMTDateAndTime.tm_hour);
 
-	if (carry != 0)
-	{
+	if (carry != 0) {
 		bool calculateDaysLater = false;
 
 		// Calculate UMT days
-		carry = CalculateMMDDValue(dateAndTime.tm_mday, carry, DaysInAMonth(UMTDateAndTime.tm_mon, dateAndTime.tm_year), UMTDateAndTime.tm_mday);
+		carry = CalculateMMDDValue(dateAndTime.tm_mday, carry,
+				DaysInAMonth(UMTDateAndTime.tm_mon, dateAndTime.tm_year),
+				UMTDateAndTime.tm_mday);
 
-		if (carry == -1)
-		{
+		if (carry == -1) {
 			calculateDaysLater = true;
 		}
 
 		// Calculate UMT Month
-		carry = CalculateMMDDValue(dateAndTime.tm_mon, carry, 12, UMTDateAndTime.tm_mon);
+		carry = CalculateMMDDValue(dateAndTime.tm_mon, carry, 12,
+				UMTDateAndTime.tm_mon);
 
 		// Calculate UMT month and days
-		if (carry == -1)
-		{
+		if (carry == -1) {
 			UMTDateAndTime.tm_mon = 12;
 			UMTDateAndTime.tm_mday = 31;
-		}
-		else if (carry == 1)
-		{
+		} else if (carry == 1) {
 			UMTDateAndTime.tm_mon = 1;
 			UMTDateAndTime.tm_mday = 1;
 		}
 
 		// Re-calculate UMT days based on pre-existing condition
-		if (calculateDaysLater)
-		{
-			UMTDateAndTime.tm_mday = DaysInAMonth(UMTDateAndTime.tm_mon, dateAndTime.tm_year);
+		if (calculateDaysLater) {
+			UMTDateAndTime.tm_mday = DaysInAMonth(UMTDateAndTime.tm_mon,
+					dateAndTime.tm_year);
 		}
-	}
-	else
-	{
+	} else {
 		// Calculate Days
 		UMTDateAndTime.tm_mday = dateAndTime.tm_mday;
 	}
 
 	DBGF_TRACE("ConvertToUMTDate DONE");
 }
-void CIBAcquirerMessageData::Initialize(void)
-{
+void CIBAcquirerMessageData::Initialize(void) {
 	RequestData.clear();
 	ResponseData.clear();
 }
-void CIBAcquirerMessageData::GetRequestData(std::map<int, std::string> &ReqData)
-{
+void CIBAcquirerMessageData::GetRequestData(
+		std::map<int, std::string> &ReqData) {
 	ReqData = RequestData;
 }
 
-void CIBAcquirerMessageData::GetResponseData(std::map<int, std::string> &RespData)
-{
+void CIBAcquirerMessageData::GetResponseData(
+		std::map<int, std::string> &RespData) {
 	RespData = ResponseData;
 }
 
-int CIBAcquirerMessageData::AddTLV(char* buffer, int bufferSize, unsigned int bufferUsed, const char * tag, unsigned int tagSize, const char * value, unsigned int valueSize)
-{
+int CIBAcquirerMessageData::AddTLV(char* buffer, int bufferSize,
+		unsigned int bufferUsed, const char * tag, unsigned int tagSize,
+		const char * value, unsigned int valueSize) {
 	com_verifone_TLVLite::SafeBuffer safeBuffer(buffer, bufferSize, bufferUsed);
-	safeBuffer.append(com_verifone_TLVLite::TagLenVal(com_verifone_TLVLite::ConstData_t(tag, tagSize), com_verifone_TLVLite::ConstData_t(value, valueSize)));
+	safeBuffer.append(
+			com_verifone_TLVLite::TagLenVal(
+					com_verifone_TLVLite::ConstData_t(tag, tagSize),
+					com_verifone_TLVLite::ConstData_t(value, valueSize)));
 	return safeBuffer.getLength();
 }
 
-int CIBAcquirerMessageData::FindTLV(const char* buffer, int bufferSize, const char * tag, unsigned int tagSize, char* value, unsigned int maxValueSize)
-{
+int CIBAcquirerMessageData::FindTLV(const char* buffer, int bufferSize,
+		const char * tag, unsigned int tagSize, char* value,
+		unsigned int maxValueSize) {
 	int valueLen = 0;
 	com_verifone_TLVLite::ConstData_t tlvData(buffer, bufferSize);
 
-	com_verifone_TLVLite::ConstData tlvVal = com_verifone_TLVLite::findTagValueInPool(tlvData, com_verifone_TLVLite::ConstData_t(tag, tagSize));
+	com_verifone_TLVLite::ConstData tlvVal =
+			com_verifone_TLVLite::findTagValueInPool(tlvData,
+					com_verifone_TLVLite::ConstData_t(tag, tagSize));
 
-	valueLen = (maxValueSize >= tlvVal.getSize()) ? tlvVal.getSize() : maxValueSize;
+	valueLen =
+			(maxValueSize >= tlvVal.getSize()) ?
+					tlvVal.getSize() : maxValueSize;
 	memcpy(value, tlvVal.getCharBuffer(), valueLen);
 
 	return valueLen;
 }
 
-int CIBAcquirerMessageData::GetHostTotals()
-{
-   if(!m_journalReference)
-	    	ERROR_RETURN(1);
+int CIBAcquirerMessageData::GetHostTotals() {
+	if (!m_journalReference)
+		ERROR_RETURN(1);
 
 	journal::VFIJournal *m_journal = (journal::VFIJournal *) m_journalReference;
 
 	int result;
 	VFIHostTotals hostTotals;
-	if((result = m_journal->GetTotals(hostTotals)) != SUCCESS)
-	{
+	if ((result = m_journal->GetTotals(hostTotals)) != SUCCESS) {
 		DBGF_TRACE("result: %d", result);
 		ERROR_RETURN(result);
 	}
 
-	CreditsNumber 	 	= hostTotals.GetCreditCount();
-	CreditsRevNumber 	= hostTotals.GetCreditReversalCount();
-	DebitsNumber 	 	= hostTotals.GetDebitCount();
-	DebitsRevNumber  	= hostTotals.GetDebitReversalCount();
-    CreditsAmount 	 	= hostTotals.GetCreditAmount();
-    CreditsRevAmount 	= hostTotals.GetCreditReversalAmount();
-    DebitsAmount 	 	= hostTotals.GetDebitAmount();
-    DebitsRevAmount  	= hostTotals.GetDebitReversalAmount();
-    NetSettlementAmount = hostTotals.GetNetAmount();
-    CreditsFeeAmount 	= hostTotals.GetCreditFeeAmount();
-    DebitsFeeAmount		= hostTotals.GetDebitFeeAmount();
-	
+	CreditsNumber = hostTotals.GetCreditCount();
+	CreditsRevNumber = hostTotals.GetCreditReversalCount();
+	DebitsNumber = hostTotals.GetDebitCount();
+	DebitsRevNumber = hostTotals.GetDebitReversalCount();
+	CreditsAmount = hostTotals.GetCreditAmount();
+	CreditsRevAmount = hostTotals.GetCreditReversalAmount();
+	DebitsAmount = hostTotals.GetDebitAmount();
+	DebitsRevAmount = hostTotals.GetDebitReversalAmount();
+	NetSettlementAmount = hostTotals.GetNetAmount();
+	CreditsFeeAmount = hostTotals.GetCreditFeeAmount();
+	DebitsFeeAmount = hostTotals.GetDebitFeeAmount();
+
 	DBGF_TRACE("Credit count: %d", CreditsNumber);
 	DBGF_TRACE("Credit reversal count: %d", CreditsRevNumber);
 	DBGF_TRACE("Debit count: %d", DebitsNumber);
-	DBGF_TRACE("Debit reversal count: %d",DebitsRevNumber);
-    DBGF_TRACE("Credit amount: %s", CreditsAmount.GetValue().c_str());
-	DBGF_TRACE("Credit reversal amount: %s", CreditsRevAmount.GetValue().c_str());
+	DBGF_TRACE("Debit reversal count: %d", DebitsRevNumber);
+	DBGF_TRACE("Credit amount: %s", CreditsAmount.GetValue().c_str());
+	DBGF_TRACE("Credit reversal amount: %s",
+			CreditsRevAmount.GetValue().c_str());
 	DBGF_TRACE("Debit amount: %s", DebitsAmount.GetValue().c_str());
 	DBGF_TRACE("Debit reversal amount: %s", DebitsRevAmount.GetValue().c_str());
 	DBGF_TRACE("Net amount: %s", NetSettlementAmount.GetValue().c_str());
@@ -3097,10 +3108,10 @@ int CIBAcquirerMessageData::GetHostTotals()
 	return SUCCESS;
 }
 
-void CIBAcquirerMessageData::FetchAcquirerMessageDataConfigParams()//--HSHM--190418--
+void CIBAcquirerMessageData::FetchAcquirerMessageDataConfigParams() //--HSHM--190418--
 {
 	AcquirerMessageDataConfigParams defaultConfigParams; // Sets default config data in constructor
-	defaultConfigParams.FetchAcquirerMessageDataConfigParams();//--HSHM--190418--
+	defaultConfigParams.FetchAcquirerMessageDataConfigParams(); //--HSHM--190418--
 	this->m_configParams = defaultConfigParams;
 }
 ////QR Start
@@ -3490,11 +3501,11 @@ void QRMessageData::GetResponseData(
  */
 void QRMessageData::GetField_AmountTrxn_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_AmountTrxn,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_AmountTrxn, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_AmountTrxn]] = fieldValue;
 	DBGF_TRACE("GetField_AmountTrxn_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 
 }
 void QRMessageData::SetField_AmountTrxn_Value(/*[out]*/std::string& fieldValue, /*[out]*/
@@ -3519,11 +3530,11 @@ uint16_t& fieldLength) {
  */
 void QRMessageData::GetField_Currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_Currency,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_Currency, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_Currency]] = fieldValue;
 	DBGF_TRACE("GetField_Currency_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_Currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
@@ -3543,11 +3554,12 @@ uint16_t& fieldLength) {
  */
 void QRMessageData::GetField_MerchantReference_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_MerchantReference,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_MerchantReference, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_MerchantReference]] = fieldValue;
-	DBGF_TRACE("GetField_MerchantReference_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+	DBGF_TRACE(
+			"GetField_MerchantReference_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_MerchantReference_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
@@ -3571,11 +3583,11 @@ void QRMessageData::SetField_MerchantReference_Value(
  */
 void QRMessageData::GetField_TahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_TahweelQR,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_TahweelQR, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_TahweelQR]] = fieldValue;
 	DBGF_TRACE("GetField_TahweelQR_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_TahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
@@ -3594,11 +3606,11 @@ uint16_t& fieldLength) {
  */
 void QRMessageData::GetField_mVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_mVisaQR,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_mVisaQR, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_mVisaQR]] = fieldValue;
 	DBGF_TRACE("GetField_mVisaQR_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_mVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
@@ -3618,11 +3630,11 @@ uint16_t& fieldLength) {
  */
 void QRMessageData::GetField_MerchantId_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_MerchantId,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_MerchantId, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_MerchantId]] = fieldValue;
 	DBGF_TRACE("GetField_MerchantId_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 
 /*--------------------------------------------------------------------
@@ -3631,11 +3643,11 @@ uint16_t& fieldLength) {
 void QRMessageData::GetField_TerminalId_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
 
-	m_dataContainer->GetDataString(TAG_UPG_TerminalId,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_TerminalId, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_TerminalId]] = fieldValue;
 	DBGF_TRACE("GetField_TerminalId_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 
 /*--------------------------------------------------------------------
@@ -3669,7 +3681,7 @@ void QRMessageData::GetField_DateTimeLocalTrxn_Value(
 //		fieldValue.append(buffer);
 //		fieldLength = fieldValue.length();
 
-	m_dataContainer->GetDataString(TAG_UPG_DateTimeLocalTrxn,fieldValue);
+	m_dataContainer->GetDataString(TAG_UPG_DateTimeLocalTrxn, fieldValue);
 	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_DateTimeLocalTrxn]] = fieldValue;
 	DBGF_TRACE(
@@ -3689,11 +3701,11 @@ void QRMessageData::GetField_DateTimeLocalTrxn_Value(
  */
 void QRMessageData::GetField_Validity_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_Validity,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_Validity, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_Validity]] = fieldValue;
 	DBGF_TRACE("GetField_Validity_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_Validity_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
@@ -3715,11 +3727,11 @@ uint16_t& fieldLength) {
  */
 void QRMessageData::GetField_LoyaltyNumber_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_LoyaltyNumber,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_LoyaltyNumber, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_LoyaltyNumber]] = fieldValue;
 	DBGF_TRACE("GetField_LoyaltyNumber_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 
 /*--------------------------------------------------------------------
@@ -3730,11 +3742,11 @@ void QRMessageData::GetField_LoyaltyNumber_Value(
  */
 void QRMessageData::GetField_CustomerLabel_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_CustomerLabel,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_CustomerLabel, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_CustomerLabel]] = fieldValue;
 	DBGF_TRACE("GetField_CustomerLabel_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 
 /*--------------------------------------------------------------------
@@ -3745,11 +3757,12 @@ void QRMessageData::GetField_CustomerLabel_Value(
  */
 void QRMessageData::GetField_PurposeOfTransaction_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_PurposeOfTransaction,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_PurposeOfTransaction, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_PurposeOfTransaction]] = fieldValue;
-	DBGF_TRACE("GetField_PurposeOfTransaction_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+	DBGF_TRACE(
+			"GetField_PurposeOfTransaction_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 
 /*--------------------------------------------------------------------
@@ -3761,11 +3774,11 @@ void QRMessageData::GetField_PurposeOfTransaction_Value(
 void QRMessageData::GetField_BillNumber_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
 
-	m_dataContainer->GetDataString(TAG_UPG_BillNumber,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_BillNumber, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_BillNumber]] = fieldValue;
 	DBGF_TRACE("GetField_BillNumber_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 
 /*--------------------------------------------------------------------
@@ -3780,11 +3793,11 @@ uint16_t& fieldLength) {
 void QRMessageData::GetField_Tip_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
 
-	m_dataContainer->GetDataString(TAG_UPG_Tip,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_Tip, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_Tip]] = fieldValue;
 	DBGF_TRACE("GetField_Tip_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 
 /*--------------------------------------------------------------------
@@ -3796,11 +3809,12 @@ uint16_t& fieldLength) {
  */
 void QRMessageData::GetField_ConvenienceFeeFixed_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_ConvenienceFeeFixed,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_ConvenienceFeeFixed, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_ConvenienceFeeFixed]] = fieldValue;
-	DBGF_TRACE("GetField_ConvenienceFeeFixed_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+	DBGF_TRACE(
+			"GetField_ConvenienceFeeFixed_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 
 /*--------------------------------------------------------------------
@@ -3813,11 +3827,13 @@ void QRMessageData::GetField_ConvenienceFeeFixed_Value(
  */
 void QRMessageData::GetField_ConvenienceFeePercentage_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_ConvenienceFeePercentage,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_ConvenienceFeePercentage,
+			fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_ConvenienceFeePercentage]] = fieldValue;
-	DBGF_TRACE("GetField_ConvenienceFeePercentage_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+	DBGF_TRACE(
+			"GetField_ConvenienceFeePercentage_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 
 /*
@@ -3842,9 +3858,9 @@ uint16_t& fieldLength) {
 
 	memset(lHashKeyBin, 0, sizeof(lHashKeyBin));
 	memset(lSecureHashAscii, 0, sizeof(lSecureHashAscii));
-	m_dataContainer->GetDataString(TAG_UPG_DateTimeLocalTrxn,lLocalDateTime);
-	m_dataContainer->GetDataString(TAG_UPG_MerchantId,lMerchant);
-	m_dataContainer->GetDataString(TAG_UPG_TerminalId,lTerminal);
+	m_dataContainer->GetDataString(TAG_UPG_DateTimeLocalTrxn, lLocalDateTime);
+	m_dataContainer->GetDataString(TAG_UPG_MerchantId, lMerchant);
+	m_dataContainer->GetDataString(TAG_UPG_TerminalId, lTerminal);
 	m_dataContainer->GetDataString(TAG_UPG_HASHKEY, lHashKeyAscii);
 	lFormattedValue_Ascii = "DateTimeLocalTrxn=" + lLocalDateTime
 			+ "&MerchantId=" + lMerchant + "&TerminalId=" + lTerminal;
@@ -3876,11 +3892,11 @@ uint16_t& fieldLength) {
  */
 void QRMessageData::GetField_Message_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_Message,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_Message, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_Message]] = fieldValue;
 	DBGF_TRACE("GetField_Message_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_Message_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
@@ -3907,7 +3923,7 @@ uint16_t& fieldLength) {
 	ResponseData[QR_FIELDS_STR[QR_TxnDate]] = fieldValue;
 
 	DBGF_TRACE("SetField_TxnDate_Value %s - fieldLength %d  fieldValue : %s",
-			QR_FIELDS_STR[QR_TxnDate].c_str(),fieldLength, fieldValue.c_str());
+			QR_FIELDS_STR[QR_TxnDate].c_str(), fieldLength, fieldValue.c_str());
 }
 
 /*
@@ -3933,11 +3949,11 @@ uint16_t& fieldLength) {
 void QRMessageData::GetField_ISOQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
 
-	m_dataContainer->GetDataString(TAG_UPG_ISOQR,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_ISOQR, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_ISOQR]] = fieldValue;
 	DBGF_TRACE("GetField_ISOQR_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_ISOQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
@@ -3981,11 +3997,12 @@ uint16_t& fieldLength) {
  */
 void QRMessageData::GetField_SystemReference_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_SystemReference,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_SystemReference, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_SystemReference]] = fieldValue;
-	DBGF_TRACE("GetField_SystemReference_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+	DBGF_TRACE(
+			"GetField_SystemReference_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_SystemReference_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
@@ -4012,11 +4029,12 @@ void QRMessageData::SetField_SystemReference_Value(
  */
 void QRMessageData::GetField_NetworkReference_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_NetworkReference,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_NetworkReference, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_NetworkReference]] = fieldValue;
-	DBGF_TRACE("GetField_NetworkReference_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+	DBGF_TRACE(
+			"GetField_NetworkReference_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_NetworkReference_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
@@ -4037,11 +4055,11 @@ void QRMessageData::SetField_NetworkReference_Value(
  */
 void QRMessageData::GetField_RefundReason_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_RefundReason,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_RefundReason, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_RefundReason]] = fieldValue;
 	DBGF_TRACE("GetField_RefundReason_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 
 /*-----------------------------------------------------------------------
@@ -4120,11 +4138,11 @@ void QRMessageData::SetField_ReceiverScheme_Value(
  */
 void QRMessageData::GetField_MobileNumber_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_MobileNumber,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_MobileNumber, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_MobileNumber]] = fieldValue;
 	DBGF_TRACE("GetField_MobileNumber_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_MobileNumber_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
@@ -4166,11 +4184,11 @@ uint16_t& fieldLength) {
  */
 void QRMessageData::GetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
-	m_dataContainer->GetDataString(TAG_UPG_PaidThrough,fieldValue);
-	fieldLength=fieldValue.length();
+	m_dataContainer->GetDataString(TAG_UPG_PaidThrough, fieldValue);
+	fieldLength = fieldValue.length();
 	RequestData[QR_FIELDS_STR[QR_PaidThrough]] = fieldValue;
 	DBGF_TRACE("GetField_PaidThrough_Value - fieldLength %d  fieldValue : %s",
-	fieldLength, fieldValue.c_str());
+			fieldLength, fieldValue.c_str());
 }
 void QRMessageData::SetField_PaidThrough_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
@@ -4259,35 +4277,36 @@ uint16_t& fieldLength) {
 
 /*-----------------------------------------------------------------------
 
-IsTahweelQR 			Boolean		 4-5 M True if the returned QR contain
-											Tahweel block
-*/
-void QRMessageData::SetField_IsTahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+ IsTahweelQR 			Boolean		 4-5 M True if the returned QR contain
+ Tahweel block
+ */
+void QRMessageData::SetField_IsTahweelQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
 	if ((fieldValue.length() < 4) || (fieldValue.length() > 5)) {
-			DBGF_TRACE("SetField_IsTahweelQR_Value - fieldLength %d out of range!!",
-					fieldLength);
-		}
-		ResponseData[QR_FIELDS_STR[QR_IsTahweelQR]] = fieldValue;
+		DBGF_TRACE("SetField_IsTahweelQR_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_IsTahweelQR]] = fieldValue;
 
-		DBGF_TRACE("SetField_IsTahweelQR_Value - fieldLength %d  fieldValue : %s",
-				fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField_IsTahweelQR_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
-
 
 /*-----------------------------------------------------------------------
 
-IsmVisaQR 				Boolean 	4-5 M True if the returned QR contain
-												mVisa block
-*/
-void QRMessageData::SetField_IsmVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+ IsmVisaQR 				Boolean 	4-5 M True if the returned QR contain
+ mVisa block
+ */
+void QRMessageData::SetField_IsmVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
 	if ((fieldValue.length() < 4) || (fieldValue.length() > 5)) {
-			DBGF_TRACE("SetField_IsmVisaQR_Value - fieldLength %d out of range!!",
-					fieldLength);
-		}
-		ResponseData[QR_FIELDS_STR[QR_IsmVisaQR]] = fieldValue;
+		DBGF_TRACE("SetField_IsmVisaQR_Value - fieldLength %d out of range!!",
+				fieldLength);
+	}
+	ResponseData[QR_FIELDS_STR[QR_IsmVisaQR]] = fieldValue;
 
-		DBGF_TRACE("SetField_IsmVisaQR_Value - fieldLength %d  fieldValue : %s",
-				fieldLength, fieldValue.c_str());
+	DBGF_TRACE("SetField_IsmVisaQR_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 
 ////QR End
@@ -4308,89 +4327,89 @@ void RM_MessageData::GetFieldValue(uint16_t fieldNum, std::string& fieldValue,
 		uint16_t& fieldLength) {
 	//	DBGF_TRACE("GetFieldValue %d", fieldNum);
 	switch (fieldNum) {
-	case  RM_Vendor:
-		GetField_Vendor_Value(fieldValue,fieldLength);
+	case RM_Vendor:
+		GetField_Vendor_Value(fieldValue, fieldLength);
 		break;
-	case  RM_TermType:
-		GetField_TermType_Value(fieldValue,fieldLength);
+	case RM_TermType:
+		GetField_TermType_Value(fieldValue, fieldLength);
 		break;
-	case  RM_TermSerial:
-		GetField_TermSerial_Value(fieldValue,fieldLength);
+	case RM_TermSerial:
+		GetField_TermSerial_Value(fieldValue, fieldLength);
 		break;
-	case  RM_StatMsgInterval:
-		GetField_StatMsgInterval_Value(fieldValue,fieldLength);
+	case RM_StatMsgInterval:
+		GetField_StatMsgInterval_Value(fieldValue, fieldLength);
 		break;
-	case  RM_Software_Ver:
-		GetField_Software_Ver_Value(fieldValue,fieldLength);
+	case RM_Software_Ver:
+		GetField_Software_Ver_Value(fieldValue, fieldLength);
 		break;
-	case  RM_Software_UTD:
-		GetField_Software_UTD_Value(fieldValue,fieldLength);
+	case RM_Software_UTD:
+		GetField_Software_UTD_Value(fieldValue, fieldLength);
 		break;
-	case  RM_Software_LUDT:
-		GetField_Software_LUDT_Value(fieldValue,fieldLength);
+	case RM_Software_LUDT:
+		GetField_Software_LUDT_Value(fieldValue, fieldLength);
 		break;
-	case  RM_Firmware_Ver:
-		GetField_Firmware_Ver_Value(fieldValue,fieldLength);
+	case RM_Firmware_Ver:
+		GetField_Firmware_Ver_Value(fieldValue, fieldLength);
 		break;
-	case  RM_Firmware_UTD:
-		GetField_Firmware_UTD_Value(fieldValue,fieldLength);
+	case RM_Firmware_UTD:
+		GetField_Firmware_UTD_Value(fieldValue, fieldLength);
 		break;
-	case  RM_Firmware_LUDT:
-		GetField_Firmware_LUDT_Value(fieldValue,fieldLength);
+	case RM_Firmware_LUDT:
+		GetField_Firmware_LUDT_Value(fieldValue, fieldLength);
 		break;
-	case  RM_AppData:
-		GetField_AppData_Value(fieldValue,fieldLength);
+	case RM_AppData:
+		GetField_AppData_Value(fieldValue, fieldLength);
 		break;
-	case  RM_TermID:
-		GetField_TermID_Value(fieldValue,fieldLength);
+	case RM_TermID:
+		GetField_TermID_Value(fieldValue, fieldLength);
 		break;
-	case  RM_MerchantID:
-		GetField_MerchantID_Value(fieldValue,fieldLength);
+	case RM_MerchantID:
+		GetField_MerchantID_Value(fieldValue, fieldLength);
 		break;
-	case  RM_MasterApp:
-		GetField_MasterApp_Value(fieldValue,fieldLength);
+	case RM_MasterApp:
+		GetField_MasterApp_Value(fieldValue, fieldLength);
 		break;
-	case  RM_Config_Ver:
-		GetField_Config_Ver_Value(fieldValue,fieldLength);
+	case RM_Config_Ver:
+		GetField_Config_Ver_Value(fieldValue, fieldLength);
 		break;
-	case  RM_Config_UTD:
-		GetField_Config_UTD_Value(fieldValue,fieldLength);
-	break;
-	case  RM_TraceNo:
-		GetField_TraceNo_Value(fieldValue,fieldLength);
+	case RM_Config_UTD:
+		GetField_Config_UTD_Value(fieldValue, fieldLength);
 		break;
-	case  RM_Config_LUDT:
-		GetField_Config_LUDT_Value(fieldValue,fieldLength);
+	case RM_TraceNo:
+		GetField_TraceNo_Value(fieldValue, fieldLength);
 		break;
-	case  RM_BatchData:
-		GetField_BatchData_Value(fieldValue,fieldLength);
+	case RM_Config_LUDT:
+		GetField_Config_LUDT_Value(fieldValue, fieldLength);
 		break;
-	case  RM_TNeeded:
-		GetField_TNeeded_Value(fieldValue,fieldLength);
+	case RM_BatchData:
+		GetField_BatchData_Value(fieldValue, fieldLength);
 		break;
-	case  RM_TEnquiry:
-		GetField_TEnquiry_Value(fieldValue,fieldLength);
+	case RM_TNeeded:
+		GetField_TNeeded_Value(fieldValue, fieldLength);
 		break;
-	case  RM_TChoosed:
-		GetField_TChoosed_Value(fieldValue,fieldLength);
+	case RM_TEnquiry:
+		GetField_TEnquiry_Value(fieldValue, fieldLength);
 		break;
-	case  RM_TicketID:
-		GetField_TicketID_Value(fieldValue,fieldLength);
+	case RM_TChoosed:
+		GetField_TChoosed_Value(fieldValue, fieldLength);
 		break;
-	case  RM_AutoTicket:
-		GetField_AutoTicket_Value(fieldValue,fieldLength);
+	case RM_TicketID:
+		GetField_TicketID_Value(fieldValue, fieldLength);
 		break;
-	case  RM_TVisit:
-		GetField_TVisit_Value(fieldValue,fieldLength);
+	case RM_AutoTicket:
+		GetField_AutoTicket_Value(fieldValue, fieldLength);
 		break;
-	case  RM_TVisitorId:
-		GetField_TVisitorId_Value(fieldValue,fieldLength);
+	case RM_TVisit:
+		GetField_TVisit_Value(fieldValue, fieldLength);
 		break;
-	case  RM_SimData:
-		GetField_SimData_Value(fieldValue,fieldLength);
+	case RM_TVisitorId:
+		GetField_TVisitorId_Value(fieldValue, fieldLength);
+		break;
+	case RM_SimData:
+		GetField_SimData_Value(fieldValue, fieldLength);
 		break;
 	case RM_CellTowersData:
-		GetField_CellTowersData_Value(fieldValue,fieldLength);
+		GetField_CellTowersData_Value(fieldValue, fieldLength);
 		break;
 
 	default:
@@ -4456,9 +4475,8 @@ uint16_t& fieldLength) {
 void RM_MessageData::GetField_TermType_Value(/*[out]*/std::string& fieldValue, /*[out]*/
 uint16_t& fieldLength) {
 
-	int result=
-	vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_MODEL_NAME,
-			fieldValue);
+	int result = vfisysinfo::sysGetPropertyString(
+			vfisysinfo::SYS_PROP_HW_MODEL_NAME, fieldValue);
 	fieldLength = fieldValue.length();
 
 	DBGF_TRACE("GetField_TermType_Value - fieldLength %d  fieldValue : %s",
@@ -4540,60 +4558,76 @@ void RM_MessageData::GetField_Firmware_LUDT_Value(
 }
 
 void RM_MessageData::GetField_AppData_Value(/*[out]*/std::string& fieldValue, /*[out]*/
-uint16_t& fieldLength){
+uint16_t& fieldLength) {
 	vfiipc::JSObject l_JS_AppData;
 	std::string lData;
-	uint16_t lDate_len=0;
-//terminal id
-	GetField_TermID_Value(lData,lDate_len);
-	l_JS_AppData[0](RM_FIELDS_STR[RM_TermID])=lData;
-//merchant id
-	lData.clear();
-	lDate_len=0;
-	GetField_MerchantID_Value(lData,lDate_len);
-	l_JS_AppData[0](RM_FIELDS_STR[RM_MerchantID])=lData;
-//master app
 		lData.clear();
-		lDate_len=0;
-		GetField_MasterApp_Value(lData,lDate_len);
-		l_JS_AppData[0](RM_FIELDS_STR[RM_MasterApp])=lData;
-//config app
+		uint16_t lDate_len = 0;
+
+
+	//config ludt
 		lData.clear();
-		lDate_len=0;
-		GetField_Config_Ver_Value(lData,lDate_len);
-		l_JS_AppData[0](RM_FIELDS_STR[RM_Config_Ver])=lData;
-//config UTD
+		lDate_len = 0;
+		GetField_Config_LUDT_Value(lData, lDate_len);
+		l_JS_AppData(RM_FIELDS_STR[RM_Config_LUDT]) = lData;
+	//config UTD
 		lData.clear();
-		lDate_len=0;
-		GetField_Config_UTD_Value(lData,lDate_len);
-		l_JS_AppData[0](RM_FIELDS_STR[RM_Config_UTD])=lData;
-//trace no
-//		lData.clear();
-//		lDate_len=0;
-//		GetField_TraceNo_Value(lData,lDate_len);
-//		l_JS_AppData[0](RM_FIELDS_STR[RM_TraceNo])=lData;
-//config ludt
+		lDate_len = 0;
+		GetField_Config_UTD_Value(lData, lDate_len);
+		l_JS_AppData(RM_FIELDS_STR[RM_Config_UTD]) = lData;
+	//config ver
 		lData.clear();
-		lDate_len=0;
-		GetField_Config_LUDT_Value(lData,lDate_len);
-		l_JS_AppData[0](RM_FIELDS_STR[RM_Config_LUDT])=lData;
+		lDate_len = 0;
+		GetField_Config_Ver_Value(lData, lDate_len);
+		l_JS_AppData(RM_FIELDS_STR[RM_Config_Ver]) = lData;
+	//master app
+		lData.clear();
+		lDate_len = 0;
+		GetField_MasterApp_Value(lData, lDate_len);
+		l_JS_AppData(RM_FIELDS_STR[RM_MasterApp]) = lData;
+	//merchant id
+		lData.clear();
+		lDate_len = 0;
+		GetField_MerchantID_Value(lData, lDate_len);
+		l_JS_AppData(RM_FIELDS_STR[RM_MerchantID]) = lData;
+	//terminal id
+		lData.clear();
+		lDate_len = 0;
+		GetField_TermID_Value(lData, lDate_len);
+		l_JS_AppData(RM_FIELDS_STR[RM_TermID]) = lData;
+	//config app
+	//	lData.clear();
+	//	lDate_len = 0;
+	//	GetField_Config_Ver_Value(lData, lDate_len);
+	//	l_JS_AppData[0](RM_FIELDS_STR[RM_Config_Ver]) = lData;
+
+	//trace no
+	//		lData.clear();
+	//		lDate_len=0;
+	//		GetField_TraceNo_Value(lData,lDate_len);
+	//		l_JS_AppData[0](RM_FIELDS_STR[RM_TraceNo])=lData;
+
+
+	vfiipc::JSObject LL_data;
+		LL_data[0]=l_JS_AppData;
+	fieldValue = LL_data.dump();
+	fieldLength = fieldValue.length();
+	DBGF_TRACE("GetField_AppDataprepare_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 // batch data for now set it static
-		lData.clear();
-		lDate_len=0;
-		GetField_BatchData_Value(lData,lDate_len);
-		vfiipc::JSObject lBatchData;
-		if(lBatchData.load(lData)){
-		l_JS_AppData[0](RM_FIELDS_STR[RM_BatchData])=lBatchData;
-		}
+/*lData.clear();
+	lDate_len = 0;
+	GetField_BatchData_Value(lData, lDate_len);
+	vfiipc::JSObject lBatchData;
+	if (lBatchData.load(lData)) {
+		l_JS_AppData[0](RM_FIELDS_STR[RM_BatchData]) = lBatchData;
+	}*/
 
-		fieldValue=l_JS_AppData.dump();
-		fieldLength=fieldValue.length();
-
-		DBGF_TRACE("GetField_AppData_Value - fieldLength %d  fieldValue : %s",
-				fieldLength, fieldValue.c_str());
+	DBGF_TRACE("GetField_AppData_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 void RM_MessageData::GetField_TermID_Value(/*[out]*/std::string& fieldValue, /*[out]*/
-uint16_t& fieldLength){
+uint16_t& fieldLength) {
 	config::IConfigProvider* configProvider =
 			AppComponents::getInstance()->getConfig();
 	if (configProvider) {
@@ -4601,8 +4635,8 @@ uint16_t& fieldLength){
 		int iConfigParam = 0;
 		long lConfigParam = 0L;
 		strConfigParam.clear();
-		if ((configProvider->get(config::CONFIG_ACQUIRER_TERMINAL_ID, strConfigParam)
-				== true) && (strConfigParam != "NA")) {
+		if ((configProvider->get(config::CONFIG_ACQUIRER_TERMINAL_ID,
+				strConfigParam) == true) && (strConfigParam != "NA")) {
 			fieldValue = strConfigParam;
 		}
 	}
@@ -4611,25 +4645,26 @@ uint16_t& fieldLength){
 			fieldLength, fieldValue.c_str());
 }
 void RM_MessageData::GetField_MerchantID_Value(/*[out]*/std::string& fieldValue, /*[out]*/
-uint16_t& fieldLength){
+uint16_t& fieldLength) {
 	config::IConfigProvider* configProvider =
-				AppComponents::getInstance()->getConfig();
-		if (configProvider) {
-			std::string strConfigParam;
-			int iConfigParam = 0;
-			long lConfigParam = 0L;
-			strConfigParam.clear();
-			if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, strConfigParam)
-					== true) && (strConfigParam != "NA")) {
-				fieldValue = strConfigParam;
-			}
+			AppComponents::getInstance()->getConfig();
+	if (configProvider) {
+		std::string strConfigParam;
+		int iConfigParam = 0;
+		long lConfigParam = 0L;
+		strConfigParam.clear();
+		if ((configProvider->get(
+				config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID,
+				strConfigParam) == true) && (strConfigParam != "NA")) {
+			fieldValue = strConfigParam;
 		}
-		fieldLength = fieldValue.length();
-		DBGF_TRACE("GetField_MerchantID_Value - fieldLength %d  fieldValue : %s",
-				fieldLength, fieldValue.c_str());
+	}
+	fieldLength = fieldValue.length();
+	DBGF_TRACE("GetField_MerchantID_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
 }
 void RM_MessageData::GetField_MasterApp_Value(/*[out]*/std::string& fieldValue, /*[out]*/
-uint16_t& fieldLength){
+uint16_t& fieldLength) {
 	fieldValue = "true";
 	fieldLength = fieldValue.length();
 	DBGF_TRACE("GetField_MasterApp_Value - fieldLength %d  fieldValue : %s",
@@ -4676,14 +4711,14 @@ void RM_MessageData::GetField_Config_LUDT_Value(
 			fieldLength, fieldValue.c_str());
 }
 void RM_MessageData::GetField_BatchData_Value(/*[out]*/std::string& fieldValue, /*[out]*/
-uint16_t& fieldLength){
+uint16_t& fieldLength) {
 	vfiipc::JSObject l_JS_BatchData;
-	l_JS_BatchData[0](RM_FIELDS_STR[RM_BatchNo])="1";
-	l_JS_BatchData[0](RM_FIELDS_STR[RM_ApprovedTrans])="5";
-	l_JS_BatchData[0](RM_FIELDS_STR[RM_RejectedTrans])="0";
+	l_JS_BatchData[0](RM_FIELDS_STR[RM_BatchNo]) = "1";
+	l_JS_BatchData[0](RM_FIELDS_STR[RM_ApprovedTrans]) = "5";
+	l_JS_BatchData[0](RM_FIELDS_STR[RM_RejectedTrans]) = "0";
 
-	fieldValue=l_JS_BatchData.dump();
-	fieldLength=fieldValue.length();
+	fieldValue = l_JS_BatchData.dump();
+	fieldLength = fieldValue.length();
 	DBGF_TRACE("GetField_BatchData_Value - fieldLength %d  fieldValue : %s",
 			fieldLength, fieldValue.c_str());
 }
@@ -4730,78 +4765,125 @@ uint16_t& fieldLength) {
 			fieldLength, fieldValue.c_str());
 }
 void RM_MessageData::GetField_TVisitorId_Value(/*[out]*/std::string& fieldValue, /*[out]*/
-uint16_t& fieldLength){
+uint16_t& fieldLength) {
 	fieldValue = "0";
 	fieldLength = fieldValue.length();
 	DBGF_TRACE("GetField_TVisitorId_Value - fieldLength %d  fieldValue : %s",
 			fieldLength, fieldValue.c_str());
 }
 void RM_MessageData::GetField_SimData_Value(/*[out]*/std::string& fieldValue, /*[out]*/
-uint16_t& fieldLength){
+uint16_t& fieldLength) {
 	vfiipc::JSObject l_JS_SimData;
 	char lData[100];
+	char SimData[500];
 	std::string lData2;
 	std::string l_int_Data;
+	com_ErrorCodes com_errno;
+	memset(SimData, 0, sizeof(SimData));
 
-	// check presence of SIM card
-	 com_ErrorCodes com_errno;
-	 memset(lData,0,sizeof(lData));
-	com_GetDevicePropertyString(COM_PROP_GSM_SIM_ID , lData, sizeof(lData)-1,&com_errno);
+	//current SIM
+	///////////////////////////////////////////////////////////////////
+	int selectedSIM =-1;
+	 com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
+	l_JS_SimData(RM_FIELDS_STR[RM_CurrentSim]) = selectedSIM;
+	//////////////////////////////////////////////////////////////////
+	//local IP
+	struct com_NetworkInterfaceInfo *netinfo = NULL;
+			int ret;
+			const char* scope;
+			ret = com_GetNetworkInterfaceInfo(COM_INTERFACE_GPRS0 , &netinfo, &com_errno);
+			if (ret == -1) {
+			    LOGF_TRACE("Failed to get the interface Info of ETH0");
+			    l_JS_SimData(RM_FIELDS_STR[RM_LocalIP]) = "NULL";
+			    }
+			else
+			{
+			std::string IP_AD =netinfo->IPV4_Addr;
+		    l_JS_SimData(RM_FIELDS_STR[RM_LocalIP]) = IP_AD;
 
-	l_JS_SimData[0](RM_FIELDS_STR[RM_SimSerial])=lData;
+			}
+			com_NetworkInterfaceInfo_Free(netinfo);
+	/////////////////////////////////////////////////////////////////
+	//SimChangedCount
+			l_JS_SimData(RM_FIELDS_STR[RM_SimChangedCount]) = "0";
+	////////////////////////////////////////////////////////////////
+	////SimMCCMNC
+	memset(lData, 0, sizeof(lData));
+	com_GetDevicePropertyString(COM_PROP_GSM_MCC, lData, sizeof(lData) - 1,
+				&com_errno);
+	com_GetDevicePropertyString(COM_PROP_GSM_MNC, &(lData[strlen(lData)]),
+					sizeof(lData) - strlen(lData) - 1, &com_errno);
+	l_JS_SimData(RM_FIELDS_STR[RM_SimMCCMNC]) = lData;
+    ////////////////////////////////////////////////////////////////
+	// SIMSerial
+	memset(lData, 0, sizeof(lData));
+	com_GetDevicePropertyString(COM_PROP_GSM_SIM_ID, lData, sizeof(lData) - 1,
+			&com_errno);
 
-	 memset(lData,0,sizeof(lData));
-	com_GetDevicePropertyString(COM_PROP_GSM_MCC , lData, sizeof(lData)-1, &com_errno);
-	com_GetDevicePropertyString(COM_PROP_GSM_MNC , &(lData[strlen(lData)]), sizeof(lData)-strlen(lData)-1, &com_errno);
-	l_JS_SimData[0](RM_FIELDS_STR[RM_SimMCCMNC])=lData;
-	l_JS_SimData[0](RM_FIELDS_STR[RM_SimSuccConnCount])="5";
-	l_JS_SimData[0](RM_FIELDS_STR[RM_SimChangedCount])="0";
-	l_JS_SimData[0](RM_FIELDS_STR[RM_CurrentSim])="true";
-	com_IPConfig lIPConfig;
-	std::string profile ="";
-	profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::RM);
-	 if(0==com_AttachNetwork( AppComponents::getInstance()->getNetworkProfile()->gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&com_errno))
-	 {
-		 l_JS_SimData[0](RM_FIELDS_STR[RM_LocalIP])=lIPConfig.ip_addr;
-	 }
-	fieldValue=l_JS_SimData.dump();
-	fieldLength=fieldValue.length();
+	l_JS_SimData(RM_FIELDS_STR[RM_SimSerial]) = lData;
+    ////////////////////////////////////////////////////////////////
+   //SimSuccConnCount
+	l_JS_SimData(RM_FIELDS_STR[RM_SimSuccConnCount]) = "5";
+	//////////////////////////////////////////////////////////////
+
+	/////////////////////////////////////////////////////////////
+	/*com_IPConfig lIPConfig;
+	std::string profile = "";
+	profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(
+			common::ActiveMediaModes::RM);
+	if (0== com_AttachNetwork(
+					AppComponents::getInstance()->getNetworkProfile()->gitProfileProp(
+							profile, common::ProfileProps::NETWORK).c_str(),
+					&com_errno)) {
+		l_JS_SimData(RM_FIELDS_STR[RM_LocalIP]) = lIPConfig.ip_addr;
+	}*/
+	vfiipc::JSObject l_JS_SimData_1;
+	l_JS_SimData_1[0]=l_JS_SimData;
+	fieldValue = l_JS_SimData_1.dump();
+	fieldLength = fieldValue.length();
 	DBGF_TRACE("GetField_SimData_Value - fieldLength %d  fieldValue : %s",
 			fieldLength, fieldValue.c_str());
 }
 void RM_MessageData::GetField_CellTowersData_Value(
-/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
 	vfiipc::JSObject l_JS_CellTowersData;
 	char lData[100];
 	int l_int_Data;
 
 	// check presence of SIM card
-	 com_ErrorCodes com_errno;
-	 memset(lData,0,sizeof(lData));
-	com_GetDevicePropertyString(COM_PROP_GSM_MCC, lData, sizeof(lData)-1,&com_errno);
-	l_JS_CellTowersData[0](RM_FIELDS_STR[RM_MCC])=lData;
-	memset(lData,0,sizeof(lData));
-	com_GetDevicePropertyString(COM_PROP_GSM_MNC,lData, sizeof(lData)-1, &com_errno);
-
-	l_JS_CellTowersData[0](RM_FIELDS_STR[RM_MNC])=lData;
-	memset(lData,0,sizeof(lData));
-	com_GetDevicePropertyString(COM_PROP_GSM_LAC, lData, sizeof(lData)-1,  &com_errno);
-	l_JS_CellTowersData[0](RM_FIELDS_STR[RM_LAC])=lData;
-	memset(lData,0,sizeof(lData));
-	com_GetDevicePropertyString(COM_PROP_GSM_CELL_ID, lData, sizeof(lData)-1, &com_errno);
-	l_JS_CellTowersData[0](RM_FIELDS_STR[RM_CID])=lData;
-
-	memset(lData,0,sizeof(lData));
+	com_ErrorCodes com_errno;
+	/////////////////////////////////////////////////////////////////////////
+	memset(lData, 0, sizeof(lData));
+	com_GetDevicePropertyString(COM_PROP_GSM_CELL_ID, lData, sizeof(lData) - 1,
+			&com_errno);
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_CID]) = lData;
+	//////////////////////////////////////////////////////////////////////////
+	memset(lData, 0, sizeof(lData));
+	com_GetDevicePropertyString(COM_PROP_GSM_LAC, lData, sizeof(lData) - 1,
+			&com_errno);
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_LAC]) = lData;
+	/////////////////////////////////////////////////////////////////////////
+	memset(lData, 0, sizeof(lData));
+	com_GetDevicePropertyString(COM_PROP_GSM_MCC, lData, sizeof(lData) - 1,
+			&com_errno);
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_MCC]) = lData;
+    ////////////////////////////////////////////////////////////////////////////
+	memset(lData, 0, sizeof(lData));
+	com_GetDevicePropertyString(COM_PROP_GSM_MNC, lData, sizeof(lData) - 1,
+			&com_errno);
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_MNC]) = l_JS_CellTowersData;
+    ///////////////////////////////////////////////////////////////////////////
+	/*memset(lData, 0, sizeof(lData));
 	com_GetDevicePropertyInt(COM_PROP_GSM_SIGNAL_DBM, &l_int_Data, &com_errno);
-	l_JS_CellTowersData[0](RM_FIELDS_STR[RM_SigStrength])=l_int_Data;
-
-
-	memset(lData,0,sizeof(lData));
-	fieldValue=l_JS_CellTowersData.dump();
-	fieldLength=fieldValue.length();
-	DBGF_TRACE("GetField_CellTowersData_Value - fieldLength %d  fieldValue : %s",
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_SigStrength]) = l_int_Data;*/
+   ///////////////////////////////////////////////////////////////////////////
+	vfiipc::JSObject l_JS_Cell;
+	l_JS_Cell[0] = l_JS_CellTowersData;
+	fieldValue = l_JS_Cell.dump();
+	fieldLength = fieldValue.length();
+	DBGF_TRACE(
+			"GetField_CellTowersData_Value - fieldLength %d  fieldValue : %s",
 			fieldLength, fieldValue.c_str());
 }
 ///RM End
-
 

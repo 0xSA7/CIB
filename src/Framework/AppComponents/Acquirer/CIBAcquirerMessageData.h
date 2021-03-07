@@ -879,6 +879,7 @@ private:
 	void GetField_TraceNo_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_Config_LUDT_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_BatchData_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_AppDataprepare_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_TNeeded_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_TEnquiry_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_TChoosed_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);

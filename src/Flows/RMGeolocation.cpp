@@ -2,7 +2,7 @@
  * RMGeolocation.cpp
  *
  *  Created on: Oct 25, 2020
- *      Author: Lenovo
+ *      Author: EMAD
  */
 
 #include <Flows/RMGeolocation.h>
@@ -30,8 +30,6 @@ RM_Geolocation::RM_Geolocation() :BaseFlow(){
 	params.type = common::RM_GEO;
 	params.name = tr(UI_STR_TRANSACTION_RKI);
 
-	m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::RM_GEO);
-	m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_RKI));
 
 }
 
@@ -50,17 +48,21 @@ FlowReturn RM_Geolocation::execute() {
 		}
 
 		transaction::GenericDataContainer m_pTxnDC;
+		m_pTxnDC.SetDataInt(TAG_TXN_TRN_TYPE, common::RM_GEO);
+		m_pTxnDC.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_RKI));
+
 		AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::RM);
 
 		DBGF_TRACE("Try to connect");
-		int result = acquirer->ConnectAsyncWait(m_pTxnDC,common::ActiveMediaModes::RM);
+
+	    int result = acquirer->ConnectAsyncWait(m_pTxnDC,common::ActiveMediaModes::RM);
 		if(result != common::commSuccess){
 			/*if(display)
 				generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");*/
 			return FLOW_RET_FAIL;
-		}
+	}
 
-		result = acquirer->ProcessRM(m_pTxnDC);
+		 result = acquirer->ProcessRM(m_pTxnDC);
 
 		acquirer->Disconnect();
 
