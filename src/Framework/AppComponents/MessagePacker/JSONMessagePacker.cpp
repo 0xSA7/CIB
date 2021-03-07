@@ -71,7 +71,22 @@ DL_ERR JSONMessagePacker::Pack(/*[in]*/DL_JSON_MSG_PARAM& msgParam, /*[out]*/
 
 		if (strFieldValue.length() != 0) // check the fieldValue is not empty
 		{
-			lJsonMsgBody(m_Fields_def[lJSON_FIELD->fieldNo])=strFieldValue;
+			//lJsonMsgBody(m_Fields_def[lJSON_FIELD->fieldNo])=strFieldValue;
+
+			if(strFieldValue[0] !='{' && strFieldValue[0] !='[' )
+				lJsonMsgBody(m_Fields_def[lJSON_FIELD->fieldNo])=strFieldValue;
+		else{
+			vfiipc::JSObject obj;
+			bool isSuccess = false;
+			isSuccess = obj.load(strFieldValue);
+			if(isSuccess)
+				DBGF_TRACE("Load success");
+			else
+				DBGF_TRACE("load faied");
+
+			lJsonMsgBody(m_Fields_def[lJSON_FIELD->fieldNo])=obj;
+			}
+
 		}
 	}
 	lJsonMsgBody.dump(oPackBuf);
