@@ -230,7 +230,7 @@
 								</key>
 								<key>
 									<node_name>port</node_name>
-									<value>8014</value>
+									<value>8094</value>
 								</key>
 								<key>
 									<node_name>timeout</node_name>

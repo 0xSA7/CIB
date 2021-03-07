@@ -120,6 +120,7 @@
 <column default="5" name="QR_INQ_INTERVAL" type="TEXT"/>
 <column default="30" name="QR_IDLE_TIMEOUT" type="TEXT"/>
 <column default="0" name="QR_LAST_REF_ID" type="TEXT"/>
+<column default="0" name="GEOLOCATION_ON" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
@@ -175,6 +176,7 @@
 <column default="NA" name="MAPPS20" type="TEXT"/>
 <column default="NA" name="UPGTERMID" type="TEXT"/>
 <column default="NA" name="ACTIVE_MEDIA_UPG" type="TEXT"/>
+<column default="NA" name="ACTIVE_MEDIA_RM" type="TEXT"/>
 </table>
 <table create="true" name="ACQUIRER_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

@@ -336,6 +336,9 @@
 <field name="QR_LAST_REF_ID" type="TEXT">
 <xattr name="path" value="QR_LAST_REF_ID"/>
 </field>
+<field name="GEOLOCATION_ON" type="TEXT">
+<xattr name="path" value="GEOLOCATION_ON"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
@@ -494,6 +497,9 @@
 </field>
 <field name="ACTIVE_MEDIA_UPG" type="TEXT">
 <xattr name="path" value="ACTIVE_MEDIA_UPG"/>
+</field>
+<field name="ACTIVE_MEDIA_RM" type="TEXT">
+<xattr name="path" value="ACTIVE_MEDIA_RM"/>
 </field>
 </record_type>
 <record_type name="ACQUIRER_DEFINITION">

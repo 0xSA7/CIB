@@ -89,15 +89,19 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 	if(viewRetunValue == VC_EVT_RET_TIMEOUT)
 		{
 
-		RM_Geolocation().execute(); //--EMAD--100221-- //adding Geolocatio
-
-		if(utility::util::CheckSettelmentStatus(0)){
-			SettlementFlow SettlFlow(0) ;
+		std::string Geo_On = "0";
+		AppComponents::getInstance()->getConfig()->get(
+				config::CONFIG_TERMINAL_GEOLOCATION_ON, Geo_On);
+		if (Geo_On == "1") {
+			RM_Geolocation().execute(); //--EMAD--100221-- //adding Geolocatio
+		}
+		if (utility::util::CheckSettelmentStatus(0)) {
+			SettlementFlow SettlFlow(0);
 			SettlFlow.execute();
 		}
 		view->setIdleData();
-				BViewController::scheduleRefreshView();
-		}
+		BViewController::scheduleRefreshView();
+	}
 	else if (viewRetunValue == vfigui::UI_ERR_WAIT_TIMEOUT) {
 		if (view)
 			view->clearData();
