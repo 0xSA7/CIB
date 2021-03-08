@@ -85,15 +85,32 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 	 * to return before that, please make sure that you reset the screen saver timer before leaving.
 	 */
 	int ret = ContinueExecution;
+	static short Geo_count ;
+	if(viewRetunValue != VC_EVT_RET_TIMEOUT)
+	{
+		Geo_count=0;
+	}
 
 	if(viewRetunValue == VC_EVT_RET_TIMEOUT)
 		{
 
-		std::string Geo_On = "0";
+		std::string Geo_On = "";
+		Geo_On.clear();
 		AppComponents::getInstance()->getConfig()->get(
 				config::CONFIG_TERMINAL_GEOLOCATION_ON, Geo_On);
 		if (Geo_On == "1") {
-			RM_Geolocation().execute(); //--EMAD--100221-- //adding Geolocatio
+			std::string Geo_time = "";
+			Geo_time.clear();
+			AppComponents::getInstance()->getConfig()->get(
+							config::CONFIG_TERMINAL_GEOLOCATION_TIME, Geo_time);
+			short Geo_t=stoi(Geo_time);
+			Geo_count++;
+			if(Geo_t==(Geo_count)/2)
+			{
+				RM_Geolocation().execute(); //--EMAD--100221-- //adding Geo-location
+				Geo_count=0;
+			}
+
 		}
 		if (utility::util::CheckSettelmentStatus(0)) {
 			SettlementFlow SettlFlow(0);
@@ -103,6 +120,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		BViewController::scheduleRefreshView();
 	}
 	else if (viewRetunValue == vfigui::UI_ERR_WAIT_TIMEOUT) {
+
 		if (view)
 			view->clearData();
 
@@ -111,7 +129,6 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 	}
 	else if (viewRetunValue == LogoViewController::OK) {
 		//if(utility::util::checkPassword(common::PURCHASE)){
-
 		std::string defaultTrx="0";
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX,defaultTrx);
 

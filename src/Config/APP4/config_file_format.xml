@@ -339,6 +339,9 @@
 <field name="GEOLOCATION_ON" type="TEXT">
 <xattr name="path" value="GEOLOCATION_ON"/>
 </field>
+<field name="GEOLOCATION_TIME" type="TEXT">
+<xattr name="path" value="GEOLOCATION_TIME"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
