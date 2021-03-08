@@ -4847,31 +4847,36 @@ uint16_t& fieldLength) {
 void RM_MessageData::GetField_CellTowersData_Value(
 /*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
 	vfiipc::JSObject l_JS_CellTowersData;
-	char lData[100];
+	char lData[500];
 	int l_int_Data;
-
+	long long LongData=-1;
 	// check presence of SIM card
 	com_ErrorCodes com_errno;
 	/////////////////////////////////////////////////////////////////////////
 	memset(lData, 0, sizeof(lData));
 	com_GetDevicePropertyString(COM_PROP_GSM_CELL_ID, lData, sizeof(lData) - 1,
 			&com_errno);
-	l_JS_CellTowersData(RM_FIELDS_STR[RM_CID]) = lData;
+     utility::strtoll(lData,LongData,16);
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_CID]) = LongData;
 	//////////////////////////////////////////////////////////////////////////
 	memset(lData, 0, sizeof(lData));
 	com_GetDevicePropertyString(COM_PROP_GSM_LAC, lData, sizeof(lData) - 1,
 			&com_errno);
-	l_JS_CellTowersData(RM_FIELDS_STR[RM_LAC]) = lData;
+    utility::strtoll(lData,LongData,16);
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_LAC]) = LongData;
 	/////////////////////////////////////////////////////////////////////////
 	memset(lData, 0, sizeof(lData));
 	com_GetDevicePropertyString(COM_PROP_GSM_MCC, lData, sizeof(lData) - 1,
 			&com_errno);
-	l_JS_CellTowersData(RM_FIELDS_STR[RM_MCC]) = lData;
+	LongData=stoi(lData);
+    //utility::strtoll(lData,LongData,16);
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_MCC]) = LongData;
     ////////////////////////////////////////////////////////////////////////////
 	memset(lData, 0, sizeof(lData));
 	com_GetDevicePropertyString(COM_PROP_GSM_MNC, lData, sizeof(lData) - 1,
 			&com_errno);
-	l_JS_CellTowersData(RM_FIELDS_STR[RM_MNC]) = lData;
+	utility::strtoll(lData,LongData,16);
+	l_JS_CellTowersData(RM_FIELDS_STR[RM_MNC]) = LongData;
     ///////////////////////////////////////////////////////////////////////////
 	/*memset(lData, 0, sizeof(lData));
 	com_GetDevicePropertyInt(COM_PROP_GSM_SIGNAL_DBM, &l_int_Data, &com_errno);
