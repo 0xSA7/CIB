@@ -90,14 +90,14 @@ void QrMenu::init()
 
 	vdefc::ScrollListView *view = dynamic_cast<vdefc::ScrollListView *>(getActiveView());
 	view->cleanButtonsList();
-	view->addButton(generic::Button("Generate QR",common::UPG_GEN_QR));
-	view->addButton(generic::Button("Request to pay",common::UPG_R2PAY));
-	view->addButton(generic::Button("Trx Inquiry",common::UPG_CHCKPAYMENT));
-	view->addButton(generic::Button("Print Detailed Report",common::UPG_DETAILS));
+	view->addButton(generic::Button("Sale by QR",common::UPG_GEN_QR));
+	view->addButton(generic::Button("Request to Pay",common::UPG_R2PAY));
 	view->addButton(generic::Button("Refund",common::UPG_REFUND));
 	view->addButton(generic::Button("Last Trx Inquiry",common::UPG_LAST_TRX_INQ));
-	view->addButton(generic::Button("Print Summry Report",common::UPG_SUMMARY));
+	view->addButton(generic::Button("Search for TRX",common::UPG_CHCKPAYMENT));
 	view->addButton(generic::Button("Get Last 10 TRXs",common::UPG_FILTER_TRX));
+	view->addButton(generic::Button("Print Detailed Report",common::UPG_DETAILS));
+	view->addButton(generic::Button("Print Summary Report",common::UPG_SUMMARY));
 
 
 	BViewController::scheduleRefreshView();

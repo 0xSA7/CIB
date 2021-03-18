@@ -121,7 +121,13 @@ void MainMenuVC::init() {
 	if (AppComponents::getInstance()->getConfig()->get(
 			config::CONFIG_TERMINAL_UPGON, upgOn)) {
 		if (upgOn == "1")
-			view->addButton(generic::Button("QR PAYMENTS", common::UPG_MENU));
+		{
+			std::string upgmenu = "";
+			AppComponents::getInstance()->getConfig()->get(
+						config::CONFIG_TERMINAL_UPGMENU, upgmenu);
+
+			view->addButton(generic::Button(upgmenu, common::UPG_MENU));
+	}
 	}
 
 	BViewController::scheduleRefreshView();

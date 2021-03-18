@@ -265,7 +265,7 @@ private:
 #define RFC_REF_VAL							"refnum_val"
 #define RFC_PAYER_NAME_OVERFLOW             "payername_overflow"
 #define RFC_PAYER_NAME_VAL					"payername_val"
-///UPG end
+
 #define RFC_MEEZA_TRX_ID_OVERFLOW           "meeza_trxid_overflow"
 #define RFC_MEEZA_TRX_ID_VAL                "meeza_trxid_val"
 
@@ -279,4 +279,4 @@ private:
 
 #define RFC_REFUND_REF_ID_OVERFLOW	   		"refund_ref_id_overflow"
 #define RFC_REFUND_REF_ID					"refund_ref_id_val"
-
+///UPG end

@@ -148,6 +148,8 @@ public:
 	void SetOrginalRefIDFalse();
 	void SetRefundRefID(const std::string &strVal);
 	void SetRefundRefIDFalse();
+	void SetDigtalRefIDfalse();
+
 ////////////////////////////////
 
 	void SetPayerNameFalse();

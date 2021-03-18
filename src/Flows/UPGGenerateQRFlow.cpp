@@ -261,6 +261,7 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 				 DBGF_TRACE("QRTtime Out, time : %s",m_QRTime.c_str());
 				 if(seconds > l_QR_IDLE_TIME_OUT_int){
 					 showError("QR Timeout");
+					//  lCheckPayment.PrintCopy(); //--EMAD--180321-- for printing RCPT in case of timeout or connection failed
 					 return FLOW_RET_CANCEL;
 				 }
 				    lQRImageController.setTimeout(l_QR_INQ_INTEVAL_int);

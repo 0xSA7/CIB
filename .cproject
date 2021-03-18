@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <?fileVersion 4.0.0?><cproject storage_type_id="org.eclipse.cdt.core.XmlProjectDescriptionStorage">
 	<storageModule moduleId="org.eclipse.cdt.core.settings">
-		<cconfiguration id="0.1826257237">
-			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="0.1826257237" moduleId="org.eclipse.cdt.core.settings" name="Default">
+		<cconfiguration id="0.200144553">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="0.200144553" moduleId="org.eclipse.cdt.core.settings" name="Default">
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -14,20 +14,20 @@
 				</extensions>
 			</storageModule>
 			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-				<configuration buildProperties="" description="" id="0.1826257237" name="Default" optionalBuildProperties="" parent="org.eclipse.cdt.build.core.prefbase.cfg">
-					<folderInfo id="0.1826257237." name="/" resourcePath="">
-						<toolChain id="org.eclipse.cdt.build.core.prefbase.toolchain.761636664" name="No ToolChain" resourceTypeBasedDiscovery="false" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform id="org.eclipse.cdt.build.core.prefbase.toolchain.761636664.170744853" name=""/>
-							<builder id="org.eclipse.cdt.build.core.settings.default.builder.2074719533" keepEnvironmentInBuildfile="false" managedBuildOn="false" name="Gnu Make Builder" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.libs.299326411" name="holder for library settings" superClass="org.eclipse.cdt.build.core.settings.holder.libs"/>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.1554091236" name="Assembly" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1448016351" languageId="org.eclipse.cdt.core.assembly" languageName="Assembly" sourceContentType="org.eclipse.cdt.core.asmSource" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+				<configuration buildProperties="" description="" id="0.200144553" name="Default" parent="org.eclipse.cdt.build.core.prefbase.cfg">
+					<folderInfo id="0.200144553." name="/" resourcePath="">
+						<toolChain id="org.eclipse.cdt.build.core.prefbase.toolchain.1182999877" name="No ToolChain" resourceTypeBasedDiscovery="false" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
+							<targetPlatform id="org.eclipse.cdt.build.core.prefbase.toolchain.1182999877.763165730" name=""/>
+							<builder id="org.eclipse.cdt.build.core.settings.default.builder.926791669" keepEnvironmentInBuildfile="false" managedBuildOn="false" name="Gnu Make Builder" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
+							<tool id="org.eclipse.cdt.build.core.settings.holder.libs.1317535137" name="holder for library settings" superClass="org.eclipse.cdt.build.core.settings.holder.libs"/>
+							<tool id="org.eclipse.cdt.build.core.settings.holder.755616771" name="Assembly" superClass="org.eclipse.cdt.build.core.settings.holder">
+								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1656684904" languageId="org.eclipse.cdt.core.assembly" languageName="Assembly" sourceContentType="org.eclipse.cdt.core.asmSource" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.147262596" name="GNU C++" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.805717305" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+							<tool id="org.eclipse.cdt.build.core.settings.holder.1271898122" name="GNU C++" superClass="org.eclipse.cdt.build.core.settings.holder">
+								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.590301195" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.34235510" name="GNU C" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.82275197" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+							<tool id="org.eclipse.cdt.build.core.settings.holder.16128308" name="GNU C" superClass="org.eclipse.cdt.build.core.settings.holder">
+								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1764183847" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
 						</toolChain>
 					</folderInfo>
@@ -35,8 +35,8 @@
 			</storageModule>
 			<storageModule moduleId="org.eclipse.cdt.core.externalSettings"/>
 		</cconfiguration>
-		<cconfiguration id="0.1047737162.1990494376.1034744941">
-			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="0.1047737162.1990494376.1034744941" moduleId="org.eclipse.cdt.core.settings" name="vos2-debug">
+		<cconfiguration id="0.1047737162.1990494376.1034744941.502233412.663004363">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="0.1047737162.1990494376.1034744941.502233412.663004363" moduleId="org.eclipse.cdt.core.settings" name="vos2-debug">
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -48,44 +48,53 @@
 				</extensions>
 			</storageModule>
 			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-				<configuration artifactName="${ProjName}" buildProperties="" description="" id="0.1047737162.1990494376.1034744941" name="vos2-debug" optionalBuildProperties="org.eclipse.cdt.docker.launcher.containerbuild.property.selectedvolumes=,org.eclipse.cdt.docker.launcher.containerbuild.property.volumes=" parent="org.eclipse.cdt.build.core.prefbase.cfg">
-					<folderInfo id="0.1047737162.1990494376.1034744941." name="/" resourcePath="">
-						<toolChain id="org.eclipse.cdt.build.core.prefbase.toolchain.614083192" name="No ToolChain" resourceTypeBasedDiscovery="false" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform id="org.eclipse.cdt.build.core.prefbase.toolchain.614083192.1933576622" name=""/>
-							<builder cleanBuildTarget="--clean-build" command="C:\VDE\vde" id="org.eclipse.cdt.build.core.settings.default.builder.1875949544" incrementalBuildTarget="--build --config-name=vos2-debug" keepEnvironmentInBuildfile="false" managedBuildOn="false" name="Gnu Make Builder" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.libs.1018057333" name="holder for library settings" superClass="org.eclipse.cdt.build.core.settings.holder.libs"/>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.1606008005" name="Assembly" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.80093606" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+				<configuration artifactName="${ProjName}" buildProperties="" description="" id="0.1047737162.1990494376.1034744941.502233412.663004363" name="vos2-debug" parent="org.eclipse.cdt.build.core.prefbase.cfg">
+					<folderInfo id="0.1047737162.1990494376.1034744941.502233412.663004363." name="/" resourcePath="">
+						<toolChain id="org.eclipse.cdt.build.core.prefbase.toolchain.597896497" name="No ToolChain" resourceTypeBasedDiscovery="false" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
+							<targetPlatform id="org.eclipse.cdt.build.core.prefbase.toolchain.597896497.1290149505" name=""/>
+							<builder cleanBuildTarget="--clean-build" command="C:\VDE\vde" id="org.eclipse.cdt.build.core.settings.default.builder.866471960" incrementalBuildTarget="--build --config-name=vos2-debug" keepEnvironmentInBuildfile="false" managedBuildOn="false" name="Gnu Make Builder" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
+							<tool id="org.eclipse.cdt.build.core.settings.holder.libs.301290812" name="holder for library settings" superClass="org.eclipse.cdt.build.core.settings.holder.libs"/>
+							<tool id="org.eclipse.cdt.build.core.settings.holder.2021241471" name="Assembly" superClass="org.eclipse.cdt.build.core.settings.holder">
+								<option id="org.eclipse.cdt.build.core.settings.holder.incpaths.1250666628" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\libc\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi\bits&quot;"/>
 								</option>
-								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1915303166" languageId="org.eclipse.cdt.core.assembly" languageName="Assembly" sourceContentType="org.eclipse.cdt.core.asmSource" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.662167988" languageId="org.eclipse.cdt.core.assembly" languageName="Assembly" sourceContentType="org.eclipse.cdt.core.asmSource" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.1811190184" name="GNU C++" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.585618225" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+							<tool id="org.eclipse.cdt.build.core.settings.holder.1736445828" name="GNU C++" superClass="org.eclipse.cdt.build.core.settings.holder">
+								<option id="org.eclipse.cdt.build.core.settings.holder.incpaths.1185762914" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\local\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\libc\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi\bits&quot;"/>
 								</option>
-								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.990643348" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.145248313" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.226681627" name="GNU C" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.2144069389" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+							<tool id="org.eclipse.cdt.build.core.settings.holder.1804284772" name="GNU C" superClass="org.eclipse.cdt.build.core.settings.holder">
+								<option id="org.eclipse.cdt.build.core.settings.holder.incpaths.956923313" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\libc\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi\bits&quot;"/>
 								</option>
-								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1512733507" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1895067696" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
 						</toolChain>
 					</folderInfo>
@@ -93,8 +102,8 @@
 			</storageModule>
 			<storageModule moduleId="org.eclipse.cdt.core.externalSettings"/>
 		</cconfiguration>
-		<cconfiguration id="0.1047737162.1990494376.1463390346.1232977043">
-			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="0.1047737162.1990494376.1463390346.1232977043" moduleId="org.eclipse.cdt.core.settings" name="vos2-release">
+		<cconfiguration id="0.1047737162.1990494376.1463390346.1232977043.111979847.232196750">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="0.1047737162.1990494376.1463390346.1232977043.111979847.232196750" moduleId="org.eclipse.cdt.core.settings" name="vos2-release">
 				<externalSettings/>
 				<extensions>
 					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser"/>
@@ -106,44 +115,53 @@
 				</extensions>
 			</storageModule>
 			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-				<configuration buildProperties="" description="" id="0.1047737162.1990494376.1463390346.1232977043" name="vos2-release" optionalBuildProperties="" parent="org.eclipse.cdt.build.core.prefbase.cfg">
-					<folderInfo id="0.1047737162.1990494376.1463390346.1232977043." name="/" resourcePath="">
-						<toolChain id="org.eclipse.cdt.build.core.prefbase.toolchain.1208105061" name="No ToolChain" resourceTypeBasedDiscovery="false" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
-							<targetPlatform id="org.eclipse.cdt.build.core.prefbase.toolchain.1208105061.716964170" name=""/>
-							<builder cleanBuildTarget="--clean-build" command="C:\VDE\vde" id="org.eclipse.cdt.build.core.settings.default.builder.1914031703" incrementalBuildTarget="--build --config-name=vos2-release" keepEnvironmentInBuildfile="false" managedBuildOn="false" name="Gnu Make Builder" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.libs.1906153368" name="holder for library settings" superClass="org.eclipse.cdt.build.core.settings.holder.libs"/>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.1270998269" name="Assembly" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.189882767" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+				<configuration buildProperties="" description="" id="0.1047737162.1990494376.1463390346.1232977043.111979847.232196750" name="vos2-release" parent="org.eclipse.cdt.build.core.prefbase.cfg">
+					<folderInfo id="0.1047737162.1990494376.1463390346.1232977043.111979847.232196750." name="/" resourcePath="">
+						<toolChain id="org.eclipse.cdt.build.core.prefbase.toolchain.1784371870" name="No ToolChain" resourceTypeBasedDiscovery="false" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
+							<targetPlatform id="org.eclipse.cdt.build.core.prefbase.toolchain.1784371870.217579760" name=""/>
+							<builder cleanBuildTarget="--clean-build" command="C:\VDE\vde" id="org.eclipse.cdt.build.core.settings.default.builder.1230486593" incrementalBuildTarget="--build --config-name=vos2-release" keepEnvironmentInBuildfile="false" managedBuildOn="false" name="Gnu Make Builder" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
+							<tool id="org.eclipse.cdt.build.core.settings.holder.libs.55961323" name="holder for library settings" superClass="org.eclipse.cdt.build.core.settings.holder.libs"/>
+							<tool id="org.eclipse.cdt.build.core.settings.holder.732064714" name="Assembly" superClass="org.eclipse.cdt.build.core.settings.holder">
+								<option id="org.eclipse.cdt.build.core.settings.holder.incpaths.1862548272" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\libc\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi\bits&quot;"/>
 								</option>
-								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.40517925" languageId="org.eclipse.cdt.core.assembly" languageName="Assembly" sourceContentType="org.eclipse.cdt.core.asmSource" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1845661269" languageId="org.eclipse.cdt.core.assembly" languageName="Assembly" sourceContentType="org.eclipse.cdt.core.asmSource" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.1107358463" name="GNU C++" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.707574310" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+							<tool id="org.eclipse.cdt.build.core.settings.holder.1558934404" name="GNU C++" superClass="org.eclipse.cdt.build.core.settings.holder">
+								<option id="org.eclipse.cdt.build.core.settings.holder.incpaths.52956112" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\libc\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi\bits&quot;"/>
 								</option>
-								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1137498958" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1210066836" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
-							<tool id="org.eclipse.cdt.build.core.settings.holder.405004923" name="GNU C" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.161416652" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+							<tool id="org.eclipse.cdt.build.core.settings.holder.201208794" name="GNU C" superClass="org.eclipse.cdt.build.core.settings.holder">
+								<option id="org.eclipse.cdt.build.core.settings.holder.incpaths.775823015" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\libc\usr\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi\bits&quot;"/>
 								</option>
-								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1300028491" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
+								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1535168475" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
 						</toolChain>
 					</folderInfo>
@@ -157,17 +175,7 @@
 		</cconfiguration>
 	</storageModule>
 	<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-		<project id="CIB.null.521624128" name="CIB"/>
-	</storageModule>
-	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders"/>
-	<storageModule moduleId="org.eclipse.cdt.make.core.buildtargets"/>
-	<storageModule moduleId="refreshScope" versionNumber="2">
-		<configuration configurationName="vos2-debug">
-			<resource resourceType="PROJECT" workspacePath="/CIB"/>
-		</configuration>
-		<configuration configurationName="Default">
-			<resource resourceType="PROJECT" workspacePath="/CIB"/>
-		</configuration>
+		<project id="CIB.null.821182374" name="CIB"/>
 	</storageModule>
 	<storageModule moduleId="scannerConfiguration">
 		<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
@@ -207,6 +215,16 @@
 		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.release.309225470;cdt.managedbuild.config.gnu.cross.exe.release.309225470.;cdt.managedbuild.tool.gnu.cross.c.compiler.1863564573;cdt.managedbuild.tool.gnu.c.compiler.input.2047146166">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="0.200144553">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
 	</storageModule>
-	<storageModule moduleId="org.eclipse.cdt.internal.ui.text.commentOwnerProjectMappings"/>
+	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders"/>
+	<storageModule moduleId="refreshScope" versionNumber="2">
+		<configuration configurationName="vos2-debug"/>
+		<configuration configurationName="Default">
+			<resource resourceType="PROJECT" workspacePath="/CIB"/>
+		</configuration>
+	</storageModule>
+	<storageModule moduleId="org.eclipse.cdt.make.core.buildtargets"/>
 </cproject>

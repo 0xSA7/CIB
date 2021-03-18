@@ -5249,7 +5249,7 @@ int Acquirer::FetchUPGReport(common::TransactionType type){
 
 	if(type == common::SUMMRY_REPORT){
 		UPGReportReceipt receipt("QR_SUMMRY.html");
-		dataContainer.SetDataString(TAG_TXN_TRN_NAME,"QR Summary report");
+		dataContainer.SetDataString(TAG_TXN_TRN_NAME,"Meeza Digital Summary Report");
 			receipt.SetTransactionDataContainer(&dataContainer);
 			receipt.SetUPGTotals(&hostTotals);
 			receipt.execute();
@@ -5257,7 +5257,7 @@ int Acquirer::FetchUPGReport(common::TransactionType type){
 	else{
 	UPGReportReceipt receipt("QR_DETAILED.html");
 
-	dataContainer.SetDataString(TAG_TXN_TRN_NAME,"QR Detailed report");
+	dataContainer.SetDataString(TAG_TXN_TRN_NAME,"");
 	receipt.SetTransactionDataContainer(&dataContainer);
 	receipt.SetUPGTotals(&hostTotals);
 	receipt.execute();

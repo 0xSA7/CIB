@@ -261,6 +261,18 @@ void UPGTransactionReceipt::BuildFinacialDetails()
 			 _view->SetOrginalRefIDFalse();
 			 _view->SetRefundRefIDFalse();
 		 }
+////////////////////////////////////////////////////////////////////////////////////////////
+	/*	 strData.clear();
+		 m_pTxnDataCtr->GetDataString(TAG_UPG_IsPaid, strData);
+		 if(strData!="true")
+		 {
+			 m_pTxnDataCtr->SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_QR_Plz_Inq_again_ar));
+			 _view->SetToRefundFalse();
+			 _view->SetPayerNameFalse();
+			 _view->SetPayerNumFalse();
+			 _view->SetDigtalRefIDfalse();
+
+		 }*/ //--EMAD--180321-- for prinintg in case timeout or connection fail
 
 
 	/* if(lTrxID == common::UPG_REFUND){ //showing both payer name&mob number //--EMAD--171220--

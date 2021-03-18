@@ -1342,6 +1342,9 @@ void PrinterView::SetRefundRefIDFalse() {
 void PrinterView::SetRefFalse() {
 	ShowTag(false, "", RFC_REF_OVERFLOW);
 }
+void PrinterView::SetDigtalRefIDfalse() {
+	ShowTag(false, "", RFC_SYSTEM_REF_OVERFLOW);
+}
 ///////////////////////////////////////////////////////////////////////////////////
 
 void PrinterView::SetPayerNameFalse() {

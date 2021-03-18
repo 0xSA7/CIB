@@ -1237,4 +1237,5 @@
 #define UI_STR_QR_REFUND_APPROVED "tran_qr_refund_approved"
 #define UI_STR_QR_SALE_APPROVED_ar "approved_upg_trx"
 #define UI_STR_QR_SALE_DECLINED_ar "declined_upg_trx"
+#define UI_STR_QR_Plz_Inq_again_ar  "please_inq_again"
 #endif /* UIDEFINES_H_ */
