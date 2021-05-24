@@ -2329,7 +2329,7 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 			}
 		}
 
-
+#ifndef _DEBUG
 	if(txnType == common::PURCHASE){
 		if((respIter= RespData.find(FIELD_12_TAG)) != ReqData.end())
 			{
@@ -2368,7 +2368,7 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 			TxnDataContainer.SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
 
 	}
-
+#endif
 	if((respIter = RespData.find(FIELD_39_TAG)) == RespData.end())
 	{
 		DBGF_TRACE("ReqData.find(MSG_ID_TAG)");

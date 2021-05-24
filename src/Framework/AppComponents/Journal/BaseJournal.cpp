@@ -1081,8 +1081,9 @@ int BaseJournal::GetJournalNames(std::vector<std::string> &journalNames)
 
 
 int BaseJournal::DeleteJournalDB(){
-
 	std::string path(mBaseDir+JOURNAL_DB_FILENAME);
+
+	DBGF_TRACE("DeleteJournalDB : %s", path.c_str());
 	remove(path.c_str());
 	return SUCCESS;
 }
