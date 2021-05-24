@@ -134,6 +134,12 @@ protected:
     	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/UPG/0/port",port);
     	_view->AddTransactionItem("UPG",":"+IP+":"+port);
 
+    	//RM
+    	IP="";port="";
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/RM/0/address",IP);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/RM/0/port",port);
+    	_view->AddTransactionItem("GeoLocation",":"+IP+":"+port);
+
 		_view->AddTransactionItem("","--------------");
 
 		//ORANGE
@@ -184,6 +190,12 @@ protected:
     	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/UPG/0/port",port);
     	_view->AddTransactionItem("UPG",":"+IP+":"+port);
 
+    	//RM
+    	IP="";port="";
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/RM/0/address",IP);
+    	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/RM/0/port",port);
+    	_view->AddTransactionItem("GeoLocation",":"+IP+":"+port);
+
 		_view->AddTransactionItem("","--------------");
 
 		//ETISALAT
@@ -233,6 +245,13 @@ protected:
     	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/UPG/0/address",IP);
     	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/UPG/0/port",port);
     	_view->AddTransactionItem("UPG",":"+IP+":"+port);
+
+     	//RM
+        IP="";port="";
+        AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/RM/0/address",IP);
+        AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/RM/0/port",port);
+       	_view->AddTransactionItem("GeoLocation",":"+IP+":"+port);
+
     }
 
 	bool ConstructReport(){
