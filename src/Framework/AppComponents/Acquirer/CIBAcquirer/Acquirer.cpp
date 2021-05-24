@@ -2379,7 +2379,7 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 	std::string sRespCode = "";
 	sRespCode = respIter->second;
 	TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_CODE, respIter->second);
-	if( respIter->second != "00" && respIter->second != "01")
+	if( respIter->second != "00" /*&& respIter->second != "01"*/)
 		TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, respIter->second + " " + trResponse(respIter->second.c_str()));
 
 
@@ -2400,11 +2400,11 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 			DBGF_TRACE("case 00");
 			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED); 	//Success
 			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
-		}else if(sRespCode == "01"){
+		}/*else if(sRespCode == "01"){
 			DBGF_TRACE("case 01,");
 			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, PROCESS_SIGNATURE); //Proceed for Signature Capture
 			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::APPROVED);
-		}else if(sRespCode == "81"){
+		}*/else if(sRespCode == "81"){
 			DBGF_TRACE("case 81 Invalid PinBlock");
 			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);	//Failure
 			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
@@ -2636,7 +2636,7 @@ int Acquirer::SetHostResponseText(GenericDataContainer& /*[out]*/TxnDataContaine
         TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, responseMessage);
         TxnDataContainer.SetDataString(TAG_TXN_ISO_RESPONSE_CODE, RespCode);
 
-        if(RespCode != "00" && RespCode != "01")
+        if(RespCode != "00" /*&& RespCode != "01"*/)
         	TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,RespCode + " "+ responseMessage);
     }
     /*else
