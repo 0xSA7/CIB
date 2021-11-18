@@ -113,7 +113,7 @@ bool Installment::execute(int& extendedError) {
 
 	UpdateTxnInfo();
 
-	journal->Update(*m_pTxnDC);
+	//journal->Update(*m_pTxnDC);
 
 	extendedError = result;
 

@@ -252,7 +252,7 @@ FlowReturn InstallmentFlow::execute() {
 			//
 			int cardresult = presentCardVC.completeCardProcessing();
 
-			mCardResult=result;//(cardresult==CARD_SUCCESS);//--HSHM--200518--
+			mCardResult=(cardresult==CARD_SUCCESS);//--HSHM--200518--
 			//
 			if (!mCardResult)//should be considered failed if card decision failed or the flow result is failure
 			{
