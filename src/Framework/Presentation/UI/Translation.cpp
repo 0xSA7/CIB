@@ -102,7 +102,7 @@ std::string Translation::getResponseMessage(const char *respCode){
 			{"04","DO NOT HONOR"},//"DECLINED-4 DO NOT HONOR",
 			{"05","UNABLE TO PROCESS"},//"DECLINED-5 CALL BANK",
 			{"06","INVALID TRANSACTION \nTERM"},//"DECLINED-6 CALL BANK",
-			{"07","Pick up Card,SC"},///not ofund in the excel sheet------------->2
+			{"07","Pick up Card SC"},///not ofund in the excel sheet------------->2
 			{"08","ISSUER TIME OUT"},//new "DECLINED-8 ISSUER TIME OUT"
 			{"11","V.I.P Approval"},///not ofund in the excel sheet--------------->3
 			{"12","INVALID TRANSACTION"},//"DECLINED-12 INVALID TRANSACTION",
@@ -157,7 +157,7 @@ std::string Translation::getResponseMessage(const char *respCode){
 			{"79","KEY VALIDATION ERROR"},//"DECLINED-79 CALL BANK"},//new
 			{"80","PIN LENGTH ERROR"},//"DECLINED-80 CALL BANK",
 	//		"81","INVALID PIN BLOCK"},//"DECLINED-81 CALL BANK"},//--170512--HSHM--//210212 hemdan add change the text of response code 81
-			{"81","POS key Error, \nPlease try again"},//"DECLINED-81 CALL BANK"},//--170512--HSHM--//210212 hemdan add change the text of response code 81
+			{"81","POS key Error \nPlease try again"},//"DECLINED-81 CALL BANK"},//--170512--HSHM--//210212 hemdan add change the text of response code 81
 			//"81","PIN Validation Error Please Do Key Exchange"},//290412 aeid
 			{"82","INVALID CVV"},//"DECLINED-82 INVALID CVV/CVV2",
 			{"83","COUNTER SYNC ERROR"},//"DECLINED-83 CALL BANK",

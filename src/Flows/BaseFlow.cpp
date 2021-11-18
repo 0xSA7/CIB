@@ -292,7 +292,7 @@ int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
 	// Holder Name
 	sData="";
 	m_FlowContainer.GetDataString(TAG_CARD_CARDHOLDER_NAME,sData);
-	//strcat(a_buff, sData.c_str());
+	strcat(a_buff, sData.c_str());
 	strcat(a_buff, ",");
 
 	// Issuer Name

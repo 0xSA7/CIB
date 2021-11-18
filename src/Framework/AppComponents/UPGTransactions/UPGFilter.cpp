@@ -70,6 +70,24 @@ bool UPGFilter::execute(int& extendedError){
 
 		m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
+		//set date from and date to
+		time_t t = time(0);
+		struct tm *dateTime = ::localtime(&t);
+		  char buffer [80];
+		  memset(buffer,0,sizeof(buffer));
+		if(!dateTime){
+
+
+			  DBGF_TRACE("localtime is missing ");
+			  			return false;
+		}
+
+		  strftime (buffer,80,"%Y%m%d",dateTime);
+		m_pTxnDC->SetDataString(TAG_UPG_DateFrom,buffer);
+		m_pTxnDC->SetDataString(TAG_UPG_DateTo,buffer);
+		m_pTxnDC->SetDataString(TAG_UPG_DisplayLength,"10");
+		//set fetch type
+		m_pTxnDC->SetDataString(TAG_UPG_FetchType,"2");
 
 		DBGF_TRACE("Filter Trx ");
 		result = acquirer->ProcessQR(*m_pTxnDC);

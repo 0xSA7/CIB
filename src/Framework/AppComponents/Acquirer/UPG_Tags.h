@@ -56,4 +56,11 @@
 #define TAG_UPG_Transactions                        "\x5E\x29" // this tag to save The array of filter Trx
 #define TAG_UPG_FAILED_MSG                          "\x5E\x30" // this tag saves the reason of failure MsG
 
+
+#define TAG_UPG_FetchType											"\x5E\x31"
+#define TAG_UPG_DisplayLength										"\x5E\x32"
+#define TAG_UPG_DisplayStart										"\x5E\x33"
+#define TAG_UPG_DateFrom											"\x5E\x35"
+#define TAG_UPG_DateTo												"\x5E\x36"
+
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_ACQUIRER_UPG_TAGS_H_ */

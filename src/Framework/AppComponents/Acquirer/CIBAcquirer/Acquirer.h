@@ -236,12 +236,15 @@ struct CurrInfo{
 	bool getCurrInfo(){
 		bool isFound = false;
 
+		std::string lCode="";
+
 		DBGF_TRACE("CurrencyCode = %s", code.c_str());
 		std::ifstream currenciesFile("./flash/CURRENCIESINFO.TXT");
 		std::string info;
 		while(currenciesFile >>info){
 			//DBGF_TRACE("bin = %s", bin.c_str());
-			if(info.find(code) != std::string::npos){
+			lCode = info.substr(3,3);
+			if(/*info.find(code) != std::string::npos*/ lCode == code){
 				currenciesFile.close();
 				DBGF_TRACE("Currency found Currency = %s", info.c_str());
 				symbol = info.substr(0,3);

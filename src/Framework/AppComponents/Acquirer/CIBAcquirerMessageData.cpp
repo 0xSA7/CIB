@@ -3282,6 +3282,21 @@ void QRMessageData::GetFieldValue(uint16_t fieldNum, std::string& fieldValue,
 //					GetField_SystemTxnId_Value(fieldValue, fieldLength);
 //				}
 		break;
+	case QR_FetchType:
+			GetField_FetchType_Value(fieldValue, fieldLength);
+			break;
+		case QR_DisplayLength:
+			GetField_DisplayLength_Value(fieldValue, fieldLength);
+			break;
+		case QR_DisplayStart:
+			GetField_DisplayStart_Value(fieldValue, fieldLength);
+			break;
+		case QR_FromDate:
+			GetField_FromDate_Value(fieldValue, fieldLength);
+			break;
+		case QR_ToDate:
+			GetField_ToDate_Value(fieldValue, fieldLength);
+			break;
 	default:
 		DBGF_TRACE("GetField[%2d] Failed (unknown Field)!!!", fieldNum);
 		return;
@@ -3457,6 +3472,10 @@ void QRMessageData::SetFieldValue(uint16_t fieldNum, std::string fieldValue,
 		SetField_IsmVisaQR_Value(fieldValue, fieldLength);
 	}
 		break;
+	case QR_Transactions: {
+		SetField_Transactions_Value(fieldValue, fieldLength);
+	}
+	   break;
 	default:
 		DBGF_TRACE("SetField[%2d] Failed (unknown Field)!!!", fieldNum);
 		return;
@@ -4308,7 +4327,84 @@ uint16_t& fieldLength) {
 	DBGF_TRACE("SetField_IsmVisaQR_Value - fieldLength %d  fieldValue : %s",
 			fieldLength, fieldValue.c_str());
 }
+/*FetchType 					String 		1-1 					M 				0 = Fetch by Transaction
+ Number
+ 1 = Fetch for Merchant
+ 2 = Fetch within dates range
+ */
+void QRMessageData::GetField_FetchType_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_FetchType, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_FetchType]] = fieldValue;
+	DBGF_TRACE("GetField_FetchType_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+/*DisplayLength 				String 		1-5	 				M 				Number of Transactions
+ required to be returned for the
+ request
+ */
+void QRMessageData::GetField_DisplayLength_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_DisplayLength, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_DisplayLength]] = fieldValue;
+	DBGF_TRACE("GetField_DisplayLength_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+/*DisplayStart 					String 		1-5 					M 				The index to start fetch data
+ from
+ */
+void QRMessageData::GetField_DisplayStart_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	//m_dataContainer->GetDataString(TAG_UPG_DisplayStart, fieldValue);
+	fieldValue="0";
+	fieldLength = fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_DisplayStart]] = fieldValue;
+	DBGF_TRACE("GetField_DisplayStart_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
 
+/*DateFrom 			String 				12-12 				O 				The transaction execution date
+ and time with format
+ “yyyyMMdd” to start search
+ from
+ -----------------------------------------------------------------------
+
+ */
+void QRMessageData::GetField_FromDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_DateFrom, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_FromDate]] = fieldValue;
+	DBGF_TRACE("GetField_DateFromt_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+/*DateTo 					String 				12-12 				O 				The transaction execution date
+ and time with format
+ “yyyyMMdd” to end search to
+ -----------------------------------------------------------------------
+
+ */
+void QRMessageData::GetField_ToDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+uint16_t& fieldLength) {
+	m_dataContainer->GetDataString(TAG_UPG_DateTo, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[QR_FIELDS_STR[QR_ToDate]] = fieldValue;
+	DBGF_TRACE("GetField_DateTo_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+/*Transactions
+ *The array of transactions returned from
+ applying search parameters
+ */
+
+void QRMessageData::SetField_Transactions_Value(
+/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength) {
+	ResponseData[QR_FIELDS_STR[QR_Transactions]] = fieldValue;
+	DBGF_TRACE("SetField_Transactions_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
 ////QR End
 
 ///RM start

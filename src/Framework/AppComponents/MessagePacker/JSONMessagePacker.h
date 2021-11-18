@@ -91,7 +91,7 @@ class QR_JSONMessagePacker: public JSONMessagePacker
 public:
 	// Initializes the instance
 	// returns: none
-	QR_JSONMessagePacker():JSONMessagePacker(RM_FIELDS_STR){};
+	QR_JSONMessagePacker():JSONMessagePacker(QR_FIELDS_STR){};
 };
 
 class RM_JSONMessagePacker: public JSONMessagePacker

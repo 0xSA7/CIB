@@ -216,12 +216,7 @@ void VoidFlow::doCommit()//--HSHM--200518--
 
     generic::StatusVC::displayWaitingStatus(params.name,tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 
-    /*generic::StatusVC statusMsg;
-    statusMsg.setStyle(generic::WAIT_STYLE);
-    statusMsg.setTitle(tr(UI_STR_TRANSACTION_LOGON));
-    statusMsg.setHeader(tr(UI_STR_PLEASE_WAIT));
-    statusMsg.setMessage(tr(UI_STR_PROCESSING_MESSAGE));
-    statusMsg.executeAsMessage();*/
+
 	m_ptr_void->Commit(mTransaction_result,mCardResult,mVendingResult);//--HSHM--190418-- update transaction record and send reversal if needed
 	if(mTransaction_result&&mCardResult&&mVendingResult)//--HSHM--190418--
 	{

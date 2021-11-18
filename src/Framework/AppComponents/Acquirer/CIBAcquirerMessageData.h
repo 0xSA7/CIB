@@ -825,6 +825,47 @@ private:
 													mVisa block
 	*/
 	void SetField_IsmVisaQR_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	/*FetchType 					String 		1-1 					M 				0 = Fetch by Transaction
+																																				Number
+																																				1 = Fetch for Merchant
+																																				2 = Fetch within dates range
+																																				 */
+
+	void GetField_FetchType_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+		/*DisplayLength 				String 		1-5	 				M 				Number of Transactions
+																											required to be returned for the
+																											request
+																											*/
+		void GetField_DisplayLength_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+		/*DisplayStart 					String 		1-5 					M 				The index to start fetch data
+																																							from
+																																							*/
+		void GetField_DisplayStart_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+
+	/*DateFrom 			String 				12-12 				O 				The transaction execution date
+																																		and time with format
+																																		“yyyyMMdd” to start search
+																																		from
+				-----------------------------------------------------------------------
+
+																																		*/
+		void GetField_FromDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	/*DateTo 					String 				12-12 				O 				The transaction execution date
+																																		and time with format
+																																		“yyyyMMdd” to end search to
+				-----------------------------------------------------------------------
+
+																																		*/
+		void GetField_ToDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+		/*Transactions
+			 *The array of transactions returned from
+			applying search parameters
+			 */
+
+		void SetField_Transactions_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
 
 };
 

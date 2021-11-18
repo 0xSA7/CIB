@@ -113,7 +113,7 @@ bool Refund::execute(int& extendedError) {
 
 	UpdateTxnInfo();
 
-	journal->Update(*m_pTxnDC);
+	//journal->Update(*m_pTxnDC);//will be updated later after card decision
 
 	extendedError = result;
 
@@ -161,131 +161,17 @@ int Refund::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResult
 
 
 	journal->Update(*m_pTxnDC);
-	int txnStatus = common::DECLINED;
-	if( (m_pTxnDC->GetDataInt(TAG_TXN_TRN_STATUS, txnStatus)== transaction::TAG_FOUND)&&
-		(txnStatus == common::APPROVED)
-		)
-	{
-	//--- signature
 
-/*
-		map<string,string> value;
-		int r,s=0;
-		if ((r = uiInvokeURL(value, "signature.html")) != UI_ERR_OK) {
-			uiDisplay(uiPrint("Result: %d<br>", r));
-			sleep(3);
-		}
-
-		else {
-			JSObject v;
-			v.load(value["signature"]);
-			if (v.isArray()) {
-				for (unsigned i = 0; i < v.size(); i++) {
-					printf("%d %d\n", int(v[i]("x")), int(v[i]("y")));
-				}
-			} else {
-				string sigfile = value["signature"];
-				if (sigfile == "") {
-					uiDisplay("No signature was given");
-					sleep(3);
-
-				} else {
-					FILE *fp = fopen(sigfile.c_str(), "rb");
-					if (!fp) {
-						uiDisplay(
-								uiPrint("Couldn't open file %s!<br>",
-										sigfile.c_str()));
-						sleep(3);
-					} else {
-						fclose(fp);
-	//					if (fp) {
-	//						uiDisplay("signature was given");
-	//						sleep(3);
-	//						std::ifstream infile(sigfile.c_str(),
-	//								std::ios::in | std::ios::binary
-	//										| std::ios::ate);
-	//						if (infile.is_open()) {
-	//							uiDisplay(
-	//									uiPrint("in file=%s is opened<br>", sigfile.c_str()));
-	//							sleep(3);
-	//							infile.seekg(0, std::ios::beg);
-	//
-	//							if( remove( "./www/print/SIGCAP.png" ) != 0 )
-	//							{
-	//								uiDisplay(
-	//										uiPrint("Error deleting file=%s <br>", "./www/print/SIGCAP.png"));
-	//								sleep(3);
-	//							}
-	//						  else
-	//						  {
-	//							  uiDisplay(
-	//											uiPrint("deleted file=%s <br>", "./www/print/SIGCAP.png"));
-	//									sleep(3);
-	//						  }
-	//							std::ofstream out("./www/print/SIGCAP.png",
-	//									std::ios::out | std::ios::binary
-	//											| std::ios::ate);
-	//							if (out.good()) {
-	//								uiDisplay(
-	//										uiPrint("out file=%s is opened<br>", "./www/print/SIGCAP.png"));
-	//								sleep(3);
-	//								out << infile.rdbuf();
-	//								out.close();
-	//							}
-	//							else{
-	////								uiDisplay(
-	////											uiPrint("out file=%s failed to be opened<br>", "./www/print/SIGCAP.png"));
-	////								sleep(3);
-	//							}
-	//						}
-	//						infile.close();
-	//					}
-	//					uiDisplay(
-	//							uiPrint("file=%s<br>", value["signature"].c_str()));
-	//					sleep(3);
-					}
-				}
-			}
-		}*/
-	}
 //-----------------------------------------------------------------------------------
 
 	acquirer->CommitAcquirerConfig();
 //Do printing after batch update
 	DBGF_TRACE("before receipt");
-	//purchase.PrintMerchantCopy();
-	//vfiapp::receiptViewController rv(Transaction::mParams,m_pTxnDC);
-	//rv.execute();
+
 	PrintMerchantCopy();
 
-    std::string txnName = "";
-    m_pTxnDC->GetDataString(TAG_TXN_TRN_NAME, txnName);
-
-	//generic::scrollableImageController rv("/mnt/flash/logs/share/r.png",txnName);
-	//rv.execute();
-
-//	int result = acquirer->ConnectAsync(*m_pTxnDC);
-	int isPrinterAvailable = 0;
-
-//	vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_PRINTER_AVAILABLE ,&isPrinterAvailable);
-//	if(isPrinterAvailable == 0){
-//	acquirer->ProcessUploadPaymentReceipt(*m_pTxnDC);
-//	}
 
 	PrintCustomerCopy();
-//
-//
-//	result = acquirer->ConnectWait(*m_pTxnDC);
-//	DBGF_TRACE("ConnectWait %d", result);
-//
-//	if (result == HOST_COMM_CONNECT_ERROR) {
-//
-//		return HOST_COMM_CONNECT_ERROR;
-//	}
-
-
-	//--HSHM--190418--
-	//acquirer->CommitAcquirerConfig();
 	// Connect and process reversal.
 	// TODO: Handle errors properly
 
@@ -298,23 +184,9 @@ int Refund::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResult
 
 	if(reversalAvailable)
 	{
-		/*int result= acquirer->ConnectAsync(*m_pTxnDC);
-
-		result = acquirer->ConnectWait(*m_pTxnDC);
-		DBGF_TRACE("ConnectWait %d", result);*/
 
 		DBGF_TRACE("Try to connect");
 		int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
-		/*if (result == HOST_COMM_CONNECT_ERROR) {
-			extendedError = -1;
-			return HOST_COMM_CONNECT_ERROR;
-		}*/
-
-//		int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
-//		if (result == HOST_COMM_CONNECT_ERROR) {
-//
-//			return HOST_COMM_CONNECT_ERROR;
-//		}
 
 		if (result == SUCCESS) {
 
@@ -330,21 +202,14 @@ int Refund::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResult
 
 	//--HSHM--190418-- HSHM--130518--
 
-	 m_pTxnDC->GetDataLong(TAG_TXN_INFO, txnInfo);
-	if((!(txnInfo & TXN_INFO_REVERSAL))
-		&&(aTransaction_result==false) )
+	long lTransInfo = 0;
+	int txnStatus = common::DECLINED;
+	if( (m_pTxnDC->GetDataLong(TAG_TXN_INFO, lTransInfo) == transaction::TAG_FOUND)&&
+		(!(lTransInfo & TXN_INFO_REVERSAL))&&
+		(aCardResult==false)&&
+		(m_pTxnDC->GetDataInt(TAG_TXN_TRN_STATUS, txnStatus)== transaction::TAG_FOUND)&&
+		(txnStatus!=common::APPROVED))
 	{
-/*	 map<std::string,std::string> searchContext;
-	 searchContext[TAG_TXN_INFO]=utility::lltostr(txnInfo);
-	 long Templ=0L;
-	 m_pTxnDC->GetDataLong(TAG_ACQ_M_STAN, Templ);
-
-	 searchContext[TAG_ACQ_M_STAN]=utility::lltostr(Templ);
-	 Templ=0L;
-	 m_pTxnDC->GetDataLong(TAG_ACQ_M_BATCH_NUMBER, Templ);
-
-	 searchContext[TAG_ACQ_M_BATCH_NUMBER]=utility::lltostr(Templ);
-	 journal->DeleteTxn(searchContext,*m_pTxnDC);*/
 
 		map<std::string,std::string> searchContext;
 			 std::string txnID = "";

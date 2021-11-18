@@ -18,6 +18,7 @@
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 #include "Flows\WorkingKeyFlow.h"
+#include "Framework/Presentation/UI/Translation.h"
 namespace vfiafc {
 
 Purchase::Purchase(const TransactionParams& params) :
@@ -211,6 +212,11 @@ int Purchase::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResu
 		{
 			txnInfo |=  TXN_INFO_REVERSAL;
 			txnInfo |=  TXN_INFO_CARD_DECLINED_Z3;
+			std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
+
+			m_pTxnDC->SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,statusAdditionalText);//aelshal to
+			m_pTxnDC->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
+			m_pTxnDC->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
 		}
 		m_pTxnDC->SetDataLong(TAG_TXN_INFO, txnInfo);
 		m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
@@ -233,10 +239,6 @@ int Purchase::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResu
 		//Do printing after batch update
 		DBGF_TRACE("before receipt");
 		PrintMerchantCopy();
-
-		//std::string txnName = "";
-		//m_pTxnDC->GetDataString(TAG_TXN_TRN_NAME, txnName);
-
 		PrintCustomerCopy();
 	}
 
@@ -259,20 +261,7 @@ int Purchase::Commit(bool aTransaction_result,bool aCardResult,bool aVendingResu
 
 		DBGF_TRACE("Try to connect");
 		int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
-		/*if (result == HOST_COMM_CONNECT_ERROR) {
-			//extendedError = -1;
-			return HOST_COMM_CONNECT_ERROR;
-		}*/
-		/*int result= acquirer->ConnectAsync(*m_pTxnDC);
 
-		result = acquirer->ConnectWait(*m_pTxnDC);
-		DBGF_TRACE("ConnectWait %d", result);
-
-//		int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
-		if (result == HOST_COMM_CONNECT_ERROR) {
-
-			return HOST_COMM_CONNECT_ERROR;
-		}*/
 
 		if (result == SUCCESS) {
 		//process reversal

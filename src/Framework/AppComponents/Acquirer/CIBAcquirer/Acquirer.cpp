@@ -1536,7 +1536,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_UPG_Filter_res[] = {
 		{QR_Success, 1 },		  		/*Success Boolean 4-5 M True, if the transaction
 																			executed successfully*/
 
-		{QR_TotalCountAllTransaction,1},
+		{QR_TotalCountAllTransaction,0},
 
 
 		{QR_Transactions, 1 },		  		/**/

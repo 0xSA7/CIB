@@ -1422,6 +1422,23 @@ int EMVCTCardTransaction::CompleteCardTransaction()
     {
         DBGF_TRACE("EMV Framework is not initialized");
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::UNKNOWN);
+
+        m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+
+        if(txnInfo & TXN_INFO_HOST_APPROVED)
+        {
+        	txnInfo |=  TXN_INFO_REVERSAL;
+        	m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+        	//m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+
+        	std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
+
+			m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,statusAdditionalText);//aelshal to
+			m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
+			m_CardContainer->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+        }
+
+
         vdEndTransaction("END transaction", 0, true);
         ERROR_RETURN(CARD_CT_FRAMEWORK_INIT_FAILED);
     }
@@ -1445,13 +1462,30 @@ int EMVCTCardTransaction::CompleteCardTransaction()
     {
         DBGF_TRACE("Card is not inserted");
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::UNKNOWN);
+
+        m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+
+		if(txnInfo & TXN_INFO_HOST_APPROVED)
+		{
+			txnInfo |=  TXN_INFO_REVERSAL;
+			m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+			//m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+
+			std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
+
+			m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,statusAdditionalText);//aelshal to
+			m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
+			m_CardContainer->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+		}
+
+
         vdEndTransaction("END transaction", 0, true);
 
 
-		std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
+		//std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
 
-		m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
-		m_CardContainer->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+		//m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
+		//m_CardContainer->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
 //-- moved to financialTransactionreceipt class
 //		   std::string ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED);
 //		   Translation::setLocale(1);
@@ -1550,10 +1584,43 @@ int EMVCTCardTransaction::CompleteCardTransaction()
         if(EMV_CT_SmartDetect(m_ReaderId) != EMV_ADK_SMART_STATUS_OK)
         {
             m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::UNKNOWN);
+
+            m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+
+			if(txnInfo & TXN_INFO_HOST_APPROVED)
+			{
+				txnInfo |=  TXN_INFO_REVERSAL;
+				m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+				//m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+
+				std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
+
+				m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,statusAdditionalText);//aelshal to
+				m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
+				m_CardContainer->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+			}
+
+
+
             ERROR_RETURN(CARD_REMOVED_ERROR);
         }
         DBGF_TRACE("Internal Error %d - %d", info, m_xTrxRec.xEMVTransRes.T_DF63_DisplayText);
         m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+
+        if(txnInfo & TXN_INFO_HOST_APPROVED)
+		{
+			txnInfo |=  TXN_INFO_REVERSAL;
+			m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+			//m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+
+			std::string statusAdditionalText=tr2(UI_STR_RCPT_CARD_DECLINED_Z3);//"Z3- Offline Declined";
+
+			m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,statusAdditionalText);//aelshal to
+			m_CardContainer->SetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT,statusAdditionalText);
+			m_CardContainer->SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
+		}
+
+
         txnInfo |= (TXN_INFO_CARD_INTERNAL_ERROR);
         m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
