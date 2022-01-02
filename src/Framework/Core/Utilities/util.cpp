@@ -895,13 +895,15 @@ void terminalRestart(std::string message){
 
 std::string getBatchHistoryLocation(std::string baseDir){
 
+	DBGF_TRACE("getBatchHistoryLocation : %s",baseDir.c_str());
 	if(baseDir ==""){
 		vfiafc::Application *app = getApplication();
 		baseDir = app->getApplicationBaseDire();
+		DBGF_TRACE("getBatchHistoryLocation : %s",baseDir.c_str());
 	}
 
 	std::string app = "";
-	if (baseDir.find(".flash")!= std::string::npos) {
+	if (baseDir.find("./flash")!= std::string::npos) {
 		app = baseDir.substr(8, baseDir.size() - 8 - 1);
 	}
 	else {
