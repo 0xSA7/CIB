@@ -1051,7 +1051,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			case common::CASHIER_STATUS: {
 				netutils::SerialComm *serCom =
 						netutils::SerialComm::GetInstance();
-				setWaitEventTimeout(60 * 1000);
+				//setWaitEventTimeout(60 * 1000);
 				if (serCom->isConnected())
 					generic::AlertMessageViewController::displayNotification(
 							"Cashier", "Connected");
@@ -1067,7 +1067,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				if (serCom->Connect() == 0) {
 					generic::AlertMessageViewController::displayNotification(
 							"Cashier", "Started Successfully..");
-					setWaitEventTimeout(60 * 1000);
+					//setWaitEventTimeout(60 * 1000);
 				} else
 					generic::AlertMessageViewController::displayError("Cashier",
 							"Failed To Start!");

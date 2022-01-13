@@ -86,7 +86,15 @@ void LogoViewController::init() {
 	//mConfigProvider->get(std::string(config::CONFIG_TERMINAL_IDLE_TIMEOUT), val);
 	//if(val != "")
 		//timeout = std::stoi(val)*1000;
-    view->SetTimeoutInMillisecs(30000);//for auto settlement
+
+	std::string cashierOn = "";
+    AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON, cashierOn);
+    	if (cashierOn == "1") {
+    		view->SetTimeoutInMillisecs(2000);//for auto settlement
+    	}else{
+    		view->SetTimeoutInMillisecs(30000);//for auto settlement
+    	}
+
 
     std::string lData;
     lData.clear();

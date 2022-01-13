@@ -73,6 +73,8 @@ void terminalRestart(std::string message="");
 std::string getBatchHistoryLocation(std::string baseDir="");
 
 void setClock(std::string date);
+bool connectCasheir();
 }
 }
+
 #endif /* UTIL_H_ */

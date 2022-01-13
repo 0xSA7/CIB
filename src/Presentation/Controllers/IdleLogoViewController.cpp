@@ -60,7 +60,7 @@ RefPayAppLogoViewController::RefPayAppLogoViewController() {
 	std::string cashierOn = "";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
 	if(cashierOn == "1"){
-		setWaitEventTimeout(60 * 1000);
+		setWaitEventTimeout(5 * 1000);
 		SerialComm* serCom = SerialComm::GetInstance();
 		serCom->Connect();
 	}
@@ -94,6 +94,10 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 	if(viewRetunValue == VC_EVT_RET_TIMEOUT)
 		{
 
+
+		if(utility::util::connectCasheir()){
+			setWaitEventTimeout(5 * 1000);
+		}
 		std::string Geo_On = "";
 		Geo_On.clear();
 		AppComponents::getInstance()->getConfig()->get(

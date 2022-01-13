@@ -38,6 +38,11 @@
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "RefPayAppApp.h"
+
+#include "Framework/AppComponents/Network/SerialComm.h"
+#include "Framework/AppComponents/Cashier/Cashier.h"
+using namespace netutils;
+using namespace cashier;
 extern "C"
 {
 #include <svc.h>
@@ -925,6 +930,27 @@ void setClock(std::string date){
 	vfisysinfo::sysRefreshStatusBar(1);
 	DBGF_TRACE("DateTime: %s",currDateTime);
 }
+
+
+bool connectCasheir(){
+	std::string cashierOn = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON, cashierOn);
+	if (cashierOn == "1") {
+		DBGF_TRACE("connectCasheir: Cashier is enabled");
+		netutils::SerialComm *serCom =netutils::SerialComm::GetInstance();
+		if (!serCom->isConnected()){
+			DBGF_TRACE("connectCasheir: Cashier is not connected");
+			if(serCom->Connect()){
+				DBGF_TRACE("connectCasheir: Cashier connected Successfully");
+			}else{
+				DBGF_TRACE("connectCasheir: Failed to connect Cashier");
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
 }
 
 }
