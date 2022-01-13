@@ -360,13 +360,6 @@ int EMVCTLSCardTransaction::StartCardTransaction()
             ERROR_RETURN(CARD_INTERNAL_ERROR);
     }
 
-    if(m_xTrxRec.xEMVTransRes.T_9F34_CVM_Res[0] == 0x00){
-
-    	cardResult=CARD_CTLS_CHIP_ONLY_FALLBACK;
-	}
-
-
-
     LogTrxResults(&m_xTrxRec.xEMVTransRes);
     UpdateEmvData(m_xTrxRec.xEMVTransRes, First_Gen_AC);
 

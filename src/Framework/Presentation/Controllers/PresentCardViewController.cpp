@@ -920,6 +920,20 @@ int PresentCardViewController::processEMVContactless()
        clearCard();
        ERROR_RETURN(TerminateExecution);
    }
+
+
+
+   std::string strCVMRes="";
+   std::string issuerName="";
+   m_DataContainer->GetDataBinary(TAG_CARD_9F34_CVM_RES,strCVMRes);
+
+   m_DataContainer->GetDataString(TAG_CARD_ISSUER_NAME,issuerName);
+   DBGF_TRACE("IssuerName :%s",issuerName.c_str());
+   if(strCVMRes[0]==0x00 && issuerName =="MASTERCARD"){
+	   ret = analyseEMVContactless(CARD_CTLS_CHIP_ONLY_FALLBACK);
+	   return ret;
+   }
+
 ////////////////////////
    //comment as it is called by flow
 //    m_Card->demoPinParams();
@@ -938,6 +952,11 @@ int PresentCardViewController::processEMVContactless()
 	generic::StatusVC::displayWaitingStatus(params.name,
 			"Please Wait",
 			"Processing Now");
+
+
+
+
+
     return     TerminateExecution;
 }
 
