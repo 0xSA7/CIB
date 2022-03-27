@@ -246,7 +246,9 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 					Flow.execute();
 				}
 
-				if(utility::util::CheckSettelmentStatus(0)){
+				std::string softwareVersion="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SW_VER,softwareVersion);
+				if(utility::util::CheckSettelmentStatus(0)|| softwareVersion != SOFTWARE_VERSION){
 					SettlementFlow SettlFlow(0) ;
 					SettlFlow.execute();
 				}

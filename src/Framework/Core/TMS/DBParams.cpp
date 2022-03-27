@@ -424,6 +424,8 @@ int DBParams::removeFile(const char* FileName,std::string aBaseFile)
 	std::string strFlashFile = aBaseFile ;//"flash/";
 	strFlashFile.append(fileName);
 
+
+	LOGF_INFO("Remove File %s:",strFlashFile.c_str());
 	return remove(strFlashFile.c_str());
 }
 

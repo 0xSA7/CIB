@@ -19,6 +19,7 @@
 #include "Flows\TMSDownload.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
 #include <fstream>
+#include "version.h"
 using namespace cashier;
 namespace RefPayApp {
 
@@ -226,6 +227,13 @@ bool BaseFlow::CheckTMSStatus(){
 			//return true;
 		}
 	}*/
+
+	std::string softwareVersion="";
+	this->mConfigProvider->get(config::CONFIG_TERMINAL_SW_VER, softwareVersion);
+		if(softwareVersion != SOFTWARE_VERSION){
+			generic::AlertMessageViewController::displayDetailedWarning("TMS", "Different Software Version","Update Application");
+			return true;
+		}
 	return false;
 }
 int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
