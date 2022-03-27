@@ -38,7 +38,7 @@
 #include "Framework\Presentation\UI\UIDefines.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "RefPayAppApp.h"
-
+#include "version.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
 using namespace netutils;

@@ -51,6 +51,10 @@ namespace RefPayApp {
         params.totalAmount += params.baseAmount;
     }
 
+    void BaseFlow::setECRRefNum(std::string refNum) {
+    	m_FlowContainer.SetDataString(TAG_TXN_ECR_REF_NUM,refNum);
+    }
+
 	bool BaseFlow::confirmContinueOffline()
 	{
 		generic::AlertYesNoViewController vc;
@@ -443,6 +447,298 @@ int BaseFlow::asmCahsierResponse(int trxType, char* a_buff, int size){
 	sprintf(tmpBuf, "%c", ETX);
 	strcat(a_buff, tmpBuf);
 
+	return strlen(a_buff);
+}
+int BaseFlow::asmCahsierResponse_Americana(int trxType, char* a_buff,
+		int size) {
+	memset(a_buff, 0, size);
+	if (trxType == common::GET_DATA) {
+		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		int result = -1;
+		CashierMngr* cashierMgr = CashierMngr::GetInstance();
+		/*std::string receiptNo = "";
+		receiptNo = cashierMgr->GetCashierData(CASHIER_DATA_RECEIPTNO);
+		uint64_t ltxnNumber = 0;
+		utility::strtoull(receiptNo.c_str(), &ltxnNumber, 10);
+		params.txnNumber = ltxnNumber;*/
+
+		std::string refNum="";
+		refNum = cashierMgr->GetCashierData(CASHIER_DATA_REFERENCE_NUMBER);
+		if(refNum != "" ){
+			m_FlowContainer.SetDataString(TAG_TXN_ECR_REF_NUM,refNum)	;
+		}
+
+		if (SUCCESS
+				!= (result = acquirer->FetchTxnAmricana(m_FlowContainer,
+						refNum))) {
+			switch (result) {
+			case INVALID_RECEIPT_NUMBER:
+				generic::AlertMessageViewController::displayError("Duplicate",
+						"Invalid Receipt Number");
+				break;
+			}
+			return 0;
+		}
+	}
+
+	long txnInfo = 0L;
+	m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+	if (!(txnInfo & TXN_INFO_COMPLETED_OFFLINE)
+			&& !(txnInfo & TXN_INFO_COMPLETED_ONLINE)) {
+		return 0;
+	}
+
+	a_buff[0] = STX;
+	a_buff[1] = 0;
+
+	std::string sData = "";
+
+// Response Code
+	if (!(txnInfo & TXN_INFO_COMPLETED_OFFLINE)) {
+		m_FlowContainer.GetDataString(TAG_TXN_HOST_RESPONSE_CODE, sData);
+		strcat(a_buff, sData.c_str());
+	} else {
+		strcat(a_buff, "00");
+	}
+
+	strcat(a_buff, ",");
+
+// TID
+	sData = "";
+	m_FlowContainer.GetDataString(TAG_ACQ_M_TID, sData);
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+
+// TXN Source
+	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
+	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+	if (cardEntryMode == card::ICard::CTLS) {
+		strcat(a_buff, "L");
+	} else if (cardEntryMode == card::ICard::CONTACT) {
+		strcat(a_buff, "I");
+	} else if (cardEntryMode == card::ICard::MSR) {
+		strcat(a_buff, "C");
+	} else if (cardEntryMode == card::ICard::MANUAL) {
+		strcat(a_buff, "K");
+	}
+	strcat(a_buff, ",");
+
+// PAN
+	{
+		char sPan[50];
+		memset(sPan, 0, sizeof(sPan));
+		sData = "";
+		m_FlowContainer.GetDataString(TAG_CARD_PAN, sData);
+
+		strcpy(sPan, sData.c_str());
+		if (sData.length() > 0) {
+			for (int i = 4; i < strlen(sPan) - 4; i++) {
+				sPan[i] = '*';
+			}
+		}
+		strcat(a_buff, sPan);
+		strcat(a_buff, ",");
+	}
+
+// Holder Name
+	sData = "";
+	m_FlowContainer.GetDataString(TAG_CARD_CARDHOLDER_NAME, sData);
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+
+// Issuer Name
+	sData = "";
+	m_FlowContainer.GetDataString(TAG_CARD_ISSUER_NAME, sData);
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+
+// MID
+	sData = "";
+	m_FlowContainer.GetDataString(TAG_ACQ_M_MID, sData);
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+
+// AuthCode
+	sData = "";
+	m_FlowContainer.GetDataString(TAG_ACQ_M_AUTH_CODE, sData);
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+
+//PIN Entered
+
+	if (!(txnInfo & TXN_INFO_CVM_ONLINE_PIN)
+			&& !(txnInfo & TXN_INFO_CVM_OFFLINE_PIN)) {
+		strcat(a_buff, "0");
+	} else {
+		strcat(a_buff, "1");
+	}
+	strcat(a_buff, ",");
+
+	// RES TEXT
+
+
+
+	if (!(txnInfo & TXN_INFO_COMPLETED_OFFLINE)) {
+
+		m_FlowContainer.GetDataString(TAG_TXN_HOST_RESPONSE_RECEIPT_TEXT, sData);
+		if(sData =="CARD DECLINED Z3"){
+			strcat(a_buff, sData.c_str());
+		}else{
+			m_FlowContainer.GetDataString(TAG_TXN_HOST_RESPONSE_CODE, sData);
+			std::string responseMessage ="";
+			responseMessage = trResponse(sData.c_str());
+
+			strcat(a_buff, responseMessage.c_str());
+		}
+
+	} else {
+		strcat(a_buff, "APPROVED");
+	}
+	strcat(a_buff, ",");
+
+// Invoice Num
+	sData = "";
+	long stan = 0;
+	stringstream strm;
+	if (m_FlowContainer.GetDataLong(TAG_ACQ_M_STAN, stan)
+			== transaction::TAG_FOUND)
+		strm << stan;
+	sData = strm.str();
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+
+// Batch Num
+
+	{
+		sData = "";
+		long batch = 0;
+		strm.str(std::string());
+		if (m_FlowContainer.GetDataLong(TAG_ACQ_M_BATCH_NUMBER, batch)
+				== transaction::TAG_FOUND)
+			strm << batch;
+		sData = strm.str();
+		strcat(a_buff, sData.c_str());
+		strcat(a_buff, ",");
+	}
+// APP Name
+
+	{
+		if (cardEntryMode == card::ICard::CTLS
+				|| cardEntryMode == card::ICard::CONTACT) {
+			sData = "";
+			m_FlowContainer.GetDataString(TAG_CARD_APPL_NAME, sData);
+			strcat(a_buff, sData.c_str());
+
+		} else {
+			strcat(a_buff, "0");
+		}
+		strcat(a_buff, ",");
+	}
+// AID
+	{
+		if (cardEntryMode == card::ICard::CTLS
+				|| cardEntryMode == card::ICard::CONTACT) {
+			sData = "";
+			std::string strAID = "";
+			m_FlowContainer.GetDataString(TAG_CARD_84_DEDICATED_FILE_NAME,
+					strAID);
+			sData = utility::bytes_to_hex(
+					(const unsigned char *) strAID.c_str(), strAID.length());
+			strcat(a_buff, sData.c_str());
+
+		} else {
+			strcat(a_buff, "0");
+		}
+		strcat(a_buff, ",");
+	}
+
+	// Amount
+	common::Amount txnAmt;
+	sData = "";
+	unsigned long long lIntTotalAmt = 0ULL;
+
+	m_FlowContainer.GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
+	sData = txnAmt.GetValue();
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+
+//TVR
+	std::string strTVR;
+	sData = "";
+	m_FlowContainer.GetDataString(TAG_CARD_95_TVR, strTVR);
+	sData = utility::bytes_to_hex((const unsigned char *) strTVR.c_str(),
+			strTVR.length());
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+
+//TSI
+	sData = "";
+	std::string strTSI;
+	m_FlowContainer.GetDataString(TAG_CARD_9B_TSI, strTSI);
+	sData = utility::bytes_to_hex((const unsigned char *) strTSI.c_str(),
+			strTSI.length());
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+//CVM
+	sData = "";
+	std::string strCVMRes;
+	m_FlowContainer.GetDataString(TAG_CARD_9F34_CVM_RES, strCVMRes);
+	sData = utility::bytes_to_hex((const unsigned char *) strCVMRes.c_str(),
+			strCVMRes.length());
+	strcat(a_buff, sData.c_str());
+	strcat(a_buff, ",");
+
+
+
+	sData = "";
+	std::string strRRN;
+	m_FlowContainer.GetDataString(TAG_ACQ_M_RRN, strRRN);
+	strcat(a_buff, strRRN.c_str());
+	strcat(a_buff, ",");
+
+
+
+// DCC
+	int isDCC = 0;
+	m_FlowContainer.GetDataInt(TAG_TXN_IS_DCC, isDCC);
+	if (isDCC == 0) {
+		strcat(a_buff, "0");
+		strcat(a_buff, ",");
+	} else {
+		strcat(a_buff, "1");
+		strcat(a_buff, ",");
+
+// DCC Exchange Rate
+		sData = "";
+		m_FlowContainer.GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, sData);
+		strcat(a_buff, sData.c_str());
+		strcat(a_buff, ",");
+
+// Foreign Currency Code
+		sData = "";
+		m_FlowContainer.GetDataString(TAG_TXN_DCC_CURRENCY_CODE, sData);
+		strcat(a_buff, sData.c_str());
+		strcat(a_buff, ",");
+
+// Margin
+		sData = "";
+		m_FlowContainer.GetDataString(TAG_TXN_DCC_CONV_FEES, sData);
+		strcat(a_buff, sData.c_str());
+		strcat(a_buff, ",");
+
+// Foreign Amount
+		sData = "";
+		m_FlowContainer.GetDataString(TAG_TXN_TOTAL_DCC_AMT, sData);
+		strcat(a_buff, sData.c_str());
+		strcat(a_buff, ",");
+	}
+
+// END
+	char tmpBuf[10];
+	memset(tmpBuf, 0, sizeof(tmpBuf));
+	sprintf(tmpBuf, "%c", ETX);
+	strcat(a_buff, tmpBuf);
+	DBGF_TRACE("EMAD Cashier Response : %s", a_buff);
 	return strlen(a_buff);
 }
 bool BaseFlow::isConsecutive(std::string pan){

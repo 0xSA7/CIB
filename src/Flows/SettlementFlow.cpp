@@ -65,7 +65,13 @@ FlowReturn SettlementFlow::execute() {
 				receipt.SetTransactionDataContainer(&dataContainer);
 				receipt.execute();
 
-		
+				if(cashierOn == "1"){
+					CashierMngr* cashierMgr = CashierMngr::GetInstance();
+					if(cashierMgr->isCashierTxn()){
+						SerialComm* lSerCom = SerialComm::GetInstance();
+						lSerCom->SendErrorResponse();
+					}
+				}
 				return FLOW_RET_CANCEL;
 	}
 
@@ -217,6 +223,13 @@ bool SettlementFlow::confirmTxn(vfiafc::Transaction &txn)
 
 	journal::VFIJournal* ljournal = (journal::VFIJournal*)AppComponents::getInstance()->getJournal();
 
+
+	std::string cashierOn = "";
+	std::string cashierEnc ="";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,cashierEnc);
+
+
 	int isSuccess = -1;
 	isSuccess = ljournal->GetFirstTxn(dataContainer);
 	if(isSuccess != SUCCESS){
@@ -224,9 +237,32 @@ bool SettlementFlow::confirmTxn(vfiafc::Transaction &txn)
 		NoBatch receipt("NoBatch.html",&dataContainer);
 		receipt.SetTransactionDataContainer(&dataContainer);
 		receipt.execute();
+
+		if(cashierOn == "1"){
+			CashierMngr* cashierMgr = CashierMngr::GetInstance();
+			if(cashierMgr->isCashierTxn()){
+				SerialComm* lSerCom = SerialComm::GetInstance();
+				lSerCom->SendErrorResponse();
+			}
+		}
 		return false;
 	}
-		generic::AlertYesNoViewController vc;
+
+	if(showMessage !=1 ){
+		return true;
+	}
+
+	if(cashierOn == "1" && cashierEnc=="1"){
+		CashierMngr* cashierMgr = CashierMngr::GetInstance();
+		if(cashierMgr->isCashierTxn()){
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendMessage("Waiting Confirmation..");
+		}
+	}
+
+
+
+	generic::AlertYesNoViewController vc;
 	vc.setTitle("Settelment");
 	vc.setHeader("Confirmation");
 	vc.setMessage("Proceed ?");

@@ -17,12 +17,11 @@
 #include "Framework\AppComponents\AppComponents.h"
 #include "Framework/AppComponents/Config/keys_config.h"
 
-
+#include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
 const char* const SERIAL_NETWORK = "./flash/net_serialCom1.xml";
 
 namespace netutils
 {
-
 
 SerialComm* SerialComm::obj;
 
@@ -82,6 +81,13 @@ int SerialComm::Send(char* SendBuffer,int SendSize)
 	std::string isEncrypted = "";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncrypted);
 
+
+
+	char tmp[2000];
+	memset(tmp,0,sizeof(tmp));
+	memcpy(tmp,SendBuffer,SendSize);
+	LOGF_TRACE("SerialComm::Send: [%d] [%s]", SendSize, tmp);
+
 	if(isEncrypted == "1")
 		EncryptDecryptXOR(SendBuffer,SendSize);
 
@@ -97,14 +103,11 @@ int SerialComm::Send(char* SendBuffer,int SendSize)
 	}
 
 
-	char tmp[1000];
-	memset(tmp,0,sizeof(tmp));
-	memcpy(tmp,SendBuffer,SendSize);
-	LOGF_TRACE("SerilaComm::Send: [%d] [%s]", retval, tmp);
 	return retval;
 }
 int SerialComm::Receive(char* RecvBuffer,int RecvSize)
 {
+
 	if(mCom1handle == NULL)
 			return -1;
 
@@ -123,12 +126,13 @@ int SerialComm::Receive(char* RecvBuffer,int RecvSize)
 	std::string isEncrypted = "";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncrypted);
 
+	LOGF_TRACE("SerialComm::Receive: [%d] [%s]", retval, RecvBuffer);
+
 	if(isEncrypted == "1")
 		EncryptDecryptXOR(RecvBuffer,retval);
 
 
 
-	LOGF_TRACE("SerilaComm::Receive: [%d] [%s]", retval, RecvBuffer);
 	return retval;
 }
 
@@ -236,8 +240,7 @@ short SerialComm::SendReqIDResponse()
 	 a_buff[0] = STX;
 	 a_buff[1] = 0;
 
-	 sprintf(a_buff,"%c%dVeriFone,MISR%c",STX,0,ETX);
-
+	 sprintf(a_buff,"%c%dVeriFone,CIB%c",STX,0,ETX);
 
 	 int retval = this->Send(a_buff,strlen(a_buff));
 
@@ -258,4 +261,19 @@ short SerialComm::SendErrorResponse()
 
  }
 
+short SerialComm::SendMessage(std::string msg,bool isSettlement){
+	char message[2000];
+	memset(message,0,sizeof(message));
+	if(isSettlement){
+		sprintf(message,"%c,Settlement,%s,%c",STX,msg.c_str(),ETX);
+	}else{
+		sprintf(message,"%c,Message,%s,%c",STX,msg.c_str(),ETX);
+	}
+
+
+	int retval = this->Send(message,strlen(message));
+
+
+	return retval;
+}
 }

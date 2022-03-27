@@ -9,7 +9,7 @@
 #define SRC_FRAMEWORK_APPCOMPONENTS_NETWORK_SERIALCOMM_H_
 
 #include <com/libcom.h>
-
+#include<string>
 namespace netutils
 {
 
@@ -32,6 +32,7 @@ public:
 	short SendOKResponse();
 	short SendErrorResponse();
 	short SendReqIDResponse();
+	short SendMessage(std::string message,bool isSettlement = false);
 protected:
     ~SerialComm();
 private:

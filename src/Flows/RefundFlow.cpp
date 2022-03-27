@@ -26,6 +26,10 @@
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
 #include "Framework\Core\Card\CardTags.h"
 #include "Framework\Core\Utilities\util.h"
+#include "Framework/AppComponents/Network/SerialComm.h"
+#include "Framework/AppComponents/Cashier/Cashier.h"
+using namespace netutils;
+using namespace cashier;
 
 namespace RefPayApp {
 
@@ -129,6 +133,16 @@ FlowReturn RefundFlow::execute() {
 
 	std::string totalAmt = params.totalAmount.GetValue();
 
+
+	// amricana
+
+	std::string refNum = "";
+	m_FlowContainer.GetDataString(TAG_TXN_ECR_REF_NUM,  refNum);
+	if(refNum != ""){
+		SerialComm* lSerCom = SerialComm::GetInstance();
+		lSerCom->SendMessage("Waiting for Card");
+	}
+
 	//TODO: Update params from Card reader
 	PresentCardViewController presentCardVC(params,&m_FlowContainer);
 	presentCardVC.execute();
@@ -171,7 +185,6 @@ FlowReturn RefundFlow::execute() {
 		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
 	}
-
 
 	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
 
@@ -221,7 +234,10 @@ FlowReturn RefundFlow::execute() {
 			}
 		}
 	}*/
-
+	if(refNum != ""){
+		SerialComm* lSerCom = SerialComm::GetInstance();
+		lSerCom->SendMessage("Processing Card");
+	}
 	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
@@ -236,7 +252,10 @@ FlowReturn RefundFlow::execute() {
 	FlowReturn flowResult = FLOW_RET_FAIL;
 
 	DBGF_TRACE("Initiating refund");
-
+	if(refNum != ""){
+		SerialComm* lSerCom = SerialComm::GetInstance();
+		lSerCom->SendMessage("Processing Transaction");
+	}
 	m_ptr_refund=new vfiafc::Refund(params,&m_FlowContainer);////--HSHM--200518--
 	if(true == m_bOffline)
 		{
@@ -376,9 +395,21 @@ bool RefundFlow::processOffline(vfiafc::Refund &txn) {
 	showProgress();
 
 	//--Mirna--130322-- Asking for Auth ID in case of refund trx
+	std::string refNum = "";
+	m_FlowContainer.GetDataString(TAG_TXN_ECR_REF_NUM,  refNum);
+		if(refNum != ""){
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendMessage("Waiting for AUTH CODE");
+		}
+
 		if(!processAuthCode(strAuthCode))
 			return false;
+		showProgress();
 	DBGF_TRACE("processOffline");
+		if(refNum != ""){
+				SerialComm* lSerCom = SerialComm::GetInstance();
+				lSerCom->SendMessage("Processing Transaction");
+			}
 
 	if(!txn.registerOffline(strAuthCode)) {
 		DBGF_TRACE("ContinueOffline failed");

@@ -21,8 +21,11 @@
 #include "Framework/Presentation/UI/Translation.h"
 #include "Framework/Presentation/UI/UIDefines.h"
 #include "Framework\Core\Utilities\util.h"
+#include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
 using namespace cashier;
+using namespace netutils;
+
 namespace RefPayApp {
 
 VoidFlow::VoidFlow() : BaseFlow() {
@@ -118,11 +121,22 @@ FlowReturn VoidFlow::execute() {
 	if(cashierOn == "1"){
 		CashierMngr* cashierMgr = CashierMngr::GetInstance();
 		if(cashierMgr->isCashierTxn()){
-			std::string receiptNo = "";
-			receiptNo = cashierMgr->GetCashierData(CASHIER_DATA_RECEIPTNO);
-			uint64_t ltxnNumber=0;
-			utility::strtoull(receiptNo.c_str(),&ltxnNumber,10);
-			params.txnNumber=ltxnNumber;
+
+			//Amricana
+			 std::string isEncryptEnabled = "";
+			 AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
+			 if(isEncryptEnabled == "1"){
+				std::string refNo = "";
+				refNo = cashierMgr->GetCashierData(CASHIER_DATA_REFERENCE_NUMBER);
+				m_FlowContainer.SetDataString(TAG_TXN_ECR_REF_NUM, refNo);
+				params.txnNumber=-1;
+			 }else{
+				std::string receiptNo = "";
+				receiptNo = cashierMgr->GetCashierData(CASHIER_DATA_RECEIPTNO);
+				uint64_t ltxnNumber=0;
+				utility::strtoull(receiptNo.c_str(),&ltxnNumber,10);
+				params.txnNumber=ltxnNumber;
+			 }
 		}else{
 			if(!GetTrxnNo())
 				return FLOW_RET_CANCEL;
@@ -167,6 +181,20 @@ FlowReturn VoidFlow::execute() {
 				//showError("Void Not Allowed for this Card");
 				return FLOW_RET_FAIL;
 			}
+
+		std::string cashierOn = "";
+		std::string cashierEnc ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,cashierEnc);
+
+		if(cashierOn == "1" && cashierEnc=="1"){
+			CashierMngr* cashierMgr = CashierMngr::GetInstance();
+			if(cashierMgr->isCashierTxn()){
+				SerialComm* lSerCom = SerialComm::GetInstance();
+				lSerCom->SendMessage("Processing Transaction..");
+			}
+		}
+
 
 		if (m_bOffline || (txnInfo & TXN_INFO_COMPLETED_OFFLINE) ){
 			m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::VOID);

@@ -4753,6 +4753,38 @@ int Acquirer::FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnD
     txnReference[TAG_ACQ_M_STAN] = utility::lltostr(aTxnNumber);
     txnReference[TAG_TXN_TRN_STATUS]= utility::inttostr(common::APPROVED);
 
+	if((result = journal->GetTxn(txnReference, AdviceTxnData, totalCount,Last_Record))!=SUCCESS)
+	{
+
+        DBGF_TRACE(" getTxn failed result:%d ",result);
+	 ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+	}
+
+	DBGF_TRACE(" getTxn success result:%d totalCount:%d",result,totalCount);
+
+
+	DBGF_TRACE("FetchTxn end: success");
+    return SUCCESS;
+}
+int Acquirer::FetchTxnAmricana(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, std::string refNum)
+{
+    int result = -1, totalCount = 0;
+    int txnStatus=0;
+
+    DBGF_TRACE("FetchTxnAmricana: RefNum:%s",refNum.c_str());
+    /*if(aTxnNumber>=this->m_configParams.stan)
+    {
+
+        DBGF_TRACE(" aTxnNumber:%d >m_configParams.stan:%d",aTxnNumber,m_configParams.stan);
+    	ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+    }*/
+
+
+    std::map<std::string, std::string> txnReference;
+    txnReference[TAG_ACQ_M_BATCH_NUMBER] = utility::lltostr(this->m_configParams.batchNumber);
+    txnReference[TAG_TXN_TRN_STATUS]= utility::inttostr(common::APPROVED);
+	txnReference[TAG_TXN_ECR_REF_NUM] = refNum;
+
 
 	if((result = journal->GetTxn(txnReference, AdviceTxnData, totalCount,Last_Record))!=SUCCESS)
 	{
@@ -4763,48 +4795,6 @@ int Acquirer::FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnD
 
 	DBGF_TRACE(" getTxn success result:%d totalCount:%d",result,totalCount);
 
-	/*if(totalCount>1)
-	{
-		DBGF_TRACE("more than record found!!!");
-		ERROR_RETURN(TXN_CANNOT_BE_VOIDED);
-
-	}*/
-	//-- must be approved
-
-/*
-	AdviceTxnData.GetDataInt(TAG_TXN_TRN_STATUS,txnStatus);
-	if(common::APPROVED!=txnStatus)
-	{
-
-		DBGF_TRACE("QNB_TXN_CANNOT_BE_VOIDED");
-		ERROR_RETURN(QNB_TXN_CANNOT_BE_VOIDED);
-	}
-	//
-	//--check if already voided
-	long txnInfo=0;
-	AdviceTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
-	if(TXN_INFO_VOIDED&txnInfo)
-	{
-
-		DBGF_TRACE("QNB_TXN_ALREADY_VOIDED");
-		ERROR_RETURN(QNB_TXN_ALREADY_VOIDED);
-	}
-	//--Can be voided
-	if(txnInfo & TXN_INFO_REVERSAL)
-	{
-		DBGF_TRACE("QNB_TXN_CANNOT_BE_VOIDED");
-		ERROR_RETURN(QNB_TXN_CANNOT_BE_VOIDED);
-	}
-
-    int txnType = common::UNDEFINED;
-    AdviceTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
-
-	if(txnType ==   common::VOID)
-	{
-		DBGF_TRACE("QNB_TXN_CANNOT_BE_VOIDED");
-		ERROR_RETURN(QNB_TXN_CANNOT_BE_VOIDED);
-	}
-*/
 	DBGF_TRACE("FetchTxn end: success");
     return SUCCESS;
 }
@@ -6786,6 +6776,8 @@ void Acquirer::AttachAvailableNetworkInterfaces(){
 						((AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM())!=std::string("UNDEFINED"))){
 
 					lOperator=AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM().substr(2);
+					DBGF_TRACE("AttachAvailableNetworkInterfaces  operator before: %s",lOperator.c_str());
+
 					if(lOperator.length()>0){
 						utility::toUpper(lOperator);
 						DBGF_TRACE("AttachAvailableNetworkInterfaces  operator: %s",lOperator.c_str());

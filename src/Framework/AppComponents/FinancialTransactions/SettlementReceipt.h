@@ -15,12 +15,36 @@
 #include "Framework/Core/Card/Card.h"
 #include "Framework/Core/Shared/Common.h"
 #include "version.h"
+#include "Framework/AppComponents/Network/SerialComm.h"
+#include "Framework/AppComponents/Cashier/Cashier.h"
+#include "Framework\AppComponents\AppComponents.h"
+#include "Framework/AppComponents/Config/keys_config.h"
 
+using namespace cashier;
+using namespace netutils;
 class SettlementReceipt : public FinancialTransactionReceipt
 {
 public:
 	SettlementReceipt(std::string aHTMLFile): FinancialTransactionReceipt(aHTMLFile){
+		message ="";
 		m_pIssuerTotals=NULL;
+		isAmricana= false;
+		std::string cashierOn = "";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+		if(cashierOn == "1"){
+			CashierMngr* cashierMgr = CashierMngr::GetInstance();
+			if(cashierMgr->isCashierTxn()){
+
+				 std::string isEncryptEnabled = "";
+				 AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
+				 if(isEncryptEnabled == "1"){
+					 isAmricana = true;
+				 }
+
+				//SerialComm* lSerCom = SerialComm::GetInstance();
+				//lSerCom->SendOKResponse();
+			}
+		}
 	};
     virtual ~SettlementReceipt(){};
 
@@ -28,6 +52,11 @@ public:
     void SetIssuersTotals(std::vector<journal::VFIIssuerTotals> * aIssuerTotals){
     	m_pIssuerTotals=aIssuerTotals;
     };
+
+//    void SetMessage(char* msg){
+//    	message = msg;
+//    }
+
 protected:
     void BuildIssuersTotals(){
 
@@ -37,6 +66,7 @@ protected:
     	{
     		common::Amount amount;
 
+    		int index=0;
     		for(std::vector<journal::VFIIssuerTotals>::iterator it = m_pIssuerTotals->begin(); it != m_pIssuerTotals->end(); it++)
     			{
     				DBGF_TRACE("Issuer label: %s", it->GetIssuerLabel().c_str());
@@ -111,10 +141,50 @@ protected:
     				amount = it->GetVoidInstallmentAmount();
     				DBGF_TRACE("Void Installment amount: %s", amount.GetValue().c_str());
 
+    				if(isAmricana){
+						jsonObject("TOTALS")[index]("ISSNAME") = it->GetIssuerLabel();
+
+						jsonObject("TOTALS")[index]("SALECOUNT") = it->GetSaleCount();
+						jsonObject("TOTALS")[index]("SALEAMOUNT") = it->GetSaleAmount();
+
+						jsonObject("TOTALS")[index]("VOSALECOUNT") = it->GetVoidSaleCount();
+						jsonObject("TOTALS")[index]("VOSALEAMOUNT") = it->GetVoidSaleAmount();
+
+
+						jsonObject("TOTALS")[index]("OFFSALECOUNT") = it->GetOfflineCount();
+						jsonObject("TOTALS")[index]("OFFSALEAMOUNT") = it->GetOfflineAmount();
+
+						jsonObject("TOTALS")[index]("VOOFFCOUNT") = it->GetVoidOfflineCount();
+						jsonObject("TOTALS")[index]("VOOFFAMOUNT") = it->GetVoidOfflineAmount();
+
+						jsonObject("TOTALS")[index]("REFUNDCOUNT") = it->GetRefundCount();
+						jsonObject("TOTALS")[index]("REFUNDAMOUNT") = it->GetRefundAmount();
+
+						jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = it->GetVoidRefundCount();
+						jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = it->GetVoidRefundAmount();
+
+						index++;
+					}
     				_view->AddssuersTotals(*it);
 
     			}
     	}
+
+    	if(isAmricana){
+    				DBGF_TRACE("Serial Settlement Dump %s", jsonObject.dump().c_str());
+    				//SerialComm* lSerCom = SerialComm::GetInstance();
+
+    				//lSerCom->SendMessage(jsonObject.dump());
+    				if(message==""){
+    					//strcpy(message, jsonObject.dump().c_str());
+    					message = jsonObject.dump();
+
+
+    						SerialComm* lSerCom = SerialComm::GetInstance();
+    						lSerCom->SendMessage(message.c_str(),true);
+    					}
+    				}
+
     }
 
 	bool ConstructReport(){
@@ -137,6 +207,13 @@ protected:
 
 			//always set the date & time field
 			_view->SetDateTime(m_strDate, m_strTime);
+			if(isAmricana){
+				jsonObject("DATE") = m_strDate;
+				jsonObject("TIME") = m_strTime;
+				jsonObject("MID") = _merchantPrintInfo._strMID;
+				jsonObject("TID") = _merchantPrintInfo._strTID;
+				jsonObject("BID") = _merchantPrintInfo._strBatchNum;
+			}
 
 			_view->SetSoftwareVersion(SOFTWARE_VERSION);
 
@@ -158,6 +235,13 @@ protected:
 	};
 private:
 	std::vector<journal::VFIIssuerTotals> * m_pIssuerTotals;
+	//char *message;
+
+	vfiipc::JSObject jsonObject;
+
+	std::string message;
+
+	bool isAmricana;
 };
 
 

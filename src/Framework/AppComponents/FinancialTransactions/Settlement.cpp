@@ -399,10 +399,15 @@ bool Settlement::PrintSettlement(transaction::GenericDataContainer *transactionD
 		issuerTotals.push_back(lGeneralGrandTotals);
 	}
 
+
+
 	receipt.SetTransactionDataContainer(transactionData);
 	receipt.SetIssuersTotals(&issuerTotals);
+	//receipt.SetMessage(message);
 	receipt.SetReceiptNamePNG("BatchHistory");
 	receipt.execute();
+
+
 
 	return true;
 }

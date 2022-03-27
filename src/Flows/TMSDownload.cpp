@@ -26,7 +26,8 @@
 #include "Framework/AppComponents/Config/iConfigProvider.h"
 #include "Framework\AppComponents\Config\ConfigINI\ConfigINI.h"
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
-
+#include "ClearBatchFlow.h"
+#include "Framework\AppComponents\Journal\VFIJournal.h"
 #include <libsecins.h>
 #include "Framework\Presentation\Controllers\AlertYesNoViewController.h"
 #include "Framework\Presentation\UI\UIDefines.h"
@@ -1595,6 +1596,15 @@ void TMSDownloadFlow::ApplyNewConfigIfExist(){
 						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "0");
 						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), "2");
 					   remove(pfil.c_str());
+
+					   //Remove the batch if the update success and the batch is empty
+					   journal::VFIJournal *ljournal = (journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+					   int isSuccess = -1;
+					   transaction::GenericDataContainer tempDataContainer;
+					   isSuccess = ljournal->GetFirstTxn(tempDataContainer);
+					   if (isSuccess != SUCCESS) {
+						   ljournal->DeleteJournal();
+				     	}
 					}
 				}
 				else{

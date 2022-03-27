@@ -414,6 +414,7 @@ class Acquirer: public IAcquirer
     int GetReversalCount(int &nTotalCount);
     int FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber);
     int FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber);
+    int FetchTxnAmricana(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, std::string refNum);
     int FetchReport(common::TransactionType type);
     int FetchUPGReport(common::TransactionType type);
 

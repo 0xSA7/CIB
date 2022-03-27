@@ -115,6 +115,7 @@ class IAcquirer
         virtual int ClearReversal() = 0;
         virtual int FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber)=0;
         virtual int FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber){return -1;};
+        virtual int FetchTxnAmricana(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, std::string refNum){return -1;};
         virtual int FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable)=0;
         virtual int FetchReport(common::TransactionType type){return -1;};
         virtual int GetApprovedTransactionCount() = 0;

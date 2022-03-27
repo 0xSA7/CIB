@@ -828,6 +828,8 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 {TAG_TXN_DCC_CURRENCY_CODE, BaseJournal::Text},
 {TAG_TXN_DCC_DECIMAL, BaseJournal::Text},
 
+
+
 //installment
 {TAG_TXN_INSTALLMENT_NAME, BaseJournal::Text},
 {TAG_TXN_INSTALLMENT_FEES, BaseJournal::Text},
@@ -927,6 +929,11 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 {TAG_CARD_9B_1ST_GEN_TSI, BaseJournal::Binary},
 {TAG_CARD_9B_2ND_GEN_TSI, BaseJournal::Binary},
 {TAG_CARD_8F_CAPK_INDEX, BaseJournal::Binary},
+
+
+
+//FOR ECR Amricana
+{TAG_TXN_ECR_REF_NUM, BaseJournal::Text},
 
 //End of tag
 {TAG_END, BaseJournal::Text}

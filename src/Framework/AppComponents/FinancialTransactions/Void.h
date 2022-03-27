@@ -34,7 +34,7 @@ public:
 private:
 
 	void initFields();
-	bool PrepareVoidTxn();
+	bool PrepareVoidTxn(bool isAmricana);
 	bool m_bOnlineStarted;
 	typedef struct {
 		std::string aSourceTag;

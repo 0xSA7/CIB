@@ -70,8 +70,11 @@ namespace RefPayApp
 		virtual FlowReturn execute() { return FLOW_RET_OK; }
 
 		virtual void setBaseAmount(unsigned long long amt);
+		void setECRRefNum(std::string refNum);
 		bool GetBaseAmount();
 		int asmCahsierResponse(int trxType, char* a_buff, int size);
+		int asmCahsierResponse_Americana(int trxType, char* a_buff, int size);
+
 	protected:
 
         void showProgress(const std::string &header = std::string("Please Wait"), const std::string &message = std::string("Processing Now"));

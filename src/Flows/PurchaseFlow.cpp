@@ -28,6 +28,7 @@
 #include "Framework\Core\Utilities\util.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
+using namespace netutils;
 using namespace cashier;
 namespace RefPayApp {
 
@@ -135,6 +136,18 @@ FlowReturn PurchaseFlow::execute() {
 	showProgress();
 	DBGF_TRACE("Process card reading");
 
+
+	// amricana
+
+	std::string refNum = "";
+	m_FlowContainer.GetDataString(TAG_TXN_ECR_REF_NUM,  refNum);
+	if(refNum != ""){
+		SerialComm* lSerCom = SerialComm::GetInstance();
+		lSerCom->SendMessage("Waiting for Card");
+	}
+
+
+	//
 	//TODO: Update params from Card reader
 	PresentCardViewController presentCardVC(params,&m_FlowContainer);
 	presentCardVC.execute();
@@ -247,6 +260,11 @@ FlowReturn PurchaseFlow::execute() {
 		}
 		m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
 		if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
+
+			if(refNum != ""){
+				SerialComm* lSerCom = SerialComm::GetInstance();
+				lSerCom->SendMessage("Getting Exchange Rate");
+			}
 			int result = acquirer->GetExchangeRate(m_FlowContainer);
 			if(result == CANCEL_TXN){
 				presentCardVC.alertRemoveCard();
@@ -262,6 +280,10 @@ FlowReturn PurchaseFlow::execute() {
 		m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 	}*/
 
+	if(refNum != ""){
+		SerialComm* lSerCom = SerialComm::GetInstance();
+		lSerCom->SendMessage("Processing Card");
+	}
 	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
 	{
 		showError("Card not accepted");
@@ -310,6 +332,11 @@ FlowReturn PurchaseFlow::execute() {
 	}
 	else
 	{
+
+		if(refNum != ""){
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendMessage("Processing Transaction");
+		}
 		result = m_ptr_purchase->execute(extendedError);//purchase.execute(extendedError);
 		mTransaction_result=result;//--HSHM--200518--
 
@@ -413,6 +440,13 @@ void PurchaseFlow::doCommit()//--HSHM--200518--
 }
 bool PurchaseFlow::processOffline(vfiafc::Purchase &txn) {
 	
+	std::string refNum = "";
+	m_FlowContainer.GetDataString(TAG_TXN_ECR_REF_NUM,  refNum);
+	if(refNum != ""){
+		SerialComm* lSerCom = SerialComm::GetInstance();
+		lSerCom->SendMessage("Waiting for AUTH CODE");
+	}
+
 	std::string strAuthCode;
 	if(!processAuthCode(strAuthCode))
 		return false;
@@ -427,7 +461,10 @@ bool PurchaseFlow::processOffline(vfiafc::Purchase &txn) {
 	showProgress();
 
 	DBGF_TRACE("processOffline");
-
+	if(refNum != ""){
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendMessage("Processing Transaction");
+		}
 	if(!txn.registerOffline(strAuthCode)) {
 		DBGF_TRACE("ContinueOffline failed");
 		return false;

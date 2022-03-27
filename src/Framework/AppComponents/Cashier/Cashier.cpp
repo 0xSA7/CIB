@@ -106,16 +106,36 @@ int CashierMngr::DsmRequest(char * a_buff, long a_bufSiz)
 		if (!strcmp(m_cashierReqData.sReqType,"10")) //050613 add a new feature for cashier interface Data Request
 	  {
 
-		  pBgn = pEnd + 1;
-		  pEnd = strchr( pBgn, ETX );
-		  if(NULL == pEnd)
-		  {
-			  generic::AlertMessageViewController::displayError("Error","Error Invoice Request");
-			  LOGF_TRACE("InVoice Request is NULL");
-			  return -1;
-		  }
-		  strncpy(m_cashierReqData.sReceiptNo, pBgn, pEnd - pBgn);
-		  m_cashierReqData.sReceiptNo[pEnd - pBgn] = 0;
+			  std::string isEncryptEnabled = "";
+			  AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
+
+			  if(isEncryptEnabled == "1"){
+				  pBgn = pEnd + 1;
+				  pEnd = strchr( pBgn, ETX );
+				  if(NULL == pEnd)
+				  {
+					  generic::AlertMessageViewController::displayError("Error","Error Invalid Reference Number");
+					  LOGF_TRACE("InVoice Request is NULL");
+					  return -1;
+				  }
+
+				  strncpy(m_cashierReqData.sReferenceNumber, pBgn, pEnd - pBgn);
+				  m_cashierReqData.sReferenceNumber[pEnd - pBgn] = 0;
+
+
+			  }
+			  else{
+				  pBgn = pEnd + 1;
+				  pEnd = strchr( pBgn, ETX );
+				  if(NULL == pEnd)
+				  {
+					  generic::AlertMessageViewController::displayError("Error","Error Invoice Request");
+					  LOGF_TRACE("InVoice Request is NULL");
+					  return -1;
+				  }
+				  strncpy(m_cashierReqData.sReceiptNo, pBgn, pEnd - pBgn);
+				  m_cashierReqData.sReceiptNo[pEnd - pBgn] = 0;
+			  }
 		  return 1;
 	  }
 	  //	2. Amount
@@ -155,16 +175,47 @@ int CashierMngr::DsmRequest(char * a_buff, long a_bufSiz)
 	  strncpy(m_cashierReqData.sReceiptNo, pBgn, pEnd - pBgn);
 	  m_cashierReqData.sReceiptNo[pEnd - pBgn] = 0;
 
+	  std::string isEncryptEnabled = "";
+	  AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
 
-	  //	5. Authorization Code
-	  pBgn = pEnd + 1;
-	  pEnd = strchr( pBgn, ETX );
-	  if(NULL == pEnd)
-	  {
-		  return -1;
+	  if(isEncryptEnabled == "1"){
+		  //	5. Authorization Code
+		  pBgn = pEnd + 1;
+		  pEnd = strchr( pBgn, ',' );
+		  if(NULL == pEnd)
+		  {
+			  LOGF_TRACE("Authorization Code is NULL");
+			  return -1;
+		  }
+
+		  strncpy(m_cashierReqData.sAuthCode, pBgn, pEnd - pBgn);
+		  m_cashierReqData.sAuthCode[pEnd - pBgn] = 0;
+
+
+		  //	6. ECR Reference Number
+		  pBgn = pEnd + 1;
+		  pEnd = strchr( pBgn, ETX );
+		  if(NULL == pEnd)
+		  {
+			  return -1;
+		  }
+		  memset(m_cashierReqData.sReferenceNumber,0,sizeof(m_cashierReqData.sReferenceNumber));
+		  strncpy(m_cashierReqData.sReferenceNumber, pBgn, pEnd - pBgn);
+		  m_cashierReqData.sReferenceNumber[pEnd - pBgn] = 0;
+
+	  }else{
+		  //	5. Authorization Code
+		  pBgn = pEnd + 1;
+		  pEnd = strchr( pBgn, ETX );
+		  if(NULL == pEnd)
+		  {
+			  return -1;
+		  }
+		  strncpy(m_cashierReqData.sAuthCode, pBgn, pEnd - pBgn);
+		  m_cashierReqData.sAuthCode[pEnd - pBgn] = 0;
+		  memset(m_cashierReqData.sReferenceNumber,0,sizeof(m_cashierReqData.sReferenceNumber));
 	  }
-	  strncpy(m_cashierReqData.sAuthCode, pBgn, pEnd - pBgn);
-	  m_cashierReqData.sAuthCode[pEnd - pBgn] = 0;
+
 
 
 	   pBgn = pEnd + 1;
@@ -180,6 +231,15 @@ int CashierMngr::DsmRequest(char * a_buff, long a_bufSiz)
 
 bool CashierMngr::ConfirmAmount()
 {
+	std::string isEncryptEnabled = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
+	if(isEncryptEnabled == "1"){
+		SerialComm* lSerCom = SerialComm::GetInstance();
+		lSerCom->SendMessage("Confirm Cashier Transaction ?");
+	}
+
+
+
 	generic::AlertYesNoViewController vc;
 	vc.setTitle("Amount");
 
@@ -201,6 +261,10 @@ bool CashierMngr::ConfirmAmount()
 	}
 	vc.setHeader(txnAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
 	vc.setMessage("Confirm Cashier Transaction ?");
+	vc.setTimeout(60);
+
+
+
 	vc.execute();
 
 	if(vc.getReturnType() == VC_EVT_RET_YES)
@@ -259,6 +323,8 @@ int CashierMngr::Execute()
 	char buff[300];
 	memset(buff,0,sizeof(buff));
 	int resLen = 0;
+	std::string isEncryptEnabled = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
 	switch(nReqType)
 	{
 	case 1:	//	Purchase  Request
@@ -267,8 +333,15 @@ int CashierMngr::Execute()
 			{
 				PurchaseFlow saleTxn(false);
 				saleTxn.setBaseAmount(amount);
+				if(isEncryptEnabled=="1"){
+					saleTxn.setECRRefNum(GetCashierData(CASHIER_DATA_REFERENCE_NUMBER));
+				}
 				iResult = saleTxn.execute();
 				//if(iResult == FLOW_RET_OK)
+
+				if(isEncryptEnabled == "1")
+					resLen =  saleTxn.asmCahsierResponse_Americana(common::PURCHASE,buff,sizeof(buff));
+				else
 					resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
 			}
 			else
@@ -282,24 +355,44 @@ int CashierMngr::Execute()
 			{
 				RefundFlow refundflow;
 				refundflow.setBaseAmount(amount);
+				if(isEncryptEnabled=="1"){
+					refundflow.setECRRefNum(GetCashierData(CASHIER_DATA_REFERENCE_NUMBER));
+				}
 				iResult = refundflow.execute();
 				//if(iResult == FLOW_RET_OK)
+				if(isEncryptEnabled == "1")
+					resLen =  refundflow.asmCahsierResponse_Americana(common::REFUND,buff,sizeof(buff));
+				else
 					resLen =  refundflow.asmCahsierResponse(common::REFUND,buff,sizeof(buff));
 			}
 			break;
 	case 4:	//	PreAuth Request
 			{
 				PreAuthFlow preflow;
+				if(isEncryptEnabled=="1"){
+					preflow.setECRRefNum(GetCashierData(CASHIER_DATA_REFERENCE_NUMBER));
+				}
 				iResult = preflow.execute();
+
 				//if(iResult == FLOW_RET_OK)
+				if(isEncryptEnabled == "1")
+					resLen =  preflow.asmCahsierResponse_Americana(common::PRE_AUTH,buff,sizeof(buff));
+					else
 					resLen =  preflow.asmCahsierResponse(common::PRE_AUTH,buff,sizeof(buff));
 			}
 			break;
 	case 5:	//	Void Request
 			{
 				VoidFlow voidflow;
+				/*if(isEncryptEnabled=="1"){
+					voidflow.setECRRefNum(GetCashierData(CASHIER_DATA_REFERENCE_NUMBER));
+				}*/
 				iResult = voidflow.execute();
+
 				//if(iResult == FLOW_RET_OK)
+				if(isEncryptEnabled == "1")
+					resLen =  voidflow.asmCahsierResponse_Americana(common::VOID,buff,sizeof(buff));
+					else
 					resLen =  voidflow.asmCahsierResponse(common::VOID,buff,sizeof(buff));
 			}
 			break;
@@ -308,8 +401,15 @@ int CashierMngr::Execute()
 			{
 				PurchaseFlow saleTxn(true);
 				saleTxn.setBaseAmount(amount);
+				if(isEncryptEnabled=="1"){
+					saleTxn.setECRRefNum(GetCashierData(CASHIER_DATA_REFERENCE_NUMBER));
+				}
 				iResult = saleTxn.execute();
 				//if(iResult == FLOW_RET_OK)
+				if(isEncryptEnabled == "1")
+					resLen =  saleTxn.asmCahsierResponse_Americana(common::PURCHASE,buff,sizeof(buff));
+
+				else
 					resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
 			}
 			else
@@ -347,7 +447,12 @@ int CashierMngr::Execute()
 	case 10: //Get Trx Data
 		{
 			BaseFlow flow;
-			resLen = flow.asmCahsierResponse(common::GET_DATA,buff,sizeof(buff));
+
+			if(isEncryptEnabled == "1")
+				resLen = flow.asmCahsierResponse_Americana(common::GET_DATA,buff,sizeof(buff));
+			else
+				resLen = flow.asmCahsierResponse(common::GET_DATA,buff,sizeof(buff));
+
 			if(resLen <= 0)
 				iResult = FLOW_RET_FAIL;
 			else
@@ -408,6 +513,8 @@ std::string CashierMngr::GetCashierData(CasherDataIndex index)
 		return std::string(m_cashierReqData.sPan);
 	case CASHIER_DATA_EXPIRY:
 		return std::string(m_cashierReqData.sExpiaryDate);
+	case CASHIER_DATA_REFERENCE_NUMBER:
+		return std::string(m_cashierReqData.sReferenceNumber);
 	}
 
 	return "-1";

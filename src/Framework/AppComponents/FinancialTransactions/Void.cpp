@@ -33,7 +33,12 @@
 #include "Framework\Presentation\Controllers\GridYesNoViewController.h"
 #include "Framework/Presentation/UI/Translation.h"
 #include "Framework/Presentation/UI/UIDefines.h"
-	using namespace std;
+#include "Framework/AppComponents/Network/SerialComm.h"
+#include "Framework/AppComponents/Cashier/Cashier.h"
+using namespace cashier;
+using namespace netutils;
+
+using namespace std;
 	using namespace vfigui;
 
 namespace vfiafc {
@@ -436,7 +441,7 @@ void Void::initFields()
 
 }
 
-bool Void::PrepareVoidTxn()
+bool Void::PrepareVoidTxn(bool isAmricana)
 {
     DBGF_TRACE("Void::execute");
 
@@ -459,10 +464,20 @@ bool Void::PrepareVoidTxn()
 
 	//--fetch the parent transaction from journal
 
-	// This transaction ID should be unique for every transaction, as journal is depend on this.
-		m_pTxnDC->GetDataInt(TAG_ACQ_M_STAN,intBuf);//should separate the stan from receipt number
+	if(isAmricana){
 
-	if(SUCCESS!=(result=acquirer->FetchTxnToVoid(m_ParentTxnDc,intBuf)))
+		std::string refNum="";
+		m_pTxnDC->GetDataString(TAG_TXN_ECR_REF_NUM, refNum);
+		result=acquirer->FetchTxnAmricana(m_ParentTxnDc,refNum);
+
+	}else{
+		// This transaction ID should be unique for every transaction, as journal is depend on this.
+		m_pTxnDC->GetDataInt(TAG_ACQ_M_STAN,intBuf);//should separate the stan from receipt number
+		result=acquirer->FetchTxnToVoid(m_ParentTxnDc,intBuf);
+	}
+
+
+	if(SUCCESS!=result)
 	{
 		switch(result){
 			case INVALID_RECEIPT_NUMBER:
@@ -843,9 +858,24 @@ bool Void::GetTrx(int& extendedError) {
         return false;
 	}
 
+	std::string cashierOn = "";
+	std::string cashierEnc ="";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,cashierEnc);
+
+	bool isAmricana = false;
+	if(cashierOn == "1" && cashierEnc=="1"){
+		CashierMngr* cashierMgr = CashierMngr::GetInstance();
+		if(cashierMgr->isCashierTxn()){
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendMessage("Getting Original Transaction..");
+			isAmricana= true;
+		}
+	}
+
 	//--fetch the parent transaction from journal
 
-	if(!PrepareVoidTxn())
+	if(!PrepareVoidTxn(isAmricana))
 		return false;
 
 
@@ -884,6 +914,16 @@ bool Void::GetTrx(int& extendedError) {
         return false;
     }
 
+
+
+
+    if(cashierOn == "1" && cashierEnc=="1"){
+		CashierMngr* cashierMgr = CashierMngr::GetInstance();
+		if(cashierMgr->isCashierTxn()){
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendMessage("Waiting Confirmation..");
+		}
+	}
     //Confirm
     //string currSymbol ="";
     //m_pTxnDC->GetDataString(TAG_TXN_CURRENCY_NAME, currSymbol);

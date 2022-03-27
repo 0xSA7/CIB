@@ -20,7 +20,8 @@ enum CasherDataIndex
 	CASHIER_DATA_RECEIPTNO,
 	CASHIER_DATA_AUTHCODE,
 	CASHIER_DATA_PAN,
-	CASHIER_DATA_EXPIRY
+	CASHIER_DATA_EXPIRY,
+	CASHIER_DATA_REFERENCE_NUMBER
 };
 
 typedef struct tagCASHIERREQDATA
@@ -31,6 +32,7 @@ typedef struct tagCASHIERREQDATA
 	char sAuthCode[20];
 	char sPan[25+1];
 	char sExpiaryDate[10+1];
+	char sReferenceNumber[22+1];
 }CASHIERREQDATA;
 
 
