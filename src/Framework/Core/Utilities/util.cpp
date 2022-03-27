@@ -774,6 +774,14 @@ bool CheckSettelmentStatus(int showMessage){
     }
 
 
+
+	std::string softwareVersion="";
+	configProvider->get(config::CONFIG_TERMINAL_SW_VER, softwareVersion);
+	if(softwareVersion != SOFTWARE_VERSION){
+		//generic::AlertMessageViewController::displayDetailedWarning("Settlement", "Different Software Version","Close Batch First");
+		return true;
+	}
+
 	LOGF_TRACE("Get Batch open time: %s",batchOpenTime.c_str());
 	utility::getCurrentDateTime(utility::YYYYMMDD,currentDateTime);
 	utility::getCurrentDateTime(utility::HHMMSS, currTime);
