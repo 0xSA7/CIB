@@ -51,6 +51,24 @@ FlowReturn SettlementFlow::execute() {
 		if(!confirmTxn(s))
 			return FLOW_RET_CANCEL;
 
+		//--EMAD--230122--
+	int totalapproved=0;
+	GetApprovedCount(totalapproved);
+	if(totalapproved==0)
+	{
+		transaction::GenericDataContainer dataContainer;
+		std::string cashierOn = "";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+
+				generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
+				NoBatch receipt("NoBatch.html",&dataContainer);
+				receipt.SetTransactionDataContainer(&dataContainer);
+				receipt.execute();
+
+		
+				return FLOW_RET_CANCEL;
+	}
+
 
 	int totalOnlineApproved = 0;
 	int totalAdvice = 0;
@@ -111,10 +129,15 @@ FlowReturn SettlementFlow::execute() {
 				lSerCom->SendOKResponse();
 			}
 		}
+
 		int WrkeyResult = s.CheckWorkingKey();
 
 		std::string tmsOn ="";
 		if ( mConfigProvider->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
+			//--EMAD--200122--
+			journal::VFIJournal *ljournal =
+					(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+			ljournal->DeleteJournal();
 			TMSDownloadFlow flow;
 			flow.Execute_PartialDld();
 		}
@@ -177,6 +200,10 @@ FlowReturn SettlementFlow::execute() {
 
 	std::string tmsOn ="";
 	if ( mConfigProvider->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
+		//--EMAD--200122--
+			journal::VFIJournal *ljournal =
+					(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+			ljournal->DeleteJournal();
 		TMSDownloadFlow flow;
 		flow.Execute_PartialDld();
 	}
@@ -264,6 +291,19 @@ int SettlementFlow::GetAdviceCount(int &nAdviceCount) {
 
 	if (journal->GetTxnCount(TXN_INFO_ADVICE,
 			nAdviceCount, txnDummy) != SUCCESS)
+		return false;
+
+	return true;
+}
+//--EMAD--230122--
+int SettlementFlow::GetApprovedCount(int &nApprovedCount) {
+	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
+
+	transaction::GenericDataContainer txnDummy;
+	nApprovedCount = 0;
+
+	if (journal->GetTxnCount(TXN_INFO_HOST_APPROVED	| TXN_INFO_COMPLETED_OFFLINE,
+			nApprovedCount, txnDummy) != SUCCESS)
 		return false;
 
 	return true;

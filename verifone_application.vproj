@@ -1430,6 +1430,11 @@
                                     "source": "src\\Config\\DCCLOCALBINS.TXT",
                                     "destination": "flash",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "src\\config\\MasterCard_Russian_BINs_Rejected.TXT",
+                                    "destination": "flash",
+                                    "permission": "755"
                                 }
                             ]
                         },

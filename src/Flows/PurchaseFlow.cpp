@@ -205,6 +205,24 @@ FlowReturn PurchaseFlow::execute() {
 	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
 
+	if(m_bOffline== true){
+
+		std:string strConfig = "";
+		//--Mirna--160322-- check whether it's Russian bin or not
+		if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_REJECT_RUSSIAN_CARDS, strConfig)
+				== true && (strConfig != "NA"))
+		{
+			if (strConfig == "1")
+			{
+				if (isRussianBinMasterCard(params.cardPAN) == true)
+				{
+					generic::AlertMessageViewController::displayError("STATUS","Card is Rejected");
+					return FLOW_RET_CANCEL;
+				}
+			}
+		}
+	}
+
 
 //EGPBIN
 	if(checkEGPBIN(cardEntryMode)){
@@ -268,6 +286,7 @@ FlowReturn PurchaseFlow::execute() {
 		params.type = common::PURCHASE_OFFLINE;
 		m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::PURCHASE_OFFLINE);
 		params.name = "Offline Sale";
+
 		if(processOffline(*m_ptr_purchase))
 		{
 			//this->mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN,params.cardPAN);

@@ -15,6 +15,7 @@
 #include <log/liblog.h>
 #include "Framework\AppComponents\FinancialTransactions\Refund.h"
 #include "Framework\Presentation\Controllers\PresentCardViewController.h"
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 
 #include "Framework\Presentation\UI\Translation.h"
 #include "Framework\Presentation\UI\UIDefines.h"
@@ -171,12 +172,30 @@ FlowReturn RefundFlow::execute() {
 		return FLOW_RET_FAIL;
 	}
 
+
 	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
 
 	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
 
 	m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
+
+
+	std:string strConfig = "";
+		//--Mirna--160322-- check whether it's Russian bin or not
+		if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_REJECT_RUSSIAN_CARDS, strConfig) == true
+				&& (strConfig != "NA"))
+		{
+			if (strConfig == "1")
+			{
+				if (isRussianBinMasterCard(params.cardPAN) == true)
+				{
+					generic::AlertMessageViewController::displayError("STATUS","Card is Rejected");
+					return FLOW_RET_CANCEL;
+				}
+			}
+		}
+
 
 	//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
@@ -222,6 +241,7 @@ FlowReturn RefundFlow::execute() {
 	if(true == m_bOffline)
 		{
 		m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::REFUND);
+
 			if(processOffline(*m_ptr_refund))
 			{
 				mCardResult = true;
@@ -355,6 +375,9 @@ bool RefundFlow::processOffline(vfiafc::Refund &txn) {
 
 	showProgress();
 
+	//--Mirna--130322-- Asking for Auth ID in case of refund trx
+		if(!processAuthCode(strAuthCode))
+			return false;
 	DBGF_TRACE("processOffline");
 
 	if(!txn.registerOffline(strAuthCode)) {

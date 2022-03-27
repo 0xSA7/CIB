@@ -4819,7 +4819,8 @@ int Acquirer::FetchReport(common::TransactionType type)
 
 	int isSuccess = -1;
 	isSuccess = ljournal->GetFirstTxn(tempDataContainer);
-	if(isSuccess != SUCCESS){
+	int nApprovedCount=GetApprovedTransactionCount(); //--EMAD--230122--
+	if(isSuccess != SUCCESS||nApprovedCount==0){
 		generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
 
 		DBGF_TRACE("No Batch Exist ");

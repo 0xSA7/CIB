@@ -89,6 +89,7 @@ extern const char* const CONFIG_TERMINAL_UPG_QR_IDLE_TIME_OUT;
 extern const char* const CONFIG_TERMINAL_UPG_QR_LAST_REF_ID;
 extern const char* const CONFIG_TERMINAL_GEOLOCATION_ON;
 extern const char* const CONFIG_TERMINAL_GEOLOCATION_TIME;
+extern const char* const CONFIG_TERMINAL_REJECT_RUSSIAN_CARDS;//--Mirna--160322
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;

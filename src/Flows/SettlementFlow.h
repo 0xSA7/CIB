@@ -22,6 +22,7 @@ private:
 	bool confirmTxn(vfiafc::Transaction &txn);
 	int GetOnlineCount(int &nTotalCount);
 	int GetAdviceCount(int &nAdviceCount);
+	int GetApprovedCount(int &nApprovedCount);
 	int showMessage;
 };
 

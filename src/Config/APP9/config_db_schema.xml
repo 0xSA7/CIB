@@ -122,6 +122,7 @@
 <column default="0" name="QR_LAST_REF_ID" type="TEXT"/>
 <column default="0" name="GEOLOCATION_ON" type="TEXT"/>
 <column default="15" name="GEOLOCATION_TIME" type="TEXT"/>
+<column default="1" name="REJECT_RUSSIAN_CARDS" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

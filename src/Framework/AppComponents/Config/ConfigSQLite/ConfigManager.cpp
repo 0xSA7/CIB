@@ -1962,6 +1962,17 @@ bool ConfigManager::InitializeConfigDatabase()
     DBGF_TRACE("ConfigManager::Initialize BatchHistory location [%s]", batchHistoryLoc.c_str());
     remove(/*"/mnt/flash/logs/share/BatchHistory.png"*/batchHistoryLoc.c_str());
 
+    //--EMAD--200122-- Reremove batchHistory to make sure that they were deleted
+    for (int i=1;i<=10;i++)
+    {
+    	std::string num;
+    	num="";
+    	num=utility::inttostr(i);
+    	batchHistoryLoc="/mnt/flash/logs/share/APP"+num+"BatchHistory.png";
+        DBGF_TRACE("Remove BatchHistory location [%s]", batchHistoryLoc.c_str());
+    	 remove(batchHistoryLoc.c_str());
+    }
+
 	bool b = FOLEIO::BinFile::Copy(mDB_FILE_NAME_CONFIG.c_str(), mDB_FILE_NAME_CONFIG_BKUP.c_str());
 	DBGF_TRACE("ConfigManager::Backup created[%d] %s=>%s", b, mDB_FILE_NAME_CONFIG.c_str(), mDB_FILE_NAME_CONFIG_BKUP.c_str());
 

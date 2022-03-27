@@ -84,6 +84,7 @@ namespace RefPayApp
 		bool CheckSIMandBATBar();
 		bool CheckBATBar();
 		bool isConsecutive(std::string pan);
+		bool isRussianBinMasterCard(std::string pan);//--Mirna--160322-- reject Russian cards in case of offline trx
 		vfiafc::TransactionParams params;
 	    transaction::GenericDataContainer m_FlowContainer;//--HSHM--07117-- need to use container to share data with card object and the transaction object
 	    config::IConfigProvider* mConfigProvider;//--HSHM--07117-- needed to validate the flow availability

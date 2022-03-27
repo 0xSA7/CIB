@@ -18,6 +18,7 @@
 #include "Framework\AppComponents\Acquirer\CIBAcquirer\AcquirerError.h"
 #include "Flows\TMSDownload.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
+#include <fstream>
 using namespace cashier;
 namespace RefPayApp {
 
@@ -73,12 +74,28 @@ namespace RefPayApp {
 			authCodeVC.setHeader("Auth ID");
 			//authCodeVC.setInputType(presentation::INPUT_NUMBERS);
 			authCodeVC.execute();
+
+			//--Mirna--130322
+			int trxType = 0;
+			m_FlowContainer.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
+
 			if(authCodeVC.getReturnType() == VC_EVT_RET_YES)
 			{
 				strCode = authCodeVC.getData();
 				return true;
 			}else if(authCodeVC.getReturnType() ==  VC_EVT_RET_NO){
-				return false;
+
+				if (trxType == common::REFUND)
+				{
+					strCode = "";
+					return true;
+
+				}
+				else
+				{
+					return false;
+				}
+
 			}
 		}while(strCode.length()<=0);
 		return false;
@@ -502,6 +519,34 @@ bool BaseFlow::GetBaseAmount() {
 	}
 
 	return bRet;
+}
+bool BaseFlow::isRussianBinMasterCard(std::string pan) //--Mirna--160322
+{
+	ifstream inFile;
+	std::string path = "./flash/MasterCard_Russian_BINs_Rejected.TXT";
+	inFile.open(path);
+
+	if (!inFile.is_open()) {
+		DBGF_ERROR("Failed to open rejected Russian bins file");
+		showError("File couldn't be opened");
+		return true;
+
+	}
+
+	std::string bin;
+	std::string line;
+
+	bin = pan.substr(0, 6);
+
+	while (inFile >> line) {
+		if (bin == line) {
+			inFile.close();
+			return true;
+		}
+	}
+	inFile.close();
+	return false;
+
 }
 } // namespace RefPayApp
 

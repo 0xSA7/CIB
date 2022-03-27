@@ -481,6 +481,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				transaction::GenericDataContainer tempDataContainer;
 				isSuccess = ljournal->GetFirstTxn(tempDataContainer);
 				if (isSuccess != SUCCESS) {
+					ljournal->DeleteJournal(); //--EMAD--200122--
 					AppComponents::getInstance()->getConfig()->set(
 							std::string(config::CONFIG_TERMINAL_LAST_PAN), "2");
 					TMSDownloadFlow flow;
