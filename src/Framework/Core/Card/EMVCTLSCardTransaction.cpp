@@ -1673,7 +1673,8 @@ int EMVCTLSCardTransaction::GetOnlinePin()
 		long long int amt = 0;
 		totalAmt.GetValue(amt);
 		long long int cmvLimit = atoll(ctlsCVMLimit.c_str());
-		if(amt>cmvLimit){
+		if(amt < cmvLimit)
+		{
 			txnInfo |= (TXN_INFO_CVM_SIGNATURE );
 			m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
 		}
@@ -1771,7 +1772,11 @@ int EMVCTLSCardTransaction::GetOnlinePin()
     	//TODO --HSHM-- may be we need to display Alert message
     	DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_BYPASS");
         m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_BYPASSED);
-           return CARD_SUCCESS;
+
+        m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+        txnInfo |= (TXN_INFO_CVM_SIGNATURE );
+        m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+        return CARD_SUCCESS;
        }
    //    else if(info == EMV_CT_PIN_INPUT_USER_BKSPC_KEY) // Only for Verix kernel; Not for velocity
    //    {

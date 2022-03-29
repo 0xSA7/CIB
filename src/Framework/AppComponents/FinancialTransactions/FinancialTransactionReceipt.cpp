@@ -722,9 +722,15 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 
 				int txntype = common::UNDEFINED;
 				m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_TYPE, txntype);
-				if( (cardEntryMode == card::ICard::MANUAL) &&  (txnType != common::VOID && txnType != common::REFUND )){
+				if( (cardEntryMode == card::ICard::MANUAL) &&  (txnType != common::VOID && txnType != common::REFUND ))
+				{
 					_view->ShowSignCapLine();
 				}
+				/*//--Mirna--290322-- Print Signature for CTLS when amount is below CVM limit
+				else if ((cardEntryMode == card::ICard::CTLS) &&  (txnType != common::VOID && txnType != common::REFUND) && !(lTransInfo & TXN_INFO_CVM_ONLINE_PIN))
+				{
+					_view->ShowSignCapLine();
+				}*/
 			}
 
 			/*if(lTransInfo & TXN_INFO_TIP_ADJUST_ALLOWED)

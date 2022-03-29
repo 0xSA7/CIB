@@ -210,6 +210,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 	else if(viewRetunValue == LogoViewController::SELECTAPP) {
 		if(getApplication()->getApplicationsCount()>1){
 			vfiafc::AppStrct lApp;
+
 			 //ask user to select application
 			 vfiafc::AppSelectionList lAppSelectionList;
 			 lAppSelectionList.execute();
@@ -239,12 +240,11 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 				//AppComponents::getInstance()->getNetworkProfile()->comRestart();
 
-				std::string wkey ="";
-				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_WORKING_KEY,wkey);
-				if(wkey =="" || wkey =="NA"){
+
 					WorkingKeyFlow Flow(false);
 					Flow.execute();
-				}
+
+
 
 				std::string softwareVersion="";
 				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SW_VER,softwareVersion);
