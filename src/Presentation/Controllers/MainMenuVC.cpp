@@ -973,18 +973,36 @@ int MainMenuVC::handleUIEvent(int retcode) {
 					lApp = lAppSelectionList.getSelectedApp();
 					getApplication()->switchApplication(lApp.BaseDir);
 
-					std::string wkey = "";
-					AppComponents::getInstance()->getConfig()->get(
-							config::CONFIG_ACQUIRER_WORKING_KEY, wkey);
-					if (wkey == "" || wkey == "NA") {
+//					std::string wkey = "";
+//					AppComponents::getInstance()->getConfig()->get(
+//							config::CONFIG_ACQUIRER_WORKING_KEY, wkey);
+//					if (wkey == "" || wkey == "NA") {
 						WorkingKeyFlow Flow(false);
 						Flow.execute();
-					}
+				//	}
 
-					if (utility::util::CheckSettelmentStatus(0)) {
-						SettlementFlow SettlFlow(0);
-						SettlFlow.execute();
-					}
+						std::string softwareVersion="";
+						AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SW_VER,softwareVersion);
+						SettlementFlow SettlFlow(0) ;
+						int totalapproved=0;
+						SettlFlow.GetApprovedCount(totalapproved);
+						if(softwareVersion != SOFTWARE_VERSION){
+							if(totalapproved == 0){// no batch, update configuration
+								journal::VFIJournal *ljournal = (journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+								ljournal->DeleteJournal();
+								TMSDownloadFlow flow;
+								flow.Execute_PartialDld();
+							}else{// do settlement then update TMS
+								SettlFlow.execute();
+							}
+						}
+						else if(utility::util::CheckSettelmentStatus(0)){
+							SettlFlow.execute();
+						}
+//					if (utility::util::CheckSettelmentStatus(0)) {
+//						SettlementFlow SettlFlow(0);
+//						SettlFlow.execute();
+//					}
 				}
 
 				BViewController::scheduleRefreshView();

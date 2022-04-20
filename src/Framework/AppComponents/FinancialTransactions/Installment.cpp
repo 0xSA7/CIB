@@ -29,7 +29,7 @@
 #include <sysinfo/sysinfo.h>
 #include "unistd.h"
 #include "stdio.h"
-
+#include "Flows\WorkingKeyFlow.h"
 #include <fstream>
 	using namespace std;
 	using namespace vfigui;
@@ -230,6 +230,52 @@ int Installment::Commit(bool aTransaction_result,bool aCardResult,bool aVendingR
 	return result;
 }
 
+int Installment::CheckWorkingKey()
+{
+	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
+
+
+		DBGF_TRACE("Check acquirer");
+		if (acquirer == NULL) {
+			DBGF_TRACE("Acquirer is not setup");
+			return false;
+		}
+
+
+
+	if(STATE_KEY_EXCHANGE_REQUIRED != acquirer->GetWorkingKeyState())
+		return SUCCESS;
+
+	// Connect and process payment.
+	// TODO: Handle errors properly
+
+	DBGF_TRACE("Try to connect");
+	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
+	if (result == HOST_COMM_CONNECT_ERROR) {
+	//	extendedError = -1;
+		return HOST_COMM_CONNECT_ERROR;
+	}
+	/*int result = acquirer->ConnectAsync(*m_pTxnDC);
+
+	result = acquirer->ConnectWait(*m_pTxnDC);
+	DBGF_TRACE("ConnectWait %d", result);
+
+	if (result == HOST_COMM_CONNECT_ERROR) {
+		return HOST_COMM_CONNECT_ERROR;
+	}*/
+
+	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
+
+
+	//checking working key
+	//result = acquirer->ProcessRKI(*m_pTxnDC);
+	RefPayApp::WorkingKeyFlow Flow;
+	Flow.execute();
+	acquirer->Disconnect();
+
+	return result;
+}
 
 } /* namespace vfiafc */
 #endif

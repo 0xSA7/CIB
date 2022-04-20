@@ -38,6 +38,8 @@
 #include "Flows\SettlementFlow.h"
 #include "Flows\UploadAdviceFlow.h"
 #include "Flows\ClearBatchFlow.h"
+#include "Flows\TMSDownload.h"
+#include "Framework\AppComponents\Journal\VFIJournal.h"
 //#include "Flows\KeyManager.h"
 //#include "Flows\TMSDownload.h"
 #include "Framework\AppComponents\Config\IConfigProvider.h"
@@ -248,8 +250,20 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 				std::string softwareVersion="";
 				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SW_VER,softwareVersion);
-				if(utility::util::CheckSettelmentStatus(0)|| softwareVersion != SOFTWARE_VERSION){
-					SettlementFlow SettlFlow(0) ;
+				SettlementFlow SettlFlow(0) ;
+				int totalapproved=0;
+				SettlFlow.GetApprovedCount(totalapproved);
+				if(softwareVersion != SOFTWARE_VERSION){
+					if(totalapproved == 0){// no batch, update configuration
+						journal::VFIJournal *ljournal = (journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+						ljournal->DeleteJournal();
+						TMSDownloadFlow flow;
+						flow.Execute_PartialDld();
+					}else{// do settlement then update TMS
+						SettlFlow.execute();
+					}
+				}
+				else if(utility::util::CheckSettelmentStatus(0)){
 					SettlFlow.execute();
 				}
 			}

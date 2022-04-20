@@ -27,7 +27,7 @@ public:
 	virtual bool execute(int& extendedError);
 
 	int Commit(bool aTransaction_result,bool aCardResult,bool aVendingResult=true);//--HSHM--190418--//--HSHM--200518--
-
+	int CheckWorkingKey();
 private:
 
 	bool m_bOnlineStarted;

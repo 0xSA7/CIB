@@ -328,7 +328,7 @@ void InstallmentFlow::doCommit()//--HSHM--200518--
 
 	}
 
-
+	int WrkeyResult = m_ptr_installment->CheckWorkingKey();//--HSHM--200518-- purchase.CheckWorkingKey();
 }
 bool InstallmentFlow::GetBaseAmount() {
 
