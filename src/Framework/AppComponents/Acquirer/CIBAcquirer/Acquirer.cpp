@@ -6005,18 +6005,14 @@ curlsocktype purpose,
 struct curl_sockaddr *address){
 
 	Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
-	if((!acquirer) || (!clientp))
-		return CURL_SOCKET_BAD;
-	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
-//	int result = acquirer->ConnectAsync(*pGenericDataContainer);
-	int result = acquirer->ConnectAsyncWait(*pGenericDataContainer,common::ActiveMediaModes::RM);
-	if (result != SUCCESS){//(result == HOST_COMM_CONNECT_ERROR) {
+		if((!acquirer) || (!clientp))
+			return CURL_SOCKET_BAD;
 
-		return CURL_SOCKET_BAD;
-	}
 	int lSocket=acquirer->Host->GetSocketID();
 	if(-1== lSocket)
 		return CURL_SOCKET_BAD;
+
+
 	return lSocket;
 
 }
@@ -6896,11 +6892,24 @@ int Acquirer::GetRMTransactionMsgID(
 
 
 
+  		 result = ConnectAsyncWait(TxnDataContainer,common::ActiveMediaModes::RM);
+  		if (result != SUCCESS){//(result == HOST_COMM_CONNECT_ERROR) {
+
+  			ERROR_RETURN(result);
+  		}
+  		std::string geoip=getConnectedIP();
+  		std::string geoPORT=getConnectedPort();
+  		DBGF_TRACE("IP = %s , Port = %s",geoip.c_str(),geoPORT.c_str());
+
+
+  		std::string GeoLocation("http://"+geoip+":"+geoPORT+"/GEO/api/sync/start");
+  	  	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL,GeoLocation.c_str());
+
   	EncryptionEnabled = false;
-  	std::string GeoLocation("http://192.168.160.246:8094/Glocation/api/sync/start");
+//  	std::string GeoLocation("http://"+":"+"/Glocation/api/sync/start");
   	//std::string lUPG_Url("http://10.254.16.17:3000/pos/api/Request/MonitoringSystem");
 
-  	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL,GeoLocation.c_str());
+//  	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL,GeoLocation.c_str());
   	curl_easy_setopt(mptrCurlHnd, CURLOPT_USERAGENT, "POS");
   	curl_easy_setopt(mptrCurlHnd, CURLOPT_MAXREDIRS, 50L);
   	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTP_VERSION,

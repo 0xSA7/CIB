@@ -25,6 +25,7 @@
 #include <sysinfo/sysinfo.h>
 #include <sysinfo/sysbar.h>
 #include "version.h"
+#include "Flows/RMGeolocation.h"
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
 	if (!ptr) {
@@ -86,7 +87,15 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 			 SettlFlow.execute();
 		 }
 	}
-
+	//--EMAD--
+	std::string Geo_On = "";
+	Geo_On.clear();
+	AppComponents::getInstance()->getConfig()->get(
+			config::CONFIG_TERMINAL_GEOLOCATION_ON, Geo_On);
+	if (Geo_On == "1") {
+	RefPayApp::RM_Geolocation Geo;
+	Geo.execute(); // executing Geo location every settlement
+	}
 	RefPayAppLogo::RefPayAppLogoViewController vc;
 	vc.init();
 	vc.execute();

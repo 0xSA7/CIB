@@ -38,6 +38,7 @@ RM_Geolocation::~RM_Geolocation() {
 }
 FlowReturn RM_Geolocation::execute() {
 
+	DBGF_TRACE("Geo location execution");
 	generic::StatusVC::displayWaitingStatus("Geo Location",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 

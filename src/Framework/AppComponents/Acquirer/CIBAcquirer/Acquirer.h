@@ -318,7 +318,7 @@ class Acquirer: public IAcquirer
 
 	void AttachAvailableNetworkInterfaces();
 
-
+    CURL *mptrCurlHnd;
   private:
     std::string connectedIP;
     std::string connectedPort;
@@ -328,7 +328,7 @@ class Acquirer: public IAcquirer
     CIBAcquirerMessageData *ptrAcqMsgData;
     common::TransactionType TransactionType;
    // _protocol::Protocol *Host;
-    CURL *mptrCurlHnd;
+
     std::string mCurl_Resp_data_buff;
     journal::IJournal *journal;
     std::map<int, std::string> ReqData;

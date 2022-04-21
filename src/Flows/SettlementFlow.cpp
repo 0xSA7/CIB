@@ -10,6 +10,7 @@
 #include "Framework/Presentation/Controllers/AlertYesNoViewController.h"
 #include "Framework\AppComponents\FinancialTransactions\NoBatch.h"
 #include "Flows\TMSDownload.h"
+#include <Flows/RMGeolocation.h>
 #include <sstream>
 #include <iomanip>
 #include "Framework/AppComponents/Network/SerialComm.h"
@@ -144,8 +145,18 @@ FlowReturn SettlementFlow::execute() {
 			journal::VFIJournal *ljournal =
 					(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
 			ljournal->DeleteJournal();
+
 			TMSDownloadFlow flow;
 			flow.Execute_PartialDld();
+		}
+
+		//--EMAD--
+		std::string Geo_On = "";
+		Geo_On.clear();
+		AppComponents::getInstance()->getConfig()->get(
+				config::CONFIG_TERMINAL_GEOLOCATION_ON, Geo_On);
+		if (Geo_On == "1") {
+		RM_Geolocation().execute(); // executing Geo location every settlement
 		}
 
 		return FLOW_RET_OK;
@@ -212,6 +223,14 @@ FlowReturn SettlementFlow::execute() {
 			ljournal->DeleteJournal();
 		TMSDownloadFlow flow;
 		flow.Execute_PartialDld();
+	}
+	//--EMAD--
+	std::string Geo_On = "";
+	Geo_On.clear();
+	AppComponents::getInstance()->getConfig()->get(
+			config::CONFIG_TERMINAL_GEOLOCATION_ON, Geo_On);
+	if (Geo_On == "1") {
+	RM_Geolocation().execute(); // executing Geo location every settlement
 	}
 	return FLOW_RET_OK;
 }

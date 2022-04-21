@@ -31,6 +31,7 @@ class ConfigReport : public FinancialTransactionReceipt
 	std::string autoSettle;
 	std::string domestic;
 	std::string UPG;
+	std::string Geo;
 public:
 	ConfigReport(std::string aHTMLFile): FinancialTransactionReceipt(aHTMLFile){
 		currencySymbol="";
@@ -38,6 +39,7 @@ public:
 		autoSettle ="";
 		domestic="";
 		UPG = "";
+		Geo="";
 	};
 
 	ConfigReport(std::string aHTMLFile,transaction::GenericDataContainer *pTDC): FinancialTransactionReceipt(aHTMLFile){
@@ -118,6 +120,11 @@ public:
 		if ((mConfigProvider->get(config::CONFIG_TERMINAL_UPGON, strConfigParam)==true) && (strConfigParam != "NA"))
 		{
 			UPG = strConfigParam;
+		}
+		strConfigParam ="";
+		if ((mConfigProvider->get(config::CONFIG_TERMINAL_GEOLOCATION_ON, strConfigParam)== true) && (strConfigParam != "NA"))
+		{
+			Geo = strConfigParam;
 		}
 	};
     virtual ~ConfigReport(){};
@@ -338,6 +345,16 @@ protected:
 				_view->AddTransactionItem("UPG MERID:",UPGMerID);
 			}else{
 				_view->AddTransactionItem("UPG:","NOT ALLOWED");
+			}
+
+			if(Geo!="0")
+			{
+				_view->AddTransactionItem("GEO Location:","ALLOWED");
+			}
+			else
+			{
+				_view->AddTransactionItem("GEO Location:","NOT ALLOWED");
+
 			}
 
 
