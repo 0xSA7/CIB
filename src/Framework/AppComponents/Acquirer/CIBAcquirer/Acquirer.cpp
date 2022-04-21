@@ -6993,9 +6993,22 @@ int Acquirer::GetRMTransactionMsgID(
   	int result = 0;
   	std::string lTrxName;
 
-  	DBGF_TRACE("Message After Decryption: %d", aMessageBuf.length());
-  	utility::util::printHexLog((unsigned char*) aMessageBuf.c_str(), aMessageBuf.length());
+  	DBGF_TRACE("MessageReturned : %s", aMessageBuf.c_str());
 
+    std::string MSG = aMessageBuf.substr(1, 7);
+
+	if (MSG != "success") {
+		vfiipc::JSObject lResp;
+		lResp.load(aMessageBuf);
+
+		if (lResp.exists("Message")) {
+			std::string errormsg =lResp("Message").getString();
+			generic::AlertMessageViewController::displayError("Failed",errormsg,4);
+
+		}
+  		return -1;
+
+	}
   	return SUCCESS;
   }
   int Acquirer::ProcessRM(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer){
@@ -7105,19 +7118,19 @@ int Acquirer::GetRMTransactionMsgID(
   	}
   	DBGF_TRACE("RM ParseResponse");
   	std::map<string, std::string> lResData;
-  	if ((result = ParseRMResponse(MsgID, mCurl_Resp_data_buff,TxnDataContainer,lResData)) != SUCCESS)
-  	{
-  	 	CleanCurl();
-  		ERROR_RETURN(result);
-  	}
- 	CleanCurl();
+
+	if ((result = ParseRMResponse(MsgID, mCurl_Resp_data_buff,
+			TxnDataContainer, lResData)) != SUCCESS) {
+		CleanCurl();
+		ERROR_RETURN(result);
+	}
   	//   DBGF_TRACE("AnalysePaymentResponse");
 
-  	if ((result = AnalyseRMResponse(TxnDataContainer,lResData)) != SUCCESS) {
+  /*	if ((result = AnalyseRMResponse(TxnDataContainer,lResData)) != SUCCESS) {
   		DBGF_TRACE("RM AnalysePaymentResponse failed ");
 
   		ERROR_RETURN(result);
-  	}
+  	}*/
   	DBGF_TRACE("RM ProcessRM done");
   	return SUCCESS;
   }
