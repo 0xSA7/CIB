@@ -1773,10 +1773,11 @@ int EMVCTLSCardTransaction::GetOnlinePin()
     	DBGF_TRACE("online PIN EMV_CT_PIN_INPUT_BYPASS");
         m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_BYPASSED);
 
-        m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+        ERROR_RETURN(CARD_INVALID_PIN_LENGTH);
+        /*m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
         txnInfo |= (TXN_INFO_CVM_SIGNATURE );
         m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
-        return CARD_SUCCESS;
+        return CARD_SUCCESS;*/
        }
    //    else if(info == EMV_CT_PIN_INPUT_USER_BKSPC_KEY) // Only for Verix kernel; Not for velocity
    //    {
