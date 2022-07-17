@@ -273,6 +273,7 @@
 #define UI_STR_TRANSACTION_SALEWITHTIPS         "transaction_salewithtips"
 #define UI_STR_TRANSACTION_SALEWITHFEES         "transaction_salewithfees"
 #define UI_STR_TRANSACTION_DUPLICATE             "transaction_duplicate"
+#define UI_STR_TRANSACTION_LAST                 "transaction_last" //--Mirna--280222
 #define UI_STR_TRANSACTION_BATCH_TOTAL          "transaction_batch_total"
 #define UI_STR_TRANSACTION_BATCH_REVIEW         "transaction_batch_review"
 #define UI_STR_TRANSACTION_VOUCHER_ENTRY        "transaction_voucher_entry"

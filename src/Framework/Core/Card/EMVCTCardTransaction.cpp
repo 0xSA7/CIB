@@ -1441,6 +1441,7 @@ int EMVCTCardTransaction::CompleteCardTransaction()
 
         vdEndTransaction("END transaction", 0, true);
         ERROR_RETURN(CARD_CT_FRAMEWORK_INIT_FAILED);
+        // TODO SET REVERSAL
     }
 
     //--HSHM--071117-- make sure that the container is already set
@@ -1460,6 +1461,8 @@ int EMVCTCardTransaction::CompleteCardTransaction()
 
     if ((info = EMV_CT_SmartDetect(m_ReaderId)) != EMV_ADK_SMART_STATUS_OK)
     {
+
+    	// TODO SET REVERSAL
         DBGF_TRACE("Card is not inserted");
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::UNKNOWN);
 
@@ -1531,6 +1534,7 @@ int EMVCTCardTransaction::CompleteCardTransaction()
         	txnInfo |= TXN_INFO_CARD_DECLINED_Z3;
             m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
             cardResult = CARD_DECLINED;
+
         }
         else
         {
@@ -1583,6 +1587,7 @@ int EMVCTCardTransaction::CompleteCardTransaction()
     default:
         if(EMV_CT_SmartDetect(m_ReaderId) != EMV_ADK_SMART_STATUS_OK)
         {
+        	// TODO SET REVERSAL
             m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::UNKNOWN);
 
             m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
@@ -1604,6 +1609,7 @@ int EMVCTCardTransaction::CompleteCardTransaction()
 
             ERROR_RETURN(CARD_REMOVED_ERROR);
         }
+        // TODO SET REVERSAL
         DBGF_TRACE("Internal Error %d - %d", info, m_xTrxRec.xEMVTransRes.T_DF63_DisplayText);
         m_CardContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
 
@@ -1624,6 +1630,7 @@ int EMVCTCardTransaction::CompleteCardTransaction()
         txnInfo |= (TXN_INFO_CARD_INTERNAL_ERROR);
         m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
         m_CardContainer->SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+
         vdEndTransaction("Transaction done", 0, true);
         ERROR_RETURN(CARD_INTERNAL_ERROR);
     }

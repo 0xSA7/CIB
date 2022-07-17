@@ -341,6 +341,9 @@ class Acquirer: public IAcquirer
     bool kiReady;
     int HostRspTimeout;
     static std::map <int,AttachNetworkData> m_AttachedNetworks;
+    //--EMAD--281221-- //--EMAD--070722--
+	bool isAmricana;
+
     Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& configParams);
     Acquirer(Acquirer const &Obj){};
     ~Acquirer();

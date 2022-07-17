@@ -29,6 +29,7 @@
 #include "Flows/VoidFlow.h"
 #include "Flows/PreAuthFlow.h"
 #include "Flows/DuplicateFlow.h"
+#include "Flows/LastTrxFlow.h"
 #include "Flows/RefundFlow.h"
 #include "Flows/SettlementFlow.h"
 #include "Flows/ClearBatchFlow.h"
@@ -341,6 +342,11 @@ int MainMenuVC::handleUIEvent(int retcode) {
 								common::BATCH_HISTORY));
 				view->addButton(
 						generic::Button("Duplicate", common::PRINT_DUPLICATE));
+				BViewController::scheduleRefreshView();
+
+				//--Mirna--280222 //--EMAD--070722--
+				view->addButton(
+						generic::Button("PRINT LAST TRX", common::PRINT_LAST_TRX));
 				BViewController::scheduleRefreshView();
 				break;
 			}
@@ -747,6 +753,16 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			case common::PRINT_DUPLICATE: {
 				backTrx = common::UNDEFINED;
 				DuplicateFlow Flow;
+				Flow.execute();
+
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			//--EMAD--070722--
+			case common::PRINT_LAST_TRX:
+			{
+				backTrx = common::UNDEFINED;
+				LastTrxFlow Flow;
 				Flow.execute();
 
 				BViewController::scheduleRefreshView();

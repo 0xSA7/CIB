@@ -82,15 +82,17 @@ int SerialComm::Send(char* SendBuffer,int SendSize)
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncrypted);
 
 
-
-	char tmp[2000];
+//--EMAD--070722-- increase buffer size
+	char tmp[20000];
 	memset(tmp,0,sizeof(tmp));
 	memcpy(tmp,SendBuffer,SendSize);
 	LOGF_TRACE("SerialComm::Send: [%d] [%s]", SendSize, tmp);
 
 	if(isEncrypted == "1")
-		EncryptDecryptXOR(SendBuffer,SendSize);
-
+	{
+		EncryptDecryptXOR(SendBuffer, SendSize);
+		LOGF_TRACE("SerialComm::Send: [%d] [%s]", SendSize, SendBuffer);
+	}
 	enum com_ErrorCodes errorCode;
 
 	DBGF_TRACE("com_Send... handle %x", mCom1handle);
@@ -262,7 +264,8 @@ short SerialComm::SendErrorResponse()
  }
 
 short SerialComm::SendMessage(std::string msg,bool isSettlement){
-	char message[2000];
+//--EMAD--070722-- increase buffer size
+	char message[20000];
 	memset(message,0,sizeof(message));
 	if(isSettlement){
 		sprintf(message,"%c,Settlement,%s,%c",STX,msg.c_str(),ETX);

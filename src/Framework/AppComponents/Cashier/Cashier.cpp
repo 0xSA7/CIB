@@ -20,8 +20,15 @@
 #include "Flows/PreAuthFlow.h"
 #include "Flows/VoidFlow.h"
 #include "Flows/SettlementFlow.h"
+#include "Flows/LastTrxFlow.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Flows/DuplicateFlow.h"
+#include "Flows/InstallmentFlow.h"
+
+#include <unistd.h>
+#include "Framework/Presentation/Controllers/PrinterViewController.h"
+#include "Framework/Core/Shared/FileIO.h"
+
 using namespace netutils;
 
 using namespace  RefPayApp;
@@ -279,7 +286,10 @@ int CashierMngr::Execute()
 {
 	SerialComm* lSerCom = SerialComm::GetInstance();
 	int nReqType1 = atoi(m_cashierReqData.sReqType);
-	if ((nReqType1 != 9)&&(nReqType1 != 10)&&(nReqType1 != 5)&&(nReqType1 != 8) )
+	//--EMAD--070722-- add some Request types to not show the ConfirmAmount
+	if ((nReqType1 != 9)&&(nReqType1 != 10)&&(nReqType1 != 5)&&(nReqType1 != SETTLEMENT)&&(nReqType1 != DUPLICATE)
+			&&(nReqType1 != PRINT_DETAILED) &&(nReqType1 != PRINT_SUMMARY)&&(nReqType1 != BATCH_HISTORY)&&(nReqType1 != 16)&&(nReqType1 != PRINT_LAST_TRX) )
+
 	{
 		if(false == ConfirmAmount())
 		{
@@ -343,6 +353,23 @@ int CashierMngr::Execute()
 					resLen =  saleTxn.asmCahsierResponse_Americana(common::PURCHASE,buff,sizeof(buff));
 				else
 					resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
+			}
+			else if (nDefaultTrxId == common::INSTALLMENT) //--EMAD--070722-- Add installment
+			{
+
+				InstallmentFlow installmentFlow;
+				installmentFlow.setBaseAmount(amount);
+
+				if (isEncryptEnabled == "1")
+				installmentFlow.setECRRefNum(GetCashierData(CASHIER_DATA_REFERENCE_NUMBER));
+
+				installmentFlow.execute();
+
+				if (isEncryptEnabled == "1")
+				resLen = installmentFlow.asmCahsierResponse_Americana(common::INSTALLMENT, buff, sizeof(buff));
+				else
+					resLen = installmentFlow.asmCahsierResponse(common::INSTALLMENT,buff, sizeof(buff));
+
 			}
 			else
 			{
@@ -463,18 +490,118 @@ int CashierMngr::Execute()
 		{
 			DuplicateFlow Flow;
 			iResult = Flow.execute();
-			//resLen =  Flow.asmCahsierResponse(common::PRINT_DUPLICATE,buff,sizeof(buff));
+	//--EMAD--070722-- Check if its Encrypted or not to Assemble the resonse
+			if(isEncryptEnabled == "1")
+			resLen =  Flow.asmCahsierResponse_Americana(common::PRINT_DUPLICATE,buff,sizeof(buff));
+			else
+				resLen =  Flow.asmCahsierResponse(common::PRINT_DUPLICATE,buff,sizeof(buff));
 
-			if(iResult == FLOW_RET_OK){
+			if (resLen <= 0)
+			iResult = FLOW_RET_FAIL;
+				else
+			iResult = FLOW_RET_OK;
+
+			/*if(iResult == FLOW_RET_OK){
 				//memset(buff,0,sizeof(buff));
 				//sprintf(buff,"%c%dSuccess,%c",STX,0,ETX);
 				//resLen = strlen(buff);
 
 				lSerCom->SendOKResponse();
 				return 0 ;
-			}
+			}*/
 		}
 		break;
+		//--EMAD--070722-- Add these ReqTypes(Detailed,Summmary,Batch History,installment,print last TRX)
+	case 13: // Detailed Report
+	{
+		IAcquirer *acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		iResult = acquirer->FetchReport(common::DETAILED_REPORT);
+		return 0;
+
+	}
+		break;
+	case 14: // Summary Report
+	{
+		IAcquirer *acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		iResult = acquirer->FetchReport(common::SUMMRY_REPORT);
+		return 0;
+
+	}
+		break;
+	case 15: // Batch History
+	{
+		std::string batchHistoryLoc = utility::util::getBatchHistoryLocation();
+		if (access(
+		/*"/mnt/flash/logs/share/BatchHistory.png"*/batchHistoryLoc.c_str(),
+				F_OK) == -1) {
+			DBGF_TRACE("Failed to copy Batch History");
+			generic::AlertMessageViewController::displayError("Batch History",
+					"No Batch History");
+			lSerCom->SendErrorResponse();
+		} else {
+			//generic::scrollableImageController rv("/mnt/flash/logs/share/BatchHistory.png","BatchHistory");
+			//rv.execute();
+
+			PrinterViewController vc;
+			vc.PrintPNGReceipt(
+			/*"/mnt/flash/logs/share/BatchHistory.png"*/batchHistoryLoc.c_str(),
+					"BatchHistory.html");
+			memset(buff,0,sizeof(buff));
+			lSerCom->SendOKResponse(buff,strlen(buff));
+
+		}
+	}
+	break;
+	case 16:	//	Installment  Request
+		{
+			if(nDefaultTrxId == common::PURCHASE)
+			{
+				InstallmentFlow installmentFlow ;
+				installmentFlow.setBaseAmount(amount);
+				if(isEncryptEnabled=="1"){
+					installmentFlow.setECRRefNum(GetCashierData(CASHIER_DATA_REFERENCE_NUMBER));
+				}
+				installmentFlow.execute();
+				//if(iResult == FLOW_RET_OK)
+
+				if(isEncryptEnabled == "1")
+					resLen =  installmentFlow.asmCahsierResponse_Americana(common::INSTALLMENT,buff,sizeof(buff));
+				else
+					resLen =  installmentFlow.asmCahsierResponse(common::INSTALLMENT,buff,sizeof(buff));
+			}
+			else
+			{
+				m_bCashierTxn = false;
+				return 0;
+			}
+			break;
+		}
+	case 17: //Print Last Trx
+			{
+				LastTrxFlow Flow;
+				iResult = Flow.execute();
+
+				if(isEncryptEnabled == "1")
+				resLen =  Flow.asmCahsierResponse_Americana(common::PRINT_LAST_TRX,buff,sizeof(buff));
+				else
+					resLen =  Flow.asmCahsierResponse(common::PRINT_LAST_TRX,buff,sizeof(buff));
+
+				if (resLen <= 0)
+				iResult = FLOW_RET_FAIL;
+					else
+				iResult = FLOW_RET_OK;
+
+				/*if(iResult == FLOW_RET_OK){
+					//memset(buff,0,sizeof(buff));
+					//sprintf(buff,"%c%dSuccess,%c",STX,0,ETX);
+					//resLen = strlen(buff);
+
+					lSerCom->SendOKResponse();
+					return 0 ;
+				}*/
+			}
+			break;
+
 	default:
 		generic::AlertMessageViewController::displayError("Error","Unkw Req Typ");
 		m_bCashierTxn = false;

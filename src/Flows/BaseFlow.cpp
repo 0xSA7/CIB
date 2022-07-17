@@ -696,14 +696,12 @@ int BaseFlow::asmCahsierResponse_Americana(int trxType, char* a_buff,
 	strcat(a_buff, sData.c_str());
 	strcat(a_buff, ",");
 
-
-
+//RRN
 	sData = "";
 	std::string strRRN;
 	m_FlowContainer.GetDataString(TAG_ACQ_M_RRN, strRRN);
 	strcat(a_buff, strRRN.c_str());
 	strcat(a_buff, ",");
-
 
 
 // DCC
@@ -715,7 +713,7 @@ int BaseFlow::asmCahsierResponse_Americana(int trxType, char* a_buff,
 	} else {
 		strcat(a_buff, "1");
 		strcat(a_buff, ",");
-
+	}
 // DCC Exchange Rate
 		sData = "";
 		m_FlowContainer.GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, sData);
@@ -736,10 +734,32 @@ int BaseFlow::asmCahsierResponse_Americana(int trxType, char* a_buff,
 
 // Foreign Amount
 		sData = "";
-		m_FlowContainer.GetDataString(TAG_TXN_TOTAL_DCC_AMT, sData);
+		m_FlowContainer.GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, txnAmt);
+		sData = txnAmt.GetValue();
 		strcat(a_buff, sData.c_str());
 		strcat(a_buff, ",");
+
+// Installment
+		sData = "";
+		m_FlowContainer.GetDataString(TAG_TXN_TRN_NAME, sData);
+	if ((trxType == common::INSTALLMENT)||(sData=="Void Installment")||(sData=="Installment")) {
+		strcat(a_buff, "1");
+		strcat(a_buff, ",");
+			}
+	else {
+		strcat(a_buff, "0");
+		strcat(a_buff, ",");
 	}
+// Campaign name
+		sData = "";
+		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_FEES, sData);
+		strcat(a_buff, sData.c_str());
+		strcat(a_buff, ",");
+		// Installment months
+		sData = "";
+		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_PERIOD, sData);
+		strcat(a_buff, sData.c_str());
+		strcat(a_buff, ",");
 
 // END
 	char tmpBuf[10];
