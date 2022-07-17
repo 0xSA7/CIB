@@ -5172,6 +5172,11 @@ int Acquirer::FetchReport(common::TransactionType type)
 			jsonObject("TOTALS")[index]("VOOFFCOUNT") = it->GetVoidOfflineCount();
 			jsonObject("TOTALS")[index]("VOOFFAMOUNT") = it->GetVoidOfflineAmount();
 
+
+
+			jsonObject("TOTALS")[index]("REFUNDCOUNT") = it->GetRefundCount();
+			jsonObject("TOTALS")[index]("REFUNDAMOUNT") = it->GetRefundAmount();
+
 			jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = it->GetVoidRefundCount();
 			jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = it->GetVoidRefundAmount();
 
@@ -5224,6 +5229,11 @@ int Acquirer::FetchReport(common::TransactionType type)
 
 			jsonObject("TOTALS")[index]("VOOFFCOUNT") = lGrandTotals.GetVoidOfflineCount();
 			jsonObject("TOTALS")[index]("VOOFFAMOUNT") = lGrandTotals.GetVoidOfflineAmount();
+
+
+			jsonObject("TOTALS")[index]("REFUNDCOUNT") = lGrandTotals.GetRefundCount();
+			jsonObject("TOTALS")[index]("REFUNDAMOUNT") = lGrandTotals.GetRefundAmount();
+
 
 			jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = lGrandTotals.GetVoidRefundCount();
 			jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = lGrandTotals.GetVoidRefundAmount();
@@ -5283,6 +5293,9 @@ int Acquirer::FetchReport(common::TransactionType type)
 
 			jsonObject("TOTALS")[index]("VOOFFCOUNT") = lGeneralGrandTotals.GetVoidOfflineCount();
 			jsonObject("TOTALS")[index]("VOOFFAMOUNT") = lGeneralGrandTotals.GetVoidOfflineAmount();
+
+			jsonObject("TOTALS")[index]("REFUNDCOUNT") = lGeneralGrandTotals.GetRefundCount();
+			jsonObject("TOTALS")[index]("REFUNDAMOUNT") = lGeneralGrandTotals.GetRefundAmount();
 
 			jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = lGeneralGrandTotals.GetVoidRefundCount();
 			jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = lGeneralGrandTotals.GetVoidRefundAmount();

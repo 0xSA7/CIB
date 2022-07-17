@@ -158,6 +158,10 @@ protected:
 						jsonObject("TOTALS")[index]("VOOFFCOUNT") = it->GetVoidOfflineCount();
 						jsonObject("TOTALS")[index]("VOOFFAMOUNT") = it->GetVoidOfflineAmount();
 
+						jsonObject("TOTALS")[index]("REFUNDCOUNT") = it->GetRefundCount();
+						jsonObject("TOTALS")[index]("REFUNDAMOUNT") = it->GetRefundAmount();
+
+
 						jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = it->GetVoidRefundCount();
 						jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = it->GetVoidRefundAmount();
 							}
@@ -192,6 +196,9 @@ protected:
 
 							jsonObject("TOTALS")[index]("VOOFFCOUNT") = it->GetVoidOfflineCount();
 							jsonObject("TOTALS")[index]("VOOFFAMOUNT") = it->GetVoidOfflineAmount();
+
+							jsonObject("TOTALS")[index]("REFUNDCOUNT") = it->GetRefundCount();
+							jsonObject("TOTALS")[index]("REFUNDAMOUNT") = it->GetRefundAmount();
 
 							jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = it->GetVoidRefundCount();
 							jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = it->GetVoidRefundAmount();

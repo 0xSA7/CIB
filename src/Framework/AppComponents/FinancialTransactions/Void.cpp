@@ -470,15 +470,9 @@ bool Void::PrepareVoidTxn(bool isAmricana)
 	std::string receiptNo = "";
 	receiptNo = cashierMgr->GetCashierData(CASHIER_DATA_RECEIPTNO);
 	if(isAmricana&&refNo!=""){
-
 		std::string refNum="";
 		m_pTxnDC->GetDataString(TAG_TXN_ECR_REF_NUM, refNum);
 		result=acquirer->FetchTxnAmricana(m_ParentTxnDc,refNum);
-
-	}
-	else if(isAmricana&&receiptNo!="")
-	{
-		result=acquirer->FetchTxnToVoid(m_ParentTxnDc,receiptNo);
 	}
 	else{
 		// This transaction ID should be unique for every transaction, as journal is depend on this.
