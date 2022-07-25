@@ -1,6 +1,6 @@
 
-#define SOFTWARE_VERSION  "7.17.07.22"
-#define BUILD_NUMBER  "7.17.07.22"
+#define SOFTWARE_VERSION  "7.25.07.22"
+#define BUILD_NUMBER  "7.25.07.22"
 #define BUILD_DATE "17072022"
 #define GIT_REVISION "b0bfbe2"
 #define BUILD_INFO "local"
