@@ -228,11 +228,17 @@ bool BaseFlow::CheckTMSStatus(){
 		}
 	}*/
 
+	//--Mirna--030822-- when the SW version of the app differs from SW version of TMS
+	//(mostly with slave application), the app try to download TMS parameter
+	//if download parameters failed, cancel the trx
 	std::string softwareVersion="";
 	this->mConfigProvider->get(config::CONFIG_TERMINAL_SW_VER, softwareVersion);
-		if(softwareVersion != SOFTWARE_VERSION){
-			generic::AlertMessageViewController::displayDetailedWarning("TMS", "Different Software Version","Update Application");
-			return true;
+		if(softwareVersion != SOFTWARE_VERSION)
+		{
+			//generic::AlertMessageViewController::displayDetailedWarning("TMS", "Different Software Version","Update Application");
+			TMSDownloadFlow flow;
+		    flow.Execute_PartialDld();
+		    return true;
 		}
 	return false;
 }
@@ -696,12 +702,14 @@ int BaseFlow::asmCahsierResponse_Americana(int trxType, char* a_buff,
 	strcat(a_buff, sData.c_str());
 	strcat(a_buff, ",");
 
-//RRN
+
+
 	sData = "";
 	std::string strRRN;
 	m_FlowContainer.GetDataString(TAG_ACQ_M_RRN, strRRN);
 	strcat(a_buff, strRRN.c_str());
 	strcat(a_buff, ",");
+
 
 
 // DCC
@@ -713,7 +721,7 @@ int BaseFlow::asmCahsierResponse_Americana(int trxType, char* a_buff,
 	} else {
 		strcat(a_buff, "1");
 		strcat(a_buff, ",");
-	}
+
 // DCC Exchange Rate
 		sData = "";
 		m_FlowContainer.GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, sData);
@@ -734,32 +742,10 @@ int BaseFlow::asmCahsierResponse_Americana(int trxType, char* a_buff,
 
 // Foreign Amount
 		sData = "";
-		m_FlowContainer.GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, txnAmt);
-		sData = txnAmt.GetValue();
+		m_FlowContainer.GetDataString(TAG_TXN_TOTAL_DCC_AMT, sData);
 		strcat(a_buff, sData.c_str());
-		strcat(a_buff, ",");
-
-// Installment
-		sData = "";
-		m_FlowContainer.GetDataString(TAG_TXN_TRN_NAME, sData);
-	if ((trxType == common::INSTALLMENT)||(sData=="Void Installment")||(sData=="Installment")) {
-		strcat(a_buff, "1");
-		strcat(a_buff, ",");
-			}
-	else {
-		strcat(a_buff, "0");
 		strcat(a_buff, ",");
 	}
-// Campaign name
-		sData = "";
-		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_FEES, sData);
-		strcat(a_buff, sData.c_str());
-		strcat(a_buff, ",");
-		// Installment months
-		sData = "";
-		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_PERIOD, sData);
-		strcat(a_buff, sData.c_str());
-		strcat(a_buff, ",");
 
 // END
 	char tmpBuf[10];
