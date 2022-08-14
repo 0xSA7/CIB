@@ -191,8 +191,8 @@
       <TermIdent_9F1C>3132333435363738</TermIdent_9F1C>
       <TerminalCountryCode_9F1A>0818</TerminalCountryCode_9F1A>
       <TerminalType_9F35>22</TerminalType_9F35>
-      <TerminalTransactionQualifier_9F66>36004000</TerminalTransactionQualifier_9F66>
-      <TerminalCapabilities_9F33>E0F8C0</TerminalCapabilities_9F33>
+      <TerminalTransactionQualifier_9F66>34004000</TerminalTransactionQualifier_9F66>
+      <TerminalCapabilities_9F33>E04048</TerminalCapabilities_9F33>
       <AdditionalTerminalCapabilities_9F40>F000B0A001</AdditionalTerminalCapabilities_9F40>
       <VersionNumber_9F09>008D000000000000000000000000000000000000</VersionNumber_9F09>
       <MerchantCategoryCode_9F15>5999</MerchantCategoryCode_9F15>
@@ -243,8 +243,8 @@
       <TermIdent_9F1C>3132333435363738</TermIdent_9F1C>
       <TerminalCountryCode_9F1A>0818</TerminalCountryCode_9F1A>
       <TerminalType_9F35>22</TerminalType_9F35>
-      <TerminalTransactionQualifier_9F66>36004000</TerminalTransactionQualifier_9F66>
-      <TerminalCapabilities_9F33>E0F8C0</TerminalCapabilities_9F33>
+      <TerminalTransactionQualifier_9F66>34004000</TerminalTransactionQualifier_9F66>
+      <TerminalCapabilities_9F33>E04048</TerminalCapabilities_9F33>
       <AdditionalTerminalCapabilities_9F40>F000B0A001</AdditionalTerminalCapabilities_9F40>
       <VersionNumber_9F09>008D000000000000000000000000000000000000</VersionNumber_9F09>
       <MerchantCategoryCode_9F15>5999</MerchantCategoryCode_9F15>
@@ -295,8 +295,8 @@
       <TermIdent_9F1C>3132333435363738</TermIdent_9F1C>
       <TerminalCountryCode_9F1A>0818</TerminalCountryCode_9F1A>
       <TerminalType_9F35>22</TerminalType_9F35>
-      <TerminalTransactionQualifier_9F66>36004000</TerminalTransactionQualifier_9F66>
-      <TerminalCapabilities_9F33>E0F8C0</TerminalCapabilities_9F33>
+      <TerminalTransactionQualifier_9F66>34004000</TerminalTransactionQualifier_9F66>
+      <TerminalCapabilities_9F33>E04048</TerminalCapabilities_9F33>
       <AdditionalTerminalCapabilities_9F40>F000B0A001</AdditionalTerminalCapabilities_9F40>
       <VersionNumber_9F09>008D000000000000000000000000000000000000</VersionNumber_9F09>
       <MerchantCategoryCode_9F15>5999</MerchantCategoryCode_9F15>
@@ -347,8 +347,8 @@
       <TermIdent_9F1C>3132333435363738</TermIdent_9F1C>
       <TerminalCountryCode_9F1A>0818</TerminalCountryCode_9F1A>
       <TerminalType_9F35>22</TerminalType_9F35>
-      <TerminalTransactionQualifier_9F66>36004000</TerminalTransactionQualifier_9F66>
-      <TerminalCapabilities_9F33>E0F8C0</TerminalCapabilities_9F33>
+      <TerminalTransactionQualifier_9F66>34004000</TerminalTransactionQualifier_9F66>
+      <TerminalCapabilities_9F33>E04048</TerminalCapabilities_9F33>
       <AdditionalTerminalCapabilities_9F40>F000B0A001</AdditionalTerminalCapabilities_9F40>
       <VersionNumber_9F09>008D000000000000000000000000000000000000</VersionNumber_9F09>
       <MerchantCategoryCode_9F15>5999</MerchantCategoryCode_9F15>
