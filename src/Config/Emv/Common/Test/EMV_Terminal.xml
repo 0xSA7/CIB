@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no" ?>
+<TerminalData>
+  <TermTyp>22</TermTyp>
+  <CountryCodeTerm>0818</CountryCodeTerm>
+  <TermCap>E0F8C8</TermCap>
+  <TermAddCap>6000801001</TermAddCap>
+  <TermIdent>3232393330303031</TermIdent>
+  <CurrencyTrans>0818</CurrencyTrans>
+  <ExpTrans>02</ExpTrans>
+  <SuppLang>0102000000000000000000000000000000000000</SuppLang>
+  <IFD_SerialNumber>12345678</IFD_SerialNumber>
+  <KernelVersion>L27.00l</KernelVersion>
+  <FrameworkVersion>3.5.2-developer</FrameworkVersion></TerminalData>

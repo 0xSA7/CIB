@@ -385,4 +385,82 @@
         <OnOffSwitch_DFAB49>03</OnOffSwitch_DFAB49></VisaDRLParams_FFAB01>
     </Visa>
   </Application>
+  <Application AID="A0000000651010" KernelID="050000">
+    <ASI_DFAB02>01</ASI_DFAB02>
+    <AppFlowCap_DFAB03>0000000000</AppFlowCap_DFAB03>
+    <SpecialTRXConfig_DFAB05>2120100000000000</SpecialTRXConfig_DFAB05>
+    <ChksumEntryPoint_DFAB06>86065931</ChksumEntryPoint_DFAB06>
+    <ChksumKernel_DFAB07>A9FC568B</ChksumKernel_DFAB07>
+    <RetapFieldOff_DFAB08>0A</RetapFieldOff_DFAB08>
+    <AdditionalTagsTRM_DFAB20></AdditionalTagsTRM_DFAB20>
+    <AdditionalTagsCRD_DFAB21></AdditionalTagsCRD_DFAB21>
+    <DefaultApplicationName_DFAB22>JCB</DefaultApplicationName_DFAB22>
+    <JCB>
+      <TermIdent_9F1C>3030303030303030</TermIdent_9F1C>
+      <TerminalCountryCode_9F1A>0818</TerminalCountryCode_9F1A>
+      <TerminalType_9F35>22</TerminalType_9F35>
+      <TerminalInterchangeProfile_9F53>778000</TerminalInterchangeProfile_9F53>
+      <MerchantCategoryCode_9F15>5999</MerchantCategoryCode_9F15>
+      <MerchantNameAndLocation_9F4E></MerchantNameAndLocation_9F4E>
+      <AcquirerIdentifier_9F01>000000000000</AcquirerIdentifier_9F01>
+      <AppFlowCap_DFAB31>0000000000</AppFlowCap_DFAB31>
+      <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
+      <ContactlessTransactionLimit_DFAB41>999999999999</ContactlessTransactionLimit_DFAB41>
+      <ContactlessCVMRequiredLimit_DFAB42>000000000000</ContactlessCVMRequiredLimit_DFAB42>
+      <TACDefault_DFAB43>9040008000</TACDefault_DFAB43>
+      <TACDenial_DFAB44>0410000000</TACDenial_DFAB44>
+      <TACOnline_DFAB45>9060009000</TACOnline_DFAB45>
+      <RiskManagementThreshold_DFAB46>000000000000</RiskManagementThreshold_DFAB46>
+      <RiskManagementTargetPercentage_DFAB47>00</RiskManagementTargetPercentage_DFAB47>
+      <RiskManagementMaximumTargetPercentage_DFAB48>00</RiskManagementMaximumTargetPercentage_DFAB48>
+      <CombinationOptions_DFAB4B>2A00</CombinationOptions_DFAB4B>
+      <RemovalTimeout_DFAB4C>0000</RemovalTimeout_DFAB4C></JCB></Application>
+	<Application AID="A00000002501" KernelID="040000">
+    <ASI_DFAB02>01</ASI_DFAB02>
+    <AppFlowCap_DFAB03>0C02000000</AppFlowCap_DFAB03>
+    <SpecialTRXConfig_DFAB05>2120110000000000</SpecialTRXConfig_DFAB05>
+    <ChksumEntryPoint_DFAB06>86065931</ChksumEntryPoint_DFAB06>
+    <ChksumKernel_DFAB07>2FD4B4F1740B8CFFD2EA41DD9ACF9E6B</ChksumKernel_DFAB07>
+    <RetapFieldOff_DFAB08>0A</RetapFieldOff_DFAB08>
+    <AdditionalTagsTRM_DFAB20></AdditionalTagsTRM_DFAB20>
+    <AdditionalTagsCRD_DFAB21></AdditionalTagsCRD_DFAB21>
+    <DefaultApplicationName_DFAB22>AMEX</DefaultApplicationName_DFAB22>
+    <AmericanExpress>
+      <TermIdent_9F1C>3132333435363738</TermIdent_9F1C>
+      <TerminalCountryCode_9F1A>0818</TerminalCountryCode_9F1A>
+      <TerminalType_9F35>22</TerminalType_9F35>
+      <AmexContactlessReaderCapabilities_9F6D>C0</AmexContactlessReaderCapabilities_9F6D>
+      <AmexTerminalTransactionCapabilities_9F6E>D8F00000</AmexTerminalTransactionCapabilities_9F6E>
+      <TerminalCapabilities_9F33>E0E888</TerminalCapabilities_9F33>
+      <AdditionalTerminalCapabilities_9F40>F000B0A001</AdditionalTerminalCapabilities_9F40>
+      <VersionNumber_9F09>0001000000000000000000000000000000000000</VersionNumber_9F09>
+      <MerchantCategoryCode_9F15>5999</MerchantCategoryCode_9F15>
+      <MerchantIdentifier_9F16></MerchantIdentifier_9F16>
+      <MerchantNameAndLocation_9F4E></MerchantNameAndLocation_9F4E>
+      <AcquirerIdentifier_9F01>000000000000</AcquirerIdentifier_9F01>
+      <TecSupport_DFAB30>03</TecSupport_DFAB30>
+      <AppFlowCap_DFAB31>0000000000</AppFlowCap_DFAB31>
+      <ContactlessFloorLimit_DFAB40>000000001200</ContactlessFloorLimit_DFAB40>
+      <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+      <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
+      <TACDefault_DFAB43>DC50840000</TACDefault_DFAB43>
+      <TACDenial_DFAB44>0000000000</TACDenial_DFAB44>
+      <TACOnline_DFAB45>C400000000</TACOnline_DFAB45>
+      <AmexDRLParams_FFAB01>
+        <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
+        <OnOffSwitch_DFAB49>00</OnOffSwitch_DFAB49></AmexDRLParams_FFAB01>
+      <AmexDRLParams_FFAB01>
+        <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
+        <OnOffSwitch_DFAB49>00</OnOffSwitch_DFAB49></AmexDRLParams_FFAB01>
+      <AmexDRLParams_FFAB01>
+        <ContactlessFloorLimit_DFAB40>000000000000</ContactlessFloorLimit_DFAB40>
+        <ContactlessTransactionLimit_DFAB41>000050000000</ContactlessTransactionLimit_DFAB41>
+        <ContactlessCVMRequiredLimit_DFAB42>000000030000</ContactlessCVMRequiredLimit_DFAB42>
+        <OnOffSwitch_DFAB49>00</OnOffSwitch_DFAB49></AmexDRLParams_FFAB01>
+      <UnpredictableNumberRange_DFAB52>3C</UnpredictableNumberRange_DFAB52></AmericanExpress>
+</Application>
 </ApplicationData>
