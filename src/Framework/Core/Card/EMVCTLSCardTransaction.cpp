@@ -38,7 +38,7 @@
 
 #include <svc.h>
 #endif
-
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 #include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
 // LBR: can't find sys/types.h for vos, so hardcode the define here
 
@@ -1677,6 +1677,11 @@ int EMVCTLSCardTransaction::GetOnlinePin()
 		{
 			txnInfo |= (TXN_INFO_CVM_SIGNATURE );
 			m_CardContainer->SetDataLong(TAG_TXN_INFO, txnInfo);
+		}else{
+
+			   DBGF_TRACE("amount greater than cvm limit and the card didn't ask for the pin");
+			   generic::AlertMessageViewController::displayError("", "Please Use CHIP",3);
+			   ERROR_RETURN(CARD_PIN_ENTRY_CANCEL);
 		}
 
 
