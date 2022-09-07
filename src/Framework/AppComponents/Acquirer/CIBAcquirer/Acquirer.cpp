@@ -35,6 +35,7 @@
 #include "Framework\AppComponents\FinancialTransactions\Transaction.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework\AppComponents\Acquirer\UPG_Tags.h"
+#include "Framework/AppComponents/Network/SerialComm.h"
 #include "curl/curl.h"
 #include <com/libcom.h>
 #include <fstream>
@@ -54,7 +55,7 @@ using namespace journal;
 
 
 
-
+using namespace netutils;
 using namespace config;
 using namespace utility;
 using namespace bcd;
@@ -1993,6 +1994,14 @@ Acquirer::Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& c
 	HostRspTimeout = m_configParams.hostRspTimeout;
 	if(HostRspTimeout <= 0)
 		HostRspTimeout = DefaultTimeout;
+
+	//--EMAD--281221-- //--EMAD--070722--its an indicator to be used bellow
+	isAmricana= false;
+	std::string isEncryptEnabled = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC, isEncryptEnabled);
+	if (isEncryptEnabled == "1") {
+		isAmricana = true;
+	}
 
 	//LogonFlowCallBack = NULL;
 //TODO --HSHM-- this parameter should be read from config and acquirer should update the config after every transaction
@@ -4801,7 +4810,8 @@ int Acquirer::FetchTxnAmricana(transaction::GenericDataContainer& /*[in,out]*/Ad
 int Acquirer::FetchReport(common::TransactionType type)
 {
 	DBGF_TRACE("FetchReport ");
-
+    char message[20000];
+	vfiipc::JSObject jsonObject;
 
 	transaction::GenericDataContainer tempDataContainer;
 
@@ -4818,6 +4828,11 @@ int Acquirer::FetchReport(common::TransactionType type)
 		NoBatch receipt("NoBatch.html",&tempDataContainer);
 		receipt.SetTransactionDataContainer(&tempDataContainer);
 		receipt.execute();
+		//--EMAD--070722-- we used the indicator above so we can send the message to ECR
+		if(isAmricana){
+			SerialComm* lSerCom = SerialComm::GetInstance();
+				lSerCom->SendMessage("No Batch Exist");
+					}
 		return  -1;
 	}
 
@@ -4874,6 +4889,26 @@ int Acquirer::FetchReport(common::TransactionType type)
 	struct tm *dateTime = ::localtime(&t);
 	dataContainer.SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
 
+
+	//--EMAD--281221--//--EMAD--070722-- time data for detailed report cashier
+	std::string mdate="",mtime="";
+	char szTimeBuff[64];
+		strftime(szTimeBuff, 64, "%H:%M:%S", dateTime);
+		mtime = szTimeBuff;
+
+		strftime(szTimeBuff, 64, "%d/%m/%Y", dateTime);
+		mdate = szTimeBuff;
+
+		utility::toUpper(mdate);
+	if (isAmricana) {
+ 		jsonObject("DATE") = mdate;
+		jsonObject("TIME") = mtime;
+		jsonObject("MID") = m_configParams.cardAcceptorId;
+		jsonObject("TID") = strTID;
+		jsonObject("BID") = m_configParams.batchNumber;
+	}
+	int index=0;
+///////////////////////////////////////////////////////////////////////
 	int result;
 	common::Amount amount;
 	journal::VFIIssuerTotals lGrandTotals;
@@ -5121,6 +5156,54 @@ int Acquirer::FetchReport(common::TransactionType type)
 		amount = lGeneralGrandTotals.GetVoidInstallmentAmount()+it->GetVoidInstallmentAmount();
 		lGeneralGrandTotals.SetVoidInstallmentAmount(amount);
 		DBGF_TRACE("Void Installment amount: %s", amount.GetValue().c_str());
+		//--EMAD--070722-- Transacion Details for Cahsier
+		if (isAmricana) {
+			jsonObject("TOTALS")[index]("ISSNAME") = it->GetIssuerLabel();
+
+			jsonObject("TOTALS")[index]("SALECOUNT") = it->GetSaleCount();
+			jsonObject("TOTALS")[index]("SALEAMOUNT") = it->GetSaleAmount();
+
+			jsonObject("TOTALS")[index]("VOSALECOUNT") = it->GetVoidSaleCount();
+			jsonObject("TOTALS")[index]("VOSALEAMOUNT") = it->GetVoidSaleAmount();
+
+			jsonObject("TOTALS")[index]("OFFSALECOUNT") = it->GetOfflineCount();
+			jsonObject("TOTALS")[index]("OFFSALEAMOUNT") = it->GetOfflineAmount();
+
+			jsonObject("TOTALS")[index]("VOOFFCOUNT") = it->GetVoidOfflineCount();
+			jsonObject("TOTALS")[index]("VOOFFAMOUNT") = it->GetVoidOfflineAmount();
+
+
+
+			jsonObject("TOTALS")[index]("REFUNDCOUNT") = it->GetRefundCount();
+			jsonObject("TOTALS")[index]("REFUNDAMOUNT") = it->GetRefundAmount();
+
+			jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = it->GetVoidRefundCount();
+			jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = it->GetVoidRefundAmount();
+
+			jsonObject("TOTALS")[index]("SALEDCCCOUNT") = it->GetSaleDCCCount();
+			jsonObject("TOTALS")[index]("SALEDCCAMOUNT") = it->GetSaleDCCAmount();
+
+			jsonObject("TOTALS")[index]("VOSALEDCCCOUNT") = it->GetVoidSaleDCCCount();
+			jsonObject("TOTALS")[index]("VOSALEDCCAMOUNT") = it->GetVoidSaleDCCAmount();
+
+			jsonObject("TOTALS")[index]("OFFSALEDCCCOUNT") = it->GetOfflineDCCCount();
+			jsonObject("TOTALS")[index]("OFFSALEDCCAMOUNT") = it->GetOfflineDCCAmount();
+
+			jsonObject("TOTALS")[index]("VOOFFSALEDCCCOUNT") = it->GetVoidOfflineDCCCount();
+			jsonObject("TOTALS")[index]("VOOFFSALEDCCAMOUNT") = it->GetVoidOfflineDCCAmount();
+
+			jsonObject("TOTALS")[index]("VOREFUNDDCCCOUNT") = it->GetVoidRefundDCCCount();
+			jsonObject("TOTALS")[index]("VOREFUNDDCCAMOUNT") = it->GetVoidRefundDCCAmount();
+
+			jsonObject("TOTALS")[index]("INSTALLMENTCOUNT") = it->GetInstallmentCountCID()+it->GetInstallmentCount();
+			jsonObject("TOTALS")[index]("INSTALLMENTAMOUNT") = it->GetInstallmentAmountCID()+it->GetInstallmentAmount();
+
+			jsonObject("TOTALS")[index]("VOINSTALLMENTCOUNT") = it->GetVoidInstallmentCountCID()+it->GetVoidInstallmentCount();
+			jsonObject("TOTALS")[index]("VOINSTALLMENTAMOUNT") = it->GetVoidInstallmentAmountCID()+it->GetVoidInstallmentAmount();
+
+
+			index++;
+		}
 
 	}
 
@@ -5130,6 +5213,39 @@ int Acquirer::FetchReport(common::TransactionType type)
 	   lGrandTotals.GetInstallmentCount() >0 || lGrandTotals.GetVoidInstallmentCount()){
 
 		issuerTotals.push_back(lGrandTotals);
+		//--EMAD--070722-- Transacion Details for Cahsier
+		if (isAmricana) {
+			jsonObject("TOTALS")[index]("ISSNAME") = lGrandTotals.GetIssuerLabel();
+
+			jsonObject("TOTALS")[index]("SALECOUNT") = lGrandTotals.GetSaleCount();
+			jsonObject("TOTALS")[index]("SALEAMOUNT") = lGrandTotals.GetSaleAmount();
+
+			jsonObject("TOTALS")[index]("VOSALECOUNT") = lGrandTotals.GetVoidSaleCount();
+			jsonObject("TOTALS")[index]("VOSALEAMOUNT") = lGrandTotals.GetVoidSaleAmount();
+
+
+			jsonObject("TOTALS")[index]("OFFSALECOUNT") = lGrandTotals.GetOfflineCount();
+			jsonObject("TOTALS")[index]("OFFSALEAMOUNT") = lGrandTotals.GetOfflineAmount();
+
+			jsonObject("TOTALS")[index]("VOOFFCOUNT") = lGrandTotals.GetVoidOfflineCount();
+			jsonObject("TOTALS")[index]("VOOFFAMOUNT") = lGrandTotals.GetVoidOfflineAmount();
+
+
+			jsonObject("TOTALS")[index]("REFUNDCOUNT") = lGrandTotals.GetRefundCount();
+			jsonObject("TOTALS")[index]("REFUNDAMOUNT") = lGrandTotals.GetRefundAmount();
+
+
+			jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = lGrandTotals.GetVoidRefundCount();
+			jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = lGrandTotals.GetVoidRefundAmount();
+
+			jsonObject("TOTALS")[index]("INSTALLMENTCOUNT") = lGrandTotals.GetInstallmentCount();
+			jsonObject("TOTALS")[index]("INSTALLMENTAMOUNT") = lGrandTotals.GetInstallmentAmount();
+
+			jsonObject("TOTALS")[index]("VOINSTALLMENTCOUNT") = lGrandTotals.GetVoidInstallmentCount();
+			jsonObject("TOTALS")[index]("VOINSTALLMENTAMOUNT") = lGrandTotals.GetVoidInstallmentAmount();
+
+					index++;
+				}
 	}
 
 	if(lGrandDCCTotals.GetSaleDCCCount() >0    || lGrandDCCTotals.GetVoidSaleDCCCount() >0    ||
@@ -5137,10 +5253,85 @@ int Acquirer::FetchReport(common::TransactionType type)
 	   lGrandDCCTotals.GetRefundDCCCount() >0 || lGrandDCCTotals.GetVoidRefundDCCCount() >0){
 		issuerTotals.push_back(lGrandDCCTotals);
 		issuerTotals.push_back(lGeneralGrandTotals);
+		//--EMAD--070722-- Transacion Details for Cahsier
+		if (isAmricana) {
+
+			//DCC grand totals
+			jsonObject("TOTALS")[index]("ISSNAME") = lGrandDCCTotals.GetIssuerLabel();
+
+
+			jsonObject("TOTALS")[index]("SALEDCCCOUNT") = lGrandDCCTotals.GetSaleDCCCount();
+			jsonObject("TOTALS")[index]("SALEDCCAMOUNT") = lGrandDCCTotals.GetSaleDCCAmount();
+
+			jsonObject("TOTALS")[index]("VOSALEDCCCOUNT") = lGrandDCCTotals.GetVoidSaleDCCCount();
+			jsonObject("TOTALS")[index]("VOSALEDCCAMOUNT") = lGrandDCCTotals.GetVoidSaleDCCAmount();
+
+			jsonObject("TOTALS")[index]("OFFSALEDCCCOUNT") = lGrandDCCTotals.GetOfflineDCCCount();
+			jsonObject("TOTALS")[index]("OFFSALEDCCAMOUNT") = lGrandDCCTotals.GetOfflineDCCAmount();
+
+			jsonObject("TOTALS")[index]("VOOFFSALEDCCCOUNT") = lGrandDCCTotals.GetVoidOfflineDCCCount();
+			jsonObject("TOTALS")[index]("VOOFFSALEDCCAMOUNT") = lGrandDCCTotals.GetVoidOfflineDCCAmount();
+
+			jsonObject("TOTALS")[index]("VOREFUNDDCCCOUNT") = lGrandDCCTotals.GetVoidRefundDCCCount();
+			jsonObject("TOTALS")[index]("VOREFUNDDCCAMOUNT") = lGrandDCCTotals.GetVoidRefundDCCAmount();
+
+			index++;
+			////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			//General Grand totals
+
+			jsonObject("TOTALS")[index]("ISSNAME") = lGeneralGrandTotals.GetIssuerLabel();
+
+			jsonObject("TOTALS")[index]("SALECOUNT") = lGeneralGrandTotals.GetSaleCount();
+			jsonObject("TOTALS")[index]("SALEAMOUNT") = lGeneralGrandTotals.GetSaleAmount();
+
+			jsonObject("TOTALS")[index]("VOSALECOUNT") = lGeneralGrandTotals.GetVoidSaleCount();
+			jsonObject("TOTALS")[index]("VOSALEAMOUNT") = lGeneralGrandTotals.GetVoidSaleAmount();
+
+
+			jsonObject("TOTALS")[index]("OFFSALECOUNT") = lGeneralGrandTotals.GetOfflineCount();
+			jsonObject("TOTALS")[index]("OFFSALEAMOUNT") = lGeneralGrandTotals.GetOfflineAmount();
+
+			jsonObject("TOTALS")[index]("VOOFFCOUNT") = lGeneralGrandTotals.GetVoidOfflineCount();
+			jsonObject("TOTALS")[index]("VOOFFAMOUNT") = lGeneralGrandTotals.GetVoidOfflineAmount();
+
+			jsonObject("TOTALS")[index]("REFUNDCOUNT") = lGeneralGrandTotals.GetRefundCount();
+			jsonObject("TOTALS")[index]("REFUNDAMOUNT") = lGeneralGrandTotals.GetRefundAmount();
+
+			jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = lGeneralGrandTotals.GetVoidRefundCount();
+			jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = lGeneralGrandTotals.GetVoidRefundAmount();
+
+			jsonObject("TOTALS")[index]("SALEDCCCOUNT") = lGeneralGrandTotals.GetSaleDCCCount();
+			jsonObject("TOTALS")[index]("SALEDCCAMOUNT") = lGeneralGrandTotals.GetSaleDCCAmount();
+
+			jsonObject("TOTALS")[index]("VOSALEDCCCOUNT") = lGeneralGrandTotals.GetVoidSaleDCCCount();
+			jsonObject("TOTALS")[index]("VOSALEDCCAMOUNT") = lGeneralGrandTotals.GetVoidSaleDCCAmount();
+
+			jsonObject("TOTALS")[index]("OFFSALEDCCCOUNT") = lGeneralGrandTotals.GetOfflineDCCCount();
+			jsonObject("TOTALS")[index]("OFFSALEDCCAMOUNT") = lGeneralGrandTotals.GetOfflineDCCAmount();
+
+			jsonObject("TOTALS")[index]("VOOFFSALEDCCCOUNT") = lGeneralGrandTotals.GetVoidOfflineDCCCount();
+			jsonObject("TOTALS")[index]("VOOFFSALEDCCAMOUNT") = lGeneralGrandTotals.GetVoidOfflineDCCAmount();
+
+			jsonObject("TOTALS")[index]("VOREFUNDDCCCOUNT") = lGeneralGrandTotals.GetVoidRefundDCCCount();
+			jsonObject("TOTALS")[index]("VOREFUNDDCCAMOUNT") = lGeneralGrandTotals.GetVoidRefundDCCAmount();
+
+			jsonObject("TOTALS")[index]("INSTALLMENTCOUNT") = lGeneralGrandTotals.GetInstallmentCount();
+			jsonObject("TOTALS")[index]("INSTALLMENTAMOUNT") = lGeneralGrandTotals.GetInstallmentAmount();
+
+			jsonObject("TOTALS")[index]("VOINSTALLMENTCOUNT") = lGeneralGrandTotals.GetVoidInstallmentCount();
+			jsonObject("TOTALS")[index]("VOINSTALLMENTAMOUNT") = lGeneralGrandTotals.GetVoidInstallmentAmount();
+					index++;
+				}
 	}
 
+//--EMAD--070722-- Send Details&SUmmary to the Cashier
+	SerialComm* lSerCom = SerialComm::GetInstance();
 
+	if (isAmricana) {
 
+		strcpy(message, jsonObject.dump().c_str());
+		lSerCom->SendMessage(message,true);
+		}
 	if(type == common::SUMMRY_REPORT){
 		ReportReceipt receipt("SUMMRY_REPORT.html");
 		receipt.SetTransactionDataContainer(&dataContainer);
@@ -5153,6 +5344,8 @@ int Acquirer::FetchReport(common::TransactionType type)
 		receipt.SetIssuersTotals(&issuerTotals);
 		receipt.execute();
 	}
+	//--EMAD--070722--Send OkResponse after sending the data
+	lSerCom->SendOKResponse();
 
 	//generic::scrollableImageController rv("/mnt/flash/logs/share/r.png","");
 	//rv.execute();
@@ -5179,6 +5372,7 @@ int Acquirer::FetchUPGReport(common::TransactionType type){
 	if(((result = ((journal::UPGJournal*)ljournal)->GetTotals(hostTotals)) != SUCCESS)||((hostTotals.GetSaleCount()==0)&&(hostTotals.GetRefundCount()==0)))
 	{
 		DBGF_TRACE("result: %d", result);
+		//--EMAD--070722-- comment the alert as no need anymore 
 		generic::AlertMessageViewController::displayWarning("Batch", "No UPG Batch Exist");
 		return -1;
 	}

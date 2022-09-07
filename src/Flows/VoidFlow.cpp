@@ -121,13 +121,13 @@ FlowReturn VoidFlow::execute() {
 	if(cashierOn == "1"){
 		CashierMngr* cashierMgr = CashierMngr::GetInstance();
 		if(cashierMgr->isCashierTxn()){
-
+			std::string refNo = "";
+			refNo = cashierMgr->GetCashierData(CASHIER_DATA_REFERENCE_NUMBER);
 			//Amricana
 			 std::string isEncryptEnabled = "";
 			 AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
-			 if(isEncryptEnabled == "1"){
-				std::string refNo = "";
-				refNo = cashierMgr->GetCashierData(CASHIER_DATA_REFERENCE_NUMBER);
+			 //--EMAD--070722-- to check if the RefNO is sent as elfateem doesn't use refnum
+			 if((isEncryptEnabled == "1")&&( refNo!="")){
 				m_FlowContainer.SetDataString(TAG_TXN_ECR_REF_NUM, refNo);
 				params.txnNumber=-1;
 			 }else{

@@ -155,7 +155,7 @@ void PresentCardViewController::init()
 
 
 
-    if(txnType == common::PURCHASE)
+    if(txnType == common::PURCHASE || txnType == common::INSTALLMENT)
     	m_MonitorTechnologies =   card::ICard::MSR |card::ICard::CONTACT | card::ICard::CTLS | card::ICard::MANUAL ; //
     else
     	m_MonitorTechnologies =   card::ICard::MSR |card::ICard::CONTACT | card::ICard::MANUAL ; //

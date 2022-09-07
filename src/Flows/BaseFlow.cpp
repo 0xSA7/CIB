@@ -228,11 +228,17 @@ bool BaseFlow::CheckTMSStatus(){
 		}
 	}*/
 
+	//--Mirna--030822-- when the SW version of the app differs from SW version of TMS
+	//(mostly with slave application), the app try to download TMS parameter
+	//if download parameters failed, cancel the trx
 	std::string softwareVersion="";
 	this->mConfigProvider->get(config::CONFIG_TERMINAL_SW_VER, softwareVersion);
-		if(softwareVersion != SOFTWARE_VERSION){
-			generic::AlertMessageViewController::displayDetailedWarning("TMS", "Different Software Version","Update Application");
-			return true;
+		if(softwareVersion != SOFTWARE_VERSION)
+		{
+			//generic::AlertMessageViewController::displayDetailedWarning("TMS", "Different Software Version","Update Application");
+			TMSDownloadFlow flow;
+		    flow.Execute_PartialDld();
+		    return true;
 		}
 	return false;
 }

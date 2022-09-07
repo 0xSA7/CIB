@@ -140,10 +140,11 @@ protected:
 
     				amount = it->GetVoidInstallmentAmount();
     				DBGF_TRACE("Void Installment amount: %s", amount.GetValue().c_str());
-
+					//--EMAD--070722-- Send transactions to Cashier
     				if(isAmricana){
 						jsonObject("TOTALS")[index]("ISSNAME") = it->GetIssuerLabel();
-
+						if("Grand Totals"== it->GetIssuerLabel())
+							{
 						jsonObject("TOTALS")[index]("SALECOUNT") = it->GetSaleCount();
 						jsonObject("TOTALS")[index]("SALEAMOUNT") = it->GetSaleAmount();
 
@@ -160,8 +161,87 @@ protected:
 						jsonObject("TOTALS")[index]("REFUNDCOUNT") = it->GetRefundCount();
 						jsonObject("TOTALS")[index]("REFUNDAMOUNT") = it->GetRefundAmount();
 
+
 						jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = it->GetVoidRefundCount();
 						jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = it->GetVoidRefundAmount();
+							}
+						else if ("DCC Grand Totals"==it->GetIssuerLabel())
+						{
+						jsonObject("TOTALS")[index]("SALEDCCCOUNT") = it->GetSaleDCCCount();
+						jsonObject("TOTALS")[index]("SALEDCCAMOUNT") = it->GetSaleDCCAmount();
+
+						jsonObject("TOTALS")[index]("VOSALEDCCCOUNT") = it->GetVoidSaleDCCCount();
+						jsonObject("TOTALS")[index]("VOSALEDCCAMOUNT") = it->GetVoidSaleDCCAmount();
+
+						jsonObject("TOTALS")[index]("OFFSALEDCCCOUNT") = it->GetOfflineDCCCount();
+						jsonObject("TOTALS")[index]("OFFSALEDCCAMOUNT") = it->GetOfflineDCCAmount();
+
+						jsonObject("TOTALS")[index]("VOOFFSALEDCCCOUNT") = it->GetVoidOfflineDCCCount();
+						jsonObject("TOTALS")[index]("VOOFFSALEDCCAMOUNT") = it->GetVoidOfflineDCCAmount();
+
+						jsonObject("TOTALS")[index]("VOREFUNDDCCCOUNT") = it->GetVoidRefundDCCCount();
+						jsonObject("TOTALS")[index]("VOREFUNDDCCAMOUNT") = it->GetVoidRefundDCCAmount();
+						}
+						else
+						{
+							jsonObject("TOTALS")[index]("SALECOUNT") = it->GetSaleCount();
+							jsonObject("TOTALS")[index]("SALEAMOUNT") = it->GetSaleAmount();
+
+							jsonObject("TOTALS")[index]("VOSALECOUNT") = it->GetVoidSaleCount();
+							jsonObject("TOTALS")[index]("VOSALEAMOUNT") = it->GetVoidSaleAmount();
+
+
+							jsonObject("TOTALS")[index]("OFFSALECOUNT") = it->GetOfflineCount();
+							jsonObject("TOTALS")[index]("OFFSALEAMOUNT") = it->GetOfflineAmount();
+
+							jsonObject("TOTALS")[index]("VOOFFCOUNT") = it->GetVoidOfflineCount();
+							jsonObject("TOTALS")[index]("VOOFFAMOUNT") = it->GetVoidOfflineAmount();
+
+							jsonObject("TOTALS")[index]("REFUNDCOUNT") = it->GetRefundCount();
+							jsonObject("TOTALS")[index]("REFUNDAMOUNT") = it->GetRefundAmount();
+
+							jsonObject("TOTALS")[index]("VOREFUNDCOUNT") = it->GetVoidRefundCount();
+							jsonObject("TOTALS")[index]("VOREFUNDAMOUNT") = it->GetVoidRefundAmount();
+
+							jsonObject("TOTALS")[index]("SALEDCCCOUNT") = it->GetSaleDCCCount();
+							jsonObject("TOTALS")[index]("SALEDCCAMOUNT") = it->GetSaleDCCAmount();
+
+							jsonObject("TOTALS")[index]("VOSALEDCCCOUNT") = it->GetVoidSaleDCCCount();
+							jsonObject("TOTALS")[index]("VOSALEDCCAMOUNT") = it->GetVoidSaleDCCAmount();
+
+							jsonObject("TOTALS")[index]("OFFSALEDCCCOUNT") = it->GetOfflineDCCCount();
+							jsonObject("TOTALS")[index]("OFFSALEDCCAMOUNT") = it->GetOfflineDCCAmount();
+
+							jsonObject("TOTALS")[index]("VOOFFSALEDCCCOUNT") = it->GetVoidOfflineDCCCount();
+							jsonObject("TOTALS")[index]("VOOFFSALEDCCAMOUNT") = it->GetVoidOfflineDCCAmount();
+
+							jsonObject("TOTALS")[index]("VOREFUNDDCCCOUNT") = it->GetVoidRefundDCCCount();
+							jsonObject("TOTALS")[index]("VOREFUNDDCCAMOUNT") = it->GetVoidRefundDCCAmount();
+
+						}
+						if("Grand Totals"== it->GetIssuerLabel()||"DCC Grand Totals"== it->GetIssuerLabel()
+								||"General Grand Totals"== it->GetIssuerLabel())
+						{
+							if("DCC Grand Totals"== it->GetIssuerLabel())
+							{
+
+							}
+							else
+							{
+						jsonObject("TOTALS")[index]("INSTALLMENTCOUNT") = it->GetInstallmentCount();
+						jsonObject("TOTALS")[index]("INSTALLMENTAMOUNT") = it->GetInstallmentAmount();
+
+						jsonObject("TOTALS")[index]("VOINSTALLMENTCOUNT") = it->GetVoidInstallmentCount();
+						jsonObject("TOTALS")[index]("VOINSTALLMENTAMOUNT") = it->GetVoidInstallmentAmount();
+							}
+						}
+						else{
+						jsonObject("TOTALS")[index]("INSTALLMENTCOUNT") = it->GetInstallmentCountCID()+it->GetInstallmentCount();
+						jsonObject("TOTALS")[index]("INSTALLMENTAMOUNT") = it->GetInstallmentAmountCID()+it->GetInstallmentAmount();
+
+						jsonObject("TOTALS")[index]("VOINSTALLMENTCOUNT") = it->GetVoidInstallmentCountCID()+it->GetVoidInstallmentCount();
+						jsonObject("TOTALS")[index]("VOINSTALLMENTAMOUNT") = it->GetVoidInstallmentAmountCID()+it->GetVoidInstallmentAmount();
+						}
 
 						index++;
 					}
@@ -178,7 +258,6 @@ protected:
     				if(message==""){
     					//strcpy(message, jsonObject.dump().c_str());
     					message = jsonObject.dump();
-
 
     						SerialComm* lSerCom = SerialComm::GetInstance();
     						lSerCom->SendMessage(message.c_str(),true);

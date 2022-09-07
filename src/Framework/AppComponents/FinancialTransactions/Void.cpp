@@ -463,14 +463,18 @@ bool Void::PrepareVoidTxn(bool isAmricana)
 	}
 
 	//--fetch the parent transaction from journal
+	CashierMngr* cashierMgr = CashierMngr::GetInstance();
 
-	if(isAmricana){
-
+	std::string refNo = "";
+	refNo = cashierMgr->GetCashierData(CASHIER_DATA_REFERENCE_NUMBER);
+	std::string receiptNo = "";
+	receiptNo = cashierMgr->GetCashierData(CASHIER_DATA_RECEIPTNO);
+	if(isAmricana&&refNo!=""){
 		std::string refNum="";
 		m_pTxnDC->GetDataString(TAG_TXN_ECR_REF_NUM, refNum);
 		result=acquirer->FetchTxnAmricana(m_ParentTxnDc,refNum);
-
-	}else{
+	}
+	else{
 		// This transaction ID should be unique for every transaction, as journal is depend on this.
 		m_pTxnDC->GetDataInt(TAG_ACQ_M_STAN,intBuf);//should separate the stan from receipt number
 		result=acquirer->FetchTxnToVoid(m_ParentTxnDc,intBuf);
