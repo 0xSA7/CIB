@@ -208,11 +208,23 @@ if (AppComponents::getInstance()->getConfig()->get(
 			return FLOW_RET_FAIL;
 		}
 		m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
-		if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
-			int result = acquirer->GetExchangeRate(m_FlowContainer);
-			if(result == CANCEL_TXN){
-				presentCardVC.alertRemoveCard();
-				return FLOW_RET_CANCEL;
+
+		std::string issuerName ="", ctlsCVMLimit ="0";
+		m_FlowContainer.GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CTLSCVM,ctlsCVMLimit);
+		long long cvm = std::stoll(ctlsCVMLimit);
+		long long totalAMT = 0;
+		params.totalAmount.GetValue(totalAMT);
+		if(issuerName == "MASTERCARD" && cardEntryMode == card::ICard::CTLS && totalAMT <= cvm){
+
+		}else{
+			if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
+				int result = acquirer->GetExchangeRate(m_FlowContainer);
+				if(result == CANCEL_TXN){
+					presentCardVC.alertRemoveCard();
+					return FLOW_RET_CANCEL;
+				}
 			}
 		}
 	}

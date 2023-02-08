@@ -692,13 +692,15 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 		std::string issuerName ="";
 		m_pTxnDataCtr->GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
 		std::string footer1 ="",footer1common ="" ;
-		if(issuerName == "MASTERCARD"){
-			footer1 = "I have chosen not to use the MasterCard currency conversion process and I will have no recourse against MasterCard concerning the currency conversion or its disclosure";
-		}else{
+		//if(issuerName == "MASTERCARD"){
+	//		footer1 = "I have chosen not to use the MasterCard currency conversion process and I will have no recourse against MasterCard concerning the currency conversion or its disclosure";
+		//}else{
 			footer1 = "I have been offered a choice of currencies including the merchant's local currency";
-		}
+		//}
 		footer1common = "My choice is final and transactions can also be conducted in ("+ totalAmt.GetSymbol()+")";
-		_view->SetDCC2(footer1,footer1common,"The Currency Conversion Service is provided to the merchant by FEXCO in association with CIB.");
+		if(issuerName != "MASTERCARD"){
+			_view->SetDCC2(footer1,footer1common,"The Currency Conversion Service is provided to the merchant by FEXCO in association with CIB.");
+		}
 	}
 	long lTransInfo = 0;
 	tagStat = m_pTxnDataCtr->GetDataLong(TAG_TXN_INFO, lTransInfo);
