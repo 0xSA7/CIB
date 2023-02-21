@@ -927,7 +927,7 @@ int EMVCTLSCardTransaction::SetupTransaction()
 
 			utility::ascii2bin(pxAppliData.Scheme.VK.ContactlessTransactionLimit_DFAB41,(unsigned char *)ctlsLimit.c_str(),12);
 
-		}else{
+		}else if(!strcmp(pxAppliData.DefaultApplicationName_DFAB22,"MASTERCARD")){
 			memset(ascii,0,sizeof(ascii));
 			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.MK.CVMRequiredLimit_DF8126,6);
 			DBGF_TRACE("MASTERCARD LIMIT:  %s",ascii);
@@ -941,8 +941,22 @@ int EMVCTLSCardTransaction::SetupTransaction()
 			utility::ascii2bin(pxAppliData.Scheme.MK.TransactionLimitOnDevice_DF8125,(unsigned char *)ctlsLimit.c_str(),12);
 			utility::ascii2bin(pxAppliData.Scheme.MK.TransactionLimitNoOnDevice_DF8124,(unsigned char *)ctlsLimit.c_str(),12);
 			//
-
-
+		}else if(!strcmp(pxAppliData.DefaultApplicationName_DFAB22,"JCB")){
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.JK.ContactlessCVMRequiredLimit_DFAB42,6);
+			DBGF_TRACE("JCB CVM LIMI before:  %s",ascii);
+			utility::ascii2bin(pxAppliData.Scheme.JK.ContactlessCVMRequiredLimit_DFAB42,(unsigned char *)ctlsCVMLimit.c_str(),12);
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.JK.ContactlessCVMRequiredLimit_DFAB42,6);
+			DBGF_TRACE("JCB CVM LIMIT after:  %s",ascii);
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.JK.ContactlessTransactionLimit_DFAB41,6);
+			DBGF_TRACE("JCB CTLS LIMIT before:  %s",ascii);
+			utility::ascii2bin(pxAppliData.Scheme.JK.ContactlessTransactionLimit_DFAB41,(unsigned char *)ctlsLimit.c_str(),12);
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.JK.ContactlessTransactionLimit_DFAB41,6);
+			DBGF_TRACE("JCB LIMIT after:  %s",ascii);
+			//b_appUpdated=true;
 		}
 		EMV_ADK_HANDLE_RECORD_TYPE eHandleAppliType = EMV_ADK_SET_ONE_RECORD;
 		erg = EMV_CTLS_SetAppliDataSchemeSpecific(eHandleAppliType,&pxAID,&pxAppliData);
