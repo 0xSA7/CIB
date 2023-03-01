@@ -216,7 +216,7 @@ if (AppComponents::getInstance()->getConfig()->get(
 		long long cvm = std::stoll(ctlsCVMLimit);
 		long long totalAMT = 0;
 		params.totalAmount.GetValue(totalAMT);
-		if(issuerName == "MASTERCARD" && cardEntryMode == card::ICard::CTLS && totalAMT <= cvm){
+		if((issuerName == "MASTERCARD" || issuerName == "MAESTRO" ) && cardEntryMode == card::ICard::CTLS && totalAMT <= cvm){
 
 		}else{
 			if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
