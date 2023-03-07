@@ -698,7 +698,9 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 			footer1 = "I have been offered a choice of currencies including the merchant's local currency";
 		//}
 		footer1common = "My choice is final and transactions can also be conducted in ("+ totalAmt.GetSymbol()+")";
-		if(issuerName != "MASTERCARD"){
+		if(issuerName == "MASTERCARD" || issuerName == "MAESTRO"){
+			_view->SetDCC2(footer1,footer1common,"");
+		}else{
 			_view->SetDCC2(footer1,footer1common,"The Currency Conversion Service is provided to the merchant by FEXCO in association with CIB.");
 		}
 	}
