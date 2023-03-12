@@ -463,7 +463,7 @@ void FinancialTransactionReceipt::SearchTransactionTags()
 		if(tagStat == transaction::TAG_FOUND)
 		{
 			strPrintVal = utility::bytes_to_hex((const unsigned char *)strCVMRes.c_str(), strCVMRes.length());
-			_view->AddEMVItem("CMV Result: ", strPrintVal);
+			_view->AddEMVItem("CVM Result: ", strPrintVal);
 		}
 //
 //		std::string strAAC;

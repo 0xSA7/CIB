@@ -5680,6 +5680,7 @@ int Acquirer::AnalyseDCCResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 
 
 	std::string resMessage ="", margin="", exchRate ="", amt ="";
+	//std::string resMessage ="REUTERS WHOLESALE INTERBANK", margin="5.25", exchRate ="17.48250", amt ="572";
 
 	// resMessage
 	if ((respIter = RespData.find(FIELD_56_TAG)) == RespData.end())
@@ -5769,11 +5770,14 @@ int Acquirer::SelectCurrency(const common::Amount& txnAmount, const common::Amou
 	std::ostringstream oss;
 	oss << std::fixed <<  std::setprecision(2) << std::stod(margin);
 	margin = oss.str();
+	std::string currencySymbol="";
+	AppComponents::getInstance()->getConfig()->get(CONFIG_TERMINAL_CURRENCY_SIGN,currencySymbol);
+
+
+	vc.addKeyValue("Exch rate","1.00 "+ currencySymbol+" = "+ exchRate + " "+ dccAmount.GetSymbol());
 	vc.addKeyValue("Exchange rate include", margin + "% Margin" );
-	vc.addKeyValue("Exch rate", exchRate);
 	vc.addKeyValue("1- ",dccAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
 	vc.addKeyValue("2- ", txnAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
-
 	//vc.setPositiveCaption(dccAmount.GetSymbol());
 	//vc.setNegativeCaption(txnAmount.GetSymbol());
 	vc.execute();
