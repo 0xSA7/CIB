@@ -213,6 +213,13 @@ protected:
 
 			if(printHeaders){
 				data.push_back("RCPT#   TRANS   AUTH");
+				//MPGS RCPT NO
+				std::string DefTrx="";
+				AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_DEFTRX), DefTrx);
+				if(DefTrx =="2")
+				{
+				data.push_back("MPGS RECPT NO");
+				}
 				data.push_back("ACCT NO/EXPIR DATE     CARD TYPE");
 				data.push_back("VISA SPEC   TRACE");
 				data.push_back("TRANS DATE   TRANS TIME");
@@ -239,7 +246,15 @@ protected:
 			std::string authCode="";
 			approvedTxnData.GetDataString(TAG_ACQ_M_AUTH_CODE,authCode);
 
+			//MPGS RCPT NO
+			std::string DefTrx="";
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_DEFTRX), DefTrx);
+			std::string MPGSRCPTNO="";
 
+			if(DefTrx =="2")
+			{
+				approvedTxnData.GetDataString(TAG_ACQ_MPGS_RCPTNO,MPGSRCPTNO);
+			}
 
 			//ACCT NO & EXP Date
 			std::string strMask="";
@@ -306,6 +321,10 @@ protected:
 				amount = amount + "   " + totalAmtDCC.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL);
 			}
 			data.push_back(Trace + "   " + TrxName +"   "+ authCode);
+			if(DefTrx =="2")
+				{
+					data.push_back(MPGSRCPTNO);
+				}
 			data.push_back(cardNum + "/" + ExpDate +"   "+ issuerName);
 			data.push_back(entryType + "   " + Trace);
 			data.push_back(mdate + "   " + mtime);

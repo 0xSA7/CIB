@@ -23,6 +23,8 @@ void MerchantPrintInfo::Reset() {
 	_strTID = "";
 	_strStanINV = "";
 	_strBatchNum = "";
+	_str_MPGS_BatchNo = "";
+
 
 }
 
@@ -235,8 +237,16 @@ void PrinterView::SetMerchantInfo(MerchantPrintInfo *pInfo) {
 		_vls[RFC_USER_ID_OVERFLOW] = OVFL_VISIBLE;
 		_vls[RFC_USER_ID_VAL] = pInfo->_strUserID;
 	}
-
-	_vls[RFC_BATCH_NUM_VAL] = pInfo->_strBatchNum;
+	if (!pInfo->_strBatchNum.empty()) {
+			_vls[RFC_BATCH_NUM_VAL_OVERFLOW] = OVFL_VISIBLE;
+			_vls[RFC_BATCH_NUM_VAL] = pInfo->_strBatchNum;
+	}
+	//--EMAD--290822-- MPGS
+	if (!pInfo->_str_MPGS_BatchNo.empty()) {
+			_vls[RFC_MPGS_BATCH_NO_OVERFLOW] = OVFL_VISIBLE;
+			_vls[RFC_MPGS_BATCH_NO_LBL]="MPGS BATCH NO";
+			_vls[RFC_MPGS_BATCH_NO_VAL] = pInfo->_str_MPGS_BatchNo;
+	}
 
 	if (pInfo->_strSWVersion.empty()) {
 		_vls[RFC_STAN_INV_OVERFLOW] = OVFL_VISIBLE;
@@ -292,6 +302,31 @@ void PrinterView::SetAuthCode(const std::string &strAuthCodeLbl,
 	_vls[RFC_AUTHCODE_LBL] = strAuthCodeLbl;
 	_vls[RFC_AUTHCODE_VAL] = strAuthCode;
 }
+//--EMAD--130623--
+void PrinterView::SetMPGSTrxID(const std::string &strMPGStrxid) {
+	ShowTag(true, "", RFC_MPGS_TRX_ID_OVERFLOW);
+	_vls[RFC_MPGS_TRX_ID_LBL] = "MPGS TRX ID";
+	_vls[RFC_MPGS_TRX_ID_VAL] = strMPGStrxid;
+}
+void PrinterView::SetMPGSOrderID(const std::string &strMPGSordid) {
+	ShowTag(true, "", RFC_MPGS_ORD_ID_OVERFLOW);
+	_vls[RFC_MPGS_ORD_ID_LBL] = "MPGS ORDER ID";
+	_vls[RFC_MPGS_ORD_ID_VAL] = strMPGSordid;
+}
+
+void PrinterView::SetMPGSRcptNO(const std::string &strMPGStrxid) {
+	ShowTag(true, "", RFC_MPGS_RCPT_NO_OVERFLOW);
+	_vls[RFC_MPGS_RCPT_NO_LBL] = "MPGS RCPT NO";
+	_vls[RFC_MPGS_RCPT_NO_VAL] = strMPGStrxid;
+}
+
+void PrinterView::SetMPGSBatchNo(const std::string &strMPGStrxid) {
+	ShowTag(true, "", RFC_MPGS_BATCH_NO_OVERFLOW);
+	_vls[RFC_MPGS_BATCH_NO_LBL] = "MPGS BATCH NO";
+	_vls[RFC_MPGS_BATCH_NO_VAL] = strMPGStrxid;
+}
+
+
 void PrinterView::SetCardHolderName(const std::string &strCardHolder) {
 	ShowTag(true, "", RFC_CARDHOLDER_OVERFLOW);
 	_vls[RFC_CARDHOLDER_VAL] = strCardHolder;

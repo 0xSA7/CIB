@@ -119,6 +119,7 @@ void checkHeap ();
 inline void ClearException()
 {
     AppException *Expt = AppException::GetInstance();
+    if(Expt!=NULL)
     Expt->clear();
 }
 

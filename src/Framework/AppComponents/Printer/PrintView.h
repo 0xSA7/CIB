@@ -27,6 +27,9 @@ struct MerchantPrintInfo
 
 	std::string _str_QR_MID;
 	std::string _str_QR_TID;
+	//MPGS
+	//--EMAD--290822--
+	std::string _str_MPGS_BatchNo;
 	void Reset();
 
 };
@@ -89,7 +92,12 @@ public:
 	void SetTransactionType(const std::string &strTT);
 
 	void SetBatchTime(const std::string &strTT,const std::string &strTL);
+	void SetMPGSOrderID(const std::string &MPGSordID);  //MPGS
+	void SetMPGSTrxID(const std::string &MPGStrxID);  //MPGS //--EMAD--160323--
 
+	//--EMAD--290822--
+	void SetMPGSRcptNO(const std::string &MPGStrxID);  //MPGS
+	void SetMPGSBatchNo(const std::string &MPGBatchNo);  //MPGS
 
 	void SetTransactionRes1(const std::string &strRes);
 	void SetTransactionRes2(const std::string &strRes);

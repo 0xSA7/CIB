@@ -26,6 +26,8 @@
 #include <sysinfo/sysbar.h>
 #include "version.h"
 #include "Flows/RMGeolocation.h"
+#include "Framework\AppComponents\Config\ConfigINI\ConfigINI.h"
+#include "Framework/Core/Shared/PrepareDUKPTkey.h"
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
 	if (!ptr) {
@@ -95,6 +97,37 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 	if (Geo_On == "1") {
 	RefPayApp::RM_Geolocation Geo;
 	Geo.execute(); // executing Geo location every settlement
+	}
+	std::string Deftrx;
+	AppComponents::getInstance()->getConfig()->get(
+			config::CONFIG_TERMINAL_DEFTRX, Deftrx);
+	if (Deftrx == "2") {
+		//--EMAD--130322-- Load TR31
+		std::string TR31 = "";
+		AppComponents::getInstance()->getConfig()->get(
+				config::CONFIG_ACQUIRER_TR31, TR31);
+		if (TR31.length()) {
+			ConfigINI TRfile("TR31.ini", true);
+			short ret = TRfile.set("TR31", TR31);
+			std::string ZK = "";
+			ConfigINI lZfile("ZK.ini", true);
+/*			if (ret && ZK.length() != 0) {
+				AppComponents::getInstance()->getConfig()->set(
+						config::CONFIG_ACQUIRER_TR31, "");
+
+			} else
+				DBGF_TRACE("Failed to Inject TR31");*/
+
+			PrepareDUKPTkey prepare;
+			ret = prepare.CheckDUKPUTkeystatus();
+			 LOGF_TRACE("CHECK KEY VAL =%d",ret);
+
+			if (ret != SUCCESS) {
+			 LOGF_TRACE("CHECK KEY VAL =%d",ret);
+				prepare.execute();
+
+			}
+		}
 	}
 	RefPayAppLogo::RefPayAppLogoViewController vc;
 	vc.init();

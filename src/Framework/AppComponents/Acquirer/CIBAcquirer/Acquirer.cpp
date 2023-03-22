@@ -1,9 +1,11 @@
 #include <log/liblog.h>
 #include <stdio.h>
 #include <iomanip>
+#include<iostream>
 #include <sstream>
 #include <cstdlib>
 #include <stdlib.h>
+#include<algorithm>
 
 #include "Acquirer.h"
 #include "Framework\Core\Utilities\bcd_utils.h"
@@ -41,6 +43,8 @@
 #include <fstream>
 #include <istream>
 #include <iterator>
+#include <iostream>
+#include <string>
 #include <sysinfo/sysbar.h>
 #ifdef _VRXEVO
 #include <sys/time.h>
@@ -1066,6 +1070,114 @@ DL_MSG_PARAM CIBRspParams[] = {
     {0000, "0000000000000000", _fields1810, (sizeof(_fields1810)/sizeof(DL_ISO8583_MSG_FIELD_DEF))}
 };
 
+//MPGS
+// MPGS Requests
+// MPGS Sale
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Sale_req[] = {
+		{MPGS_apiOperation, 1 },
+		{ MPGS_order, 1 },
+		{ MPGS_sourceOfFunds, 1 },
+		{ MPGS_posTerminal, 1 }
+
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Void_req[] = {
+		{MPGS_apiOperation, 1 },
+		{ MPGS_transaction, 1 }
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Refund_req[] = {
+		{MPGS_apiOperation, 1 },
+		{ MPGS_transaction, 1 },
+		{ MPGS_sourceOfFunds, 1 },
+		{ MPGS_posTerminal, 1 }
+
+};
+//--EMAD--230822-- Add Instalment transaction
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Instalment_req[] = {
+		{MPGS_apiOperation, 1 },
+		{ MPGS_order, 1 },
+		{ MPGS_sourceOfFunds, 1 },
+		{ MPGS_posTerminal, 1 },
+		{ MPGS_airline, 1 },
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_PreAuth_req[] = {
+		{MPGS_apiOperation, 1 },
+		{ MPGS_order, 1 },
+		{ MPGS_sourceOfFunds, 1 },
+		{ MPGS_posTerminal, 1 }
+
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_SaleComp_req[] = {
+		{MPGS_apiOperation, 1 },
+		{ MPGS_transaction, 1 },
+		{ MPGS_sourceOfFunds, 1 },
+		{ MPGS_posTerminal, 1 }
+
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Retrieve_req[] = {
+
+
+};
+//MPGS RESPONES
+//MPGS Sale
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Sale_res[] = {
+		{ MPGS_error, 0 },
+		{ MPGS_response, 0 },
+		{ MPGS_sourceOfFunds, 0 },
+		{ MPGS_order, 0 },
+		{ MPGS_transaction, 0 }
+
+};
+
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Void_res[] = {
+		{ MPGS_error, 0 },
+		{ MPGS_response, 0 },
+		{ MPGS_posTerminal, 0 },
+		{ MPGS_sourceOfFunds, 0 },
+		{ MPGS_order, 0 },
+		{ MPGS_transaction, 0 }
+
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Refund_res[] = {
+		{ MPGS_error, 0 },
+		{ MPGS_response, 0 },
+		{ MPGS_posTerminal, 0 },
+		{ MPGS_sourceOfFunds, 0 },
+		{ MPGS_order, 0 },
+		{ MPGS_transaction, 0 }
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Instalment_res[] = {
+		{ MPGS_error, 0 },
+		{ MPGS_response, 0 },
+		{ MPGS_posTerminal, 0 },
+		{ MPGS_sourceOfFunds, 0 },
+		{ MPGS_order, 0 },
+		{ MPGS_transaction, 0 }
+};
+
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_PreAuth_res[] = {
+		{ MPGS_error, 0 },
+		{ MPGS_response, 0 },
+		{ MPGS_posTerminal, 0 },
+		{ MPGS_sourceOfFunds, 0 },
+		{ MPGS_order, 0 },
+		{ MPGS_transaction, 0 }
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_SaleComp_res[] = {
+		{ MPGS_error, 0 },
+		{ MPGS_response, 0 },
+		{ MPGS_posTerminal, 0 },
+		{ MPGS_sourceOfFunds, 0 },
+		{ MPGS_order, 0 },
+		{ MPGS_transaction, 0 }
+};
+static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Retrieve_res[] = {
+		{ MPGS_error, 0 },
+		{ MPGS_response, 0 },
+		{ MPGS_posTerminal, 0 },
+		{ MPGS_sourceOfFunds, 0 },
+		{ MPGS_order, 0 },
+		{ MPGS_transaction, 0 }
+};
 //RM
 //RM Request
 static DL_JSON_MSG_FIELD_DEF _CIBfields_RM_GEO_req[] ={
@@ -1579,8 +1691,23 @@ DL_JSON_MSG_PARAM JSONReqParams[] =
 		{_CIBfields_UPG_Filter_req, (sizeof(_CIBfields_UPG_Filter_req)
 						  	/ sizeof(DL_JSON_MSG_FIELD_DEF))},
 		{_CIBfields_RM_GEO_req, (sizeof(_CIBfields_RM_GEO_req)
-						  	/ sizeof(DL_JSON_MSG_FIELD_DEF))}
-		};
+						  	/ sizeof(DL_JSON_MSG_FIELD_DEF))},
+		{_CIBfields_MPGS_Sale_req,(sizeof(_CIBfields_MPGS_Sale_req)
+						/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_Void_req,(sizeof(_CIBfields_MPGS_Void_req)
+							/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_Refund_req,(sizeof(_CIBfields_MPGS_Refund_req)
+							/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_Instalment_req,(sizeof(_CIBfields_MPGS_Instalment_req)
+							   / sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_PreAuth_req,(sizeof(_CIBfields_MPGS_PreAuth_req)
+							/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_SaleComp_req,(sizeof(_CIBfields_MPGS_SaleComp_req)
+									/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_Retrieve_req,(sizeof(_CIBfields_MPGS_Retrieve_req)
+									/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
+
+};
 
 DL_JSON_MSG_PARAM JSONRspParams[] =
 		{ { _CIBfields_UPG_GenerateQR_res, (sizeof(_CIBfields_UPG_GenerateQR_res)
@@ -1594,31 +1721,80 @@ DL_JSON_MSG_PARAM JSONRspParams[] =
 		{ _CIBfields_UPG_Filter_res, (sizeof(_CIBfields_UPG_Filter_res)
 									/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
 		{ _CIBfields_RM_GEO_res, (sizeof(_CIBfields_RM_GEO_res)
-									/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
-		};
+								/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_Sale_res,(sizeof(_CIBfields_MPGS_Sale_res)
+						       / sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_Void_res,(sizeof(_CIBfields_MPGS_Void_res)
+							/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_Refund_res,(sizeof(_CIBfields_MPGS_Refund_res)
+									/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_Instalment_res,(sizeof(_CIBfields_MPGS_Instalment_res)
+									/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_PreAuth_res,(sizeof(_CIBfields_MPGS_PreAuth_res)
+							/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_SaleComp_res,(sizeof(_CIBfields_MPGS_SaleComp_res)
+									/ sizeof(DL_JSON_MSG_FIELD_DEF)) },
+		{_CIBfields_MPGS_Retrieve_res,(sizeof(_CIBfields_MPGS_Retrieve_res)
+										/ sizeof(DL_JSON_MSG_FIELD_DEF)) }
+
+};
 
 static CIBJSONBitmapDef JSONBitmapDef[] = {
 
 		{ CIBJSONMSGID_GENERATEQR,
-				&JSONReqParams[CIBJSONMSGID_GENERATEQR - 1],
-				&JSONRspParams[CIBJSONMSGID_GENERATEQR - 1] },
-		{ CIBJSONMSGID_CHCKPAYSTATUS,
-				&JSONReqParams[CIBJSONMSGID_CHCKPAYSTATUS - 1],
-				&JSONRspParams[CIBJSONMSGID_CHCKPAYSTATUS - 1] },
-		{ CIBJSONMSGID_REFUND,
-				&JSONReqParams[CIBJSONMSGID_REFUND - 1],
-				&JSONRspParams[CIBJSONMSGID_REFUND - 1] },
-		{ CIBJSONMSGID_R2PAY,
-						&JSONReqParams[CIBJSONMSGID_R2PAY - 1],
-						&JSONRspParams[CIBJSONMSGID_R2PAY - 1] },
-		{ CIBJSONMSGID_FILTER,
-						&JSONReqParams[CIBJSONMSGID_FILTER - 1],
-						&JSONRspParams[CIBJSONMSGID_FILTER - 1] },
-		{ CIBJSONMSGID_RM_GEO,
-						&JSONReqParams[CIBJSONMSGID_RM_GEO - 1],
-						&JSONRspParams[CIBJSONMSGID_RM_GEO - 1] }
+		&JSONReqParams[CIBJSONMSGID_GENERATEQR - 1],
+		&JSONRspParams[CIBJSONMSGID_GENERATEQR - 1] },
 
-																		};
+		{CIBJSONMSGID_CHCKPAYSTATUS,
+		&JSONReqParams[CIBJSONMSGID_CHCKPAYSTATUS- 1],
+		&JSONRspParams[CIBJSONMSGID_CHCKPAYSTATUS - 1] },
+
+		{CIBJSONMSGID_REFUND,
+		&JSONReqParams[CIBJSONMSGID_REFUND - 1],
+		&JSONRspParams[CIBJSONMSGID_REFUND - 1] },
+
+		{CIBJSONMSGID_R2PAY,
+		&JSONReqParams[CIBJSONMSGID_R2PAY - 1],
+		&JSONRspParams[CIBJSONMSGID_R2PAY - 1] },
+
+		{CIBJSONMSGID_FILTER,
+		&JSONReqParams[CIBJSONMSGID_FILTER - 1],
+		&JSONRspParams[CIBJSONMSGID_FILTER - 1] },
+
+		{CIBJSONMSGID_RM_GEO,
+		&JSONReqParams[CIBJSONMSGID_RM_GEO - 1],
+		&JSONRspParams[CIBJSONMSGID_RM_GEO - 1]},
+
+		{CIBJSONMSGID_MPGS_PAY,
+		&JSONReqParams[CIBJSONMSGID_MPGS_PAY - 1],
+		&JSONRspParams[CIBJSONMSGID_MPGS_PAY - 1] },
+
+		{CIBJSONMSGID_MPGS_VOID,
+		&JSONReqParams[CIBJSONMSGID_MPGS_VOID - 1],
+		&JSONRspParams[CIBJSONMSGID_MPGS_VOID - 1]},
+
+		{CIBJSONMSGID_MPGS_REFUND,
+		&JSONReqParams[CIBJSONMSGID_MPGS_REFUND - 1],
+		&JSONRspParams[CIBJSONMSGID_MPGS_REFUND - 1] },
+
+		{CIBJSONMSGID_MPGS_INSTALMENT,
+		&JSONReqParams[CIBJSONMSGID_MPGS_INSTALMENT - 1],
+		&JSONRspParams[CIBJSONMSGID_MPGS_INSTALMENT - 1] },
+
+		{CIBJSONMSGID_MPGS_PREAUTH,
+		&JSONReqParams[CIBJSONMSGID_MPGS_PREAUTH - 1],
+		&JSONRspParams[CIBJSONMSGID_MPGS_PREAUTH - 1] },
+
+		{CIBJSONMSGID_MPGS_COMPLETION,
+		&JSONReqParams[CIBJSONMSGID_MPGS_COMPLETION - 1],
+		&JSONRspParams[CIBJSONMSGID_MPGS_COMPLETION - 1] },
+
+		{CIBJSONMSGID_MPGS_RETRIEVE,
+		&JSONReqParams[CIBJSONMSGID_MPGS_RETRIEVE - 1],
+		&JSONRspParams[CIBJSONMSGID_MPGS_RETRIEVE - 1] }
+
+
+};
 /////
 
 
@@ -1703,6 +1879,11 @@ int AcquirerConfigParams::FetchAcquirerConfigParams()
 	if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER, lConfigParam)==true))
 	{
 		this->batchNumber=lConfigParam; //CONFIG_HOST_MERCHANT_CONFIG_BATCH_NUMBER = 1
+	}
+	//--EMAD--290822-- to
+	if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_MPGS_BATCH_NO, strConfigParam)==true))
+	{
+		this->MPGSBatchNo=strConfigParam; //CONFIG_HOST_MERCHANT_CONFIG_MPGS_BATCH_NO = NA
 	}
 
 	if ((configProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_BUSINESS_DAY_TERMINAL, strConfigParam)==true) && (strConfigParam != "NA"))
@@ -3047,6 +3228,7 @@ int Acquirer::GetTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer,
 	return SUCCESS;
 }
 
+
 int Acquirer::IncrementStan(void)
 {
 	int result = -1;
@@ -3810,6 +3992,89 @@ int Acquirer::ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer
 
 	return SUCCESS;
 }
+int Acquirer::ProcessReversalMPGS(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN)
+{
+	int result = -1;
+	transaction::GenericDataContainer reversalTxnData(common::MPGS_REVERSAL);
+
+	DBGF_TRACE("In ProcessReversalMPGS");
+
+	bool reversalAvailable = false;
+	if((result = FetchReversal(reversalTxnData, reversalAvailable)) != SUCCESS){
+		//ClearReversal();
+		ERROR_RETURN(result);
+		//return SUCCESS;
+	}
+	if(!reversalAvailable)
+		return SUCCESS;
+
+
+
+	// Update parent transaction with reversal content
+	//parentTxnData = reversalTxnData;
+
+	long txnInfo = 0L;
+	if((result = ExecuteReversalMPGS(reversalTxnData)) != SUCCESS)
+	{
+		if(aUpdateCurrentTXN)
+		{
+		// Update current transaction with failure results
+		UpdateCurrentTransaction(TxnDataContainer, TxnDataContainer);
+		}
+		//reversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+		//parentTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+		// Update journal for parent transaction.
+		//journal->Update(parentTxnData, journal::JOURNAL_DEFAULT); //--HSHM--241218--
+
+		ERROR_RETURN(result);
+	}
+//--HSHM--190418--
+
+
+
+	return SUCCESS;
+}
+
+int Acquirer::ProcessReversal_RetrieveMPGS(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN)
+{
+	int result = -1;
+	transaction::GenericDataContainer reversalTxnData(common::MPGS_RETRIEVE);
+
+	DBGF_TRACE("In ProcessReversal_RetrieveMPGS");
+
+	bool reversalAvailable = false;
+	if((result = FetchReversal(reversalTxnData, reversalAvailable)) != SUCCESS){
+		//ClearReversal();
+		ERROR_RETURN(result);
+		//return SUCCESS;
+	}
+	if(!reversalAvailable)
+		return SUCCESS;
+
+
+
+	// Update parent transaction with reversal content
+	//parentTxnData = reversalTxnData;
+
+	long txnInfo = 0L;
+	if((result = ExecuteRetrieveMPGS(TxnDataContainer)) == SUCCESS)
+	{
+		if(aUpdateCurrentTXN)
+		{
+		// Update current transaction with failure results
+		UpdateCurrentTransaction(TxnDataContainer, reversalTxnData);
+		}
+		return SUCCESS;
+
+	}
+	else
+	{
+		ERROR_RETURN(result);
+
+	}
+
+}
 void Acquirer::UpdateCurrentTransaction(transaction::GenericDataContainer& /*[in,out]*/TxnData, transaction::GenericDataContainer& /*[in,out]*/childTxnData)
 {
     int value = 0;
@@ -3970,6 +4235,259 @@ int Acquirer::ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/Rev
     DBGF_TRACE("In ExecuteReversal: Success!!!");
     return SUCCESS;
 }
+int Acquirer::ExecuteReversalMPGS(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData)
+{
+	DL_UINT16 ReqMsgSize = 0, HeaderSize = 0;
+    int RespMsgSize = 0;
+	std::string RequestMessage;
+	std::string ResponseMessage;
+
+    std::string Header;
+    int result = -1;
+	CIBJSONBitmapDef* BmpDef = NULL;
+
+	long Stan = 0;
+
+    DBGF_TRACE("Reversal available");
+
+    ptrAcqMsgData->setTransactionDataContainer(&ReversalTxnData);
+
+    ptrAcqMsgData->setJournalReference(journal);
+
+    ReversalTxnData.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_IN_PROGRESS);
+
+    ptrAcqMsgData->Initialize();
+    RequestMessage.clear();
+    ResponseMessage.clear();
+	long txnInfo = 0L;
+    ReversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+    // Update parent transaction details
+    struct tm dateAndTime = {0};
+    ReversalTxnData.GetDateTime(TAG_ACQ_TX_DATE_TIME, dateAndTime);
+    ReversalTxnData.SetDateTime(TAG_ACQ_PARENT_TX_DATE_TIME, dateAndTime);
+
+    int msgId = 0;
+    ReversalTxnData.GetDataInt(TAG_ACQ_M_MSG_ID, msgId);
+    ReversalTxnData.SetDataInt(TAG_ACQ_M_PARENT_MSG_ID, msgId);
+
+    long stan = 0L;
+    ReversalTxnData.GetDataLong(TAG_ACQ_M_STAN, stan);
+    ReversalTxnData.SetDataLong(TAG_ACQ_M_PARENT_STAN, stan);
+
+    std::string aiic = "";
+    ReversalTxnData.GetDataString(TAG_ACQ_M_AIIC, aiic);
+    ReversalTxnData.SetDataString(TAG_ACQ_M_PARENT_AIIC, aiic);
+
+    int txnType = common::UNDEFINED;
+    ReversalTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+    ReversalTxnData.SetDataInt(TAG_TXN_PARENT_TXN_TYPE, txnType);
+
+	CIBJSONMessageID MsgID = CIBJSONMSGID_MPGS_VOID;
+	InitCurl();
+	if (NULL >= mptrCurlHnd) {
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+    if ((result = BuildMPGSMessage(MsgID, RequestMessage, ReqMsgSize, ReversalTxnData)) != SUCCESS){
+    	ClearReversal();
+        //ERROR_RETURN(result);
+    	return SUCCESS;
+    }
+    if(ReqMsgSize <= 0){
+    	ClearReversal();
+        //ERROR_RETURN(MSG_PACK_ERROR);
+    	return SUCCESS;
+    }
+
+	DBGF_TRACE("MPGS Reversal MSG - MessageSize %d  Message : %s", ReqMsgSize,
+			RequestMessage.c_str());
+
+	DBGF_TRACE("MSG size %d", ReqMsgSize);
+
+    // Make sure for repeat reversal
+    txnInfo &= ~TXN_INFO_REVERSAL;
+    txnInfo |= TXN_INFO_REPEAT_REVERSAL;
+    ReversalTxnData.SetDataLong(TAG_TXN_INFO, txnInfo);
+    journal->Update(ReversalTxnData,journal::JOURNAL_DEFAULT);
+
+    //generic::AlertMessageViewController::displayStatus("Reversal", "Reversing Last Transaction");
+
+    generic::StatusVC::displayWaitingStatus("Reversal",tr(UI_STR_PLEASE_WAIT),"Reversing Last Transaction");
+	if (NULL >= mptrCurlHnd) {
+		CleanCurl();
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+	string M_ID = "";
+	if (false == GetMerchantID(M_ID)) {
+		DBGF_TRACE("Get M_ID failed");
+		ERROR_RETURN(MERCHANT_CONFIG_ERROR);
+	}
+	std::string MerID="merchant."+M_ID;
+	std::string Host_PWD="";
+
+	AppComponents::getInstance()->getConfig()->get(CONFIG_HOST_MERCHANT_CONFIG_HOST_PASSWORD,Host_PWD);
+	DBGF_TRACE("Host_PWDval: %s", Host_PWD.c_str());
+
+	struct curl_slist *list = NULL;
+	list = curl_slist_append(list, "Content-Type: application/json");
+	list = curl_slist_append(list, "connection: keep-alive");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPHEADER, list);
+	mCurl_Resp_data_buff.clear();
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPAUTH, (long)CURLAUTH_BASIC);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_USERNAME, MerID.c_str());
+	curl_easy_setopt(mptrCurlHnd,  CURLOPT_PASSWORD, Host_PWD.c_str());
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CUSTOMREQUEST, "PUT");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDS, RequestMessage.c_str());
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDSIZE_LARGE,
+			(curl_off_t) RequestMessage.length());
+	CURLcode ret = curl_easy_perform(mptrCurlHnd);
+	DBGF_TRACE("curl_easy_perform retval:%d", ret);
+	curl_slist_free_all(list); /* free the list again */
+
+	//statusMsg.executeAsMessage();
+//    	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+//    			tr(UI_STR_PLEASE_WAIT), tr(UI_STR_PROCESSING_MESSAGE));
+
+	if (CURLE_OK != ret) {
+		ProcessProtocolException(ReversalTxnData, ret);
+		CleanCurl();
+		ERROR_RETURN(ret);
+	}
+
+	// delete Reversal
+	ClearReversal();
+
+
+/*	DBGF_TRACE("MPGS ParseResponse");
+	std::map < string, std::string > lResData;
+
+	if ((result = ParseMPGSResponse(MsgID, mCurl_Resp_data_buff,
+			ReversalTxnData, lResData)) != SUCCESS) {
+		CleanCurl();
+		ERROR_RETURN(result);
+	}
+
+	//--EMAD--250822-- Add analyse so we can extract the data from the map
+	if ((result = AnalyseMPGSResponse(ReversalTxnData,lResData)) != SUCCESS) {
+		DBGF_TRACE("MPGS AnalysePaymentResponse failed ");
+
+		ERROR_RETURN(result);
+	}*/
+
+    DBGF_TRACE("In ExecuteReversalMPGS: Success!!!");
+    return SUCCESS;
+}
+int Acquirer::ExecuteRetrieveMPGS(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData)
+{
+	DL_UINT16 ReqMsgSize = 0, HeaderSize = 0;
+    int RespMsgSize = 0;
+	std::string RequestMessage;
+	std::string ResponseMessage;
+
+    std::string Header;
+    int result = -1;
+	CIBJSONBitmapDef* BmpDef = NULL;
+
+	long Stan = 0;
+
+    ptrAcqMsgData->setTransactionDataContainer(&ReversalTxnData);
+
+    ptrAcqMsgData->setJournalReference(journal);
+
+    ReversalTxnData.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_IN_PROGRESS);
+
+    ptrAcqMsgData->Initialize();
+    RequestMessage.clear();
+    ResponseMessage.clear();
+	long txnInfo = 0L;
+    ReversalTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+
+	CIBJSONMessageID MsgID = CIBJSONMSGID_MPGS_RETRIEVE;
+	InitCurl();
+	if (NULL >= mptrCurlHnd) {
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+    if ((result = BuildMPGSMessage(MsgID, RequestMessage, ReqMsgSize, ReversalTxnData)) != SUCCESS){
+
+		ERROR_RETURN(result);
+    }
+	DBGF_TRACE("MPGS Retrieve MSG - MessageSize %d  Message : %s", ReqMsgSize,
+			RequestMessage.c_str());
+
+	DBGF_TRACE("MSG size %d", ReqMsgSize);
+
+    //generic::AlertMessageViewController::displayStatus("Reversal", "Reversing Last Transaction");
+
+	if (NULL >= mptrCurlHnd) {
+		CleanCurl();
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+	string M_ID = "";
+	if (false == GetMerchantID(M_ID)) {
+		DBGF_TRACE("Get M_ID failed");
+		ERROR_RETURN(MERCHANT_CONFIG_ERROR);
+	}
+		std::string MerID="merchant."+M_ID;
+		std::string Host_PWD="";
+
+		AppComponents::getInstance()->getConfig()->get(CONFIG_HOST_MERCHANT_CONFIG_HOST_PASSWORD,Host_PWD);
+		DBGF_TRACE("Host_PWDval: %s", Host_PWD.c_str());
+
+    	struct curl_slist *list = NULL;
+    	list = curl_slist_append(list, "Content-Type: application/json");
+    	list = curl_slist_append(list, "connection: keep-alive");
+    	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPHEADER, list);
+    	mCurl_Resp_data_buff.clear();
+        curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPAUTH, (long)CURLAUTH_BASIC);
+    	curl_easy_setopt(mptrCurlHnd, CURLOPT_USERNAME, MerID.c_str());
+    	curl_easy_setopt(mptrCurlHnd,  CURLOPT_PASSWORD, Host_PWD.c_str());
+       	curl_easy_setopt(mptrCurlHnd, CURLOPT_CUSTOMREQUEST, "GET");
+    	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDS, RequestMessage.c_str());
+    	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDSIZE_LARGE,
+    			(curl_off_t) RequestMessage.length());
+    	CURLcode ret = curl_easy_perform(mptrCurlHnd);
+    	DBGF_TRACE("curl_easy_perform retval:%d", ret);
+    	curl_slist_free_all(list); /* free the list again */
+
+    	//statusMsg.executeAsMessage();
+//    	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+//    			tr(UI_STR_PLEASE_WAIT), tr(UI_STR_PROCESSING_MESSAGE));
+
+    	if (CURLE_OK != ret) {
+    		ProcessProtocolException(ReversalTxnData, ret);
+    		CleanCurl();
+    		ERROR_RETURN(ret);
+    	}
+
+    	DBGF_TRACE("MPGS ParseResponse");
+    	std::map < string, std::string > lResData;
+
+    	if ((result = ParseMPGSResponse(MsgID, mCurl_Resp_data_buff,
+    			ReversalTxnData, lResData)) != SUCCESS) {
+    		CleanCurl();
+    		ERROR_RETURN(result);
+    	}
+    	//CleanCurl();
+    	//   DBGF_TRACE("AnalysePaymentResponse");
+
+    	//--EMAD--250822-- Add analyse so we can extract the data from the map
+      	if ((result = AnalyseMPGSResponse(ReversalTxnData,lResData)) != SUCCESS) {
+      		DBGF_TRACE("MPGS AnalysePaymentResponse failed ");
+
+      		ERROR_RETURN(result);
+      	}
+
+	//UpdateRKILogonState();
+
+    DBGF_TRACE("In ExecuteRetrieveMPGS: Success!!!");
+    return SUCCESS;
+}
+
 int Acquirer::AnalyseReversalResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer)
 {
     int result = SUCCESS;
@@ -4850,6 +5368,7 @@ int Acquirer::FetchReport(common::TransactionType type)
 
 
 	dataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
+	dataContainer.SetDataString(TAG_ACQ_MPGS_BATCHNO, m_configParams.MPGSBatchNo);
 	DBGF_TRACE("FetchReport BatchNum %d: ",m_configParams.batchNumber);
 
 	std::string strTID = AppComponents::getInstance()->getNetworkProfile()->GetTerminalID();
@@ -6230,6 +6749,46 @@ curl_socket_t curlfd,
 curlsocktype purpose){
 	return CURL_SOCKOPT_OK;
 }
+//MPGS
+curl_socket_t MPGS_opensocket_callback(void *clientp,	//datacontainer
+		curlsocktype purpose, struct curl_sockaddr *address) {
+
+	Acquirer* acquirer =
+			(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+	if ((!acquirer) || (!clientp))
+		return CURL_SOCKET_BAD;
+	transaction::GenericDataContainer* pGenericDataContainer =
+			(transaction::GenericDataContainer*) clientp;
+//	int result = acquirer->ConnectAsync(*pGenericDataContainer);
+	int result = acquirer->ConnectAsyncWait(*pGenericDataContainer,common::ActiveMediaModes::MPGS);
+	if (result != SUCCESS) {	//(result == HOST_COMM_CONNECT_ERROR) {
+
+		return CURL_SOCKET_BAD;
+	}
+	int lSocket = acquirer->Host->GetSocketID();
+	if (-1 == lSocket)
+		return CURL_SOCKET_BAD;
+	return lSocket;
+
+}
+int MPGS_closesocket_callback(void *clientp, curl_socket_t item) {
+
+	Acquirer* acquirer =
+			(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+	if ((!acquirer) || (!clientp))
+		return 0;
+	transaction::GenericDataContainer* pGenericDataContainer =
+			(transaction::GenericDataContainer*) clientp;
+	int result = acquirer->Disconnect();
+
+	return 0;
+
+}
+int MPGS_sockopt_callback(void *clientp, curl_socket_t curlfd,
+		curlsocktype purpose) {
+	return CURL_SOCKOPT_OK;
+}
+/////////////////////////////////////////////////////////////
 int Acquirer::BuildQRMessage(CIBJSONMessageID MsgID,
 		std::string& MessageBuf, DL_UINT16& MessageSize,
 		GenericDataContainer& /*[in,out]*/TxnDataContainer) {
@@ -7331,6 +7890,819 @@ int Acquirer::GetRMTransactionMsgID(
   	}*/
   	DBGF_TRACE("RM ProcessRM done");
   	return SUCCESS;
-  }
+}
 
+/////////////////////**********MPGS*************////////////////////////
+int Acquirer::GetMPGSTransactionMsgID(
+		GenericDataContainer /*[in]*/TxnDataContainer, CIBJSONMessageID &ID) {
+	int txnType = common::UNDEFINED;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	switch (txnType) {
+	case common::MPGS_PURCHASE:
+		ID = CIBJSONMSGID_MPGS_PAY;
+		break;
+	case common::MPGS_VOID:
+	case common::MPGS_REVERSAL:
+		ID = CIBJSONMSGID_MPGS_VOID;
+		break;
+	case common::MPGS_REFUND:
+		ID = CIBJSONMSGID_MPGS_REFUND;
+		break;
+	case common::MPGS_INSTALMENT:
+		ID = CIBJSONMSGID_MPGS_INSTALMENT;
+		break;
+	case common::MPGS_PREAUTH:
+		ID = CIBJSONMSGID_MPGS_PREAUTH;
+		break;
+	case common::MPGS_COMPLETION:
+		ID = CIBJSONMSGID_MPGS_COMPLETION;
+		break;
+	case common::MPGS_RETRIEVE:
+		ID = CIBJSONMSGID_MPGS_RETRIEVE;
+		break;
+
+	default:
+		ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR)
+		;
+	}
+	return SUCCESS;
+}
+
+int Acquirer::BuildMPGSMessage(CIBJSONMessageID MsgID, std::string& MessageBuf,
+		DL_UINT16& MessageSize,
+		GenericDataContainer& /*[in,out]*/TxnDataContainer) {
+	DBGF_TRACE("inside BuildMPGSMessage");
+	CIBJSONBitmapDef* BmpDef = NULL;
+	int result = 0;
+	DL_UINT16 HeaderSize = 0;
+	bool EncryptionEnabled = false;
+
+	AcquirerMessageDataConfigParams defaultConfigParams; // Sets default config data in constructor
+	defaultConfigParams.FetchAcquirerMessageDataConfigParams(); //--HSHM--190418--
+
+	_MessagePacker::MPGS_JSONMessagePacker lMsgPacker;
+
+	MPGS_MessageData lMsgData(defaultConfigParams);
+
+	lMsgData.setTransactionDataContainer(&TxnDataContainer);
+	lMsgPacker.SetAcquirerMessageData(
+			(_MessagePacker::JSONMessagePacker::IAcquirerMessageData*) &lMsgData);
+
+	DBGF_TRACE("GetBitmapDef...");
+	if ((result = GetBitmapDef(MsgID, &BmpDef)) != SUCCESS) {
+		DBGF_TRACE("GetBitmapDef failed");
+		ERROR_RETURN(result);
+	}
+
+	EncryptionEnabled = false;
+	long  transactionrand=0L;
+	std::string TRX_ORDER_ID,TRX_TRX_ID;
+
+	TRX_ORDER_ID.clear();
+	TRX_TRX_ID.clear();
+	GET_TRX_ORD_ID(TRX_ORDER_ID,TRX_TRX_ID);
+	 int trxType = common::UNDEFINED;
+		 TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
+	int parentTxnType = common::UNDEFINED;
+	TxnDataContainer.GetDataInt(TAG_TXN_PARENT_TXN_TYPE, parentTxnType);
+	if((trxType== common::MPGS_VOID||trxType== common::MPGS_COMPLETION||parentTxnType!=common::UNDEFINED)&&MsgID!=CIBJSONMSGID_MPGS_RETRIEVE)
+	{
+		TRX_ORDER_ID.clear();
+		TxnDataContainer.GetDataString(TAG_ACQ_MPGS_OrderId,TRX_ORDER_ID);
+	}
+	else if (MsgID==CIBJSONMSGID_MPGS_RETRIEVE)
+	{
+		TRX_ORDER_ID.clear();
+		TRX_TRX_ID.clear();
+		TxnDataContainer.GetDataString(TAG_ACQ_MPGS_OrderId,TRX_ORDER_ID);
+		TxnDataContainer.GetDataString(TAG_ACQ_MPGS_TRXID,TRX_TRX_ID);
+	}
+	std::string MID;
+	TxnDataContainer.GetDataString(TAG_ACQ_M_MID,MID);
+
+	//--EMAD--221122-- check if the orderid & Trxid not empty
+	if(TRX_ORDER_ID.length()<=0||TRX_TRX_ID.length()<=0)
+		ERROR_RETURN(-1);
+
+	std::string MPGS("https://test-cibpaynow.mtf.gateway.mastercard.com/api/rest/version/62/merchant/"+MID+"/order/"+ TRX_ORDER_ID+"/transaction/"+TRX_TRX_ID);
+	//std::string lUPG_Url("http://10.254.16.17:3000/pos/api/Request/MonitoringSystem");
+	DBGF_TRACE("API IS %s",MPGS.c_str());
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, MPGS.c_str());
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_USERAGENT, "POS");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_MAXREDIRS, 50L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTP_VERSION,
+			(long) CURL_HTTP_VERSION_2_0);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_USE_SSL, CURLUSESSL_TRY);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYPEER, 0L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYHOST, 0L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYSTATUS, 0L);
+
+	//	curl_easy_setopt(mptrCurlHnd, CURLOPT_INTERFACE, "ppp1");
+	//	std::string lGPRS_IP;
+	//	Asq_getGPRSIP(lGPRS_IP);
+	//	if(lGPRS_IP.length()>0)
+	//	{
+	//		curl_easy_setopt(mptrCurlHnd, CURLOPT_INTERFACE, lGPRS_IP.c_str());
+	//	}
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETFUNCTION,
+			MPGS_opensocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETDATA, &TxnDataContainer);
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION,
+			MPGS_closesocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION,
+			MPGS_sockopt_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_VERBOSE, 1L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_TCP_KEEPALIVE, 0L);
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGDATA, this);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGFUNCTION, CURL_debug_callback);
+
+	if(MsgID!=CIBJSONMSGID_MPGS_RETRIEVE)
+	{
+		result = lMsgPacker.Pack(*BmpDef->ReqParams, MessageBuf, &MessageSize);
+		if (result != SUCCESS) {
+			DBGF_TRACE("Pack failed");
+			MessageSize = 0;
+			ERROR_RETURN(result);
+		}
+	}
+
+	//MessageBuf="{\"apiOperation\":\"PAY\",\"order\":{\"amount\":\"10\",\"currency\":\"AED\"},\"posTerminal\":{\"address\":{\"city\":\"AbuDhabi\",\"country\":\"UAE\"},\"attended\":\"ATTENDED\",\"cardholderActivated\":\"MPOS_ACCEPTANCE_DEVICE\",\"cardPresenceCapability\":\"CARD_PRESENT\",\"inputCapability\":\"CONTACTLESS_CHIP\",\"lane\":\"Lane_03\",\"location\":\"MERCHANT_TERMINAL_ON_PREMISES\",\"onlineReasonCode\":\"OVER_FLOOR_LIMIT\",\"panEntryMode\":\"CONTACTLESS\",\"pinEntryCapability\":\"SOFTWARE_ONLINE_PIN_ONLY\",\"serialNumber\":\"12345678\",\"mobile\":{\"cardInputDevice\":\"BUILT_IN\"}},\"transaction\":{\"source\":\"CARD_PRESENT\"},\"sourceOfFunds\":{\"type\":\"CARD\",\"provided\":{\"card\":{\"emvRequest\":{\"82\":\"1980\",\"84\":\"A0000000041010\",\"95\":\"0000008001\",\"4F\":\"A0000000041010\",\"5A\":\"2223600089700011\",\"9A\":\"201105\",\"9B\":\"0000\",\"9C\":\"00\",\"5F2A\":\"784\",\"5F24\":\"491231\",\"5F34\":\"01\",\"9F02\":\"000000001000\",\"9F03\":\"000000000000\",\"9F07\":\"FFC0\",\"9F09\":\"0002\",\"9F10\":\"0110A00000000000000000000000000000FF\",\"9F1A\":\"784\",\"9F1E\":\"2BC7A55C\",\"9F26\":\"CF411B2476C7CC8B\",\"9F27\":\"80\",\"9F33\":\"600808\",\"9F34\":\"1F0302\",\"9F35\":\"21\",\"9F36\":\"0001\",\"9F37\":\"EE010801\",\"9F39\":\"07\"},\"sequenceNumber\":\"001\",\"expiry\":{\"year\":\"49\",\"month\":\"12\"},\"number\":\"2223600089700011\",\"track2\":\"2223600089700011=49122010123456789\"}}}}";
+	MessageSize=MessageBuf.length();
+	MessageSize += HeaderSize;
+    if(MsgID!=CIBJSONMSGID_MPGS_RETRIEVE
+	&&trxType!=common::MPGS_VOID
+	&&parentTxnType==common::UNDEFINED)
+    {
+		 ConfigManager* configManager = ConfigManager::getInstance();
+
+		 configManager->set(config::CONFIG_ACQUIRER_MPGS_ORDER_ID,TRX_ORDER_ID);
+		 configManager->set(config::CONFIG_ACQUIRER_MPGS_TRANSACTION_ID,TRX_TRX_ID);
+		TxnDataContainer.SetDataString(TAG_ACQ_MPGS_OrderId,TRX_ORDER_ID);
+		TxnDataContainer.SetDataString(TAG_ACQ_MPGS_TRXID, TRX_TRX_ID);
+    }
+
+	return SUCCESS;
+
+}
+
+int Acquirer::AnalyseMPGSResponse(
+		GenericDataContainer& /*[out]*/TxnDataContainer,
+		std::map<std::string, std::string> &aResData) {
+	int result = 0;
+	std::map<std::string, std::string>::iterator respIter;
+
+	DBGF_TRACE("CIB AnalyseMPGSResponse...");
+	std::string aDatabuff;
+
+	int error = -1;
+	int Trxtype = common::UNDEFINED;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, Trxtype);
+
+///////////////////////////////////////////////////////////////////////////////////////////
+	//Error
+	if((respIter=aResData.find(MPGS_FIELDS_STR[MPGS_error])) == aResData.end())
+		{
+			DBGF_TRACE("can't find :%s",MPGS_FIELDS_STR[MPGS_error].c_str());
+
+		}
+	else{
+
+		vfiipc::JSObject lResp;
+		lResp.load(respIter->second);
+		if (lResp.exists("explanation")) {
+			std::string explanation = lResp("explanation").getString();
+			std::string cause = lResp("cause").getString();
+
+			TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, cause+'\n'+explanation);
+			TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,cause+'\n'+explanation);
+			generic::AlertMessageViewController::displayError("Response Error",cause+'\n'+explanation);
+			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);	//Failure
+			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+			//ERROR_RETURN(error);
+		}
+	}
+
+	//Response
+	if((respIter=aResData.find(MPGS_FIELDS_STR[MPGS_response])) == aResData.end())
+		{
+			DBGF_TRACE("can't find :%s",MPGS_FIELDS_STR[MPGS_response].c_str());
+
+		}
+	else {
+		vfiipc::JSObject lResp;
+		lResp.load(respIter->second);
+
+		if (lResp.exists("acquirerCode"))
+		{
+			std::string acquirerCode =	lResp("acquirerCode").getString();
+
+			DBGF_TRACE("acquirerCode = %s",acquirerCode.c_str());
+
+			TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_CODE,acquirerCode);
+			TxnDataContainer.SetDataString(TAG_CARD_8A_RESP_CODE, acquirerCode);
+			if(acquirerCode=="00")
+			{
+				TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED); //Success
+				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
+			}
+			else
+			{
+				std::string acquirerMessage;
+				std::string gatewayCode;
+				if(lResp.exists("acquirerMessage"))
+				{
+					acquirerMessage =lResp("acquirerMessage").getString();
+					DBGF_TRACE("acquirerMessage = %s",acquirerMessage.c_str());
+
+				}
+
+				if(lResp.exists("gatewayCode"))
+				{
+					gatewayCode =lResp("gatewayCode").getString();
+					DBGF_TRACE("gatewayCode = %s",gatewayCode.c_str());
+				}
+
+				TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,acquirerMessage + '\n'+ gatewayCode); //Failed
+				TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,acquirerMessage+'\n'+ gatewayCode); //Failed
+				generic::AlertMessageViewController::displayError("Response Error",acquirerMessage+'\n'+ gatewayCode);
+/*				ERROR_RETURN(error);*/
+			}
+		}
+
+
+	}
+
+
+		//Order
+		if ((respIter = aResData.find(MPGS_FIELDS_STR[MPGS_order]))
+				== aResData.end()) {
+			DBGF_TRACE("can't find :%s", MPGS_FIELDS_STR[MPGS_order].c_str());
+
+		} else {
+			vfiipc::JSObject lResp;
+			lResp.load(respIter->second);
+			if (lResp.exists("id")) {
+				std::string id = lResp("id").getString();
+				DBGF_TRACE("id = %s", id.c_str());
+				TxnDataContainer.SetDataString(TAG_ACQ_MPGS_OrderId, id);
+			}
+		if (Trxtype == common::MPGS_RETRIEVE) {
+			if (lResp.exists("id")) {
+				long ddAmount = (long) lResp("amount").getInt();
+				std::string SAmount = lResp("amount").getString();
+				common::Amount AAmount;
+				int pos = SAmount.find(".");
+				if (pos == string::npos) {
+					SAmount = SAmount + ".00";
+					char Amount[12];
+					memset(Amount, 0, sizeof(Amount));
+					memcpy(Amount, SAmount.c_str(), sizeof(Amount));
+					utility::RemoveDecimalPoint(NULL, Amount);
+					AAmount.SetValue(Amount);
+				} else {
+					char Amount[12];
+					memset(Amount, 0, sizeof(Amount));
+					memcpy(Amount, SAmount.c_str(), sizeof(Amount));
+					utility::RemoveDecimalPoint(NULL, Amount);
+					string sub = SAmount.substr(pos + 1);
+					if (sub.length() < 2)
+						strcat(Amount, "0");
+					AAmount.SetValue(Amount);
+				}
+
+				TxnDataContainer.SetDataAmount(TAG_TXN_BASE_AMT, AAmount);
+				TxnDataContainer.SetDataAmount(TAG_TXN_TOTAL_AMT, AAmount);
+
+			}
+		}
+	}
+
+	//Transaction
+	if((respIter=aResData.find(MPGS_FIELDS_STR[MPGS_transaction])) == aResData.end())
+		{
+			DBGF_TRACE("can't find :%s",MPGS_FIELDS_STR[MPGS_transaction].c_str());
+
+		}
+	else {
+		vfiipc::JSObject lResp;
+		lResp.load(respIter->second);
+
+		if (lResp("acquirer").exists("batch")) {
+			std::string batch = lResp("acquirer")("batch").getString();
+			DBGF_TRACE("MPGS batch no = %s", batch.c_str());
+			TxnDataContainer.SetDataString(TAG_ACQ_MPGS_BATCHNO, batch);
+			AppComponents::getInstance()->getConfig()->set(CONFIG_HOST_MERCHANT_CONFIG_MPGS_BATCH_NO,batch);
+		}
+
+		if (lResp.exists("id")) {
+			std::string id = lResp("id").getString();
+			DBGF_TRACE("id = %s", id.c_str());
+			TxnDataContainer.SetDataString(TAG_ACQ_MPGS_TRXID, id);
+		}
+
+		if (lResp.exists("receipt")) {
+			std::string receipt = lResp("receipt").getString();
+			DBGF_TRACE("receipt = %s", receipt.c_str());
+			TxnDataContainer.SetDataString(TAG_ACQ_M_RRN, receipt);
+		}
+
+		if (lResp.exists("stan")) {
+			std::string stan = lResp("stan").getString();
+			DBGF_TRACE("stan = %s", stan.c_str());
+			TxnDataContainer.SetDataString(TAG_ACQ_MPGS_RCPTNO, stan);
+		}
+
+		if (lResp.exists("authorizationCode")) {
+			std::string authorizationCode = lResp("authorizationCode").getString();
+			DBGF_TRACE("authorizationCode = %s", authorizationCode.c_str());
+			TxnDataContainer.SetDataString(TAG_ACQ_M_AUTH_CODE, authorizationCode);
+		}
+
+		if (lResp.exists("type")) {
+			std::string type = lResp("type").getString();
+			DBGF_TRACE("type = %s", type.c_str());
+
+			if (Trxtype == common::MPGS_RETRIEVE) {
+				if (type == "PAYMENT") {
+					std::string data = "";
+					if (AppComponents::getInstance()->getConfig()->get(
+							config::CONFIG_TERMINAL_INS + std::to_string(1),
+							data) && data != "NA" && data.length() > 0) {
+						TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE,
+								common::MPGS_INSTALMENT);
+						TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,
+								tr(UI_STR_TRANSACTION_INSTALMMENT));
+
+					} else {
+						TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE,
+								common::MPGS_PURCHASE);
+						TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,
+								"SALE");
+
+					}
+				}
+				if (type == "REFUND") {
+					TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE,
+							common::MPGS_REFUND);
+					TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,
+							tr(UI_STR_TRANSACTION_REFUND));
+
+				}
+				if (type == "AUTHORIZE") {
+					TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE,
+							common::MPGS_PREAUTH);
+					TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,
+							tr(UI_STR_TRANSACTION_PREAUTH));
+
+				}
+				if (type == "CAPTURE") {
+					TxnDataContainer.SetDataInt(TAG_TXN_TRN_TYPE,
+							common::MPGS_COMPLETION);
+					TxnDataContainer.SetDataString(TAG_TXN_TRN_NAME,
+							tr(UI_STR_TRANSACTION_COMPLETION));
+
+				}
+			}
+			if(type =="PAYMENT")
+			{
+				std::string data="";
+				if (AppComponents::getInstance()->getConfig()->get(
+							config::CONFIG_TERMINAL_INS + std::to_string(1), data)
+							&& data != "NA" && data.length() > 0) {
+					TxnDataContainer.SetDataInt(TAG_TXN_PARENT_TXN_TYPE,common::MPGS_INSTALMENT);
+				}else
+					TxnDataContainer.SetDataInt(TAG_TXN_PARENT_TXN_TYPE,common::MPGS_PURCHASE);
+			}
+			if(type =="REFUND"){
+				TxnDataContainer.SetDataInt(TAG_TXN_PARENT_TXN_TYPE,common::MPGS_REFUND);
+			}
+			if(type =="AUTHORIZE"){
+				TxnDataContainer.SetDataInt(TAG_TXN_PARENT_TXN_TYPE,common::MPGS_PREAUTH);
+			}
+			if(type =="CAPTURE"){
+				TxnDataContainer.SetDataInt(TAG_TXN_PARENT_TXN_TYPE,common::MPGS_COMPLETION);
+			}
+
+		}
+
+
+	}
+
+
+		//posTerminal
+		if((respIter=aResData.find(MPGS_FIELDS_STR[MPGS_posTerminal])) == aResData.end())
+			{
+				DBGF_TRACE("can't find :%s",MPGS_FIELDS_STR[MPGS_posTerminal].c_str());
+
+			}
+		else {
+			vfiipc::JSObject lResp;
+			lResp.load(respIter->second);
+
+			if (lResp.exists("panEntryMode")) {
+				std::string panEntryMode = lResp("panEntryMode").getString();
+				DBGF_TRACE("panEntryMode = %s", panEntryMode.c_str());
+				if(panEntryMode=="KEYED")
+					TxnDataContainer.SetDataInt(TAG_CARD_ENTRY_MODE, card::ICard::MANUAL);
+				else if (panEntryMode=="CHIP")
+					TxnDataContainer.SetDataInt(TAG_CARD_ENTRY_MODE, card::ICard::CONTACT);
+				else if (panEntryMode=="SWIPE")
+					TxnDataContainer.SetDataInt(TAG_CARD_ENTRY_MODE, card::ICard::MSR);
+				else if (panEntryMode=="CONTACTLESS")
+					TxnDataContainer.SetDataInt(TAG_CARD_ENTRY_MODE, card::ICard::CTLS);
+				else if (panEntryMode=="CHIP_FALLBACK")
+				{
+					long txnInfo = 0L;
+					TxnDataContainer.SetDataInt(TAG_CARD_ENTRY_MODE, card::ICard::MSR);
+					TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+					txnInfo |= TXN_INFO_CARD_FALLBACK_CT;
+					TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+				}
+			}
+
+
+		}
+
+	//sourceOfFunds
+	if((respIter=aResData.find(MPGS_FIELDS_STR[MPGS_sourceOfFunds])) == aResData.end())
+		{
+			DBGF_TRACE("can't find :%s",MPGS_FIELDS_STR[MPGS_sourceOfFunds].c_str());
+		}
+	else {
+		vfiipc::JSObject lResp;
+		lResp.load(respIter->second);
+		if (lResp("provided")("card").exists("expiry")) {
+				stringstream ssMonth;
+			if (Trxtype == common::MPGS_RETRIEVE) {
+				std::string month =lResp("provided")("card")("expiry")("month").getString();
+				ssMonth << setfill('0') << setw(2) << std::right << month;
+
+				std::string year =lResp("provided")("card")("expiry")("year").getString();
+				TxnDataContainer.SetDataString(TAG_CARD_EXPIRY_DATE,year + ssMonth.str());
+
+				if (lResp("provided")("card").exists("number")) {
+
+					std::string CardNumber =
+							lResp("provided")("card")("number").getString();
+					TxnDataContainer.SetDataString(TAG_CARD_PAN, CardNumber);
+
+				}
+			}
+			if (lResp("provided")("card").exists("brand")) {
+
+					std::string brand = lResp("provided")("card")("brand").getString();
+					TxnDataContainer.SetDataString(TAG_CARD_LABEL, brand);
+
+			}
+		}
+		if (lResp("provided")("card").exists("emvResponse"))
+		{
+			DBGF_TRACE("emvResponse = %s",lResp("provided")("card")("emvResponse").getString().c_str());
+
+			std::string ICC_RESPONSE;
+			stringstream TRXstring;
+			if (lResp("provided")("card")("emvResponse").exists("71")) {
+
+				std::string TAG_71 = lResp("provided")("card")(
+						"emvResponse")("71").getString();
+				int size71=TAG_71.length()/2;
+
+				unsigned char outp[3];
+				memset(outp,0,sizeof(outp));
+				utility:: hex2asc(outp,(unsigned char*) &size71, 1);
+
+				TRXstring<<"71"<< outp<<TAG_71;
+
+			}
+			if (lResp("provided")("card")("emvResponse").exists(
+					"72")) {
+				std::string TAG_72 = lResp("provided")("card")(
+						"emvResponse")("72").getString();
+
+				int size72=TAG_72.length()/2;
+				unsigned char outp[3];
+				memset(outp, 0, sizeof(outp));
+				utility::hex2asc(outp, (unsigned char*) &size72, 1); //--EMAD--HEX
+
+				TRXstring << "72" << outp << TAG_72;
+
+			}
+			if (lResp("provided")("card")("emvResponse").exists(
+					"91")) {
+				std::string TAG_91 = lResp("provided")("card")(
+						"emvResponse")("91").getString();
+
+				int size91=TAG_91.length()/2;
+
+				unsigned char outp[3];
+				memset(outp,0,sizeof(outp));
+
+				utility:: hex2asc(outp,(unsigned char*) &size91, 1);
+
+				TRXstring<<"91"<< outp<<TAG_91;
+				DBGF_TRACE("T91 VAL = %s",TRXstring.str().c_str());
+
+
+			}
+
+			unsigned char ICC_RESP[150];
+			memset(ICC_RESP,0,sizeof(ICC_RESP));
+			utility::ascii2bin(ICC_RESP,(unsigned char*) TRXstring.str().c_str(),TRXstring.str().length());
+			DBGF_TRACE("T91 BIN VAL = %s",ICC_RESP);
+			TxnDataContainer.SetDataBinary(TAG_TXN_HOST_ICC_RESPONSE,sizeof(ICC_RESP), (const char *) ICC_RESP);
+
+		}
+		//Retrieve
+		if (Trxtype == common::MPGS_RETRIEVE) {
+			if (lResp("provided")("card").exists("emvRequest")) {
+				if (lResp("provided")("card")("emvRequest").exists("95")) {
+
+					unsigned char ICC_RESP[20];
+					unsigned char ICC_RESP_ASCI[20];
+
+					memset(ICC_RESP,0,sizeof(ICC_RESP));
+					memset(ICC_RESP_ASCI,0,sizeof(ICC_RESP_ASCI));
+
+					std::string TAG_95 = lResp("provided")("card")("emvResponse")("95").getString();
+
+					utility::hex2asc(ICC_RESP,(unsigned char*) TAG_95.c_str(),TAG_95.length());
+					DBGF_TRACE("T95 ASC VAL = %s",ICC_RESP);
+
+					utility::ascii2bin(ICC_RESP_ASCI,(unsigned char*) ICC_RESP,10);
+					DBGF_TRACE("T95 BIN VAL = %s",ICC_RESP_ASCI);
+
+					TxnDataContainer.SetDataString(TAG_CARD_95_TVR, TAG_95);
+
+				}
+			}
+
+		}
+
+	}
+
+	if (Trxtype != common::MPGS_RETRIEVE) {
+	 // Reset reversal flag
+	long txnInfo = 0L;
+	TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+	 txnInfo &= ~TXN_INFO_REVERSAL;
+	 TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE,common::HOST_COMM_COMPLETE);
+	}
+
+	return SUCCESS;
+}
+int Acquirer::ParseMPGSResponse(CIBJSONMessageID ID, std::string aMessageBuf,
+		GenericDataContainer& /*[in,out]*/TxnDataContainer,
+		std::map<string, std::string>& aResData) {
+	int result = 0;
+	std::string lTrxName;
+	CIBJSONBitmapDef* BmpDef = NULL;
+	bool EncryptionEnabled = false;
+
+	if ((aMessageBuf.length() == 0) || (ptrMsgPacker == NULL)
+			|| (ptrAcqMsgData == NULL)) {
+		DBGF_TRACE("Parse Response Failure - NULL pointer");
+		ERROR_RETURN(MSG_BUFFER_NULL_ERROR);
+	}
+
+	if ((result = GetBitmapDef(ID, &BmpDef)) != SUCCESS)
+		ERROR_RETURN(result);
+
+
+	EncryptionEnabled = false;
+
+
+	DBGF_TRACE("Message After Decryption: %d", aMessageBuf.length());
+	utility::util::printHexLog((unsigned char*) aMessageBuf.c_str(), aMessageBuf.length());
+
+	AcquirerMessageDataConfigParams defaultConfigParams; // Sets default config data in constructor
+	defaultConfigParams.FetchAcquirerMessageDataConfigParams(); //--HSHM--190418--
+
+	_MessagePacker::JSONMessagePacker lMsgPacker(MPGS_FIELDS_STR);
+
+	MPGS_MessageData lMsgData(defaultConfigParams);
+
+	lMsgData.setTransactionDataContainer(&TxnDataContainer);
+	lMsgPacker.SetAcquirerMessageData(
+			(_MessagePacker::JSONMessagePacker::IAcquirerMessageData*) &lMsgData);
+
+	if ((result = lMsgPacker.UnPack(*BmpDef->RspParams,
+			(uint8_t*)aMessageBuf.c_str(),
+			(uint16_t)aMessageBuf.length())) != SUCCESS)
+		ERROR_RETURN(result);
+
+	lMsgData.GetResponseData(aResData);
+
+	return SUCCESS;
+}
+
+int Acquirer::ProcessMPGSPayment(
+		transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) {
+	DBGF_TRACE("Acquirer Process MPGS entry");
+	int result=-1;
+	long Stan = 0;
+    long txnInfo = 0L;
+
+	DBGF_TRACE("DisplayProcessing...");
+	generic::StatusVC statusMsg;
+
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PLEASE_WAIT), tr(UI_STR_PROCESSING_MESSAGE));
+	string M_ID = "";
+
+	TxnDataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
+
+	//--HSHM--190418--
+	//this->FetchAcquirerConfig();//moved to UPGtransaction
+
+	if (false == GetMerchantID(M_ID)) {
+		DBGF_TRACE("Get M_ID failed");
+		ERROR_RETURN(MERCHANT_CONFIG_ERROR);
+	}
+	if ((result = GetStan(Stan)) != SUCCESS)
+			ERROR_RETURN(result);
+
+	//Processing Rerversal //???  // for recieve error txns
+    if((result = ProcessReversalMPGS(TxnDataContainer)) != SUCCESS)//payment
+        ERROR_RETURN(result);
+	//
+	TxnDataContainer.SetDataString(TAG_ACQ_M_MID, M_ID);
+	TxnDataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+	TxnDataContainer.SetDataString(TAG_MER_ADDRESS,m_configParams.merchantAddress);
+
+
+	DL_UINT16 ReqMsgSize = 0;
+	int RespMsgSize = 0;
+
+	//DL_UINT8 RequestMessage[MSG_SIZE] = { 0 };
+	std::string RequestMessage;
+	std::string ResponseMessage;
+
+	DBGF_TRACE("msg data initialize");
+	ptrAcqMsgData->Initialize();
+
+
+	CIBJSONMessageID MsgID;
+	DBGF_TRACE("GetTransactionMsgID");
+	if ((result = GetMPGSTransactionMsgID(TxnDataContainer, MsgID)) != SUCCESS) {
+		DBGF_TRACE("Cant get msgId");
+		ERROR_RETURN(result);
+	}
+	//MsgID = CIBJSONMSGID_UPLOADRECEIPT;
+	DBGF_TRACE("MsgID %d", MsgID);
+	int txnType = common::UNDEFINED;
+
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	if(common::MPGS_VOID==txnType)
+	   ptrAcqMsgData->setJournalReference(journal);
+	if(common::MPGS_VOID!=txnType)
+		TxnDataContainer.SetDataLong(TAG_ACQ_M_STAN, Stan);
+	InitCurl();
+	if (NULL >= mptrCurlHnd) {
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+	DBGF_TRACE("CIB MPGS BuildMessage");
+	if ((result = BuildMPGSMessage(MsgID, RequestMessage, ReqMsgSize,
+			TxnDataContainer)) != SUCCESS) {
+		CleanCurl();
+
+		DBGF_TRACE("Cant build a message");
+
+		ERROR_RETURN(result);
+	}
+
+
+	// Set Reversal flag
+	    txnInfo = 0L;
+	    TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+	    txnInfo |= TXN_INFO_REVERSAL;
+	    TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+
+
+
+	//Increment STAN for next transaction
+	if ((result = IncrementStan()) != SUCCESS)
+	    ERROR_RETURN(result);
+
+	//--EMAD--TEST--
+	//RequestMessage="{\"apiOperation\":\"PAY\",\"order\":{\"amount\":\"10\",\"currency\":\"AED\"},\"posTerminal\":{\"address\":{\"city\":\"AbuDhabi\",\"country\":\"UAE\"},\"attended\":\"ATTENDED\",\"cardholderActivated\":\"MPOS_ACCEPTANCE_DEVICE\",\"cardPresenceCapability\":\"CARD_PRESENT\",\"inputCapability\":\"CONTACTLESS_CHIP\",\"lane\":\"Lane_03\",\"location\":\"MERCHANT_TERMINAL_ON_PREMISES\",\"onlineReasonCode\":\"OVER_FLOOR_LIMIT\",\"panEntryMode\":\"CONTACTLESS\",\"pinEntryCapability\":\"SOFTWARE_ONLINE_PIN_ONLY\",\"serialNumber\":\"12345678\",\"mobile\":{\"cardInputDevice\":\"BUILT_IN\"}},\"transaction\":{\"source\":\"CARD_PRESENT\"},\"sourceOfFunds\":{\"type\":\"CARD\",\"provided\":{\"card\":{\"emvRequest\":{\"82\":\"1980\",\"84\":\"A0000000041010\",\"95\":\"0000008001\",\"4F\":\"A0000000041010\",\"5A\":\"2223600089700011\",\"9A\":\"201105\",\"9B\":\"0000\",\"9C\":\"00\",\"5F2A\":\"784\",\"5F24\":\"491231\",\"5F34\":\"01\",\"9F02\":\"000000001000\",\"9F03\":\"000000000000\",\"9F07\":\"FFC0\",\"9F09\":\"0002\",\"9F10\":\"0110A00000000000000000000000000000FF\",\"9F1A\":\"784\",\"9F1E\":\"2BC7A55C\",\"9F26\":\"CF411B2476C7CC8B\",\"9F27\":\"80\",\"9F33\":\"600808\",\"9F34\":\"1F0302\",\"9F35\":\"21\",\"9F36\":\"0001\",\"9F37\":\"EE010801\",\"9F39\":\"07\"},\"sequenceNumber\":\"001\",\"expiry\":{\"year\":\"49\",\"month\":\"12\"},\"number\":\"2223600089700011\",\"track2\":\"2223600089700011=49122010123456789\"}}}}";
+	//ReqMsgSize=RequestMessage.length();
+	DBGF_TRACE("FullMessageMPGS - MessageSize %d  Message : %s", ReqMsgSize,
+			RequestMessage.c_str());
+
+	DBGF_TRACE("msg size %d", ReqMsgSize);
+
+	if (txnType!=common::MPGS_RETRIEVE)
+	{	if (ReqMsgSize <= 0) {
+			CleanCurl();
+			ERROR_RETURN(MSG_PACK_ERROR);
+		}
+	}
+
+	if (NULL >= mptrCurlHnd) {
+		CleanCurl();
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+
+	//--EMAD--221122-- update Journal after building
+	if((result = journal->Update(TxnDataContainer)) != SUCCESS)
+			ERROR_RETURN(result);
+	std::string MerID="merchant."+M_ID;
+	std::string Host_PWD="";
+
+	AppComponents::getInstance()->getConfig()->get(CONFIG_HOST_MERCHANT_CONFIG_HOST_PASSWORD,Host_PWD);
+	DBGF_TRACE("Host_PWDval: %s", Host_PWD.c_str());
+
+	struct curl_slist *list = NULL;
+	list = curl_slist_append(list, "Content-Type: application/json");
+	list = curl_slist_append(list, "connection: keep-alive");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPHEADER, list);
+	mCurl_Resp_data_buff.clear();
+    curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPAUTH, (long)CURLAUTH_BASIC);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_USERNAME, MerID.c_str());
+	curl_easy_setopt(mptrCurlHnd,  CURLOPT_PASSWORD, Host_PWD.c_str());
+	if(common::MPGS_RETRIEVE==txnType)
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CUSTOMREQUEST, "GET");//--EMAD--102422--
+	else
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CUSTOMREQUEST, "PUT");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDS, RequestMessage.c_str());
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDSIZE_LARGE,
+			(curl_off_t) RequestMessage.length());
+	CURLcode ret = curl_easy_perform(mptrCurlHnd);
+	DBGF_TRACE("curl_easy_perform retval:%d", ret);
+	curl_slist_free_all(list); /* free the list again */
+
+	//statusMsg.executeAsMessage();
+	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PLEASE_WAIT), tr(UI_STR_PROCESSING_MESSAGE));
+//--EMAD--TEST--
+	/*if(MsgID==CIBJSONMSGID_MPGS_PAY)
+	ret=(CURLcode)HOST_COMM_RECV_ERROR;*/
+	if (CURLE_OK != ret) {
+		if (ret == HOST_COMM_SEND_ERROR) {
+			long txnInfo = 0L;
+			TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+			// Reset reversal flag
+			txnInfo &= ~TXN_INFO_REVERSAL;
+
+			TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+		}
+		ProcessProtocolException(TxnDataContainer, ret);
+		CleanCurl();
+		ERROR_RETURN(ret);
+	}
+
+	DBGF_TRACE("MPGS ParseResponse");
+	std::map < string, std::string > lResData;
+
+
+	//--EMAD--TEST--
+	//mCurl_Resp_data_buff ="{\"authorizationResponse\":{\"commercialCardIndicator\":\"1\",\"date\":\"0907\",\"financialNetworkCode\":\"MCC\",\"financialNetworkDate\":\"2022-09-08\",\"posData\":\"0000000000300\",\"posEntryMode\":\"051\",\"processingCode\":\"000000\",\"responseCode\":\"00\",\"stan\":\"123063\",\"time\":\"155753\",\"transactionIdentifier\":\"011E1N\"},\"gatewayEntryPoint\":\"WEB_SERVICES_API\",\"merchant\":\"CIB290001\",\"order\":{\"amount\":100000.00,\"authenticationStatus\":\"AUTHENTICATION_NOT_IN_EFFECT\",\"chargeback\":{\"amount\":0,\"currency\":\"EGP\"},\"creationTime\":\"2022-09-07T15:57:53.224Z\",\"currency\":\"EGP\",\"id\":\"E031731307092022185756000001\",\"lastUpdatedTime\":\"2022-09-07T15:57:55.320Z\",\"merchantAmount\":100000.00,\"merchantCategoryCode\":\"7011\",\"merchantCurrency\":\"EGP\",\"status\":\"CAPTURED\",\"totalAuthorizedAmount\":100000.00,\"totalCapturedAmount\":100000.00,\"totalDisbursedAmount\":0.00,\"totalRefundedAmount\":0.00},\"posTerminal\":{\"address\":{\"country\":\"EGY\"},\"attended\":\"ATTENDED\",\"cardPresenceCapability\":\"CARD_PRESENT_AND_CARD_NOT_PRESENT\",\"cardholderActivated\":\"NOT_CARDHOLDER_ACTIVATED\",\"inputCapability\":\"CONTACTLESS_CHIP\",\"lane\":\"22930009\",\"location\":\"MERCHANT_TERMINAL_ON_PREMISES\",\"onlineReasonCode\":\"FORCED_BY_TERMINAL\",\"panEntryMode\":\"CHIP\",\"pinEntryCapability\":\"PIN_SUPPORTED\",\"pinLengthCapability\":12,\"serialNumber\":\"V1E0317313\"},\"response\":{\"acquirerCode\":\"00\",\"acquirerMessage\":\"Approved\",\"gatewayCode\":\"APPROVED\"},\"result\":\"SUCCESS\",\"risk\":{\"response\":{\"gatewayCode\":\"NOT_CHECKED\",\"provider\":\"BRIGHTERION\",\"review\":{\"decision\":\"NOT_REQUIRED\"},\"rule\":[{\"name\":\"UNABLE_TO_RISK_SCORE\",\"type\":\"ERROR\"},{\"data\":\"519379\",\"name\":\"MSO_BIN_RANGE\",\"recommendation\":\"NO_ACTION\",\"type\":\"MSO_RULE\"}]}},\"sourceOfFunds\":{\"provided\":{\"card\":{\"brand\":\"MASTERCARD\",\"emvRequest\":{\"5F2A\":\"818\",\"5F34\":\"01\",\"82\":\"3900\",\"84\":\"A0000000041010\",\"95\":\"0000088000\",\"9A\":\"220907\",\"9C\":\"00\",\"9F02\":\"000010000000\",\"9F03\":\"000000000000\",\"9F09\":\"0002\",\"9F10\":\"0110A04001220000000000000000000000FF\",\"9F1A\":\"818\",\"9F26\":\"606ED166266E3421\",\"9F27\":\"80\",\"9F33\":\"E0F848\",\"9F34\":\"1E0300\",\"9F35\":\"22\",\"9F36\":\"0508\",\"9F37\":\"BC0F6FDB\"},\"expiry\":{\"month\":\"3\",\"year\":\"26\"},\"fundingMethod\":\"CREDIT\",\"number\":\"519379xxxxxx6638\",\"scheme\":\"MASTERCARD\",\"sequenceNumber\":\"01\",\"storedOnFile\":\"NOT_STORED\",\"trackDataProvided\":true}},\"type\":\"CARD\"},\"timeOfLastUpdate\":\"2022-09-07T15:57:55.320Z\",\"timeOfRecord\":\"2022-09-07T15:57:53.271Z\",\"transaction\":{\"acquirer\":{\"batch\":20220907,\"date\":\"0907\",\"id\":\"CIB_S2I\",\"merchantId\":\"290001\",\"settlementDate\":\"2022-09-07\",\"timeZone\":\"+0200\",\"transactionId\":\"011E1N\"},\"amount\":100000.00,\"authenticationStatus\":\"AUTHENTICATION_NOT_IN_EFFECT\",\"authorizationCode\":\"016415\",\"currency\":\"EGP\",\"id\":\"E031731307092022185756\",\"receipt\":\"225015123063\",\"source\":\"CARD_PRESENT\",\"stan\":\"123063\",\"terminal\":\"CIBS2I01\",\"type\":\"PAYMENT\"},\"version\":\"62\"}\n";
+
+	if ((result = ParseMPGSResponse(MsgID, mCurl_Resp_data_buff,
+			TxnDataContainer, lResData)) != SUCCESS) {
+        TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+		CleanCurl();
+		ERROR_RETURN(result);
+	}
+	//CleanCurl();
+	//   DBGF_TRACE("AnalysePaymentResponse");
+
+	//--EMAD--250822-- Add analyse so we can extract the data from the map
+  	if ((result = AnalyseMPGSResponse(TxnDataContainer,lResData)) != SUCCESS) {
+  		DBGF_TRACE("MPGS AnalysePaymentResponse failed ");
+   		ERROR_RETURN(result);
+  	}
+	DBGF_TRACE("MPGS Process done");
+	return SUCCESS;
+}
+void Acquirer::GET_TRX_ORD_ID(std::string &OrderID , std::string& TrxID)
+{
+	long Stan = 0;
+	stringstream TRXstring;
+	std::string currentDateTime;
+	std::string currTime;
+	std::string SERIALNO="";
+
+	vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_SERIALNO,SERIALNO);
+	SERIALNO.erase(remove(SERIALNO.begin(), SERIALNO.end(), '-'), SERIALNO.end());
+	SERIALNO= SERIALNO.substr(SERIALNO.length()-8, 8);
+
+	GetStan(Stan);
+
+	TRXstring << setfill('0') << setw(6) << std::right << Stan;
+	utility::getCurrentDateTime(utility::DDMMYYYY,currentDateTime);
+	utility::getCurrentDateTime(utility::HHMMSS, currTime);
+	TrxID=SERIALNO+currentDateTime+currTime;
+	OrderID= SERIALNO+currentDateTime+currTime+TRXstring.str();
+
+}
 

@@ -28,6 +28,7 @@
 #include "Framework\Presentation\Views\IdleView.h"
 #include "Flows/VoidFlow.h"
 #include "Flows/PreAuthFlow.h"
+#include "Flows/MPGSPreAuthFlow.h"
 #include "Flows/DuplicateFlow.h"
 #include "Flows/LastTrxFlow.h"
 #include "Flows/RefundFlow.h"
@@ -38,6 +39,11 @@
 #include "Flows\UploadAdviceFlow.h"
 #include "Flows\ClearBatchFlow.h"
 #include "Flows\WorkingKeyFlow.h"
+#include "Flows\MPGSPurchaseFlow.h"
+#include "Flows\MPGSVoidFlow.h"
+#include "Flows\KeyManager.h"
+#include "Flows\MPGSRetrieveFlow.h"
+
 //#include "Flows\KeyManager.h"
 #include "Flows\TMSDownload.h"
 #include "QrMenu.h"
@@ -208,6 +214,13 @@ int MainMenuVC::handleUIEvent(int retcode) {
 
 				view->addButton(
 						generic::Button("GET WORKING KEY", common::RKI));
+				std::string defaultTrx="0";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX,defaultTrx);
+				if(defaultTrx=="2")
+				{
+					view->addButton(
+						generic::Button("MPGS RETRIEVE", common::MPGS_RETRIEVE));
+				}
 
 				BViewController::scheduleRefreshView();
 				backTrx = common::UNDEFINED;
@@ -243,8 +256,17 @@ int MainMenuVC::handleUIEvent(int retcode) {
 								cashier::CashierMngr::GetInstance();
 						cashierMgr->setCashiertxnFalse();
 					}
+					std::string defaultTrx="0";
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX,defaultTrx);
+					if(defaultTrx=="2")
+					{
+						MPGSVoidFlow MPGSVoidFLow;
+						MPGSVoidFLow.execute();
+					}
+					else{
 					VoidFlow voidFlow;
 					voidFlow.execute();
+					}
 				} else {
 					generic::AlertMessageViewController::displayError(
 							"Unsupported", "Unsupported Transaction");
@@ -255,8 +277,16 @@ int MainMenuVC::handleUIEvent(int retcode) {
 			case common::PRE_AUTH: {
 				backTrx = common::UNDEFINED;
 				if (utility::util::isTrxEnabled(common::PRE_AUTH)) {
-					PreAuthFlow preAuthFlow;
-					preAuthFlow.execute();
+					std::string defaultTrx = "0";//--EMAD--240822--
+					AppComponents::getInstance()->getConfig()->get(
+							config::CONFIG_TERMINAL_DEFTRX, defaultTrx);
+					if (defaultTrx == "2") {
+					MPGSPreAuthFlow mpgspreauthflow;
+					mpgspreauthflow.execute();
+					} else {
+						PreAuthFlow preAuthFlow;
+						preAuthFlow.execute();
+					}
 				} else {
 					generic::AlertMessageViewController::displayError(
 							"Unsupported", "Unsupported Transaction");
@@ -268,8 +298,16 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				backTrx = common::UNDEFINED;
 				if (utility::util::isTrxEnabled(common::REFUND)) {
 					RefPayApp::RefPayAppIdleViewController vc;
+					std::string defaultTrx = "0";
+					AppComponents::getInstance()->getConfig()->get(
+							config::CONFIG_TERMINAL_DEFTRX, defaultTrx);
+					if (defaultTrx == "2") {
+						vc.init(common::MPGS_REFUND);
+						vc.execute();
+					} else {
 					vc.init(common::REFUND);
 					vc.execute();
+								}
 				} else {
 					generic::AlertMessageViewController::displayError(
 							"Unsupported", "Unsupported Transaction");
@@ -281,8 +319,17 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				backTrx = common::UNDEFINED;
 				if (utility::util::isTrxEnabled(common::COMPLETION)) {
 					RefPayApp::RefPayAppIdleViewController vc;
-					vc.init(common::COMPLETION);
-					vc.execute();
+					std::string defaultTrx = "0";
+					AppComponents::getInstance()->getConfig()->get(
+							config::CONFIG_TERMINAL_DEFTRX, defaultTrx);
+					if (defaultTrx == "2") {
+						vc.init(common::MPGS_COMPLETION);
+						vc.execute();
+					} else {
+						RefPayApp::RefPayAppIdleViewController vc;
+						vc.init(common::COMPLETION);
+						vc.execute();
+					}
 				} else {
 					generic::AlertMessageViewController::displayError(
 							"Unsupported", "Unsupported Transaction");
@@ -294,8 +341,16 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				backTrx = common::UNDEFINED;
 				if (utility::util::isTrxEnabled(common::INSTALLMENT)) {
 					RefPayApp::RefPayAppIdleViewController vc;
-					vc.init(common::INSTALLMENT);
-					vc.execute();
+					std::string defaultTrx = "0";
+					AppComponents::getInstance()->getConfig()->get(
+							config::CONFIG_TERMINAL_DEFTRX, defaultTrx);
+					if (defaultTrx == "2") {
+						vc.init(common::MPGS_INSTALMENT);
+						vc.execute();
+					} else {
+						vc.init(common::INSTALLMENT);
+						vc.execute();
+					}
 				} else {
 					generic::AlertMessageViewController::displayError(
 							"Unsupported", "Unsupported Transaction");
@@ -381,6 +436,14 @@ int MainMenuVC::handleUIEvent(int retcode) {
 					view->addButton(
 							generic::Button("CLEAR BATCH",
 									common::CLEAR_BATCH));
+					std::string defaultTrx = "0";
+					AppComponents::getInstance()->getConfig()->get(
+							config::CONFIG_TERMINAL_DEFTRX, defaultTrx);
+					if (defaultTrx == "2") {
+						view->addButton(
+							generic::Button("GET ZMK ",
+										common::KEY_MANAGER));
+					}
 
 				}
 				BViewController::scheduleRefreshView();
@@ -782,6 +845,24 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				 else
 				 generic::AlertMessageViewController::displayError("Working Key", "Failed To Download Working Key");
 				 */
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			//--EMAD--241022--
+			case common::MPGS_RETRIEVE:{
+				backTrx = common::UNDEFINED;
+
+				MPGSRetrieveFlow Flow;
+				Flow.execute();
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			//--EMAD--240222--
+			case common::KEY_MANAGER: {
+				backTrx = common::UNDEFINED;
+
+				KeyManagerFlow Flow;
+				Flow.execute();
 				BViewController::scheduleRefreshView();
 				break;
 			}

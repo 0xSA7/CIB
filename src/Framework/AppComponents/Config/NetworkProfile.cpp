@@ -68,6 +68,8 @@ std::string NetworkProfile::GetCurrentMediaDynamic(common::ActiveMediaModes Mode
 		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_UPG);
 	case common::ActiveMediaModes::RM:
 		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_RM);
+	case common::ActiveMediaModes::MPGS:
+		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_MPGS);
 	default:
 		return getCFGParam(config::CONFIG_ACQUIRER_ACTIVE_MEDIA);
 	}

@@ -35,6 +35,12 @@
 #include "Flows\ClearBatchFlow.h"
 #include "Flows\SaleCompletionFlow.h"
 #include "Flows\InstallmentFlow.h"
+#include "Flows\MPGSPurchaseFlow.h"
+#include "Flows\MPGSRefundFlow.h"
+#include "Flows\MPGSInstallmentFlow.h"
+#include "Flows\MPGSSaleCompletionFlow.h"
+
+
 #include "RefPayAppApp.h"
 
 
@@ -107,6 +113,30 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 				installmentFlow.setBaseAmount(amount);
 				installmentFlow.execute();
 			}
+			else if(type ==common::MPGS_PURCHASE)
+			{
+				MPGSPurchaseFlow MPGSPurchaseFlow;
+				MPGSPurchaseFlow.setBaseAmount(amount);
+				MPGSPurchaseFlow.execute();
+			}
+			else if (type == common::MPGS_REFUND)
+			{
+				MPGSRefundFlow MPGSRefundFlow;
+				MPGSRefundFlow.setBaseAmount(amount);
+				MPGSRefundFlow.execute();
+			}
+			else if(type == common::MPGS_INSTALMENT){
+				MPGSInstallmentFlow mpgsinstallmentFlow ;
+				mpgsinstallmentFlow.setBaseAmount(amount);
+				mpgsinstallmentFlow.execute();
+			}
+			else if(type == common::MPGS_COMPLETION){
+				MPGSSaleCompletionFlow mpgssaleCompletionFlow ;
+				mpgssaleCompletionFlow.setBaseAmount(amount);
+				mpgssaleCompletionFlow.execute();
+			}
+
+
 			return  TerminateExecution;
 			//IdleViewController::BViewController::scheduleRefreshView();
 		}

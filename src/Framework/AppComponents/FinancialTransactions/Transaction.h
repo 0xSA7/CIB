@@ -60,6 +60,8 @@ public:
 			manualEntryType = other.manualEntryType;
 			track2Data      = other.track2Data;
 			track2DataLen   = other.track2DataLen;
+			TransactionId   =other.TransactionId;
+			OrderId         =other.OrderId;
 		}
 		return *this;
 	}
@@ -112,6 +114,8 @@ public:
 	std::string track2Data;
 	int track2DataLen;
 	//TODO: More CTLS and Contact card info to be added here.
+	std::string TransactionId; //TODO TransactionId for MPGS
+	std::string OrderId; //TODO OrderId for MPGS
 };
 
 class Transaction : public IFinancialTransaction {

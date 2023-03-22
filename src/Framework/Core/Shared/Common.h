@@ -30,7 +30,8 @@ namespace common
 		TMS,
 		TMSAPP,
 		UPG,
-		RM
+		RM,
+		MPGS
 	};
 
 	enum AllowedServices{
@@ -209,7 +210,7 @@ namespace common
 		CONFIG_REPORT,
 		SETTELMENT_TRAILER,
 		TEST,
-
+		KEY_MANAGER,
 		EDIT_TERMID_MENU,		//Alhassan_271119
 
 		EDIT_APPNAME_MENU,		//Alhassan_271119
@@ -239,8 +240,14 @@ namespace common
 		UPG_LAST_TRX_INQ, //--EMAD--131220--
 		UPG_FILTER_TRX,    //--EMAD--310121--
 		RM_GEO,
-
-
+		MPGS_PURCHASE,
+		MPGS_VOID,
+		MPGS_REFUND,
+		MPGS_INSTALMENT,
+		MPGS_PREAUTH,
+		MPGS_COMPLETION,
+		MPGS_RETRIEVE,
+		MPGS_REVERSAL,
 		// Should be at last
 		TRANSACTION_END
 

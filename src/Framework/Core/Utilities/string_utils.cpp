@@ -70,6 +70,12 @@ int getCurrentDateTime(Format format, std::string &CurrentDateTime)
 	        OutStream << std::setw(2) << std::setfill('0') << std::right << dateTime->tm_sec;
 	        break;
 
+	    case DDMMYYYY:
+	        OutStream << std::setw(2) << std::setfill('0') << std::right << dateTime->tm_mday;
+	        OutStream << std::setw(2) << std::setfill('0') << std::right << dateTime->tm_mon + 1;
+	        OutStream << std::setw(4) << std::setfill('0') << std::right << dateTime->tm_year + 1900;
+
+	        break;
 	    default:
 	        return -1;
 	}
@@ -830,5 +836,44 @@ bool ValidateIPString(const std::string& ipStr, bool isIPV4)
 
     return retVal;
 }
+void RemoveDecimalPoint(char* dest,char* src)
+{
+	short j=0;
+	short i=0;
+	short len = strlen(src);
+
+	if (dest != NULL)
+	{
+		for( i=0,j=0 ; i < len ; i++)
+		{
+			if((src[i] == '.') || (src[i] == 0x20))
+			{
+				continue;
+			}//if
+			dest[j] = src[i];
+			j++;
+		}//for
+		dest[j]='\0';
+	}
+	else
+	{
+		while (src[i] != '.' && src[i] != '\0')
+		{
+			i++;
+		}
+
+		if (src[i] == '\0')
+			return;
+
+		while (src[i] != '\0')
+		{
+
+			src[i] =src[i+1];
+			i++;
+		}
+		src[i] ='\0';
+	}
+
+}//RemoveDecimalPoint
 
 } /* namespace utility */

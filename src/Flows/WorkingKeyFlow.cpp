@@ -31,6 +31,12 @@ FlowReturn WorkingKeyFlow::execute() {
 	if(CheckBATBar()){
 		return FLOW_RET_FAIL;
 	}
+
+	std::string defaultTrx;
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX,defaultTrx);
+	if(defaultTrx =="2")
+		return FLOW_RET_FAIL;
+
 	generic::StatusVC::displayWaitingStatus("Working Key",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();

@@ -20,7 +20,8 @@ enum Format
     YYYYMMDDHHMM,
     YYYYMMDD,
     MMDD,
-    HHMMSS
+    HHMMSS,
+	DDMMYYYY
 };
 
 std::string to_string(int number);
@@ -168,6 +169,7 @@ extern const std::string STRUTILS_SPACE_CHAR;
 
 void hex2asc(unsigned char *outp, unsigned char *inp, int length);
 void ascii2bin(unsigned char *dest, unsigned char *src, int length);
+void RemoveDecimalPoint(char* dest,char* src);
 
 } /* namespace utility */
 

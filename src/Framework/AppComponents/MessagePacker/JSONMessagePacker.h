@@ -14,6 +14,7 @@
 #include "Portal_Fields.h"
 #include "QR_Fields.h"
 #include "RM_Fields.h"
+#include "MPGS_Fields.h"
 #include "IMessagePacker.h"
 #include "Framework\Core\Shared\GenericDataContainer.h"
 
@@ -103,6 +104,14 @@ public:
 	RM_JSONMessagePacker():JSONMessagePacker(RM_FIELDS_STR){};
 };
 
+class MPGS_JSONMessagePacker: public JSONMessagePacker
+{
+
+public:
+	// Initializes the instance
+	// returns: none
+	MPGS_JSONMessagePacker():JSONMessagePacker(MPGS_FIELDS_STR){};
+};
 } /* namespace _MessagePacker */
 
 

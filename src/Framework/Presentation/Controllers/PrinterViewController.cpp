@@ -382,7 +382,13 @@ void PrinterViewController::UpdateFields()
 		{
 			_merchantPrintInfo._strBatchNum = utility::intToPrintStr((int)lBatchNum);
 		}
-
+		//--EMAD--290822--
+		//MPGS BatchNo
+		std::string MPGSBATCHNO ="";
+		bool found=AppComponents::getInstance()->getConfig()->get(config::CONFIG_HOST_MERCHANT_CONFIG_MPGS_BATCH_NO,MPGSBATCHNO);
+		if (found) {
+			_merchantPrintInfo._str_MPGS_BatchNo = MPGSBATCHNO;
+		}
 		//Merchant name and address
 		std::string MerchName;
 		tagStat = m_pTxnDataCtr->GetDataString(TAG_MER_NAME, MerchName);

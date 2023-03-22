@@ -186,7 +186,55 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
 					_view->SetAuthCode(tr2(UI_STR_AUTHID), strData);
 			}
     	}
+        //////////////////////////////////////////////////////////////////////////
+      	///MPGS  trx ID
+        	strData.clear();
+        	tagStat=m_pTxnDataCtr->GetDataString(TAG_ACQ_MPGS_TRXID,strData);
+            DBGF_TRACE("EMAD trx ID %s",strData.c_str());
 
+        	if(tagStat==transaction::TAG_FOUND)
+        	{
+        		if(!strData.empty())
+        		{
+        			_view->SetMPGSTrxID(strData);
+        		}
+        	}
+    //////////////////////////////////////////////////////////////////////////
+    	///MPGS  ORder ID
+    	strData.clear();
+    	tagStat=m_pTxnDataCtr->GetDataString(TAG_ACQ_MPGS_OrderId,strData);
+        DBGF_TRACE("EMAD order ID %s",strData.c_str());
+
+    	if(tagStat==transaction::TAG_FOUND)
+    	{
+    		if(!strData.empty())
+    		{
+    			_view->SetMPGSOrderID(strData);
+    		}
+    	}
+    	//--EMAD--290822--
+	//////////////////////////////////////////////////////////////////////////
+		///MPGS  RCPT NO
+		strData.clear();
+		tagStat=m_pTxnDataCtr->GetDataString(TAG_ACQ_MPGS_RCPTNO,strData);
+		if(tagStat==transaction::TAG_FOUND)
+		{
+			if(!strData.empty())
+			{
+				_view->SetMPGSRcptNO(strData);
+			}
+		}
+	//////////////////////////////////////////////////////////////////////////
+		///MPGS  BATCH NO
+		strData.clear();
+		tagStat=m_pTxnDataCtr->GetDataString(TAG_ACQ_MPGS_BATCHNO,strData);
+		if(tagStat==transaction::TAG_FOUND)
+		{
+			if(!strData.empty())
+			{
+				_view->SetMPGSBatchNo(strData);
+			}
+		}
 	//////////////////////////////////////////////////////////////////////////
 	//VISA => SWIPE
 		strData.clear();
@@ -217,10 +265,12 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
 
     	strData.clear();
 		tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_INSTALLMENT_FEES, strData);
+		std::string name ="";
+		 m_pTxnDataCtr->GetDataString(TAG_TXN_INSTALLMENT_NAME, name);
 		if(tagStat == transaction::TAG_FOUND)
 		{
 			if(!strData.empty())
-				_view->SetInstallmentName("Campagin Name: " + strData);
+				_view->SetInstallmentName("Campagin Name: " + name + " "+strData);
 		}
 
 		strData.clear();
@@ -228,7 +278,7 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
 		if(tagStat == transaction::TAG_FOUND)
 		{
 			if(!strData.empty())
-				_view->SetInstallmentPeriod("Installment NO: " + strData + " Monthes");
+				_view->SetInstallmentPeriod("Installment NO: " + strData +"Months");
 		}
 	///////////////////////////////////////////////////////////////////////////
 	//disclaimer1 in approved transactions only

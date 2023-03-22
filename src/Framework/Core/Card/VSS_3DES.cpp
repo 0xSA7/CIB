@@ -38,12 +38,12 @@
 #include "../../Core/Utilities/bcd_utils.h"
 #include "../../Core/Utilities/string_utils.h"
 #include "../../AppComponents/Config/keys.h"
+#include "Framework/Core/Shared/PrepareDUKPTkey.h"
 
 using namespace std;
 using namespace vfigui;
 using namespace config;
 using namespace utility;
-
 typedef std::map<std::string, std::string> UIParams;
 typedef unsigned char (*guiCallbackT)(void);
 typedef struct {
@@ -89,8 +89,30 @@ bool guiCallback(void *data) {
 #define VSS_LDMK    0x10
 #define VSS_LDWK    0x11
 #define VSS_ENCPIN  0x12
+#define KSN_SIZE (10)
+#define DOUBLE_LENGTH_KSIZE (16)
+
+//DUKPT
+
+#define VSS_INIT_3DES_DUKPT 		0x1F
+#define VSS_GET_KEY_STATUS 			0x15
+#define VSS_ENCRYPT_PIN_3DES_DUKPT 	0x14
+
+//CDC
+#define VSS_INIT_CBC_3DES 			0x16
+#define VSS_LOAD_CBC_KEY			0x17
+#define VSS_DECRYPT_CBC_3DES		0x18
 
 
+
+
+#define VSS_MS_KEYS 10
+#define VSS_DUKPT_KEYS 11
+
+unsigned char DUKPT[26] = { 0x31, 0x31, 0x31, 0x31, 0x31, 0x31, 0x31, 0x31,
+		0x31, 0x31, 0x32, 0x32, 0x32, 0x32, 0x32, 0x32, 0x32, 0x32, 0x33, 0x33,
+		0x33, 0x33, 0x33, 0x33, 0x33, 0x33 };
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 unsigned char MKEY_P1Hex[16]  = {0x15,0x97,0xF2,0x46,0xDC,0x4A,0x20,0x32,0x1C,0x25,0xBF,0x29,0x3D,0x86,0xD0,0x64};
 unsigned char MKEY_P2Hex[16]  = {0xE0,0x9D,0x62,0x01,0xF2,0x07,0xC4,0x0E,0x97,0x6D,0x67,0xC2,0x25,0xAB,0x91,0x4C};
 unsigned char MKEY_P3Hex[16]  = {0x51,0xE3,0x5B,0x02,0x4A,0x15,0x58,0x31,0x0D,0x4C,0x1C,0x5D,0x29,0xEC,0xF4,0x0D};
@@ -631,3 +653,215 @@ int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amoun
 }
 
 
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*****************DUKPT***********************/
+
+int get_enc_PIN_DUKPT (unsigned char *pan, unsigned char *encpin,char* amount,int isDCC,unsigned char* ksn,unsigned char * encstate)
+{
+ unsigned char buffer[21];
+ unsigned short us;
+ unsigned char pucBuffer[36];
+ int ret;
+ LOGF_TRACE("PAN BEFORE ENCRYPTION=%s", pan);
+ memset(buffer,0,sizeof(buffer));
+ memcpy(buffer, pan, 8);
+ ret=ucInputPIN(1,amount,isDCC);
+ LOGF_TRACE("get_enc_PIN ucInputPIN ->ret:%d",ret);
+ if(ret==EMV_CT_PIN_INPUT_OKAY)
+   {
+	 ret=iPS_ExecuteScript(VSS_SUBDEV, VSS_ENCRYPT_PIN_3DES_DUKPT, 8, buffer, 36, &us, pucBuffer);
+	 LOGF_TRACE("get_enc_PIN iPS_ExecuteScript ->PIN encryption result:%d",ret);
+	 LOGF_TRACE("L: %02X%02X%02X%02X%02X%02X%02X%02X R: %02X%02X%02X%02X%02X%02X%02X%02X KSN: %02X%02X%02X%02X%02X%02X%02X%02X%02X%02X PINBLOCK:%02X%02X%02X%02X%02X%02X%02X%02X",
+	 			pucBuffer[11],pucBuffer[12],pucBuffer[13],pucBuffer[14],pucBuffer[15],pucBuffer[16],pucBuffer[17],pucBuffer[18],
+	 			pucBuffer[19],pucBuffer[20],pucBuffer[21],pucBuffer[22],pucBuffer[23],pucBuffer[24],pucBuffer[25],pucBuffer[26],
+	 			pucBuffer[0],pucBuffer[1],pucBuffer[2],pucBuffer[3],pucBuffer[4],pucBuffer[5],pucBuffer[6],pucBuffer[7],pucBuffer[8],pucBuffer[9],
+				pucBuffer[27],pucBuffer[28],pucBuffer[29],pucBuffer[30],pucBuffer[31],pucBuffer[32],pucBuffer[33],pucBuffer[34]);
+	 if (ret==0)
+	 {
+		 memcpy(encstate,"VALID",sizeof("VALID"));
+
+	 }
+	 else
+	 {
+		 memcpy(encstate,"INVALID",sizeof("INVALID"));
+
+	 }
+	 LOGF_TRACE("ENCRYPTION STATE IS %s",encstate);
+	 unsigned char KSN[10];
+	 unsigned short c =0,x=27;
+	 while (c < 10) {
+		 ksn[c] = pucBuffer[c];
+	      c++;
+	   }
+	 ksn[c] = '\0';
+	 c=0;
+	 while (c < 8) {
+		 encpin[c] = pucBuffer[x];
+		      c++;
+		      x++;
+		   }
+	 encpin[c] = '\0';
+  }
+
+  return ret;
+
+}
+int vss_inject_dukpt_key(unsigned char *iepk, unsigned char *ksn)
+{
+	unsigned char input_dukpt_buffer[KSN_SIZE + DOUBLE_LENGTH_KSIZE],
+		 output_buffer[KSN_SIZE + DOUBLE_LENGTH_KSIZE + 1];
+	char log_buffer[128];
+	int iRetVal;
+	unsigned short outdata_size;
+	//put ksn to buffer
+	memcpy(input_dukpt_buffer, ksn, KSN_SIZE);
+	//put derived key to buffer
+	memcpy(input_dukpt_buffer + KSN_SIZE, iepk, DOUBLE_LENGTH_KSIZE);
+
+
+	LOGF_TRACE("%s: ksn+iepk:[%s]", __FUNCTION__, log_buffer);
+
+	iRetVal = iPS_ExecuteScript(VSS_SUBDEV, VSS_INIT_3DES_DUKPT,
+					KSN_SIZE + DOUBLE_LENGTH_KSIZE, input_dukpt_buffer,
+					KSN_SIZE + DOUBLE_LENGTH_KSIZE + 1,
+					&outdata_size, output_buffer);
+	LOGF_TRACE("-----iPS_ExecuteScript VSS_INIT_3DES_DUKPT returned %d\n", iRetVal);
+
+	if(iRetVal){
+		LOGF_TRACE("Failed loading dukpt keys %d", iRetVal);
+		return iRetVal;
+	}
+	LOGF_TRACE("-----iPS_ExecuteScript KSN %02X%02X%02X%02X%02X%02X%02X%02X%02X%02X\n", output_buffer[0],output_buffer[1],output_buffer[2],output_buffer[3],output_buffer[4],output_buffer[5],output_buffer[6],output_buffer[7],output_buffer[8],output_buffer[9]);
+	LOGF_TRACE("-----iPS_ExecuteScript IPEK %02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X\n", output_buffer[10],output_buffer[11],output_buffer[12],output_buffer[13],output_buffer[14],output_buffer[15],output_buffer[16],output_buffer[17],output_buffer[18],output_buffer[19],output_buffer[20],output_buffer[21],output_buffer[22],output_buffer[23],output_buffer[24],output_buffer[25],output_buffer[26]);
+
+	return iRetVal;
+}
+
+int vdGetKeyStatus()
+{
+	char pchKeyType[30], pchKeyStatus[30], pchKeyStrength[10];
+	int retval = 0;
+	unsigned char pucBuffer[30];
+	unsigned short usDataSize;
+
+	memset(pucBuffer, 0, sizeof(pucBuffer));
+
+	retval = iPS_ExecuteScript(VSS_SUBDEV, VSS_GET_KEY_STATUS, 0, pucBuffer, 27, &usDataSize, pucBuffer); //Get DUKPT Key Status, pucBuffer, Future Keys
+	LOGF_TRACE("-----iPS_ExecuteScript KEY_STATUS returned %d\n", retval);
+	LOGF_TRACE("-----iPS_ExecuteScript KSN %02X%02X%02X%02X%02X%02X%02X%02X%02X%02X\n", pucBuffer[0],pucBuffer[1],pucBuffer[2],pucBuffer[3],pucBuffer[4],pucBuffer[5],pucBuffer[6],pucBuffer[7],pucBuffer[8],pucBuffer[9]);
+
+	retval=0;
+	switch(pucBuffer[10]){
+		case 0:
+		case 1:
+			sprintf(pchKeyStatus, "%d = KEY_PRESENT", pucBuffer[10]);
+			retval=SUCCESS;
+			break;
+		case 2:
+			sprintf(pchKeyStatus, "%d = NO_KEY_LOADED", pucBuffer[10]);
+			retval=-1;
+			break;
+		case 3:
+			sprintf(pchKeyStatus, "%d = DUKPT KEY EXHAUSTED", pucBuffer[10]);
+			retval=-1;
+			break;
+	}
+
+	sprintf(pchKeyStrength,"%s\n", (pucBuffer[10]==0x00) ? "DES" : (pucBuffer[10]==0x01) ? "3DES": "NO_KEYS");
+
+	switch(VSS_DUKPT_KEYS){
+		case VSS_MS_KEYS:
+			strcpy(pchKeyType, "VSS_MASTER_SESSION_KEYS");
+			break;
+		case VSS_DUKPT_KEYS:
+			strcpy(pchKeyType, "VSS_DUKPT_KEYS");
+			break;
+		default:
+			printf("-----Key Status: UNKNOWN KEYSPACE!!!\n");
+			return -1;
+
+	}
+	printf("-----Key Status: %s\n", pchKeyType);
+	printf("	Status:   %s\n", pchKeyStatus);	//
+	printf("	Strength: %s\n", pchKeyStrength);
+	return retval;
+}
+int vss_encrypt_pin_DUKPT(unsigned char *pan, unsigned char *pinblock,char* amount,int isDCC,unsigned char *KSN,unsigned char *encrtyptionstate)
+{
+	int ret;
+	unsigned char pucBuffer[30];
+	unsigned short usDataSize;
+	vss_reinstall_3DES_script();
+
+	// GET KEY STATUS
+	/*memset(pucBuffer,0,sizeof(pucBuffer));
+	ret = iPS_ExecuteScript(VSS_SUBDEV, VSS_GET_KEY_STATUS, 0, pucBuffer, 27, &usDataSize, pucBuffer); //Get DUKPT Key Status, pucBuffer, Future Keys
+	LOGF_TRACE("-----iPS_ExecuteScript KEY_STATUS returned %d\n", ret);
+	LOGF_TRACE("-----iPS_ExecuteScript KSN %02X%02X%02X%02X%02X%02X%02X%02X%02X%02X\n", pucBuffer[0],pucBuffer[1],pucBuffer[2],pucBuffer[3],pucBuffer[4],pucBuffer[5],pucBuffer[6],pucBuffer[7],pucBuffer[8],pucBuffer[9]);*/
+	ret=vdGetKeyStatus();
+
+if (ret!=SUCCESS)
+{
+	//Init DUKPT
+	PrepareDUKPTkey prepare;
+	ret=prepare.execute();
+	if (ret!=SUCCESS)
+	return ret;
+
+}
+
+	//encryption
+	unsigned char  SZPAN[20];
+	utility::util::hex2bin((char*)pan, (char*)SZPAN);
+	ret= get_enc_PIN_DUKPT(SZPAN,pinblock,amount,isDCC,KSN,encrtyptionstate);
+	LOGF_TRACE("PinBlock=%X%X%X%X%X%X%X%X", pinblock[0],pinblock[1],pinblock[2],pinblock[3],pinblock[4],pinblock[5],pinblock[6],pinblock[7]);
+	LOGF_TRACE("PAN=%s", pan);
+
+	return ret;
+}
+int vss_decrypt_cbc_3des(unsigned char *ivv, unsigned char *ikey,unsigned char *cipher,unsigned char * decryptedData,int keylen)
+{
+		int ret;
+		unsigned char pucBuffer[30];
+		unsigned short usDataSize;
+		vss_reinstall_3DES_script();
+		memset(pucBuffer,0,sizeof(pucBuffer));
+		//INIT CBC & INJECT IV
+		unsigned char bufferivv[8];
+		memset(bufferivv,0,sizeof(bufferivv));
+		memcpy(bufferivv,ivv,8);
+		ret = iPS_ExecuteScript(VSS_SUBDEV, VSS_INIT_CBC_3DES, 8, bufferivv, 0, &usDataSize, pucBuffer); //Get DUKPT Key Status, pucBuffer, Future Keys
+		LOGF_TRACE("-----iPS_ExecuteScript VSS_INIT_CBC_3DES returned %d\n", ret);
+		if (ret!=0)
+		{
+			  return ret;
+		}
+		//Load KEY
+		std::string EMAD=util::buffer_to_string(ikey,24);
+		LOGF_TRACE("EMAD CLEAR VALUE = %s",EMAD.c_str());
+		unsigned char Kbuffer[24];
+		memset(Kbuffer,0,sizeof(Kbuffer));
+		memcpy(Kbuffer, ikey, 24);
+		ret = iPS_ExecuteScript(VSS_SUBDEV, VSS_LOAD_CBC_KEY, 24, Kbuffer, 0, &usDataSize, pucBuffer); //Get DUKPT Key Status, pucBuffer, Future Keys
+		LOGF_TRACE("-----iPS_ExecuteScript VSS_LOAD_CBC_KEY returned %d\n", ret);
+		if (ret!=0)
+			{
+				  return ret;
+			}
+	//CBC DECRYPTION
+		 unsigned char cipherbuff[24];
+		memset(cipherbuff,0,sizeof(cipherbuff));
+		memcpy(cipherbuff, cipher, 24);
+		ret=iPS_ExecuteScript(VSS_SUBDEV, VSS_DECRYPT_CBC_3DES, 24, cipherbuff, 24, &usDataSize, decryptedData);
+		LOGF_TRACE("-----iPS_ExecuteScript VSS_DECRYPT_CBC_3DES returned %d\n", ret);
+		if (ret!=0)
+			{
+				  return ret;
+			}
+		LOGF_TRACE("END DECYPT");
+		std::string CIPHER=util::buffer_to_string(decryptedData,24);
+		LOGF_TRACE("DECRYPTED CLEAR VALUE = %s",CIPHER.c_str());
+		return ret;
+}

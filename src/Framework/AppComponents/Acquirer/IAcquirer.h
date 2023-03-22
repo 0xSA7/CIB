@@ -81,8 +81,12 @@ class IAcquirer
         virtual int ProcessRM(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer){return 0;};
         virtual int ProcessQR(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) {return 0;};
         virtual int ProcessPayment(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
+        virtual int ProcessMPGSPayment(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
+        ////////////////////////////////////////////////////////////////////////////////////////////////////
         virtual int ProcessSettlement(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ProcessReversal(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=true) = 0;
+        virtual int ProcessReversalMPGS(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=true) = 0;
+        virtual int ProcessReversal_RetrieveMPGS(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=true) = 0;
         virtual int ProcessAdvices(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ProcessConfigDownload(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) { return 0; }
         virtual int ProcessConfigImplementation() { return 0; }

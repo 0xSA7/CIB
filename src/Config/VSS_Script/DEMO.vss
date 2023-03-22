@@ -3,7 +3,8 @@
 SCRIPT DEMOv1.0     // Script for VSS Demo
 SUBDEV 05h          // Script Identifier
 //
-DEF_BLK 22 0        // [0..19]  10 double-length locations for keys
+DEF_BLK 52 3        // [0..19]  10 double-length locations for keys
+DUKPT_OFF       // Default DUKPT commands are disabled
 //
 //
 MACRO 10h           // VSS_LDMK
@@ -60,3 +61,141 @@ EECB                // 3DES encrypt the pin (DES112 is selected)
 SENDA 0             // copy the EPB in the output buffer at offset 0
 EOM 8               // return 8 bytes
 //
+// Initialise 3DES DUKPT 
+MACRO 1FH  //VSS_INIT_DUKPT
+LENGTH 26	//10 bytes KSN + 8 bytes Left BDK + 8 bytes Right BDK
+DELETE_DUKPT_KEY
+DELETE 0 4
+CLRA
+GETA 10
+STA 23		//Store Left BDK into Slot 23
+CLRA
+GETA 18
+STA 24		//Store Right BDK into Slot 24
+CLRA
+GETA 0
+ALGO_DES112
+SELECT 23
+EECB		//3DES encrypt of first 8 bytes of KSN using BDK
+STA 25		//Store 8 bytes result into Slot 25 (Left IPEK)
+CLRA
+GETA 10
+MOV_A_B0	//Copy Left BDK into B0
+CLRA
+GETA 18
+MOV_A_B1	//Copy Right BDK into B1
+LDAI C0C0C0C000000000
+XORA_B0		//Format Left BDK
+STA 23		//Store Formatted Left BDK into Slot 23
+LDAI C0C0C0C000000000
+XORA_B1		//Format Right BDK
+STA 24		//Store Formatted Right BDK into Slot 24
+CLRA
+GETA 0
+ALGO_DES112
+SELECT 23
+EECB		//3DES encrypt of first 8 bytes of KSN using formatted BDK
+STA 26		//Store 8 bytes result into Slot 26 (Right IPEK)
+LDA 25
+SENDA 10
+MOV_A_B0	//Copy Left IPEK into B0
+LDA 26
+SENDA 18
+MOV_A_B1	//Copy Right IPEK into B1
+INIT_3DES_DUKPT	//Init 3DES DUKPT
+EOM 26		//10 bytes of KSN + 8 bytes of IPEK Left + 8 bytes of IPEK right
+//
+//
+MACRO 14h           // Macro ID for PIN Encryption using DUKPT(ANS X9.8)
+LENGTH 8           // expect an 8 byte PAN
+GETA 0              // Get the PAN into A
+STA 19H				// store the PAN in slot 19H
+CLRA
+MOV_A_B0			// clr B0
+CLRA
+MOV_A_B1			// clr B1
+GET_DUKPT_KEY
+CLRA
+LDAI 00000000000000FF
+XORA_B0 
+SENDA 11
+STA 17H
+CLRA
+LDAI 00000000000000FF
+XORA_B1 
+SENDA 19        // at this point in CB 10 byte KSN + 1 Byte Status + 8 byte PIN key left + 8 byte Pin Key right
+STA 18H
+SENDX 10
+CLRA
+LDA 19H //Get the PAN back into A
+ALGO_DES112     // We are going to do 3DES with Double length key
+SELECT 17H           // Two key blocks are selected (23 and 24) at once because DES112 is selected
+LSRA 04H            // push out the check digit
+MOV_A_B0      	   // Save the PAN without check digit in reg B0
+LDAI 0000FFFFFFFFFFFF // 12 digits Mask
+ANDA_B0      	    // Now we have 12 digits of PAN without the check digit in B0
+MOV_A_B0
+SETA                // Set reg A to all FF
+GETPIN0             // Get the PIN digits in reg A
+LSRA 08h            // Right shift by one byte
+GETPINNB            // Get the number of PIN digits in the first byte of Reg A
+XORA_B0             // XOR it with the PAN 
+EECB                // 3DES encrypt the pin (with ECB)
+SENDA 27             // copy the Encrypted PIN block in the output buffer/ Communication buffer CB at offset 27
+//at this point in CB 10 byte KSN + 1 Byte Status + 8 byte PIN key left + 8 byte Pin Key right + 8 byte EPB
+EOM 35               // return 35 bytes
+//
+//
+MACRO 15h           // GET TYPE/STATUS KEY
+GET_DUKPT_KEY		// Get type/status, the KSN and the DUKPT FK. 10 bytes of the KSN are placed in CB
+MOV_B0_A			// MOV FKL TO A
+STA 20				// MOV FKL TO SLOT 20
+SENDA 11			// SEND FKL TO CB
+MOV_B1_A    		// MOV FKR TO A
+STA 21				// MOV FKR TO SLOT 21
+SENDA 19			// SEND FKR TO CB
+SENDX 10			// COPY KEY TYPE/STATUS BYTE IN POSITION 10 OF THE CB
+EOM 27              // RETURN 10 OF THE KSN AND 1 BYTE OF KEY TYPE/STATUS
+//
+//
+MACRO 16h // INIT IV 
+LENGTH 8    //in CB should be 8-bytes - initialization vector (IV) for MAC
+GETA 0        // copy IV [8 bytes]
+CLRIV   //clear initialization vector, which is used for CBC encryption
+MOV_A_IV      // Move A to IV
+EOM 0         //return nothing
+//
+//
+MACRO 17h  
+LENGTH 16   //check if in CB is 8 bytes of first and 8 bytes of second key
+GETA 0  //copy first key from CB into A
+STA  0  //store first key into slot #0
+GETA 8  //copy second key from CB into A
+STA  1  //store second key into slot #1
+GETA 16  //copy third key from CB into A
+STA  2  //store second key into slot #2
+EOM 0
+//
+//
+MACRO 18h     	 //decrypt data iteration 
+LENGTH 24
+GETA 0     				 //get first part
+ALGO_DES168 			//select 3DES algorithm // choose this algorithm as it uses triple length key 
+SELECT 0    			//select  key
+DCBC	   				//decrypt first part  
+SENDA 0					//copy first part from A to CB
+GETA 8      			//get second key
+DCBC  	    			//decrypt it
+SENDA 8					//copy second part from A to CB
+GETA 16     			//get third key
+DCBC  	    			//decrypt it
+SENDA 16				//copy third part from A to CB
+EOM 24
+//
+//
+
+
+
+
+
+

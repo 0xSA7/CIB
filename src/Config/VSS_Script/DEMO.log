@@ -4,13 +4,14 @@ VeriShield Security Script Tool version 5.0 - PSVSSv50 - 01/21/2013
 
 DEMO.vss - 0 error(s).
 
-Tool Identifier (Max Op Code Version Used): PSVSSv1
+Tool Identifier (Max Op Code Version Used): PSVSSv4
 Tool Version: 5.0
 Script Identifier: 05 hex (05 decimal)
 Script Name: DEMOv1.0
-Number of Macros: 3 (3h)
-Macro Code Size: 90 (5Ah) bytes
-Total number of blocks: 22 (16h) of which 0 (0h) can be
+Default DUKPT functions are disabled.
+Number of Macros: 16 (10h)
+Macro Code Size: 367 (16Fh) bytes
+Total number of blocks: 52 (34h) of which 3 (3h) can be
   loaded using the default key loading functions.
 Number of pre-loaded blocks: 0 (0h)
 

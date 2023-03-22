@@ -4988,3 +4988,1236 @@ void RM_MessageData::GetField_CellTowersData_Value(
 }
 ///RM End
 
+
+// MPGSstart
+MPGS_MessageData::MPGS_MessageData(
+		const AcquirerMessageDataConfigParams& configParams) {
+	this->m_Type = common::UNDEFINED;
+	this->m_dataContainer = NULL;
+	this->m_configParams = configParams;
+}
+MPGS_MessageData::~MPGS_MessageData() {
+
+}
+// get the value of a Field
+void MPGS_MessageData::GetFieldValue(uint16_t fieldNum, std::string& fieldValue,
+		uint16_t& fieldLength) {
+	//	DBGF_TRACE("GetFieldValue %d", fieldNum);
+	switch (fieldNum) {
+	case MPGS_apiOperation:
+		GetField_apiOperation_Value(fieldValue, fieldLength);
+		break;
+	case MPGS_transaction:
+		GetField_transaction_Value(fieldValue, fieldLength);
+		break;
+	case MPGS_currency:
+		GetField_currency_Value(fieldValue, fieldLength);
+		break;
+	case MPGS_amount:
+		GetField_amount_Value(fieldValue, fieldLength);
+		break;
+	case MPGS_source:
+		GetField_source_Value(fieldValue, fieldLength);
+		break;
+	case MPGS_sourceOfFunds:
+		GetField_sourceOfFunds_Value(fieldValue, fieldLength);
+		break;
+//	case MPGS_type:
+//		GetField_type_Value(fieldValue, fieldLength);
+//		break;
+	case MPGS_provided:
+	GetField_provided_Value(fieldValue, fieldLength);
+		break;
+	case MPGS_card:
+		GetField_card_Value(fieldValue, fieldLength);
+	break;
+//	case MPGS_number:
+//		GetField_number_Value(fieldValue, fieldLength);
+//		break;
+	case MPGS_expiry:
+		GetField_expiry_Value(fieldValue, fieldLength);
+  	break;
+//	case MPGS_month:
+//		GetField_month_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_year:
+//		GetField_year_Value(fieldValue, fieldLength);
+//		break;
+	case MPGS_emvRequest:
+		GetField_emvRequest_Value(fieldValue, fieldLength);
+		break;
+//	case MPGS_TAG_82:
+//		GetField_TAG_82_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_95:
+//		GetField_TAG_95_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9F02:
+//		GetField_TAG_9F02_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9A:
+//		GetField_TAG_9A_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_5F2A:
+//		GetField_TAG_5F2A_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9F1A:
+//		GetField_TAG_9F1A_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9F10:
+//		GetField_TAG_9F10_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9F34:
+//		GetField_TAG_9F34_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9F36:
+//		GetField_TAG_9F36_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9C:
+//		GetField_TAG_9C_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9F26:
+//		GetField_TAG_9F26_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9F27:
+//		GetField_TAG_9F27_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9F37:
+//		GetField_TAG_9F37_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_9F33:
+//		GetField_TAG_9F33_Value(fieldValue, fieldLength);
+//		break;
+	case MPGS_posTerminal:
+		GetField_posTerminal_Value(fieldValue, fieldLength);
+		break;
+// case MPGS_inputCapability:
+//		GetField_inputCapability_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_panEntryMode:
+//		GetField_panEntryMode_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_pinEntryCapability:
+//		GetField_pinEntryCapability_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_location:
+//		GetField_location_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_lane:
+//		GetField_lane_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_attended:
+//		GetField_attended_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_serialNumber:
+//		GetField_serialNumber_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_onlineReasonCode:
+//		GetField_onlineReasonCode_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_cardPresenceCapability:
+//		GetField_cardPresenceCapability_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_authorizationMethod:
+//		GetField_authorizationMethod_Value(fieldValue, fieldLength);
+//		break;
+	case MPGS_address:
+		GetField_address_Value(fieldValue, fieldLength);
+		break;
+	case MPGS_airline:
+		GetField_airline_Value(fieldValue, fieldLength);
+		break;
+//	case MPGS_country:
+//		GetField_country_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_city:
+//		GetField_City_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_gatewayEntryPoint:
+//		GetField_gatewayEntryPoint_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_merchant:
+//		GetField_merchant_Value(fieldValue, fieldLength);
+//		break;
+case MPGS_order:
+		GetField_order_Value(fieldValue, fieldLength);
+		break;
+//		break;
+//	case MPGS_creationTime:
+//		GetField_creationTime_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_id:
+//		GetField_id_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_status:
+//		GetField_status_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_totalAuthorizedAmount:
+//		GetField_totalAuthorizedAmount_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_totalCapturedAmount:
+//		GetField_totalCapturedAmount_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_totalRefundedAmount:
+//		GetField_totalRefundedAmount_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_cardholderActivated:
+//		GetField_cardholderActivated_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_response:
+//		GetField_response_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_gatewayCode:
+//		GetField_gatewayCode_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_result:
+//		GetField_result_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_brand:
+//		GetField_brand_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_emvResponse:
+//		GetField_emvResponse_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_4D3E:
+//		GetField_TAG_4D3E_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_TAG_5A2F:
+//		GetField_TAG_5A2F_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_fundingMethod:
+//		GetField_fundingMethod_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_issuer:
+//		GetField_issuer_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_scheme:
+//		GetField_scheme_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_timeOfRecord:
+//		GetField_timeOfRecord_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_acquirer:
+//		GetField_acquirer_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_receipt:
+//		GetField_receipt_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_terminal:
+//		GetField_terminal_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_version:
+//		GetField_version_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_sequenceNumber:
+//		GetField_sequenceNumber_Value(fieldValue, fieldLength);
+//		break;
+//	case MPGS_frequency:
+//		GetField_frequency_Value(fieldValue, fieldLength);
+//		break;
+	default:
+		DBGF_TRACE("GetField[%2d] Failed (unknown Field)!!!", fieldNum);
+		return;
+
+	}
+
+	DBGF_TRACE("GetField[%2d] (%3d) %s", fieldNum, fieldLength,
+			fieldValue.c_str());
+}
+// set the value of a Field
+void MPGS_MessageData::SetFieldValue(uint16_t fieldNum, std::string fieldValue,
+		uint16_t fieldLength) {
+	switch (fieldNum) {
+//	case MPGS_ID_ORDER:
+//		SetField_id_order_value(fieldValue, fieldLength);
+//			break;
+//		case MPGS_gatewayCode:
+//			SetField_gatewayCode_value(fieldValue, fieldLength);
+//			break;
+//		case MPGS_result:
+//			SetField_result_Value(fieldValue, fieldLength);
+//			break;
+//		case MPGS_issuer:
+//			SetField_issuer_Value(fieldValue, fieldLength);
+//			break;
+//		case MPGS_batch:
+//			SetField_batch_Value(fieldValue, fieldLength);
+//			break;
+//		case MPGS_ID_accuirer:
+//			SetField_id_ACQ_Value(fieldValue, fieldLength);
+//			break;
+//		case MPGS_merchantid_ACQ:
+//			SetField_Merchantid_ACQ_Value(fieldValue, fieldLength);
+//			break;
+//		case MPGS_receipt:
+//			SetField_receipt_Value(fieldValue, fieldLength);
+//		break;
+//		case MPGS_terminal:
+//			SetField_terminal_Value(fieldValue, fieldLength);
+//	  	break;
+	//	case MPGS_month:
+	//		SetField_month_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_year:
+	//		SetField_year_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_82:
+	//		SetField_TAG_82_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_95:
+	//		SetField_TAG_95_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9F02:
+	//		SetField_TAG_9F02_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9A:
+	//		SetField_TAG_9A_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_5F2A:
+	//		SetField_TAG_5F2A_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9F1A:
+	//		SetField_TAG_9F1A_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9F10:
+	//		SetField_TAG_9F10_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9F34:
+	//		SetField_TAG_9F34_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9F36:
+	//		SetField_TAG_9F36_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9C:
+	//		SetField_TAG_9C_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9F26:
+	//		SetField_TAG_9F26_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9F27:
+	//		SetField_TAG_9F27_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9F37:
+	//		SetField_TAG_9F37_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_9F33:
+	//		SetField_TAG_9F33_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_panEntryMode:
+	//		SetField_panEntryMode_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_pinEntryCapability:
+	//		SetField_pinEntryCapability_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_location:
+	//		SetField_location_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_lane:
+	//		SetField_lane_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_attended:
+	//		SetField_attended_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_serialNumber:
+	//		SetField_serialNumber_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_onlineReasonCode:
+	//		SetField_onlineReasonCode_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_cardPresenceCapability:
+	//		SetField_cardPresenceCapability_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_authorizationMethod:
+	//		SetField_authorizationMethod_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_country:
+	//		SetField_country_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_city:
+	//		SetField_City_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_gatewayEntryPoint:
+	//		SetField_gatewayEntryPoint_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_merchant:
+	//		SetField_merchant_Value(fieldValue, fieldLength);
+	//		break;
+		case MPGS_order:
+			SetField_order_Value(fieldValue, fieldLength);
+			break;
+		case MPGS_posTerminal:
+			SetField_posTerminal_Value(fieldValue, fieldLength);
+			break;
+		case MPGS_error:
+			SetField_error_Value(fieldValue, fieldLength);
+			break;
+		case MPGS_transaction:
+			SetField_transaction_Value(fieldValue, fieldLength);
+			break;
+		case MPGS_sourceOfFunds:
+			SetField_sourceOfFunds_Value(fieldValue, fieldLength);
+			break;
+		case MPGS_response:
+			SetField_response_Value(fieldValue, fieldLength);
+			break;
+	//	case MPGS_gatewayCode:
+	//		SetField_gatewayCode_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_result:
+	//		SetField_result_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_brand:
+	//		SetField_brand_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_emvResponse:
+	//		SetField_emvResponse_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_4D3E:
+	//		SetField_TAG_4D3E_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_TAG_5A2F:
+	//		SetField_TAG_5A2F_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_fundingMethod:
+	//		SetField_fundingMethod_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_issuer:
+	//		SetField_issuer_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_scheme:
+	//		SetField_scheme_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_timeOfRecord:
+	//		SetField_timeOfRecord_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_acquirer:
+	//		SetField_acquirer_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_receipt:
+	//		SetField_receipt_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_terminal:
+	//		SetField_terminal_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_version:
+	//		SetField_version_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_sequenceNumber:
+	//		SetField_sequenceNumber_Value(fieldValue, fieldLength);
+	//		break;
+	//	case MPGS_frequency:
+	//		SetField_frequency_Value(fieldValue, fieldLength);
+	//		break;
+
+	default:
+		DBGF_TRACE("SetField[%2d] Failed (unknown Field)!!!", fieldNum);
+		return;
+
+	}
+
+	DBGF_TRACE("SetField[%2d] (%3d) %s", fieldNum, fieldLength,
+			fieldValue.c_str());
+
+}
+
+void MPGS_MessageData::setTransactionDataContainer(
+		transaction::GenericDataContainer* /*[in]*/TxnDataContainer) {
+	m_dataContainer = TxnDataContainer;
+}
+transaction::GenericDataContainer* MPGS_MessageData::getTransactionDataContainer(
+		void) {
+
+	return m_dataContainer;
+
+}
+
+void MPGS_MessageData::Initialize(void) {
+	RequestData.clear();
+	ResponseData.clear();
+}
+
+void MPGS_MessageData::GetRequestData(
+		std::map<std::string, std::string> &ReqData) {
+	ReqData = RequestData;
+}
+
+void MPGS_MessageData::GetResponseData(
+		std::map<std::string, std::string> &RespData) {
+	RespData = ResponseData;
+}
+void MPGS_MessageData::GetField_apiOperation_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	int txnType = 0;
+	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	int parentTxnType=common::UNDEFINED;
+	m_dataContainer->GetDataInt(TAG_TXN_PARENT_TXN_TYPE,parentTxnType);
+	if (parentTxnType == common::UNDEFINED) { //Not Reversal
+		switch (txnType) {
+		case MPGS_INSTALMENT: //--EMAD--230822--
+		case MPGS_PURCHASE:
+			fieldValue = "PAY";
+			break;
+		case MPGS_VOID:
+			fieldValue = "VOID";
+			break;
+		case MPGS_REFUND:
+			fieldValue = "REFUND";
+			break;
+		case MPGS_PREAUTH:
+			fieldValue = "AUTHORIZE";
+			break;
+		case MPGS_COMPLETION:
+			fieldValue = "CAPTURE";
+			break;
+
+		}
+	}
+	else
+	{
+		fieldValue = "VOID";
+	}
+
+
+		fieldLength = fieldValue.length();
+
+		DBGF_TRACE("GetField_apiOperation_Value - fieldLength %d  fieldValue : %s",
+				fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::GetField_currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	m_dataContainer->GetDataString(TAG_TXN_CURRENCY_NAME,fieldValue);
+		fieldLength = fieldValue.length();
+
+		DBGF_TRACE("GetField_currency_Value - fieldLength %d  fieldValue : %s",
+				fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::GetField_amount_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	//AMOUNT
+
+			common::Amount txnAmt;
+			m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT,txnAmt);
+			fieldValue= txnAmt.GetValue();
+		   fieldLength = fieldValue.length();
+
+		DBGF_TRACE("GetField_amount_Value - fieldLength %d  fieldValue : %s",
+				fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::GetField_source_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	fieldValue = "CARD_PRESENT";
+		fieldLength = fieldValue.length();
+
+		DBGF_TRACE("GetField_source_Value - fieldLength %d  fieldValue : %s",
+				fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData:: GetField_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	vfiipc::JSObject l_JS_TransactionData;
+	char lData[500];
+	int l_int_Data;
+	std::string SData;
+	SData.clear();
+	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE,l_int_Data);
+	int parentTxnType=common::UNDEFINED;
+	m_dataContainer->GetDataInt(TAG_TXN_PARENT_TXN_TYPE,parentTxnType);
+
+	if(l_int_Data==common::MPGS_VOID || parentTxnType!=common::UNDEFINED)
+	{
+
+		std::string trxID;
+		m_dataContainer->GetDataString(TAG_ACQ_MPGS_TRXID,trxID);
+		l_JS_TransactionData(MPGS_FIELDS_STR[MPGS_targetTransactionId]) = trxID;
+	}
+	else
+	{
+		//AMOUNT
+		SData.clear();
+		common::Amount txnAmt;
+		m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
+		SData = txnAmt.GetValue();
+		string amount = "";
+		amount = txnAmt.GetFormattedValue(common::Amount::PREFIX_NONE);
+		l_JS_TransactionData(MPGS_FIELDS_STR[MPGS_amount]) = amount;
+
+		//CURRENCY name
+		SData.clear();
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_NAME, SData);
+		l_JS_TransactionData(MPGS_FIELDS_STR[MPGS_currency]) = SData;
+
+	}
+//	vfiipc::JSObject l_JS_Transacion;
+//	l_JS_Transacion[0]=l_JS_TransactionData;
+	fieldValue=l_JS_TransactionData.dump();
+	fieldLength = fieldValue.length();
+		DBGF_TRACE("GetField_transaction_Value - fieldLength %d  fieldValue : %s",
+				fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData:: GetField_sourceOfFunds_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	vfiipc::JSObject l_JS_sourceOfFunds;
+	vfiipc::JSObject l_JS_provided;
+	vfiipc::JSObject l_JS_card;
+	vfiipc::JSObject l_JS_expiry;
+	vfiipc::JSObject l_JS_pin;
+	vfiipc::JSObject l_JS_cardP;
+
+	char lData[500];
+	int l_int_Data;
+	std::string SData;
+	std::string zData;
+	SData.clear();
+	memset(lData, 0, sizeof(lData));
+	int cardEntryMode = 0;
+
+	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE,l_int_Data);
+
+	 //expiry
+		SData.clear();
+		m_dataContainer->GetDataString(TAG_CARD_EXPIRY_DATE, SData);
+		l_JS_expiry(MPGS_FIELDS_STR[MPGS_year]) = SData.substr(0,2);
+		l_JS_expiry(MPGS_FIELDS_STR[MPGS_month]) = SData.substr(2,2);
+		l_JS_card(MPGS_FIELDS_STR[MPGS_expiry]) = l_JS_expiry;
+	//number
+		SData.clear();
+		m_dataContainer->GetDataString(TAG_CARD_PAN,SData);
+		l_JS_card(MPGS_FIELDS_STR[MPGS_number]) = SData;
+	//Track2
+		SData.clear();
+		if(transaction::TAG_FOUND==m_dataContainer->GetDataString(TAG_CARD_TRACK2_DATA, SData))
+		{
+			int length=0;
+			m_dataContainer->GetDataInt(TAG_CARD_TRACK2_LENGTH, length);
+			if(length>37)
+			{
+				l_JS_card(MPGS_FIELDS_STR[MPGS_track2])=SData.substr(0,37);
+			}
+			else
+				l_JS_card(MPGS_FIELDS_STR[MPGS_track2])=SData;
+		}
+	m_dataContainer->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+	if (cardEntryMode == card::ICard::CONTACT||cardEntryMode == card::ICard::CTLS)
+	{
+	//emvdatareq
+			vfiipc::JSObject l_JS_emvdata;
+			SData.clear();
+			//TAG_82
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_82_AIP,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_82]) = zData;
+			}
+			//TAG_92
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_95_TVR,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_95]) = zData;
+			}
+			//TAG_9F02
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F02_TXN_AMOUNT,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F02]) = zData;
+			}
+			//TAG_9A
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9A_DATE,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9A]) = zData;
+			}
+			//TAG_5F2A
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_5F2A_TRANS_CURRENCY,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+			char dest[4];
+			memset(dest,'\0',4);
+			zData.copy(dest,3,1);
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_5F2A]) = dest;
+			}
+			//TAG_9F1A
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F1A_TERM_COUNTRY_CODE,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *)SData.c_str(),
+												SData.length());
+			char dest[4];
+			memset(dest,'\0',4);
+			zData.copy(dest,3,1);
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F1A]) = dest;
+			}
+			//TAG_9F10
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F10_ISS_APPL_DATA,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F10]) = zData;
+			}
+			//TAG_9F34
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F34_CVM_RES,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F34]) = zData;
+			}
+			//TAG_9F36
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F36_ATC,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F36]) = zData;
+			}
+			//TAG_9C
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9C_TRANS_TYPE,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9C]) = zData;
+			}
+			//TAG_9F26
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F26_CRYPTOGRAM,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F26]) = zData;
+			}
+			//TAG_9F27
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F27_CID,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F27]) = zData;
+			}
+			//TAG_9F37
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F37_RANDOM_NUMBER,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F37]) = zData;
+			}
+			//TAG_9F33
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F33_TERM_CAPABILITY,SData);
+			if(SData.length()>0)
+			{
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+													SData.length());
+
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F33]) = zData;
+			}
+			//TAG_5F34
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_5F34_PAN_SEQ_NO,SData);
+			if (SData.length() > 0) {
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+					SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_5F34]) = zData;
+
+			}
+			//TAG_84
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_84_DEDICATED_FILE_NAME, SData);
+			if (SData.length() > 0) {
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+					SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_84]) = zData;
+			}
+			//TAG_9F03
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F03_TXN_ADD_AMOUNT, SData);
+			if (SData.length() > 0) {
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+					SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F03]) = zData;
+			}
+			//TAG_9F09
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F09_VERSION_NUMBER, SData);
+			if (SData.length() > 0) {
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+					SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F09]) = zData;
+			}
+			//TAG_9F6E
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F6E_THIRD_PARTY_DATA, SData);
+			if (SData.length() > 0) {
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+					SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F6E]) = zData;
+			}
+			//TAG_9F35
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_9F35_TERM_TYPE, SData);
+			if (SData.length() > 0) {
+			zData.clear();
+			zData = utility::bytes_to_hex((const unsigned char *) SData.c_str(),
+					SData.length());
+			l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F35]) = zData;
+			}
+		//emvRequest
+	l_JS_card(MPGS_FIELDS_STR[MPGS_emvRequest]) = l_JS_emvdata;
+
+	}
+    //pin
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_ONLINE_PIN_BLOCK, SData);
+			if(SData.length()>0)
+			{
+			// encryption state
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_TXN_MPGS_ENCRYPT_STATE, SData);
+			l_JS_pin(MPGS_FIELDS_STR[MPGS_encryptionState])=SData;
+			//pin key Serial Number KSN
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_TXN_MPGS_KSN, SData);
+			l_JS_pin(MPGS_FIELDS_STR[MPGS_keySerialNumber])=SData;
+			//pin payload
+			SData.clear();
+			m_dataContainer->GetDataString(TAG_CARD_ONLINE_PIN_BLOCK, SData);
+			l_JS_pin(MPGS_FIELDS_STR[MPGS_payload])=SData;
+
+			l_JS_card(MPGS_FIELDS_STR[MPGS_pin]) = l_JS_pin;
+
+			}
+		//TYPE
+			l_JS_sourceOfFunds(MPGS_FIELDS_STR[MPGS_type]) = "CARD";
+			//card data
+	        l_JS_cardP(MPGS_FIELDS_STR[MPGS_card]) = l_JS_card;
+		////////////////////////////////////
+			//provided
+			l_JS_sourceOfFunds(MPGS_FIELDS_STR[MPGS_provided]) = l_JS_cardP;
+
+	fieldValue = l_JS_sourceOfFunds.dump();
+	fieldLength = fieldValue.length();
+	DBGF_TRACE("GetField_sourceOfFunds_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData:: GetField_posTerminal_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	vfiipc::JSObject l_JS_posterminal;
+	char lData[500];
+	int l_int_Data;
+	std::string SData;
+	SData.clear();
+	int cardEntryMode=0;
+	 long txnInfo = 0L;
+	m_dataContainer->GetDataLong(TAG_TXN_INFO, txnInfo);
+	m_dataContainer->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+	switch(cardEntryMode){
+	case card::ICard::CONTACT:
+		if (txnInfo & TXN_INFO_CVM_ONLINE_PIN)
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_onlineReasonCode]) = "FORCED_BY_TERMINAL";
+		 else if (txnInfo & TXN_INFO_CVM_OFFLINE_PIN)
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_onlineReasonCode]) = "FORCED_BY_CHIP";
+		 else if (txnInfo & TXN_INFO_CARD_FALLBACK_CT)
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_onlineReasonCode]) = "FORCED_BY_TERMINAL";
+		 else
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_onlineReasonCode]) = "FORCED_BY_TERMINAL";
+
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_panEntryMode]) = "CHIP";
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_attended]) = "ATTENDED";
+		break;
+	case card::ICard::CTLS:
+		SData.clear();
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_panEntryMode]) = "CONTACTLESS";
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_attended]) = "ATTENDED";
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_onlineReasonCode]) = "FORCED_BY_TERMINAL";
+		break;
+	case card::ICard::MSR:
+		if (txnInfo & TXN_INFO_CARD_FALLBACK_CT) {
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_panEntryMode]) = "CHIP_FALLBACK";
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_onlineReasonCode]) ="UNABLE_TO_PROCESS_CHIP";
+
+		} else
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_panEntryMode]) = "SWIPE";
+
+		if (txnInfo & TXN_INFO_CVM_ONLINE_PIN)
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_onlineReasonCode]) ="FORCED_BY_TERMINAL";
+
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_attended]) = "ATTENDED";
+
+
+		break;
+	case card::ICard::MANUAL:
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_attended]) = "UNKNOWN_OR_UNSPECIFIED";
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_panEntryMode]) = "KEYED";
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_cardholderActivated]) = "NOT_CARDHOLDER_ACTIVATED";
+		break;
+	default:
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_attended]) = "UNKNOWN_OR_UNSPECIFIED";
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_panEntryMode]) = "UNKNOWN";
+	}
+
+		SData.clear();
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID, SData);
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_lane]) = SData;
+
+		SData.clear();
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_pinLengthCapability]) = "12";
+
+		SData.clear();
+		vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_SERIALNO,SData);
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_serialNumber]) = SData;
+
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_location]) = "MERCHANT_TERMINAL_ON_PREMISES";
+
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_inputCapability]) = "CONTACTLESS_CHIP";
+
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_pinEntryCapability]) = "PIN_SUPPORTED";
+
+		l_JS_posterminal(MPGS_FIELDS_STR[MPGS_cardPresenceCapability]) = "CARD_PRESENT_AND_CARD_NOT_PRESENT";
+
+	    fieldValue = l_JS_posterminal.dump();
+		fieldLength = fieldValue.length();
+		DBGF_TRACE("GetField_posterminal_Value - fieldLength %d  fieldValue : %s",
+				fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData:: GetField_airline_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	vfiipc::JSObject ticketNumber;
+	vfiipc::JSObject ticket;
+
+	stringstream strm;
+
+	std::string name = "";
+	m_dataContainer->GetDataString(TAG_TXN_INSTALLMENT_NAME, name);
+	strm << setfill('0') << setw(16) << std::right <<name;
+
+	ticketNumber("ticketNumber") = strm.str().c_str();
+	ticket("ticket")=ticketNumber;
+	fieldValue = ticket.dump();
+	fieldLength = fieldValue.length();
+	DBGF_TRACE("GetField_posterminal_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+
+void MPGS_MessageData:: GetField_provided_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	vfiipc::JSObject l_JS_provided;
+	std::string SData;
+	SData.clear();
+
+	GetField_card_Value(SData,fieldLength);
+	l_JS_provided(MPGS_FIELDS_STR[MPGS_card]) = SData;
+
+
+	        fieldValue = l_JS_provided.dump();
+			fieldLength = fieldValue.length();
+			DBGF_TRACE("GetField_provided_Value - fieldLength %d  fieldValue : %s",
+					fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData:: GetField_card_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	vfiipc::JSObject l_JS_card;
+	vfiipc::JSObject l_JS_cardss;
+	std::string SData;
+	SData.clear();
+
+	     //Card
+			 ///////////////////////////////////////////////////////
+			      //number
+			     SData.clear();
+			    m_dataContainer->GetDataString(TAG_CARD_PAN,SData);
+			    l_JS_card(MPGS_FIELDS_STR[MPGS_number]) = SData;
+			 //////////////////////////////////////////////////////
+			       //EXPIRY
+			    SData.clear();
+			   // GetField_expiry_Value(SData,fieldLength);
+			    //expiry
+				vfiipc::JSObject l_JS_EXPData;
+				SData.clear();
+				m_dataContainer->GetDataString(TAG_CARD_EXPIRY_DATE, SData);
+				std::string year = "";
+				std::string month = "";
+				//expiry year
+				year.clear();
+				year.append(SData, 0, 2);
+				l_JS_EXPData(MPGS_FIELDS_STR[MPGS_year]) = year;
+				//expiry month
+				month.clear();
+				month.append(SData, 2, 2);
+				l_JS_EXPData(MPGS_FIELDS_STR[MPGS_month]) = month;
+
+			    l_JS_card(MPGS_FIELDS_STR[MPGS_expiry]) = l_JS_EXPData;
+			 //////////////////////////////////////////////////////
+			   	  //EMV REQ DATA
+
+			    SData.clear();
+			    GetField_emvRequest_Value(SData,fieldLength);
+			    l_JS_card(MPGS_FIELDS_STR[MPGS_emvRequest]) = l_JS_cardss;
+
+
+			    fieldValue = l_JS_card.dump();
+	fieldLength = fieldValue.length();
+	DBGF_TRACE("GetField_card_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::GetField_expiry_Value(/*[out]*/std::string& fieldValue, /*[out]*/
+		uint16_t& fieldLength) {
+
+
+	std::string SData;
+	  //expiry
+	vfiipc::JSObject l_JS_EXPData;
+	SData.clear();
+	m_dataContainer->GetDataString(TAG_CARD_EXPIRY_DATE, SData);
+	std::string year = "";
+	std::string month = "";
+	//expiry year
+	year.clear();
+	year.append(SData, 0, 2);
+	l_JS_EXPData(MPGS_FIELDS_STR[MPGS_year]) = year;
+	//expiry month
+	month.clear();
+	month.append(SData, 2, 2);
+	l_JS_EXPData(MPGS_FIELDS_STR[MPGS_month]) = month;
+
+	fieldValue = l_JS_EXPData.dump();
+	fieldLength = fieldValue.length();
+	DBGF_TRACE("GetField_expiry_Value - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData:: GetField_emvRequest_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	vfiipc::JSObject l_JS_emvdata;
+	char lData[500];
+	int l_int_Data;
+	std::string SData;
+	SData.clear();
+	///////////////////////////////////////////////////////////////
+				    //TAG_82
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_82_AIP,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_82]) = SData;
+				    //TAG_92
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_95_TVR,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_95]) = SData;
+				    //TAG_9F02
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9F02_TXN_AMOUNT,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F02]) = SData;
+				    //TAG_9A
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9A_DATE,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9A]) = SData;
+				    //TAG_5F2A
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_5F2A_TRANS_CURRENCY,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_5F2A]) = SData;
+				    //TAG_9F1A
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9F1A_TERM_COUNTRY_CODE,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F1A]) = SData;
+				    //TAG_9F10
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9F10_ISS_APPL_DATA,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F10]) = SData;
+				    //TAG_9F34
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9F34_CVM_RES,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F34]) = SData;
+				    //TAG_9F36
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9F36_ATC,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F36]) = SData;
+				    //TAG_9C
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9C_TRANS_TYPE,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9C]) = SData;
+				    //TAG_9F26
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9F26_CRYPTOGRAM,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F26]) = SData;
+				    //TAG_9F27
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9F27_CID,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F27]) = SData;
+				    //TAG_9F37
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9F37_RANDOM_NUMBER,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F37]) = SData;
+				    //TAG_9F33
+				    SData.clear();
+				    m_dataContainer->GetDataString(TAG_CARD_9F33_TERM_CAPABILITY,SData);
+				    l_JS_emvdata(MPGS_FIELDS_STR[MPGS_TAG_9F33]) = SData;
+
+				    fieldValue = l_JS_emvdata.dump();
+				    fieldLength = fieldValue.length();
+			DBGF_TRACE("GetField_emvdata_Value - fieldLength %d  fieldValue : %s",
+				    			fieldLength, fieldValue.c_str());
+
+
+}
+void MPGS_MessageData:: GetField_address_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	vfiipc::JSObject l_JS_address;
+	std::string SData;
+	SData.clear();
+	///////////////////////////////////////////////////////////////
+	//Adress
+	        /////////////////////////////////////////////////////////
+            //country
+	std::string country;
+	        country.clear();
+	        AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, SData);
+           	country=SData.substr(0,3);
+			l_JS_address(MPGS_FIELDS_STR[MPGS_country]) = country;
+			///////////////////////////////////////////
+			//city
+			SData.clear();
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, SData);
+			l_JS_address(MPGS_FIELDS_STR[MPGS_city]) = SData;
+
+			fieldValue = l_JS_address.dump();
+			fieldLength = fieldValue.length();
+			DBGF_TRACE("GetField_address_Value - fieldLength %d  fieldValue : %s",
+							    			fieldLength, fieldValue.c_str());
+}
+
+void MPGS_MessageData:: GetField_order_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	vfiipc::JSObject l_JS_order;
+	char lData[500];
+	int l_int_Data;
+	std::string SData;
+	SData.clear();
+
+m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE,l_int_Data);
+	//AMOUNT
+	SData.clear();
+	common::Amount txnAmt;
+	m_dataContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
+	SData = txnAmt.GetValue();
+	string amount = "";
+	amount = txnAmt.GetFormattedValue(common::Amount::PREFIX_NONE);
+	l_JS_order(MPGS_FIELDS_STR[MPGS_amount]) = amount;
+
+	//CURRENCY name
+	SData.clear();
+	AppComponents::getInstance()->getConfig()->get(
+			config::CONFIG_TERMINAL_CURRENCY_NAME, SData);
+	l_JS_order(MPGS_FIELDS_STR[MPGS_currency]) = SData;
+
+	fieldValue = l_JS_order.dump();
+	fieldLength = fieldValue.length();
+	DBGF_TRACE("GetField_order_Value - fieldLength %d  fieldValue : %s",
+							fieldLength, fieldValue.c_str());
+
+}
+
+////------------------------------------------------------------------------------------------------------------
+//--setFields
+void MPGS_MessageData::SetField_response_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+
+	ResponseData[MPGS_FIELDS_STR[MPGS_response]] = fieldValue;
+
+	DBGF_TRACE("SetField_MPGS_response - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::SetField_sourceOfFunds_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+
+	ResponseData[MPGS_FIELDS_STR[MPGS_sourceOfFunds]] = fieldValue;
+
+	DBGF_TRACE("SetField_MPGS_sourceOfFunds- fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::SetField_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+ {
+	ResponseData[MPGS_FIELDS_STR[MPGS_transaction]] = fieldValue;
+
+	DBGF_TRACE("SetField_MPGS_transaction- fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::SetField_order_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	ResponseData[MPGS_FIELDS_STR[MPGS_order]] = fieldValue;
+
+	DBGF_TRACE("SetField_MPGS_order- fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::SetField_posTerminal_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	ResponseData[MPGS_FIELDS_STR[MPGS_posTerminal]] = fieldValue;
+
+	DBGF_TRACE("SetField_MPGS_posTerminal- fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::SetField_error_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+	ResponseData[MPGS_FIELDS_STR[MPGS_error]] = fieldValue;
+
+	DBGF_TRACE("SetField_MPGS_error- fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+	//----------------------------
+//		void MPGS_MessageData:: SetField_id_ACQ_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//	//----------------------------
+//		void MPGS_MessageData:: SetField_Merchantid_ACQ_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//	//----------------------------
+//		void MPGS_MessageData:: SetField_receipt_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//	//----------------------------
+//		void MPGS_MessageData:: SetField_terminal_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	//----------------------------
+
+
+// MPGS End

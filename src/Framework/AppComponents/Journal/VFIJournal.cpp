@@ -935,6 +935,14 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 //FOR ECR Amricana
 {TAG_TXN_ECR_REF_NUM, BaseJournal::Text},
 
+//FOR MPGS
+//--EMAD--290822-- // SaveMPGS Data
+{TAG_TXN_MPGS_ENCRYPT_STATE,BaseJournal::Text},
+{TAG_ACQ_MPGS_TRXID,BaseJournal::Text},
+{TAG_ACQ_MPGS_OrderId,BaseJournal::Text},
+{TAG_ACQ_MPGS_RCPTNO,BaseJournal::Text},
+{TAG_ACQ_MPGS_BATCHNO,BaseJournal::Text},
+
 //End of tag
 {TAG_END, BaseJournal::Text}
 
@@ -1410,8 +1418,10 @@ int VFIJournal::ComputeIssuerSale(std::vector<VFIIssuerTotals> &issuerTotals)
 	sqlQuery += " AND \"" + data + "\" IS NOT 1";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE) ;
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PURCHASE); //--EMAD--290822-- ADD MPGS
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_COMPLETION)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
     sqlQuery += " GROUP BY \"" + data + "\";";
 
@@ -1625,7 +1635,8 @@ int VFIJournal::ComputeIssuerInstallment(std::vector<VFIIssuerTotals> &issuerTot
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::SAVINGS);
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::CHEQUE);
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT) + ")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT)+ ")";
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID/*TAG_TXN_INSTALLMENT_NAME*/, 2);
@@ -1677,7 +1688,8 @@ int VFIJournal::ComputeIssuerInstallmentByCID(std::vector<VFIIssuerTotals> &issu
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::SAVINGS);
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::CHEQUE);
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT) + ")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT)+ ")";
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
     data = utility::bytes_to_hex((const unsigned char*)/*TAG_CARD_ISSUER_ID*/TAG_TXN_INSTALLMENT_NAME, 2);
@@ -1917,7 +1929,8 @@ int VFIJournal::ComputeIssuerRefund(std::vector<VFIIssuerTotals> &issuerTotals)
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::REFUND);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ")";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_REFUND)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
     sqlQuery += " GROUP BY \"" + data + "\";";
 
@@ -2019,13 +2032,16 @@ int VFIJournal::ComputeIssuerVoidSale(std::vector<VFIIssuerTotals> &issuerTotals
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::SAVINGS);
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::CHEQUE);
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_IS_DCC, 2);
 	sqlQuery += " AND \"" + data + "\" IS NOT 1";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE) ;
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PURCHASE); //--EMAD--290822-- ADD MPGS
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_COMPLETION)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
     sqlQuery += " GROUP BY \"" + data + "\";";
 
@@ -2228,9 +2244,11 @@ int VFIJournal::ComputeIssuerVoidRefund(std::vector<VFIIssuerTotals> &issuerTota
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_IS_DCC, 2);
     sqlQuery += " AND \"" + data + "\" IS NOT 1";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::REFUND);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_REFUND);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
@@ -2449,9 +2467,11 @@ int VFIJournal::ComputeIssuerVoidInstallment(std::vector<VFIIssuerTotals> &issue
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::SAVINGS);
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::CHEQUE);
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT)+")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT)+")";
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
@@ -2504,9 +2524,11 @@ int VFIJournal::ComputeIssuerVoidInstallmentCID(std::vector<VFIIssuerTotals> &is
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::SAVINGS);
     sqlQuery += " AND \"" + data + "\" IS NOT " + utility::inttostr(common::CHEQUE);
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT)+")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT)+")";
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ")";
     data = utility::bytes_to_hex((const unsigned char*)/*TAG_CARD_ISSUER_ID*/TAG_TXN_INSTALLMENT_NAME, 2);
@@ -2628,8 +2650,10 @@ int VFIJournal::ComputeDebitIssuerSale(std::vector<VFIIssuerTotals> &issuerTotal
 	sqlQuery += " AND \"" + data + "\" IS NOT 1";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PURCHASE); //--EMAD--290822-- ADD MPGS
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
+	sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_COMPLETION)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
     sqlQuery += " GROUP BY \"" + data + "\";";
 
@@ -2839,7 +2863,8 @@ int VFIJournal::ComputeDebitIssuerInstallment(std::vector<VFIIssuerTotals> &issu
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::SAVINGS);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::CHEQUE) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT) +")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
+	sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT)+")";
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
@@ -3077,6 +3102,7 @@ int VFIJournal::ComputeDebitIssuerRefund(std::vector<VFIIssuerTotals> &issuerTot
     sqlQuery += " AND \"" + data + "\" IS NOT 1";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::REFUND);
+	sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_REFUND);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
@@ -3181,13 +3207,16 @@ int VFIJournal::ComputeDebitIssuerVoidSale(std::vector<VFIIssuerTotals> &issuerT
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::SAVINGS);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::CHEQUE) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_IS_DCC, 2);
 	sqlQuery += " AND \"" + data + "\" IS NOT 1";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE) ;
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PURCHASE); //--EMAD--290822-- ADD MPGS
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ")";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
+	sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_COMPLETION)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
     sqlQuery += " GROUP BY \"" + data + "\";";
 
@@ -3389,9 +3418,11 @@ int VFIJournal::ComputeDebitIssuerVoidRefund(std::vector<VFIIssuerTotals> &issue
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_IS_DCC, 2);
     sqlQuery += " AND \"" + data + "\" IS NOT 1";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::REFUND);
+	sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_REFUND);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
@@ -3609,9 +3640,11 @@ int VFIJournal::ComputeDebitIssuerVoidInstallment(std::vector<VFIIssuerTotals> &
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::SAVINGS);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::CHEQUE) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
-    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT)+")";
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
+	sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT)+")";
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     //sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
@@ -3660,9 +3693,12 @@ int VFIJournal::ComputeBatchSale(VFIBatchTotals &batchTotals)
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PURCHASE); //--EMAD--290822-- ADD MPGS
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ");";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
+	sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_COMPLETION)+ ");";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)
         ERROR_RETURN(result);
@@ -3790,6 +3826,7 @@ int VFIJournal::ComputeBatchRefund(VFIBatchTotals &batchTotals)
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::REFUND);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_REFUND);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ");";
 
@@ -3819,12 +3856,16 @@ int VFIJournal::ComputeBatchVoidSale(VFIBatchTotals &batchTotals)
     data = utility::bytes_to_hex((const unsigned char *)TAG_ACQ_HOST_BUSINESS_DAY, 2);
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PURCHASE); //--EMAD--290822-- ADD MPGS
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT)  + ");";
+	sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_COMPLETION);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
+	sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT)+ ");";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)
         ERROR_RETURN(result);
@@ -3871,9 +3912,11 @@ int VFIJournal::ComputeBatchVoidRefund(VFIBatchTotals &batchTotals)
     data = utility::bytes_to_hex((const unsigned char *)TAG_ACQ_HOST_BUSINESS_DAY, 2);
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::REFUND);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_REFUND);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ");";
 
@@ -3915,9 +3958,12 @@ int VFIJournal::ComputeHostDebit(VFIHostTotals &hostTotals)
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PURCHASE); //--EMAD--290822-- ADD MPGS
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION) + ");";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_COMPLETION)+ ");";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)
         ERROR_RETURN(result);
@@ -3963,12 +4009,16 @@ int VFIJournal::ComputeHostDebitReversal(VFIHostTotals &hostTotals)
     data = utility::bytes_to_hex((const unsigned char *)TAG_ACQ_HOST_BUSINESS_DAY, 2);
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PREAUTH);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::COMPLETION);
-    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT) + ");";
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_COMPLETION);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_INSTALMENT);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::INSTALLMENT) + ")";
 
     if((result = GetJournalCountAndTotal(sqlQuery, count, total)) != SUCCESS)
         ERROR_RETURN(result);
@@ -4016,6 +4066,7 @@ int VFIJournal::ComputeHostCredit(VFIHostTotals &hostTotals)
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::REFUND);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_REFUND);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ");";
 
@@ -4045,9 +4096,11 @@ int VFIJournal::ComputeHostCreditReversal(VFIHostTotals &hostTotals)
     data = utility::bytes_to_hex((const unsigned char *)TAG_ACQ_HOST_BUSINESS_DAY, 2);
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
-    sqlQuery += " AND \"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::VOID);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_VOID)+ ")";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_PARENT_TXN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::REFUND);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_REFUND);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MERCHANT_DEPOSIT);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ");";
 
@@ -4112,6 +4165,7 @@ int VFIJournal::ComputeServerSale(std::vector<VFIServerTotals> &serverTotals)
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PURCHASE); //--EMAD--290822-- ADD MPGS
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::TIP_ADJUST) + ")";
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_TIP_AMOUNT, 2);
     sqlQuery += " AND \"" + data + "\" IS NOT \'0\'";
@@ -4225,6 +4279,7 @@ int VFIJournal::ComputeUserSale(std::vector<VFIUserTotals> &userTotals)
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_PURCHASE); //--EMAD--290822-- ADD MPGS
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_PURCHASE) + ")";
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_BASE_AMT, 2);
     sqlQuery += " AND \"" + data + "\" IS NOT \'0\'";
@@ -4276,6 +4331,7 @@ int VFIJournal::ComputeUserRefund(std::vector<VFIUserTotals> &userTotals)
     sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
     data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
     sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::REFUND);
+    sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::MPGS_REFUND);
     sqlQuery += " OR \"" + data + "\" = " + utility::inttostr(common::VOUCHER_ENTRY_REFUND) + ")";
     data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_BASE_AMT, 2);
     sqlQuery += " AND \"" + data + "\" IS NOT \'0\'";

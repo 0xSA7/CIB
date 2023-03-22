@@ -141,6 +141,18 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		RefPayApp::RefPayAppIdleViewController vc;
 		if(defaultTrx =="1")
 			vc.init(common::INSTALLMENT);
+		else if(defaultTrx =="2")
+		{
+			std::string data;
+			if (AppComponents::getInstance()->getConfig()->get(
+					config::CONFIG_TERMINAL_INS + std::to_string(1), data)
+					&& data != "NA" && data.length() > 0) {
+				vc.init(common::MPGS_INSTALMENT);
+
+			} else {
+				vc.init(common::MPGS_PURCHASE);
+			}
+		}
 		else
 			vc.init(common::PURCHASE);
 		vc.execute();

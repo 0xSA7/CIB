@@ -717,6 +717,7 @@ void EMVCTLSCardTransaction::UpdateTxnType()
             break;
 
         case common::PURCHASE:
+        case common::MPGS_PREAUTH:
         default:
             m_xEMVStartData.TransType = EMV_ADK_TRAN_TYPE_GOODS_SERVICE;
             m_xEMVStartData.Info_Included_Data[0] |= INPUT_CTLS_SEL_TTYPE;  //raise the flag
@@ -1780,13 +1781,26 @@ int EMVCTLSCardTransaction::GetOnlinePin()
 
     memset(m_PinResult, 0x00, sizeof(m_PinResult));
     string strPinBlock;
+    string KSN;
     string strPAN;//="5413330089010442";
+    string ENCRYPTION_STATE;
+
     m_CardContainer->GetDataString(TAG_CARD_PAN, strPAN);
 	int isDCC=0;
 	m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
-
-    int ucResult=encrypt_pin(vss_encrypt_master_session,strPAN,strPinBlock,(char *)totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str(),isDCC);
-
+	std::string defaultTrx="0";
+	int ucResult;
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX,defaultTrx);
+			if(defaultTrx =="2")
+			{
+				 ucResult = encrypt_pin(vss_encrypt_dukpt, strPAN,
+				strPinBlock,(char *) totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str(), isDCC,KSN,ENCRYPTION_STATE);
+			}
+			else
+			{
+				ucResult = encrypt_pin(vss_encrypt_master_session, strPAN,
+				strPinBlock,(char *) totalAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL).c_str(), isDCC,KSN,ENCRYPTION_STATE);
+			}
     if(/*info*/ucResult == EMV_CT_PIN_INPUT_BYPASS)
        {
     	//TODO --HSHM-- may be we need to display Alert message
@@ -1826,6 +1840,10 @@ int EMVCTLSCardTransaction::GetOnlinePin()
 
 	m_CardContainer->SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
 	m_CardContainer->SetDataString(TAG_CARD_ONLINE_PIN_BLOCK, strPinBlock);//--HSHM--071117--
+	m_CardContainer->SetDataString(TAG_TXN_MPGS_KSN, KSN);
+	m_CardContainer->SetDataString(TAG_TXN_MPGS_ENCRYPT_STATE, ENCRYPTION_STATE);
+
+
 	DBGF_TRACE("online PIN success");
     return CARD_SUCCESS;
 }

@@ -103,6 +103,7 @@ private:
 #define RFC_USER_ID_VAL						"user_id_val"
 #define RFC_USER_ID_OVERFLOW				"userid_overflow"
 
+#define RFC_BATCH_NUM_VAL_OVERFLOW			"batch_num_val_overflow"
 #define RFC_BATCH_NUM_VAL					"batch_num_val"
 #define RFC_STAN_INV_OVERFLOW				"staninv_overflow"
 #define RFC_STAN_INV_VAL					"stan_inv_val"
@@ -279,4 +280,23 @@ private:
 
 #define RFC_REFUND_REF_ID_OVERFLOW	   		"refund_ref_id_overflow"
 #define RFC_REFUND_REF_ID					"refund_ref_id_val"
+
+// MPGS
+
+#define RFC_MPGS_ORD_ID_OVERFLOW			"mpgs_ord_id_overflow"
+#define RFC_MPGS_ORD_ID_VAL 				"mpgs_ord_id_val"
+#define RFC_MPGS_ORD_ID_LBL 				"mpgs_ord_id_lbl"
+
+#define RFC_MPGS_TRX_ID_OVERFLOW			"mpgs_trx_id_overflow"
+#define RFC_MPGS_TRX_ID_VAL 				"mpgs_trx_id_val"
+#define RFC_MPGS_TRX_ID_LBL 				"mpgs_trx_id_lbl"
+
+//--EMAD--290822--
+#define RFC_MPGS_RCPT_NO_OVERFLOW			"mpgs_rcpt_no_overflow"
+#define RFC_MPGS_RCPT_NO_VAL 				"mpgs_rcpt_no_val"
+#define RFC_MPGS_RCPT_NO_LBL 				"mpgs_rcpt_no_lbl"
+
+#define RFC_MPGS_BATCH_NO_OVERFLOW			"mpgs_batch_no_overflow"
+#define RFC_MPGS_BATCH_NO_VAL 				"mpgs_batch_no_val"
+#define RFC_MPGS_BATCH_NO_LBL 				"mpgs_batch_no_lbl"
 ///UPG end

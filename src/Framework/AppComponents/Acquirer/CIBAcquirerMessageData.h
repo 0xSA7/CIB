@@ -931,5 +931,206 @@ private:
 	void GetField_SimData_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_CellTowersData_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 };
+class MPGS_MessageData : public _MessagePacker::JSONMessagePacker::IAcquirerMessageData{
+public:
+	MPGS_MessageData(const AcquirerMessageDataConfigParams& configParams);
+	virtual ~MPGS_MessageData();
+	// get the value of a Field
+	virtual void GetFieldValue ( uint16_t fieldNum, std::string& fieldValue, uint16_t& fieldLength );
+	// set the value of a Field
+	virtual void SetFieldValue (  uint16_t fieldNum, std::string fieldValue, uint16_t fieldLength );
+
+	void setTransactionDataContainer(transaction::GenericDataContainer* /*[in]*/TxnDataContainer);
+
+	transaction::GenericDataContainer* getTransactionDataContainer(void);
+
+//	void setMessageParams(MessageParams* /*[in]*/MsgDef);
+
+	void Initialize(void);
+
+	void GetRequestData(std::map<std::string, std::string> &ReqData);
+
+	void GetResponseData(std::map<std::string, std::string> &RespData);
+
+
+private:
+	common::TransactionType m_Type;
+	transaction::GenericDataContainer *m_dataContainer;
+
+	AcquirerMessageDataConfigParams m_configParams;
+
+	std::map<std::string, std::string> RequestData;
+	std::map<std::string, std::string> ResponseData;
+
+
+	///GetField
+//----------------------------
+	void GetField_apiOperation_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_amount_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_source_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_sourceOfFunds_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_type_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_provided_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_card_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_number_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_expiry_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_month_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_year_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_emvRequest_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_82_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_95_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9F02_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9A_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_5F2A_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9F1A_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9F10_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9F34_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9F36_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9C_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9F26_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9F27_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9F37_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_TAG_9F33_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_posTerminal_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_inputCapability_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_panEntryMode_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_pinEntryCapability_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_location_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_lane_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_attended_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_serialNumber_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+//----------------------------
+	void GetField_onlineReasonCode_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_cardPresenceCapability_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_authorizationMethod_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_address_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_country_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_City_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_gatewayEntryPoint_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_merchant_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_order_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_creationTime_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_status_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_totalAuthorizedAmount_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_totalCapturedAmount_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_totalRefundedAmount_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_cardholderActivated_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_response_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_gatewayCode_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_result_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_brand_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_emvResponse_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_TAG_4D3E_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_TAG_5A2F_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_fundingMethod_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_issuer_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_scheme_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_timeOfRecord_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_acquirer_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_receipt_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_terminal_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_version_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_sequenceNumber_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_frequency_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+	void GetField_airline_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	//----------------------------------------------------
+	//SetField
+	//----------------------------
+		void SetField_response_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_sourceOfFunds_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_order_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_posTerminal_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_error_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_id_ACQ_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_Merchantid_ACQ_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_receipt_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_terminal_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+
+
+
+};
 
 #endif /* defined(AcquirerMessageData_) */

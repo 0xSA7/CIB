@@ -88,7 +88,15 @@ enum CIBJSONMessageID
 	CIBJSONMSGID_REFUND,
 	CIBJSONMSGID_R2PAY,
 	CIBJSONMSGID_FILTER,
-	CIBJSONMSGID_RM_GEO,//RM
+	CIBJSONMSGID_RM_GEO,
+	CIBJSONMSGID_MPGS_PAY,
+	CIBJSONMSGID_MPGS_VOID,
+	CIBJSONMSGID_MPGS_REFUND,
+	CIBJSONMSGID_MPGS_INSTALMENT,
+	CIBJSONMSGID_MPGS_PREAUTH,
+	CIBJSONMSGID_MPGS_COMPLETION,
+	CIBJSONMSGID_MPGS_RETRIEVE,
+
 	CIBJSONMSGID_END
 
 };
@@ -176,6 +184,9 @@ public:
 			terminalConfigRequired = other.terminalConfigRequired;
 			merchantName = other.merchantName;
 			terminalID = other.terminalID;
+			TransactionId=other.TransactionId;
+			OrderId=other.OrderId;
+			MPGSBatchNo=other.MPGSBatchNo;
 			//spsParametersStatus = other.spsParametersStatus;
 
 
@@ -225,7 +236,9 @@ public:
 	std::string terminalID;
 	std::string spsParametersStatus; //CONFIG_SPS_PARAMETERS_STATUS = "I"
 	std::string strConnectionString;
-
+	std::string TransactionId;//CONFIG_ACQ_TRANSACTIONID
+	std::string OrderId;//CONFIG_ACQ_ORDERID
+	std::string MPGSBatchNo;
 }; //class AcquirerConfigParams
 
 
@@ -277,8 +290,13 @@ class Acquirer: public IAcquirer
     int ProcessPayment(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ProcessSettlement(GenericDataContainer& /*[in,out]*/TxnDataContainer);
     int ProcessReversal(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=false);
+    int ProcessReversalMPGS(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=false);
+    int ProcessReversal_RetrieveMPGS(GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=false);
     int FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable);
+    int FetchReversalMPGS(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable);
     int ExecuteReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData);
+    int ExecuteReversalMPGS(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData);
+    int ExecuteRetrieveMPGS(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData);
     void UpdateCurrentTransaction(transaction::GenericDataContainer& /*[in,out]*/TxnData, transaction::GenericDataContainer& /*[in,out]*/childTxnData);
     int AnalyseReversalResponse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
 
@@ -287,6 +305,10 @@ class Acquirer: public IAcquirer
     int IncrementStan(void);
     int GetStan(long& Value);
     int SetStan(long Value);
+    int GetTransactionId(long& Value);
+    int SetTransactionId(long Value);
+    int GetOrderId(long& Value);
+    int SetOrderId(long Value);
     bool GetMerchantID(std::string& Value);
     bool GetBatchNumber(long& Value);
     bool GetTerminalID(std::string& Value);
@@ -379,11 +401,23 @@ class Acquirer: public IAcquirer
     	         		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData);
     	  int GetRMTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer, CIBJSONMessageID &ID);
     	    int ProcessRM(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
-
-
-
         ///
 
+    	    ///MPGS
+    	           int AnalyseMPGSResponse(
+    	       			GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData);
+    	           int BuildMPGSMessage(CIBJSONMessageID MsgID,
+    	           		std::string& MessageBuf, DL_UINT16& MessageSize,
+    	           		GenericDataContainer& /*[in,out]*/TxnDataContainer);
+
+
+    	       	  int ParseMPGSResponse(CIBJSONMessageID ID, std::string aMessageBuf,
+    	       	         		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData);
+    	       	  int GetMPGSTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer, CIBJSONMessageID &ID);
+    	       	    int ProcessMPGSPayment(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    	       	 void GET_TRX_ORD_ID(std::string  &OrderId, std::string &TrxID);
+
+    	       	    ///
 
 
     void IncrementBatchNumber();

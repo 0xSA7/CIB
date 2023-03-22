@@ -22,6 +22,12 @@
 #define TAG_ACQ_HOST_BUSINESS_DAY   "\x4E\x12"
 #define TAG_ACQ_TRICKLE_FEED        "\x4E\x13"
 #define TAG_ACQ_M_INVOICE_NUM		"\x4E\x14"
+#define TAG_ACQ_MPGS_TRXID			"\x4E\x15"
+#define TAG_ACQ_MPGS_OrderId		"\x4E\x16"
+#define TAG_ACQ_MPGS_RCPTNO			"\x4E\x17"
+#define TAG_ACQ_MPGS_BATCHNO		"\x4E\x18"
+
+
 
 
 #endif /* defined(TAGS_ACQ_H_) */

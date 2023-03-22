@@ -41,6 +41,8 @@ int iRetVal=-1;
 
 
 extern int vss_encrypt_pin_3DES(unsigned char *pan, unsigned char *pinblock,char* amount,int isDCC);
+extern int vss_encrypt_pin_DUKPT(unsigned char *pan, unsigned char *pinblock,char* amount,int isDCC,unsigned char *KSN,unsigned char *encrtyptionstate);
+
 #ifdef _VRXEVO
 
 
@@ -78,9 +80,9 @@ void revoke_crypto()
 #endif
 
 
-int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK,char* amount,int isDCC)
+int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK,char* amount,int isDCC,std::string &KSN,std::string &ENC_STATE)
 {
-	unsigned char pinblock[100], pan[20];
+	unsigned char pinblock[100], pan[20],ksn[30],encrtyptionstate[8];
 	int iRetVal = 0;
 #ifdef _VRXEVO
 	iRetVal=vss_init();
@@ -88,10 +90,12 @@ int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK,c
 
 	memset(pinblock,0,sizeof(pinblock));
 	memset(pan,0,sizeof(pan));
+	memset(ksn,0,sizeof(ksn));
+	memset(encrtyptionstate,0,sizeof(encrtyptionstate));
 	//utility::util::hex2bin((char*)PAN.c_str(), (char*)pan);
 	switch(encryption_method){
 		case vss_encrypt_dukpt:
-			iRetVal =-1;
+			iRetVal =vss_encrypt_pin_DUKPT(/*pan*/(unsigned char*)PAN.c_str(), pinblock,amount, isDCC,ksn,encrtyptionstate);
 			break;
 
 		case vss_encrypt_master_session:
@@ -104,8 +108,11 @@ int encrypt_pin(int encryption_method, std::string &PAN, std::string &PINBLOCK,c
 	vss_close_crypto();
 #endif
 	PINBLOCK = utility::util::buffer_to_string(pinblock, 8);
-
+	KSN	=	utility::util::buffer_to_string(ksn, 10);
+	ENC_STATE=(char*)encrtyptionstate;
 	LOGF_TRACE("PINBLOCK = [%s]\n", PINBLOCK.c_str());
+	LOGF_TRACE("KSN = [%s]\n", KSN.c_str());
+	LOGF_TRACE("ENC_STATE = [%s]\n", ENC_STATE.c_str());
 
 	return iRetVal;
 }
