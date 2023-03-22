@@ -184,8 +184,8 @@
 <column default="NA" name="ACTIVE_MEDIA_MPGS" type="TEXT"/>
 <column default="NA" name="MPGS_TRANSACTION_ID" type="TEXT"/>
 <column default="NA" name="MPGS_ORDER_ID" type="TEXT"/>
-<column default="FFFF0C30000000000000" name="KSN" type="TEXT"/>
-<column default="RA0072B0TN00N00007ACC16176FE3656CD10EA4B0337718E58A44462A69E5098E32B645BD" name="TR31" type="TEXT"/>
+<column default="NA" name="KSN" type="TEXT"/>
+<column default="NA" name="TR31" type="TEXT"/>
 </table>
 <table create="true" name="ACQUIRER_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

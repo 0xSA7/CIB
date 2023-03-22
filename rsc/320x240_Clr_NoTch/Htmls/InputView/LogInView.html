@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+    <body>          
+        <!-- HEADER H:40px -->
+        <div class="header"><?var header_title ?></div>
+            
+        <!-- CONTENT -->
+        <div class="content">
+                                     
+            <!--TEXT-->
+            <div class="body_header"><?var body_header ?></div>
+            <div class="<?ifz body_message display_none ?>">
+                <div class="body_message" style="padding-bottom: 0px;"><?var body_message ?></div>
+            </div>
+            
+			<div class="body_message" style="padding-bottom: 0px;font-size:20px;align:<?var align?>"><?var ID_VAL1 ?></div>                    
+            <!--INPUT-->
+            <input type="<?var input_type ?>" 
+                name="<?var input_name ?>"
+                size="<?var input_size ?>" 
+                maxlength="<?var input_maxlength ?>"
+                allowed_chars="<?var input_allowed_chars ?>"
+                precision="<?var input_precision ?>"
+                mask="<?var input_mask ?>" 
+                autosize
+                class="big_input" 
+                style="width: 320px; margin-left: 0px; height: 39px; margin-right: 0px; padding: 5px;"
+                placeholder="<?var input_placeholder ?>"
+                action="return <?var input_retcode ?>"
+                value="<?var input_value ?>"
+                prefix="<?var input_prefix ?>" />				
+				<div class="body_message" style="padding-bottom: 0px;font-size:20px;align:<?var align?>"><?var ID_VAL2 ?></div>
+				
+				
+				<input type="<?var input_type_2 ?>" 
+                name="<?var input_name_2 ?>"
+                size="<?var input_size_2 ?>" 
+                maxlength="<?var input_maxlength_2 ?>"
+                allowed_chars="<?var input_allowed_chars_2 ?>"
+                precision="<?var input_precision_2 ?>"
+                mask="<?var input_mask_2 ?>" 
+                autosize
+                class="big_input" 
+                style="width: 320px; margin-left: 0px; height: 39px; margin-right: 0px; padding: 5px;"
+                placeholder="<?var input_placeholder_2 ?>"
+                action="return <?var input_retcode_2 ?>"
+                value="<?var input_value_2 ?>"
+                prefix="<?var input_prefix_2 ?>" />
+        </div>            
+               
+        <!--HELPERS-->
+        <!--To hide all helpers, please add "display_none" class to "helpers" class-->
+        <!--Also please comment <td width="1px;"><div class="helper_line"></div></td> line if needed -->
+        <div class="helpers">
+            <table cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="height: 100%;">
+                <tr>
+                    <!--Negative icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var bttn_negative ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/x.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line display_none"></div></td>
+                    
+                    <!--Up icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;Menu</td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/star.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <!-- Comment this line, if you have only No(cancel) and Yes(Enter) options available -->
+                    
+                    <td width="1px;"><div class="helper_line display_none"></div></td>
+                    
+                    <!--Down icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;Down</td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/hash.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line"></div></td>
+                    
+                    <!--Positive icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var bttn_positive ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/o.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                </tr>
+            </table>
+        </div>
+        
+        <!--HIDDEN BUTTONS-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        <button accesskey="&#13;" style="visibility: hidden;" action="return <?var bttn_positive_retcode ?>"></button>
+		
+		<button accesskey="&#137;" style="visibility: hidden;" action="return <?var bttn_positive_retcode ?>"></button>
+		
+		
+		<button accesskey="&#133;" style="visibility: hidden;" action="return <?var bttn_setting_retcode ?>"></button>
+		
+		<button style="visibility: hidden;"  accesskey="&#129;" <?var bttn_prev_page_enability?> action='call focus.previous()'></button>
+        <button style="visibility: hidden;"  accesskey="&#132;" <?var bttn_next_page_enability ?> action='call focus.next()'></button>
+		
+		<button accesskey="&#131;" style="visibility: hidden;" action='call cursor.right()'></button>
+        <button accesskey="&#130;" style="visibility: hidden;" action='call cursor.left()'></button>
+        
+    </body>
+</html>

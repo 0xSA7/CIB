@@ -1,0 +1,102 @@
+//
+//
+SCRIPT DEMOv1.0     // Script for VSS Demo
+SUBDEV 05h          // Script Identifier
+//
+DEF_BLK 22 0        // [0..19]  10 double-length locations for keys
+//
+//
+MACRO 10h           // VSS_LDMK
+LENGTH 17           // load_master_key (key_index, key[8*2])
+GETX 0
+TSTXI 0 9           // Exits on error if X > 9
+CLRA
+MOV_X_A                
+LSLA 1              // Multiply by 2 because keys are double-length
+MOV_A_X
+GETA 1              // first key part
+STAX
+INCX                // 
+GETA 9              // second key part
+STAX
+EOM 0               // End of macro - returning 0 bytes
+//
+//
+MACRO 11h           // VSS_LDWK
+LENGTH 17           // load_working_key (key_index, key[8*2])
+GETX 0
+TSTXI 0 9           // Exits on error if X > 9
+CLRA
+MOV_X_A                
+LSLA 1              // Multiply by 2 because keys are double-length
+MOV_A_X
+ALGO_DES112
+SELECTX             // Two key blocks are selected at once because DES112 is selected
+CLRIV
+GETA 1              // first key part
+DCBC
+STA 20
+GETA 9              // second key part
+DECB
+STA 21
+EOM 0                
+//
+//
+MACRO 12h           // PIN Encryption (ANS X9.8)
+LENGTH 8            // enc_pin(pan[8], encpin[8])
+ALGO_DES112
+SELECT 20           // Two key blocks are selected at once because DES112 is selected
+GETA 0              // format the clear text PIN block
+MOV_A_B0            // Save the PAN in reg B0
+CLRA                // Clear reg A
+GETPINNB            // Get the number of PIN digits in the first byte of Reg A
+XORA_B0             // Xor it with the PAN 
+MOV_A_B0            // Save the result in reg B0
+SETA                // Set reg A to all FFh
+GETPIN0             // Get the PIN digits in reg A
+LSRA 08h            // Right shift by one byte
+XORA_B0             // Xor it with the intermediate result from reg B0 
+EECB                // 3DES encrypt the pin (DES112 is selected)
+SENDA 0             // copy the EPB in the output buffer at offset 0
+EOM 8               // return 8 bytes
+//
+//
+MACRO 14h           // 3DES PIN Encryption (ANS X9.8)
+LENGTH 8            // enc_pin(pan[8], encpin[8])
+GETA 0              // format the clear text PIN block
+LSLA 0Ch			// LEFT SHIFT 12 BITS
+LSRA 10h			// RIGHT SHIFT 16 BITS. RESULT FORMATTED PAN = 0000PPPPPPPPPPPP
+MOV_A_B0            // Save the FORMATTED PAN in reg B0
+SETA                // SET reg A TO ALL FF
+GETPIN0				// 12 34 FF FF FF FF FF FF 
+LSRA 08h			// 00 12 34 FF FF FF FF FF
+GETPINNB            // 04 12 34 FF FF FF FF FF
+XORA_B0             // Xor it with the PAN 
+ALGO_DES112			// 3DES 2-LENGTH KEY
+SELECT 20           // Two key blocks are selected at once because DES112 is selected
+EECB                // 3DES encrypt the pin (DES112 is selected)
+SENDA 0             // copy the EPB in the output buffer at offset 0
+EOM 8               // return 8 bytes
+//
+//
+MACRO 15h           // INIT 3DES DUKPT ENGINE
+LENGTH 26           // IKSN (10) + IPEK (16)
+GETA 10             // FIRST PART OF THE IPEK
+MOV_A_B0            // Save FIRST PART OF IPEK TO reg B0
+GETA 18             // SECOND PART OF THE IPEK
+MOV_A_B1            // Save the result in reg B1
+INIT_3DES_DUKPT		// INIT DES DUKPT
+EOM 0               // return 0 BYTES
+//
+//
+MACRO 16h           // GET TYPE/STATUS KEY
+GET_DUKPT_KEY		// Get type/status, the KSN and the DUKPT FK. 10 bytes of the KSN are placed in CB
+MOV_B0_A			// MOV FKL TO A
+STA 20				// MOV FKL TO SLOT 20
+SENDA 11			// SEND FKL TO CB
+MOV_B1_A    		// MOV FKR TO A
+STA 21				// MOV FKR TO SLOT 21
+SENDA 19			// SEND FKR TO CB
+SENDX 10			// COPY KEY TYPE/STATUS BYTE IN POSITION 10 OF THE CB
+EOM 27              // RETURN 10 OF THE KSN AND 1 BYTE OF KEY TYPE/STATUS
+//

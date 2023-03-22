@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CONNECTION_PROFILE>
+    <CONNECTION>
+        <TYPE>TCP</TYPE>
+        <NETWORK>flash/NET_PROFILE</NETWORK>
+        <ADDRESS>10.10.10.52</ADDRESS>
+        <PORT>8484</PORT>
+        <TIMEOUT>60000</TIMEOUT>
+        <SERVER>1</SERVER>
+    </CONNECTION>
+</CONNECTION_PROFILE>

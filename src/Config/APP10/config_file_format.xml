@@ -36,6 +36,12 @@
 <field name="SIM2_SERIAL" type="TEXT">
 <xattr name="path" value="SIM2_SERIAL"/>
 </field>
+<field name="HOST_PASSWORD" type="TEXT">
+<xattr name="path" value="HOST_PASSWORD"/>
+</field>
+<field name="MPGS_BATCH_NO" type="TEXT">
+<xattr name="path" value="MPGS_BATCH_NO"/>
+</field>
 </record_type>
 <record_type name="HOST_MERCHANT_CONFIG_DEFINITION">
 <xattr name="path" value="/data/HOST_MERCHANT_CONFIG_DEFINITION/REC"/>
@@ -506,6 +512,21 @@
 </field>
 <field name="ACTIVE_MEDIA_RM" type="TEXT">
 <xattr name="path" value="ACTIVE_MEDIA_RM"/>
+</field>
+<field name="ACTIVE_MEDIA_MPGS" type="TEXT">
+<xattr name="path" value="ACTIVE_MEDIA_MPGS"/>
+</field>
+<field name="MPGS_TRANSACTION_ID" type="TEXT">
+<xattr name="path" value="MPGS_TRANSACTION_ID"/>
+</field>
+<field name="MPGS_ORDER_ID" type="TEXT">
+<xattr name="path" value="MPGS_ORDER_ID"/>
+</field>
+<field name="KSN" type="TEXT">
+<xattr name="path" value="KSN"/>
+</field>
+<field name="TR31" type="TEXT">
+<xattr name="path" value="TR31"/>
 </field>
 </record_type>
 <record_type name="ACQUIRER_DEFINITION">
