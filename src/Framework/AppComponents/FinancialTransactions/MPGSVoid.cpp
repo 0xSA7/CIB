@@ -150,6 +150,7 @@ MPGSVoid::~MPGSVoid() {
 bool MPGSVoid::execute(int& extendedError) {
 
 	DBGF_TRACE("Void::execute");
+	int result = -1;
 
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
@@ -173,7 +174,7 @@ bool MPGSVoid::execute(int& extendedError) {
 	// TODO: Handle errors properly
 
 
-	DBGF_TRACE("Try to connect");
+	/*DBGF_TRACE("Try to connect");
 
     int result = acquirer->ConnectAsyncWait(*m_pTxnDC,common::ActiveMediaModes::MPGS);
 
@@ -181,7 +182,7 @@ bool MPGSVoid::execute(int& extendedError) {
 		//Conn TEST //generic::AlertMessageViewController::displayError("Connection","Can't Open Socket");
 		extendedError = -1;
 		return (result == SUCCESS);//return HOST_COMM_CONNECT_ERROR;
-	}
+	}*/
 	/*int result = acquirer->ConnectAsync(*m_pTxnDC);
 
 	result = acquirer->ConnectWait(*m_pTxnDC);

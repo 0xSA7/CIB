@@ -51,6 +51,7 @@ MPGSRetrieve::~MPGSRetrieve() {
 bool MPGSRetrieve::execute(int& extendedError) {
 
 	DBGF_TRACE("Retrieve::execute");
+	int result = -1;
 
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
@@ -74,7 +75,7 @@ bool MPGSRetrieve::execute(int& extendedError) {
 	// TODO: Handle errors properly
 
 
-	DBGF_TRACE("Try to connect");
+	/*DBGF_TRACE("Try to connect");
 
     int result = acquirer->ConnectAsyncWait(*m_pTxnDC,common::ActiveMediaModes::MPGS);
 
@@ -83,7 +84,7 @@ bool MPGSRetrieve::execute(int& extendedError) {
 		extendedError = -1;
 		return (result == SUCCESS);//return HOST_COMM_CONNECT_ERROR;
 	}
-
+*/
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
 	journal->Update(*m_pTxnDC);
