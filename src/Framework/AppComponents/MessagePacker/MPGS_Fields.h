@@ -97,6 +97,7 @@ enum MPGS_FIELDS_index {
 	MPGS_TAG_9F35,
 	MPGS_airline,
 	MPGS_error,
+	MPGS_nameOnCard
 
 };
 static std::string MPGS_FIELDS_STR[] = {
@@ -190,6 +191,7 @@ static std::string MPGS_FIELDS_STR[] = {
 /*87*/"9F35",
 /*88*/"airline",
 /*89*/"error"
+/*90*/"nameOnCard"
 };
 
 

@@ -8354,7 +8354,13 @@ int Acquirer::AnalyseMPGSResponse(
 			if (lResp("provided")("card").exists("brand")) {
 
 					std::string brand = lResp("provided")("card")("brand").getString();
-					TxnDataContainer.SetDataString(TAG_CARD_LABEL, brand);
+					TxnDataContainer.SetDataString(TAG_CARD_APPL_NAME, brand);
+
+			}
+			if (lResp("provided")("card").exists("nameOnCard")) {
+
+					std::string nameOnCard = lResp("provided")("card")("nameOnCard").getString();
+					TxnDataContainer.SetDataString(TAG_CARD_5F20_CARD_HOLDER_NAME, nameOnCard);
 
 			}
 		}
@@ -8418,25 +8424,29 @@ int Acquirer::AnalyseMPGSResponse(
 		//Retrieve
 		if (Trxtype == common::MPGS_RETRIEVE) {
 			if (lResp("provided")("card").exists("emvRequest")) {
+
+
+				//TVR
 				if (lResp("provided")("card")("emvRequest").exists("95")) {
-
-					unsigned char ICC_RESP[20];
-					unsigned char ICC_RESP_ASCI[20];
-
-					memset(ICC_RESP,0,sizeof(ICC_RESP));
-					memset(ICC_RESP_ASCI,0,sizeof(ICC_RESP_ASCI));
-
 					std::string TAG_95 = lResp("provided")("card")("emvResponse")("95").getString();
-
-					utility::hex2asc(ICC_RESP,(unsigned char*) TAG_95.c_str(),TAG_95.length());
-					DBGF_TRACE("T95 ASC VAL = %s",ICC_RESP);
-
-					utility::ascii2bin(ICC_RESP_ASCI,(unsigned char*) ICC_RESP,10);
-					DBGF_TRACE("T95 BIN VAL = %s",ICC_RESP_ASCI);
-
 					TxnDataContainer.SetDataString(TAG_CARD_95_TVR, TAG_95);
 
 				}
+
+				//AID
+				if (lResp("provided")("card")("emvRequest").exists("84")) {
+					std::string TAG_84 = lResp("provided")("card")("emvResponse")("84").getString();
+					TxnDataContainer.SetDataString(TAG_CARD_84_DEDICATED_FILE_NAME, TAG_84);
+
+				}
+				//CVMR
+				if (lResp("provided")("card")("emvRequest").exists("9F34")) {
+					std::string TAG_9F34 = lResp("provided")("card")("emvResponse")("9F34").getString();
+					TxnDataContainer.SetDataString(TAG_CARD_9F34_CVM_RES, TAG_9F34);
+
+				}
+
+
 			}
 
 		}

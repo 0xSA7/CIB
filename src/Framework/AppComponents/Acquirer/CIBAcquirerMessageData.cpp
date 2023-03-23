@@ -5582,6 +5582,16 @@ void MPGS_MessageData:: GetField_sourceOfFunds_Value(/*[out]*/std::string& field
 		SData.clear();
 		m_dataContainer->GetDataString(TAG_CARD_PAN,SData);
 		l_JS_card(MPGS_FIELDS_STR[MPGS_number]) = SData;
+	//nameOnCard	//--EMAD--230323--
+		SData.clear();
+		m_dataContainer->GetDataString(TAG_CARD_5F20_CARD_HOLDER_NAME,SData);
+		// Removing spaces from the input string using std::remove_if()
+		if(!SData.empty())
+		{
+		SData.erase(remove_if(SData.begin(), SData.end(), ::isspace), SData.end());
+
+		l_JS_card(MPGS_FIELDS_STR[MPGS_nameOnCard]) = SData;
+		}
 	//Track2
 		SData.clear();
 		if(transaction::TAG_FOUND==m_dataContainer->GetDataString(TAG_CARD_TRACK2_DATA, SData))
