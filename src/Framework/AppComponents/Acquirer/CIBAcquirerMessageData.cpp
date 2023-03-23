@@ -5234,9 +5234,6 @@ void MPGS_MessageData::SetFieldValue(uint16_t fieldNum, std::string fieldValue,
 //		case MPGS_gatewayCode:
 //			SetField_gatewayCode_value(fieldValue, fieldLength);
 //			break;
-//		case MPGS_result:
-//			SetField_result_Value(fieldValue, fieldLength);
-//			break;
 //		case MPGS_issuer:
 //			SetField_issuer_Value(fieldValue, fieldLength);
 //			break;
@@ -5363,9 +5360,9 @@ void MPGS_MessageData::SetFieldValue(uint16_t fieldNum, std::string fieldValue,
 	//	case MPGS_gatewayCode:
 	//		SetField_gatewayCode_Value(fieldValue, fieldLength);
 	//		break;
-	//	case MPGS_result:
-	//		SetField_result_Value(fieldValue, fieldLength);
-	//		break;
+		case MPGS_result:
+			SetField_result_Value(fieldValue, fieldLength);
+			break;
 	//	case MPGS_brand:
 	//		SetField_brand_Value(fieldValue, fieldLength);
 	//		break;
@@ -6180,6 +6177,14 @@ void MPGS_MessageData::SetField_response_Value(/*[out]*/std::string& fieldValue,
 	ResponseData[MPGS_FIELDS_STR[MPGS_response]] = fieldValue;
 
 	DBGF_TRACE("SetField_MPGS_response - fieldLength %d  fieldValue : %s",
+			fieldLength, fieldValue.c_str());
+}
+void MPGS_MessageData::SetField_result_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
+{
+
+	ResponseData[MPGS_FIELDS_STR[MPGS_result]] = fieldValue;
+
+	DBGF_TRACE("SetField_MPGS_result - fieldLength %d  fieldValue : %s",
 			fieldLength, fieldValue.c_str());
 }
 void MPGS_MessageData::SetField_sourceOfFunds_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)

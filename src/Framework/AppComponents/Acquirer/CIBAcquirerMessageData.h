@@ -562,7 +562,7 @@ private:
 	/*--------------------------------------------------------------------
 	DateTimeLocalTrxn | String  | 12-12 | M  | The request execution date and
 											   time with format
-											   �YYMMDDHHMMSS� and it
+											   ï¿½YYMMDDHHMMSSï¿½ and it
 											   should be unique per terminal
 											   requests
 	 */
@@ -845,7 +845,7 @@ private:
 
 	/*DateFrom 			String 				12-12 				O 				The transaction execution date
 																																		and time with format
-																																		“yyyyMMdd” to start search
+																																		â€œyyyyMMddâ€� to start search
 																																		from
 				-----------------------------------------------------------------------
 
@@ -853,7 +853,7 @@ private:
 		void GetField_FromDate_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	/*DateTo 					String 				12-12 				O 				The transaction execution date
 																																		and time with format
-																																		“yyyyMMdd” to end search to
+																																		â€œyyyyMMddâ€� to end search to
 				-----------------------------------------------------------------------
 
 																																		*/
@@ -1109,6 +1109,8 @@ private:
 	//SetField
 	//----------------------------
 		void SetField_response_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	//----------------------------
+		void SetField_result_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	//----------------------------
 		void SetField_sourceOfFunds_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	//----------------------------

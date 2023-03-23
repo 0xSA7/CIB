@@ -1122,6 +1122,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Retrieve_req[] = {
 static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Sale_res[] = {
 		{ MPGS_error, 0 },
 		{ MPGS_response, 0 },
+		{ MPGS_result, 0 },
 		{ MPGS_sourceOfFunds, 0 },
 		{ MPGS_order, 0 },
 		{ MPGS_transaction, 0 }
@@ -1131,6 +1132,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Sale_res[] = {
 static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Void_res[] = {
 		{ MPGS_error, 0 },
 		{ MPGS_response, 0 },
+		{ MPGS_result, 0 },
 		{ MPGS_posTerminal, 0 },
 		{ MPGS_sourceOfFunds, 0 },
 		{ MPGS_order, 0 },
@@ -1140,6 +1142,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Void_res[] = {
 static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Refund_res[] = {
 		{ MPGS_error, 0 },
 		{ MPGS_response, 0 },
+		{ MPGS_result, 0 },
 		{ MPGS_posTerminal, 0 },
 		{ MPGS_sourceOfFunds, 0 },
 		{ MPGS_order, 0 },
@@ -1148,6 +1151,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Refund_res[] = {
 static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Instalment_res[] = {
 		{ MPGS_error, 0 },
 		{ MPGS_response, 0 },
+		{ MPGS_result, 0 },
 		{ MPGS_posTerminal, 0 },
 		{ MPGS_sourceOfFunds, 0 },
 		{ MPGS_order, 0 },
@@ -1157,6 +1161,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Instalment_res[] = {
 static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_PreAuth_res[] = {
 		{ MPGS_error, 0 },
 		{ MPGS_response, 0 },
+		{ MPGS_result, 0 },
 		{ MPGS_posTerminal, 0 },
 		{ MPGS_sourceOfFunds, 0 },
 		{ MPGS_order, 0 },
@@ -1165,6 +1170,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_PreAuth_res[] = {
 static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_SaleComp_res[] = {
 		{ MPGS_error, 0 },
 		{ MPGS_response, 0 },
+		{ MPGS_result, 0 },
 		{ MPGS_posTerminal, 0 },
 		{ MPGS_sourceOfFunds, 0 },
 		{ MPGS_order, 0 },
@@ -1173,6 +1179,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_SaleComp_res[] = {
 static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Retrieve_res[] = {
 		{ MPGS_error, 0 },
 		{ MPGS_response, 0 },
+		{ MPGS_result, 0 },
 		{ MPGS_posTerminal, 0 },
 		{ MPGS_sourceOfFunds, 0 },
 		{ MPGS_order, 0 },
@@ -8094,10 +8101,10 @@ int Acquirer::AnalyseMPGSResponse(
 	else {
 		vfiipc::JSObject lResp;
 		lResp.load(respIter->second);
-
+		std::string acquirerCode ="";
 		if (lResp.exists("acquirerCode"))
 		{
-			std::string acquirerCode =	lResp("acquirerCode").getString();
+			acquirerCode =	lResp("acquirerCode").getString();
 
 			DBGF_TRACE("acquirerCode = %s",acquirerCode.c_str());
 
@@ -8108,8 +8115,8 @@ int Acquirer::AnalyseMPGSResponse(
 				TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED); //Success
 				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
 			}
-			else
-			{
+		}
+
 				std::string acquirerMessage;
 				std::string gatewayCode;
 				if(lResp.exists("acquirerMessage"))
@@ -8124,17 +8131,26 @@ int Acquirer::AnalyseMPGSResponse(
 					gatewayCode =lResp("gatewayCode").getString();
 					DBGF_TRACE("gatewayCode = %s",gatewayCode.c_str());
 				}
+				if(gatewayCode!="APPROVED"&&acquirerCode!="00")
+				{
+				TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,"acquirerMessage= "+acquirerMessage + '\n'+"gatewayCode " +gatewayCode); //Failed
+				TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,"acquirerMessage= "+acquirerMessage + '\n'+"gatewayCode "+ gatewayCode); //Failed
+/*				generic::AlertMessageViewController::displayError("Response Error","acquirerMessage="acquirerMessage + '\n'+"gatewayCode" gatewayCode);*/
+				/*				ERROR_RETURN(error);*/
 
-				TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,acquirerMessage + '\n'+ gatewayCode); //Failed
-				TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,acquirerMessage+'\n'+ gatewayCode); //Failed
-				generic::AlertMessageViewController::displayError("Response Error",acquirerMessage+'\n'+ gatewayCode);
-/*				ERROR_RETURN(error);*/
-			}
-		}
+				}
 
 
 	}
+		//result
+		if ((respIter = aResData.find(MPGS_FIELDS_STR[MPGS_result]))
+					== aResData.end()) {
+				DBGF_TRACE("can't find :%s", MPGS_FIELDS_STR[MPGS_result].c_str());
 
+			} else {
+
+
+			}
 
 		//Order
 		if ((respIter = aResData.find(MPGS_FIELDS_STR[MPGS_order]))
