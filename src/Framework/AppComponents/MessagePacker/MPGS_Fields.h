@@ -190,7 +190,7 @@ static std::string MPGS_FIELDS_STR[] = {
 /*86*/"9F6E",
 /*87*/"9F35",
 /*88*/"airline",
-/*89*/"error"
+/*89*/"error",
 /*90*/"nameOnCard"
 };
 

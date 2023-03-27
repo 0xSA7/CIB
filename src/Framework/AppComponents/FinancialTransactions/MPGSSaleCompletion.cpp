@@ -186,8 +186,7 @@ int MPGSSaleCompletion::Commit(bool aTransaction_result,bool aCardResult,bool aV
 			return false;
 		}
 
-		journal->Update(*m_pTxnDC);
-
+		int update=journal->Update(*m_pTxnDC);
 		acquirer->CommitAcquirerConfig();
 
 	int isQPS=0;

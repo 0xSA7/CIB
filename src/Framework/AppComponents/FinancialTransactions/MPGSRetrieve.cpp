@@ -54,7 +54,7 @@ bool MPGSRetrieve::execute(int& extendedError) {
 	int result = -1;
 
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-	journal::IJournal* journal = AppComponents::getInstance()->getJournal();
+	//journal::IJournal* journal = AppComponents::getInstance()->getJournal();
 
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_TYPE, common::MPGS_RETRIEVE);
 
@@ -63,12 +63,12 @@ bool MPGSRetrieve::execute(int& extendedError) {
 		DBGF_TRACE("Acquirer is not setup");
 		return false;
 	}
-
+/*
 	DBGF_TRACE("Check journal");
 	if (journal == NULL) {
 		DBGF_TRACE("Journal is not setup");
 		return false;
-	}
+	}*/
 
 
 	// Connect and process payment.
@@ -87,14 +87,14 @@ bool MPGSRetrieve::execute(int& extendedError) {
 */
 	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
 
-	journal->Update(*m_pTxnDC);
+	//journal->Update(*m_pTxnDC);
 
 
 	DBGF_TRACE("Process payment");
 	result = acquirer->ProcessMPGSPayment(*m_pTxnDC);
 
 
-	UpdateTxnInfo();
+	//UpdateTxnInfo();
 
 	//journal->Update(*m_pTxnDC);//--HSHM--190418-- will be updated later after card decision
 
@@ -248,45 +248,6 @@ int MPGSRetrieve::Commit(bool aTransaction_result,bool aCardResult,bool aVending
 	 journal->DeleteTxn(searchContext,*m_pTxnDC);
 	}
 	return result;*/
-
-}
-
-
-int MPGSRetrieve::RerverseLastPurchaseTxn()
-{
-	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-
-	DBGF_TRACE("Check acquirer");
-	if (acquirer == NULL) {
-		DBGF_TRACE("Acquirer is not setup");
-		return 1;
-	}
-
-	DBGF_TRACE("Try to connect");
-	int result = acquirer->ConnectAsyncWait(*m_pTxnDC);
-	if (result == HOST_COMM_CONNECT_ERROR) {
-	//	extendedError = -1;
-		return HOST_COMM_CONNECT_ERROR;
-	}
-
-	/*int result = acquirer->ConnectAsync(*m_pTxnDC);
-
-	result = acquirer->ConnectWait(*m_pTxnDC);
-	DBGF_TRACE("ConnectWait %d", result);
-
-	if (result == HOST_COMM_CONNECT_ERROR) {
-		return HOST_COMM_CONNECT_ERROR;
-	}
-*/
-	m_pTxnDC->SetDataInt(TAG_TXN_TRN_STATUS, common::INITIAL);
-
-
-
-	result = acquirer->ReverseLastTxn();
-
-	acquirer->Disconnect();
-
-	return result;
 
 }
 

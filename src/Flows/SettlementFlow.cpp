@@ -36,6 +36,9 @@ FlowReturn SettlementFlow::execute() {
 	if(CheckBATBar()){
 		return FLOW_RET_FAIL;
 	}
+	//--MPGS
+	std::string DefTrx;
+	mConfigProvider->get(config::CONFIG_TERMINAL_DEFTRX, DefTrx);
 
 
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
@@ -85,7 +88,7 @@ FlowReturn SettlementFlow::execute() {
 	vfiafc::Transaction p(params);
 	p.GetTotals(purchases, refunds, terminalTotals);
 
-	if(std::stol(terminalTotals.GetValue()) ==0 && totalOnlineApproved ==0 && totalAdvice ==0)
+	if((std::stol(terminalTotals.GetValue()) ==0 && totalOnlineApproved ==0 && totalAdvice ==0)||DefTrx=="2")
 	{
 		std::string message = "GB " + strm.str() + " ACCEPTED";
 		generic::AlertMessageViewController::displayNotification("Settlement", message);

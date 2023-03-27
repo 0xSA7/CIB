@@ -190,8 +190,6 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
       	///MPGS  trx ID
         	strData.clear();
         	tagStat=m_pTxnDataCtr->GetDataString(TAG_ACQ_MPGS_TRXID,strData);
-            DBGF_TRACE("EMAD trx ID %s",strData.c_str());
-
         	if(tagStat==transaction::TAG_FOUND)
         	{
         		if(!strData.empty())
@@ -203,8 +201,6 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
     	///MPGS  ORder ID
     	strData.clear();
     	tagStat=m_pTxnDataCtr->GetDataString(TAG_ACQ_MPGS_OrderId,strData);
-        DBGF_TRACE("EMAD order ID %s",strData.c_str());
-
     	if(tagStat==transaction::TAG_FOUND)
     	{
     		if(!strData.empty())

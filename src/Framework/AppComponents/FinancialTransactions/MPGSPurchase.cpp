@@ -180,7 +180,8 @@ int MPGSPurchase::Commit(bool aTransaction_result,bool aCardResult,bool aVending
 			return false;
 		}
 
-		journal->Update(*m_pTxnDC);
+		int update=journal->Update(*m_pTxnDC);
+		DBGF_TRACE("Emad P update %d",update);
 
 		acquirer->CommitAcquirerConfig();
 

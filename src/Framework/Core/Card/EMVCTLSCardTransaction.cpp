@@ -712,12 +712,13 @@ void EMVCTLSCardTransaction::UpdateTxnType()
     switch (txnType)
     {
         case common::REFUND:
+        case common::MPGS_REFUND:
+
             m_xEMVStartData.TransType = EMV_ADK_TRAN_TYPE_REFUND;
             m_xEMVStartData.Info_Included_Data[0] |= INPUT_CTLS_SEL_TTYPE;  //raise the flag
             break;
 
         case common::PURCHASE:
-        case common::MPGS_PREAUTH:
         default:
             m_xEMVStartData.TransType = EMV_ADK_TRAN_TYPE_GOODS_SERVICE;
             m_xEMVStartData.Info_Included_Data[0] |= INPUT_CTLS_SEL_TTYPE;  //raise the flag

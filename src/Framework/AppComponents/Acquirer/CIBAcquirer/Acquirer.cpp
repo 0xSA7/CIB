@@ -46,6 +46,8 @@
 #include <iostream>
 #include <string>
 #include <sysinfo/sysbar.h>
+#include <bitset>
+
 #ifdef _VRXEVO
 #include <sys/time.h>
 #endif
@@ -8082,6 +8084,9 @@ int Acquirer::AnalyseMPGSResponse(
 		if (lResp.exists("explanation")) {
 			std::string explanation = lResp("explanation").getString();
 			std::string cause = lResp("cause").getString();
+			explanation.erase(remove(explanation.begin(), explanation.end(), '\''), explanation.end());
+
+			cause.erase(remove(cause.begin(), cause.end(), '\''), cause.end());
 
 			TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, cause+'\n'+explanation);
 			TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,cause+'\n'+explanation);
@@ -8121,19 +8126,22 @@ int Acquirer::AnalyseMPGSResponse(
 				std::string gatewayCode;
 				if(lResp.exists("acquirerMessage"))
 				{
-					acquirerMessage =lResp("acquirerMessage").getString();
+					acquirerMessage ="acquirerMessage : "+lResp("acquirerMessage").getString();
 					DBGF_TRACE("acquirerMessage = %s",acquirerMessage.c_str());
 
 				}
 
 				if(lResp.exists("gatewayCode"))
 				{
-					gatewayCode =lResp("gatewayCode").getString();
+					gatewayCode ="gatewayCode : " +lResp("gatewayCode").getString();
 					DBGF_TRACE("gatewayCode = %s",gatewayCode.c_str());
 				}
-				if(gatewayCode!="APPROVED"&&acquirerCode!="00")
+				if("APPROVED"!=lResp("gatewayCode").getString()||"00"!=acquirerCode)
 				{
-				TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,"acquirerMessage= "+acquirerMessage + '\n'+"gatewayCode " +gatewayCode); //Failed
+					gatewayCode.erase(remove(gatewayCode.begin(), gatewayCode.end(), '\''), gatewayCode.end());
+					acquirerMessage.erase(remove(acquirerMessage.begin(), acquirerMessage.end(), '\''), acquirerMessage.end());
+
+				TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,acquirerMessage + '\n'+gatewayCode); //Failed
 				TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,"acquirerMessage= "+acquirerMessage + '\n'+"gatewayCode "+ gatewayCode); //Failed
 /*				generic::AlertMessageViewController::displayError("Response Error","acquirerMessage="acquirerMessage + '\n'+"gatewayCode" gatewayCode);*/
 				/*				ERROR_RETURN(error);*/
@@ -8444,22 +8452,36 @@ int Acquirer::AnalyseMPGSResponse(
 
 				//TVR
 				if (lResp("provided")("card")("emvRequest").exists("95")) {
-					std::string TAG_95 = lResp("provided")("card")("emvResponse")("95").getString();
-					TxnDataContainer.SetDataString(TAG_CARD_95_TVR, TAG_95);
+					std::string TAG_95 = lResp("provided")("card")("emvRequest")("95").getString();
+					DBGF_TRACE("T95 TVR BIN VAL = %s",TAG_95.c_str());
+					unsigned char ICC_RESP[50];
+
+					memset(ICC_RESP,0,sizeof(ICC_RESP));
+					utility::ascii2bin(ICC_RESP,(unsigned char*) TAG_95.c_str(),TAG_95.length());
+					TxnDataContainer.SetDataBinary(TAG_CARD_95_TVR,TAG_95.length()/2,(const char *) ICC_RESP);
 
 				}
 
 				//AID
 				if (lResp("provided")("card")("emvRequest").exists("84")) {
-					std::string TAG_84 = lResp("provided")("card")("emvResponse")("84").getString();
-					TxnDataContainer.SetDataString(TAG_CARD_84_DEDICATED_FILE_NAME, TAG_84);
+					std::string TAG_84 = lResp("provided")("card")("emvRequest")("84").getString();
+					DBGF_TRACE("T84 AID BIN VAL = %s",TAG_84.c_str());
+					unsigned char ICC_RESP[50];
+
+					memset(ICC_RESP,0,sizeof(ICC_RESP));
+					utility::ascii2bin(ICC_RESP,(unsigned char*) TAG_84.c_str(),TAG_84.length());
+					TxnDataContainer.SetDataBinary(TAG_CARD_84_DEDICATED_FILE_NAME,TAG_84.length()/2,(const char *) ICC_RESP);
 
 				}
 				//CVMR
 				if (lResp("provided")("card")("emvRequest").exists("9F34")) {
-					std::string TAG_9F34 = lResp("provided")("card")("emvResponse")("9F34").getString();
-					TxnDataContainer.SetDataString(TAG_CARD_9F34_CVM_RES, TAG_9F34);
+					std::string TAG_9F34 = lResp("provided")("card")("emvRequest")("9F34").getString();
+					DBGF_TRACE("T9F34 CVMRES BIN VAL = %s",TAG_9F34.c_str());
+					unsigned char ICC_RESP[50];
 
+					memset(ICC_RESP,0,sizeof(ICC_RESP));
+					utility::ascii2bin(ICC_RESP,(unsigned char*) TAG_9F34.c_str(),TAG_9F34.length());
+					TxnDataContainer.SetDataBinary(TAG_CARD_9F34_CVM_RES,TAG_9F34.length()/2,(const char *) ICC_RESP);
 				}
 
 
@@ -8605,12 +8627,14 @@ int Acquirer::ProcessMPGSPayment(
 
 
 	// Set Reversal flag
+	if(txnType!=common::MPGS_RETRIEVE)
+	{
 	    txnInfo = 0L;
 	    TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
 	    txnInfo |= TXN_INFO_REVERSAL;
 	    TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 
-
+	}
 
 	//Increment STAN for next transaction
 	if ((result = IncrementStan()) != SUCCESS)
@@ -8638,8 +8662,10 @@ int Acquirer::ProcessMPGSPayment(
 	}
 
 	//--EMAD--221122-- update Journal after building
-	if((result = journal->Update(TxnDataContainer)) != SUCCESS)
+	if(txnType!=common::MPGS_RETRIEVE)	{
+		if ((result = journal->Update(TxnDataContainer)) != SUCCESS)
 			ERROR_RETURN(result);
+	}
 	std::string MerID="merchant."+M_ID;
 	std::string Host_PWD="";
 
@@ -8668,9 +8694,6 @@ int Acquirer::ProcessMPGSPayment(
 	//statusMsg.executeAsMessage();
 	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
 			tr(UI_STR_PLEASE_WAIT), tr(UI_STR_PROCESSING_MESSAGE));
-//--EMAD--TEST--
-	/*if(MsgID==CIBJSONMSGID_MPGS_PAY)
-	ret=(CURLcode)HOST_COMM_RECV_ERROR;*/
 	if (CURLE_OK != ret) {
 		if (ret == HOST_COMM_SEND_ERROR) {
 			long txnInfo = 0L;

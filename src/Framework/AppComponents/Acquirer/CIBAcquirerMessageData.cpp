@@ -5552,6 +5552,7 @@ void MPGS_MessageData:: GetField_transaction_Value(/*[out]*/std::string& fieldVa
 }
 void MPGS_MessageData:: GetField_sourceOfFunds_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
 {
+	DBGF_TRACE("GetField_sourceOfFunds_Value entry");
 	vfiipc::JSObject l_JS_sourceOfFunds;
 	vfiipc::JSObject l_JS_provided;
 	vfiipc::JSObject l_JS_card;
@@ -5581,14 +5582,13 @@ void MPGS_MessageData:: GetField_sourceOfFunds_Value(/*[out]*/std::string& field
 		l_JS_card(MPGS_FIELDS_STR[MPGS_number]) = SData;
 	//nameOnCard	//--EMAD--230323--
 		SData.clear();
-		m_dataContainer->GetDataString(TAG_CARD_5F20_CARD_HOLDER_NAME,SData);
-		// Removing spaces from the input string using std::remove_if()
-		if(!SData.empty())
-		{
-		SData.erase(remove_if(SData.begin(), SData.end(), ::isspace), SData.end());
-
-		l_JS_card(MPGS_FIELDS_STR[MPGS_nameOnCard]) = SData;
+	if (m_dataContainer->GetDataString(TAG_CARD_5F20_CARD_HOLDER_NAME, SData)
+			== transaction::TAG_FOUND) {
+		if (!SData.empty()) {
+			SData.erase(remove(SData.begin(), SData.end(), ' '), SData.end());
+			l_JS_card(MPGS_FIELDS_STR[MPGS_nameOnCard]) = SData;
 		}
+	}
 	//Track2
 		SData.clear();
 		if(transaction::TAG_FOUND==m_dataContainer->GetDataString(TAG_CARD_TRACK2_DATA, SData))
