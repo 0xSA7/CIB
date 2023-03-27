@@ -8379,6 +8379,9 @@ int Acquirer::AnalyseMPGSResponse(
 
 					std::string brand = lResp("provided")("card")("brand").getString();
 					TxnDataContainer.SetDataString(TAG_CARD_APPL_NAME, brand);
+					TxnDataContainer.SetDataString(TAG_CARD_LABEL, brand);
+
+
 
 			}
 			if (lResp("provided")("card").exists("nameOnCard")) {
@@ -8482,6 +8485,41 @@ int Acquirer::AnalyseMPGSResponse(
 					memset(ICC_RESP,0,sizeof(ICC_RESP));
 					utility::ascii2bin(ICC_RESP,(unsigned char*) TAG_9F34.c_str(),TAG_9F34.length());
 					TxnDataContainer.SetDataBinary(TAG_CARD_9F34_CVM_RES,TAG_9F34.length()/2,(const char *) ICC_RESP);
+					char cvmMethod =ICC_RESP[0] & 0x0F;
+
+			         long txnInfo = 0L;
+			         TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+			         	 switch (cvmMethod)
+			            {
+			                case 0x0F:// No CVM
+			                    txnInfo |= TXN_INFO_CVM_NO_CVM;
+			                    break;
+
+			                case 0x0E: // Signature
+			                    txnInfo |= TXN_INFO_CVM_SIGNATURE;
+			                    break;
+
+			                case 0x01: // Offline plain PIN
+			                case 0x04: // Offline enciphered PIN
+			                    txnInfo |= TXN_INFO_CVM_OFFLINE_PIN;
+			                    TxnDataContainer.SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
+			                    break;
+
+			                case 0x02: // Online PIN
+			                    txnInfo |= TXN_INFO_CVM_ONLINE_PIN;
+			                    TxnDataContainer.SetDataChar(TAG_TXN_PIN_STATUS, common::PIN_PROMPTED_AND_ENTERED);
+			                    break;
+
+			                case 0x03: // Offline plain PIN + Signature
+			                case 0x05: // Offline enciphered PIN + signature
+			                	//--HSHM-- pin verified by ICC -> offline pin change from TXN_INFO_CVM_ONLINE_PIN | TXN_INFO_CVM_SIGNATURE to TXN_INFO_CVM_OFFLINE_PIN | TXN_INFO_CVM_SIGNATURE
+			                    txnInfo |= TXN_INFO_CVM_OFFLINE_PIN | TXN_INFO_CVM_SIGNATURE;
+			                    break;
+
+			                default:
+			                    break;
+			            }
+			         	TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 				}
 
 
