@@ -362,7 +362,16 @@ protected:
 			_view->SetTransactionType(m_strCurrentTransactionName);
 
 			_view->SetBatchTime(m_batchOpenTime,m_batchLastTime);
-
+			std::string DefTrx="";
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_DEFTRX), DefTrx);
+		if (DefTrx == "2") {
+			std::string MpgsBatchNo = "";
+			AppComponents::getInstance()->getConfig()->get(
+					config::CONFIG_HOST_MERCHANT_CONFIG_MPGS_BATCH_NO,
+					MpgsBatchNo);
+			if (!MpgsBatchNo.empty())
+				_view->SetMPGSBatchNo(MpgsBatchNo);
+		}
 
 			int type = 0;
 			GetTransactionType(type);
