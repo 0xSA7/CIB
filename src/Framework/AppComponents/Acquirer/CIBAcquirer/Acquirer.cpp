@@ -7740,14 +7740,6 @@ int Acquirer::GetRMTransactionMsgID(
     		failed = true;
     	}
 
-    	// Reset reversal flag
-    	long txnInfo = 0L;
-    	TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
-
-    	txnInfo &= ~TXN_INFO_REVERSAL;
-    	TxnDataContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
-
-    	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATE, common::HOST_COMM_COMPLETE);
 
     	if (failed)
     		return 3;
@@ -8733,7 +8725,7 @@ int Acquirer::ProcessMPGSPayment(
 	generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
 			tr(UI_STR_PLEASE_WAIT), tr(UI_STR_PROCESSING_MESSAGE));
 	if (CURLE_OK != ret) {
-		if (ret == HOST_COMM_SEND_ERROR) {
+		if (ret == HOST_COMM_SEND_ERROR||ret==CURLE_COULDNT_CONNECT) {
 			long txnInfo = 0L;
 			TxnDataContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
 
