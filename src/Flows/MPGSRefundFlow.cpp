@@ -27,6 +27,10 @@
 #include "Framework\Core\Utilities\util.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
+//--EMAD--180423--
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
+#include "Framework\Presentation\Controllers\TextInputViewController.h"
+
 using namespace netutils;
 using namespace cashier;
 
@@ -127,99 +131,105 @@ FlowReturn MPGSRefundFlow::execute() {
 
 	std::string refNum = "";
 	m_FlowContainer.GetDataString(TAG_TXN_ECR_REF_NUM,  refNum);
-	if(refNum != ""){
-		SerialComm* lSerCom = SerialComm::GetInstance();
-		lSerCom->SendMessage("Waiting for Card");
-	}
-
-	//TODO: Update params from Card reader
-	PresentCardViewController presentCardVC(params,&m_FlowContainer);
-	presentCardVC.execute();
 
 
-	if(presentCardVC.isCancelled()) {
-			return FLOW_RET_CANCEL;
-		}
+	//--EMAD--180423--
+	std::string PartialRefund="";
+	mConfigProvider->get(config::CONFIG_TERMINAL_PARTIAL_REFUND, PartialRefund);
+	PresentCardViewController presentCardVC(params, &m_FlowContainer);
 
-	if (presentCardVC.isCardAvailable() == false) {
-
-		if(presentCardVC.isCancelled()) {
-			return FLOW_RET_CANCEL;
-		}
-		else {
-			DBGF_ERROR("Failed to process card");
-			showError("Card not accepted");
+	if (PartialRefund == "1") {
+		if (!GetTrxnData()) {
 			return FLOW_RET_FAIL;
 		}
 	}
+	else {
+		if(refNum != ""){
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendMessage("Waiting for Card");
+		}
+		//TODO: Update params from Card reader
+		presentCardVC.execute();
 
-	presentCardVC.populate(params);
-	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
+		if (presentCardVC.isCancelled()) {
+			return FLOW_RET_CANCEL;
+		}
 
-	DBGF_TRACE("continue card Processing");
-	//Do any additional amount entry scenarios
-    // continue transaction
-	presentCardVC.updateParams(params);
+		if (presentCardVC.isCardAvailable() == false) {
 
+			if (presentCardVC.isCancelled()) {
+				return FLOW_RET_CANCEL;
+			} else {
+				DBGF_ERROR("Failed to process card");
+				showError("Card not accepted");
+				return FLOW_RET_FAIL;
+			}
+		}
 
-	if(params.cardPAN.size() <=0){
-		DBGF_ERROR("Failed to process card");
-		showError("Enter Card TimeOut");
-		return FLOW_RET_FAIL;
-	}
-	if(false==PrepareCardFlowExecution())
-	{
-		DBGF_ERROR("Refund not allowed");
-		//showError("Refund Not Allowed for this Card");
-		presentCardVC.alertRemoveCard();
-		return FLOW_RET_FAIL;
-	}
+		presentCardVC.populate(params);
+		DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
 
-	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
+		DBGF_TRACE("continue card Processing");
+		//Do any additional amount entry scenarios
+		// continue transaction
+		presentCardVC.updateParams(params);
 
-	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+		if (params.cardPAN.size() <= 0) {
+			DBGF_ERROR("Failed to process card");
+			showError("Enter Card TimeOut");
+			return FLOW_RET_FAIL;
+		}
+		if (false == PrepareCardFlowExecution()) {
+			DBGF_ERROR("Refund not allowed");
+			//showError("Refund Not Allowed for this Card");
+			presentCardVC.alertRemoveCard();
+			return FLOW_RET_FAIL;
+		}
 
+		int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
 
-	m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
+		m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
-	//EGPBIN
-		if(checkEGPBIN(cardEntryMode)){
+		m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC, 0);
+
+		//EGPBIN
+		if (checkEGPBIN(cardEntryMode)) {
 			showError("PLEASE USE EGP APP!");
 			presentCardVC.alertRemoveCard();
 			return FLOW_RET_CANCEL;
 		}
-	//
+		//
 
-	/*if (cardEntryMode != card::ICard::CTLS){
-		//check for dcc
-		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+		/*if (cardEntryMode != card::ICard::CTLS){
+		 //check for dcc
+		 IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 
-		if (acquirer == NULL) {
-			DBGF_TRACE("Acquirer is not setup");
+		 if (acquirer == NULL) {
+		 DBGF_TRACE("Acquirer is not setup");
+		 return FLOW_RET_FAIL;
+		 }
+		 m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
+		 if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
+		 int result = acquirer->GetExchangeRate(m_FlowContainer);
+		 if(result == CANCEL_TXN){
+		 return FLOW_RET_CANCEL;
+		 }
+		 }
+		 }*/
+		if (refNum != "") {
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendMessage("Processing Card");
+		}
+		DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
+		if (presentCardVC.continueCardProcessing() != CARD_SUCCESS) {
+			showError("Card not accepted");
+			presentCardVC.alertRemoveCard();
 			return FLOW_RET_FAIL;
 		}
-		m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
-		if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
-			int result = acquirer->GetExchangeRate(m_FlowContainer);
-			if(result == CANCEL_TXN){
-				return FLOW_RET_CANCEL;
-			}
-		}
-	}*/
-	if(refNum != ""){
-		SerialComm* lSerCom = SerialComm::GetInstance();
-		lSerCom->SendMessage("Processing Card");
-	}
-	DBGF_TRACE("Card Number = %s", params.cardPAN.c_str());
-	if(presentCardVC.continueCardProcessing()!=CARD_SUCCESS)
-	{
-		showError("Card not accepted");
-		presentCardVC.alertRemoveCard();
-		return FLOW_RET_FAIL;
-	}
 
-	presentCardVC.populate(params);
-	showProgress();
+		presentCardVC.populate(params);
+		showProgress();
+	} //end of else
 
 	FlowReturn flowResult = FLOW_RET_FAIL;
 
@@ -228,6 +238,7 @@ FlowReturn MPGSRefundFlow::execute() {
 		SerialComm* lSerCom = SerialComm::GetInstance();
 		lSerCom->SendMessage("Processing Transaction");
 	}
+
 	m_ptr_MPGSrefund=new vfiafc::MPGSRefund(params,&m_FlowContainer);////--HSHM--200518--
 
 	int extendedError = 0;
@@ -236,35 +247,52 @@ FlowReturn MPGSRefundFlow::execute() {
 	result = m_ptr_MPGSrefund->execute(extendedError);//purchase.execute(extendedError);
 	mTransaction_result=result;//--HSHM--200518--
 
-	//
-	cardresult = presentCardVC.completeCardProcessing();
-	mCardResult=(cardresult==CARD_SUCCESS);//--HSHM--200518--
+	//--EMAD--180423--
+	if (PartialRefund != "1") {
+		cardresult = presentCardVC.completeCardProcessing();
+		mCardResult = (cardresult == CARD_SUCCESS); //--HSHM--200518--
 
+		if (cardresult != CARD_SUCCESS) //should be considered failed if card decision failed or the flow result is failure
+		{
+			DBGF_TRACE("refund failed, error = %d", extendedError);
+			std::string statusAdditionalText;
+			m_FlowContainer.GetDataString(
+					TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT,
+					statusAdditionalText);
+			//showError("Failed\n"+statusAdditionalText);
+			flowResult = FLOW_RET_FAIL;
 
-	if (cardresult != CARD_SUCCESS)//should be considered failed if card decision failed or the flow result is failure
-	{
-		DBGF_TRACE("refund failed, error = %d", extendedError);
-		std::string statusAdditionalText;
-		m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
-		//showError("Failed\n"+statusAdditionalText);
-		flowResult = FLOW_RET_FAIL;
+		}
 
+		else {
+			//showSuccessMessage("Approved");
+			flowResult = FLOW_RET_OK;
+		}
 	}
-
 	else
 	{
-		//showSuccessMessage("Approved");
+		std::string RespCode="";
+		m_FlowContainer.GetDataString(TAG_TXN_HOST_RESPONSE_CODE, RespCode);
+		if(RespCode=="00")
+		{
+		mCardResult=true;
 		flowResult = FLOW_RET_OK;
+		}
+		else
+		{
+			mCardResult=false;
+			flowResult = FLOW_RET_FAIL;
+		}
 	}
 
 	//--HSHM--200518--
 #ifndef SEE_UX
 	doCommit();//--HSHM--190418-- update transaction record and send reversal if needed
 #endif
-
-
-
+	//--EMAD--180423--
+	if (PartialRefund != "1")
 	presentCardVC.alertRemoveCard();
+
 	return flowResult;
 }
 void MPGSRefundFlow::doCommit()//--HSHM--200518--
@@ -479,6 +507,38 @@ bool MPGSRefundFlow::checkEGPBIN(int cardEntryMode){
 
 	}
 	return false;
+}
+bool MPGSRefundFlow::GetTrxnData() {		//--EMAD--180423--
+	bool ret=false;
+	generic::TextInputViewController textInput;
+	textInput.setTitle(params.name);
+	textInput.setHeader("Enter Order Number");
+	textInput.setInputType(presentation::INPUT_NUMBERS);
+	string lastOrderID;
+	this->mConfigProvider->get(config::CONFIG_ACQUIRER_MPGS_ORDER_ID,lastOrderID);
+	textInput.setData(lastOrderID);
+	textInput.execute();
+		switch(textInput.getReturnType())
+		{
+		case VC_EVT_RET_YES:
+		{
+			params.OrderId=textInput.getData();
+			DBGF_TRACE("orderID  %s",params.OrderId.c_str());
+			if(params.OrderId.length()<=0){
+				generic::AlertMessageViewController::displayError(params.name, "Invalid input!!");
+				return false;
+			}
+			m_FlowContainer.SetDataString(TAG_ACQ_MPGS_OrderId, params.OrderId);
+			ret=true;
+		}
+		break;
+		case VC_EVT_RET_CANCEL:
+		case VC_EVT_RET_TIMEOUT:
+		case VC_EVT_RET_NO:
+		default:
+		break;
+		}
+	return ret;
 }
 } /* namespace RefPayApp */
 #endif

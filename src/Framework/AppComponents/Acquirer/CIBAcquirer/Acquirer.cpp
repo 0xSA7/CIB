@@ -1089,7 +1089,7 @@ static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Void_req[] = {
 static DL_JSON_MSG_FIELD_DEF _CIBfields_MPGS_Refund_req[] = {
 		{MPGS_apiOperation, 1 },
 		{ MPGS_transaction, 1 },
-		{ MPGS_sourceOfFunds, 1 },
+		{ MPGS_sourceOfFunds, 0 },
 		{ MPGS_posTerminal, 1 }
 
 };
@@ -7966,7 +7966,11 @@ int Acquirer::BuildMPGSMessage(CIBJSONMessageID MsgID, std::string& MessageBuf,
 		 TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
 	int parentTxnType = common::UNDEFINED;
 	TxnDataContainer.GetDataInt(TAG_TXN_PARENT_TXN_TYPE, parentTxnType);
-	if((trxType== common::MPGS_VOID||trxType== common::MPGS_COMPLETION||parentTxnType!=common::UNDEFINED)&&MsgID!=CIBJSONMSGID_MPGS_RETRIEVE)
+	//--EMAD--180423--
+	std::string PartialRefund="";
+	ConfigManager::getInstance()->get(config::CONFIG_TERMINAL_PARTIAL_REFUND,PartialRefund);
+
+	if(((trxType== common::MPGS_REFUND&&PartialRefund=="1")||trxType== common::MPGS_VOID||trxType== common::MPGS_COMPLETION||parentTxnType!=common::UNDEFINED)&&MsgID!=CIBJSONMSGID_MPGS_RETRIEVE)
 	{
 		TRX_ORDER_ID.clear();
 		TxnDataContainer.GetDataString(TAG_ACQ_MPGS_OrderId,TRX_ORDER_ID);
@@ -8352,7 +8356,7 @@ int Acquirer::AnalyseMPGSResponse(
 		lResp.load(respIter->second);
 		if (lResp("provided")("card").exists("expiry")) {
 				stringstream ssMonth;
-			if (Trxtype == common::MPGS_RETRIEVE) {
+			if (Trxtype == common::MPGS_RETRIEVE||Trxtype == common::MPGS_REFUND) {
 				std::string month =lResp("provided")("card")("expiry")("month").getString();
 				ssMonth << setfill('0') << setw(2) << std::right << month;
 
@@ -8441,7 +8445,7 @@ int Acquirer::AnalyseMPGSResponse(
 
 		}
 		//Retrieve
-		if (Trxtype == common::MPGS_RETRIEVE) {
+		if (Trxtype == common::MPGS_RETRIEVE||Trxtype == common::MPGS_REFUND) {
 			if (lResp("provided")("card").exists("emvRequest")) {
 
 

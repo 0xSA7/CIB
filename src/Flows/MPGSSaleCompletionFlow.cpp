@@ -212,7 +212,7 @@ FlowReturn MPGSSaleCompletionFlow::execute() {
 	DBGF_TRACE("Initiating Sale Completion");
 
 
-	if(!GetTrxnData()){;
+	if(!GetTrxnData()){
 		presentCardVC.alertRemoveCard();
 		return FLOW_RET_FAIL;
 	}

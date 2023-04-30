@@ -351,6 +351,9 @@
 <field name="REJECT_RUSSIAN_CARDS" type="TEXT">
 <xattr name="path" value="REJECT_RUSSIAN_CARDS"/>
 </field>
+<field name="PARTIAL_REFUND" type="TEXT">
+<xattr name="path" value="PARTIAL_REFUND"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

@@ -5552,6 +5552,16 @@ void MPGS_MessageData:: GetField_transaction_Value(/*[out]*/std::string& fieldVa
 }
 void MPGS_MessageData:: GetField_sourceOfFunds_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength)
 {
+	//--EMAD--180423--
+	//Check if it's partial refund as we don't send sourceOfFunds Data in case of partial-related refund
+	std::string PartialRefund="";
+	int trxType = 0;
+	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE,trxType);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_PARTIAL_REFUND, PartialRefund);
+	if(PartialRefund=="1"&&trxType==common::MPGS_REFUND)
+		return;
+
+
 	DBGF_TRACE("GetField_sourceOfFunds_Value entry");
 	vfiipc::JSObject l_JS_sourceOfFunds;
 	vfiipc::JSObject l_JS_provided;

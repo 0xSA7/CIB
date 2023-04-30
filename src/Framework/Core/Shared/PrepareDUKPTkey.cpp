@@ -80,6 +80,8 @@ int PrepareDUKPTkey::execute()
 	lZfile.get("ZK",ZK);
 	if(ZK.length()==0)
 	{
+		generic::AlertMessageViewController::displayError("Dukpt Key","Please Inject the key");
+
 		return -1;
 	}
 	//parase TR-31

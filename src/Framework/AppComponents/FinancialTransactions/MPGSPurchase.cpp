@@ -17,7 +17,6 @@
 #include "Framework\AppComponents\Acquirer\ProtocolError.h"
 #include "Framework\Core\Utilities\string_utils.h"
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
-#include "Flows\WorkingKeyFlow.h"
 
 namespace vfiafc {
 
