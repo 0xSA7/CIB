@@ -100,8 +100,11 @@
 
 #define TAG_TXN_ECR_REF_NUM							"\x1E\x4F"
 
-#define TAG_TXN_MPGS_KSN							"\x1E\x50"
-#define TAG_TXN_MPGS_ENCRYPT_STATE					"\x1E\x51"
+#define TAG_TXN_INSTALLMENT_ADMIN_FEES	         "\x1E\x50" //aelshal 191222 add EPP Admin FEES
+
+#define TAG_TXN_MPGS_KSN							"\x1E\x51"
+#define TAG_TXN_MPGS_ENCRYPT_STATE					"\x1E\x52"
+
 
 //#define TAG_TXN_FIELD_14							"\x1E\x4F"
 #endif /* TAGS_TXN_H_ */

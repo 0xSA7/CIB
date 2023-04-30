@@ -20,7 +20,7 @@ public:
 	 * class constructor
 	 * Constructor calls the init()
 	 */
-	GridYesNoViewController();
+	GridYesNoViewController(int layout =0);
 
 	/**
 	 * class destructor
@@ -32,7 +32,7 @@ public:
      * Create View object, and add the view to the ViewController
      * init() is called from the constructor
      */
-    void init();
+    void init(int layout);
 
     /**
      *      Sets the title in the HTML
@@ -53,7 +53,7 @@ public:
 	std::string getData() { return m_strData; }
 
 	void addKeyValue(const std::string &key, const std::string &value);
-
+	void setPageSize(int size);
  protected:
 
     /**

@@ -14,6 +14,8 @@
 #include "Framework/Presentation/Controllers/AlertYesNoViewController.h"
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 #include <sysinfo/sysinfo.h>
+#include "Framework\AppComponents\Config\keys.h"
+#include "Framework\AppComponents\AppComponents.h"
 #define VAR(id) ReportHTMLVars::GetInstance()->GetVarName(ReportHTMLVars::##id)
 
 void MerchantPrintInfo::Reset() {
@@ -242,11 +244,16 @@ void PrinterView::SetMerchantInfo(MerchantPrintInfo *pInfo) {
 			_vls[RFC_BATCH_NUM_VAL] = pInfo->_strBatchNum;
 	}
 	//--EMAD--290822-- MPGS
+	std::string defaultTrx="0";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX,defaultTrx);
+	if(defaultTrx =="2"){
 	if (!pInfo->_str_MPGS_BatchNo.empty()) {
 			_vls[RFC_MPGS_BATCH_NO_OVERFLOW] = OVFL_VISIBLE;
 			_vls[RFC_MPGS_BATCH_NO_LBL]="MPGS BATCH NO";
 			_vls[RFC_MPGS_BATCH_NO_VAL] = pInfo->_str_MPGS_BatchNo;
+		}
 	}
+
 
 	if (pInfo->_strSWVersion.empty()) {
 		_vls[RFC_STAN_INV_OVERFLOW] = OVFL_VISIBLE;
@@ -835,6 +842,33 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals &aIssuerTotals) {
 				lpair.first.c_str(), lpair.second.first.c_str(),
 				lpair.second.second.c_str());
 
+		amount = aIssuerTotals.GetInstallmentFeesAmountCID();
+		long long int amt =0;
+		amount.GetValue(amt);
+		if(amt != 0){
+
+			lIssuerData.push_back(
+					std::make_pair("Fees",
+							std::make_pair(
+									utility::util::intToString(
+											(int32_t) aIssuerTotals.GetInstallmentFeesCountCID(),
+											0),
+									amount.GetFormattedValue(
+											common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+			lpair =
+					std::make_pair("Fees",
+							std::make_pair(
+									utility::util::intToString(
+											(int32_t) aIssuerTotals.GetInstallmentFeesCountCID(),
+											0),
+									amount.GetFormattedValue(
+											common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+			DBGF_TRACE("AddssuersTotals Installment Fees lpair 1:%s 2:%s 3:%s",
+					lpair.first.c_str(), lpair.second.first.c_str(),
+					lpair.second.second.c_str());
+		}
+
 	}
 
 	if (0 < aIssuerTotals.GetVoidInstallmentCountCID()
@@ -865,7 +899,154 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals &aIssuerTotals) {
 		DBGF_TRACE("AddssuersTotals Void Installment lpair 1:%s 2:%s 3:%s",
 				lpair.first.c_str(), lpair.second.first.c_str(),
 				lpair.second.second.c_str());
+
+
+
+
+		aIssuerTotals.GetVoidInstallmentFeesAmountCID().GetValue(amountValue);
+
+		if(amountValue != 0){
+			amount = common::Amount((long long) (-1) * amountValue);
+			lIssuerData.push_back(
+					std::make_pair("Void Fees",
+							std::make_pair(
+									utility::util::intToString(
+											(int32_t) aIssuerTotals.GetVoidInstallmentFeesCountCID(),
+											0),
+									amount.GetFormattedValue(
+											common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+			lpair =
+					std::make_pair("Void Fees",
+							std::make_pair(
+									utility::util::intToString(
+											(int32_t) aIssuerTotals.GetVoidInstallmentFeesCountCID(),
+											0),
+									std::string("-")
+											+ amount.GetFormattedValue(
+													common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+			DBGF_TRACE("AddssuersTotals Void Fees lpair 1:%s 2:%s 3:%s",
+					lpair.first.c_str(), lpair.second.first.c_str(),
+					lpair.second.second.c_str());
+		}
 	}
+
+
+	//installment Refund CID
+		if (0 < aIssuerTotals.GetInstallmentRefundCountCID()
+				&& (issuerLabel != "DCC Grand Totals" && issuerLabel != "MASTERCARD"
+						&& issuerLabel != "VISA" && issuerLabel != "MEEZA"
+						&& issuerLabel != "AMEX" && issuerLabel != "DINERS")) {
+			amount = aIssuerTotals.GetInstallmentRefundAmountCID();
+			lIssuerData.push_back(
+					std::make_pair("Refund",
+							std::make_pair(
+									utility::util::intToString(
+											(int32_t) aIssuerTotals.GetInstallmentRefundCountCID(),
+											0),
+									amount.GetFormattedValue(
+											common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+			lpair =
+					std::make_pair("Refund",
+							std::make_pair(
+									utility::util::intToString(
+											(int32_t) aIssuerTotals.GetInstallmentRefundCountCID(),
+											0),
+									amount.GetFormattedValue(
+											common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+			DBGF_TRACE("AddssuersTotals Installment Refund lpair 1:%s 2:%s 3:%s",
+					lpair.first.c_str(), lpair.second.first.c_str(),
+					lpair.second.second.c_str());
+
+			amount = aIssuerTotals.GetInstallmentRefundFeesAmountCID();
+			long long int amt =0;
+			amount.GetValue(amt);
+			if(amt != 0){
+
+				lIssuerData.push_back(
+						std::make_pair("Refund Fees",
+								std::make_pair(
+										utility::util::intToString(
+												(int32_t) aIssuerTotals.GetInstallmentRefundFeesCountCID(),
+												0),
+										amount.GetFormattedValue(
+												common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+				lpair =
+						std::make_pair("Refund Fees",
+								std::make_pair(
+										utility::util::intToString(
+												(int32_t) aIssuerTotals.GetInstallmentRefundFeesCountCID(),
+												0),
+										amount.GetFormattedValue(
+												common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+				DBGF_TRACE("AddssuersTotals Installment Refund Fees lpair 1:%s 2:%s 3:%s",
+						lpair.first.c_str(), lpair.second.first.c_str(),
+						lpair.second.second.c_str());
+			}
+
+		}
+
+		if (0 < aIssuerTotals.GetVoidInstallmentRefundCountCID()
+					&& (issuerLabel != "DCC Grand Totals" && issuerLabel != "MASTERCARD"
+							&& issuerLabel != "VISA" && issuerLabel != "MEEZA"
+							&& issuerLabel != "AMEX" && issuerLabel != "DINERS")) {
+				long long amountValue = 0LL;
+				aIssuerTotals.GetVoidInstallmentRefundAmountCID().GetValue(amountValue);
+				amount = common::Amount((long long) (-1) * amountValue);
+				lIssuerData.push_back(
+						std::make_pair("Void Refund",
+								std::make_pair(
+										utility::util::intToString(
+												(int32_t) aIssuerTotals.GetVoidInstallmentRefundCountCID(),
+												0),
+										amount.GetFormattedValue(
+												common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+				lpair =
+						std::make_pair("Void Refund",
+								std::make_pair(
+										utility::util::intToString(
+												(int32_t) aIssuerTotals.GetVoidInstallmentRefundCountCID(),
+												0),
+										std::string("-")
+												+ amount.GetFormattedValue(
+														common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+				DBGF_TRACE("AddssuersTotals Void Installment lpair 1:%s 2:%s 3:%s",
+						lpair.first.c_str(), lpair.second.first.c_str(),
+						lpair.second.second.c_str());
+
+
+
+
+				aIssuerTotals.GetVoidInstallmentRefundFeesAmountCID().GetValue(amountValue);
+
+				if(amountValue != 0){
+					amount = common::Amount((long long) (-1) * amountValue);
+					lIssuerData.push_back(
+							std::make_pair("Void R Fees",
+									std::make_pair(
+											utility::util::intToString(
+													(int32_t) aIssuerTotals.GetVoidInstallmentRefundFeesCountCID(),
+													0),
+											amount.GetFormattedValue(
+													common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+					lpair =
+							std::make_pair("Void R Fees",
+									std::make_pair(
+											utility::util::intToString(
+													(int32_t) aIssuerTotals.GetVoidInstallmentRefundFeesCountCID(),
+													0),
+											std::string("-")
+													+ amount.GetFormattedValue(
+															common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+					DBGF_TRACE("AddssuersTotals Void Fees lpair 1:%s 2:%s 3:%s",
+							lpair.first.c_str(), lpair.second.first.c_str(),
+							lpair.second.second.c_str());
+				}
+			}
 
 	if (0 < aIssuerTotals.GetRefundCount()
 			&& issuerLabel != "DCC Grand Totals") {
@@ -1027,11 +1208,43 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals &aIssuerTotals) {
 						+ aIssuerTotals.GetVoidRefundCount()
 						+ aIssuerTotals.GetVoidRefundDCCCount());
 	} else {
-		amount = (aIssuerTotals.GetInstallmentAmountCID())
-				- (aIssuerTotals.GetVoidInstallmentAmountCID());
+		amount = (aIssuerTotals.GetInstallmentFeesAmountCID())
+				- (aIssuerTotals.GetVoidInstallmentFeesAmountCID()) - (aIssuerTotals.GetInstallmentRefundFeesAmountCID())
+				+ (aIssuerTotals.GetVoidInstallmentRefundFeesAmountCID());
 
 		totalTransactions = (aIssuerTotals.GetInstallmentCountCID())
-				- (aIssuerTotals.GetVoidInstallmentCountCID());
+				- (aIssuerTotals.GetVoidInstallmentCountCID())+ (aIssuerTotals.GetInstallmentRefundCountCID())
+				- (aIssuerTotals.GetVoidInstallmentRefundCountCID());
+
+
+		long long int totalFees=0;
+		amount.GetValue(totalFees);
+		if(totalFees != 0){
+			lIssuerData.push_back(
+					std::make_pair("total Fees",
+							std::make_pair(
+									utility::util::intToString(
+											(int32_t) totalTransactions, 0),
+									amount.GetFormattedValue(
+											common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE))));
+
+			lpair = std::make_pair("Total Fees",
+					std::make_pair(
+							utility::util::intToString((int32_t) totalTransactions, 0),
+							amount.GetFormattedValue(
+									common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE)));
+		}
+
+
+		//////////////////
+
+		amount = (aIssuerTotals.GetInstallmentAmountCID() )
+						- (aIssuerTotals.GetVoidInstallmentAmountCID() )- (aIssuerTotals.GetInstallmentRefundAmountCID() )
+						+ (aIssuerTotals.GetVoidInstallmentRefundAmountCID() );
+
+				totalTransactions = (aIssuerTotals.GetInstallmentCountCID())
+						- (aIssuerTotals.GetVoidInstallmentCountCID())+ (aIssuerTotals.GetInstallmentRefundCountCID())
+						- (aIssuerTotals.GetVoidInstallmentRefundCountCID());
 	}
 
 	lIssuerData.push_back(

@@ -19,6 +19,7 @@ namespace GridYesNoViewNS {
     const std::string yesButtonRetcodeId = "bttn_positive_retcode";
     const std::string noButtonRetcodeId = "bttn_negative_retcode";
     const std::string viewHtml = "GridYesNoView.html";
+    const std::string viewHtmlEPP = "GridYesNoViewEPP.html";
 }
 
 /**
@@ -33,7 +34,8 @@ public:
 	 * class constructor
 	 * Constructor calls the init()
 	 */
-    GridYesNoView();
+    //GridYesNoView();
+    GridYesNoView(int layout=0);
 
 	/**
 	 * class constructor
@@ -108,7 +110,7 @@ private:
     /**
      * @brief the main place for basic view initialization
      */
-    void init();
+    void init(int layout);
     void prepareKeyValueSet();
     StringPairList keyValueList;
 };

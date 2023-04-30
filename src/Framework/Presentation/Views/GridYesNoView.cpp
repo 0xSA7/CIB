@@ -17,21 +17,24 @@ namespace generic {
 
 using namespace GridYesNoViewNS;
 
-GridYesNoView::GridYesNoView() {
-    init();
+GridYesNoView::GridYesNoView(int layout) {
+    init(layout);
 }
 
 GridYesNoView::GridYesNoView(const std::string &id)
  :BaseView(id, "") {
-    init();
+    init(0);
 }
 
 GridYesNoView::~GridYesNoView() {
 }
 
-void GridYesNoView::init() {
+void GridYesNoView::init(int layout) {
  	timeoutInMilliSecs = -1;
- 	htmlSourceFileName = viewHtml;
+ 	if(layout == 1)
+ 		htmlSourceFileName = viewHtmlEPP;
+ 	else
+ 		htmlSourceFileName = viewHtml;
 }
 
 void GridYesNoView::setYesBttnRetcode(int retcode) {
@@ -89,7 +92,7 @@ void GridYesNoView::prepareKeyValueSet() {
     // convert keyValue into ImageValueItems
     std::list<utility::IConvertableToMap *> keyValueItems;
 
-    DBGF_TRACE("prepareKeyValueSet: keyValueList %d", keyValueList.size());
+    DBGF_TRACE("prepareKeyValueSet: keyValueList %d, pageSize", keyValueList.size(),pageSize);
 
     StringPairList::iterator it = keyValueList.begin() + offset;
     StringPairList::iterator itEnd = it + pageSize;

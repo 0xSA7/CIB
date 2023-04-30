@@ -18,18 +18,18 @@ const int positiveButtonRetcode = -113;
 const int negativeButtonRetcode = -114;
 
 
-GridYesNoViewController::GridYesNoViewController() : BViewController(view_controller::vcIDKeyValueVC)
+GridYesNoViewController::GridYesNoViewController(int layout) : BViewController(view_controller::vcIDKeyValueVC)
 {
-    init();
+    init(layout);
 }
 
 GridYesNoViewController::~GridYesNoViewController()
 {
 }
 
-void GridYesNoViewController::init()
+void GridYesNoViewController::init(int layout)
 {
-	generic::GridYesNoView *gridView = new generic::GridYesNoView();
+	generic::GridYesNoView *gridView = new generic::GridYesNoView(layout);
     view = gridView;
 
     gridView->setYesBttnRetcode(VC_EVT_RET_YES);
@@ -42,6 +42,9 @@ void GridYesNoViewController::init()
     setActiveViewByName("main");
 }
 
+void GridYesNoViewController::setPageSize(int size){
+	((generic::GridYesNoView *)view)->setPageSize(size);
+}
 void GridYesNoViewController::addKeyValue(const std::string &key, const std::string &value)
 {
 	((generic::GridYesNoView *)view)->addKeyValue(key, value);

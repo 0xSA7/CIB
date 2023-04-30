@@ -112,9 +112,40 @@ namespace journal
 		void SetInstallmentAmountCID(common::Amount installmentAmount);
 		common::Amount GetVoidInstallmentAmountCID();
 		void SetVoidInstallmentAmountCID(common::Amount voidInstallmentAmount);
+
+		int GetInstallmentRefundCountCID();
+		void SetInstallmentRefundCountCID(int installmentRefundCount);
+		common::Amount GetInstallmentRefundAmountCID();
+		void SetInstallmentRefundAmountCID(common::Amount installmentAmount);
+
+		common::Amount GetVoidInstallmentRefundAmountCID();
+		void SetVoidInstallmentRefundAmountCID(common::Amount voidInstallmentRefundAmount);
+		int GetVoidInstallmentRefundCountCID();
+		void SetVoidInstallmentRefundCountCID(int voidInstallRefundmentCount);
 ////////////////
 
+//Installment Fees CID
+		int GetInstallmentFeesCountCID();
+		void SetInstallmentFeesCountCID(int installmentFeesCount);
+		int GetVoidInstallmentFeesCountCID();
+		void SetVoidInstallmentFeesCountCID(int voidInstallmentFeesCount);
+		common::Amount GetInstallmentFeesAmountCID();
+		void SetInstallmentFeesAmountCID(common::Amount installmentFeesAmount);
+		common::Amount GetVoidInstallmentFeesAmountCID();
+		void SetVoidInstallmentFeesAmountCID(common::Amount voidInstallmentFeesAmount);
 
+
+		common::Amount GetInstallmentRefundFeesAmountCID();
+		void SetInstallmentRefundFeesAmountCID(common::Amount installmentRefundFeesAmount);
+		int GetInstallmentRefundFeesCountCID();
+		void SetInstallmentRefundFeesCountCID(int installmentRefundFeesCount);
+
+		int GetVoidInstallmentRefundFeesCountCID();
+		void SetVoidInstallmentRefundFeesCountCID(int voidInstallmentRefundFeesCount);
+		common::Amount GetVoidInstallmentRefundFeesAmountCID();
+		void SetVoidInstallmentRefundFeesAmountCID(common::Amount voidInstallmentRefundFeesAmount);
+
+////////////////
 //Tip
 		int GetTipCount();
 		void SetTipCount(int tipCount);
@@ -186,6 +217,22 @@ namespace journal
 		common::Amount installmentAmountCID;
 		int voidInstallmentCountCID;
 		common::Amount voidInstallmentAmountCID;
+		int installmentRefundCountCID;
+		common::Amount installmentRefundAmountCID;
+		int voidInstallmentRefundCountCID;
+		common::Amount voidInstallmentRefundAmountCID;
+////////////////
+
+
+//Installment Fees CID
+		int installmentFeesCountCID;
+		common::Amount installmentFeesAmountCID;
+		int voidInstallmentFeesCountCID;
+		common::Amount voidInstallmentFeesAmountCID;
+		int installmentRefundFeesCountCID;
+		common::Amount installmentRefundFeesAmountCID;
+		int voidInstallmentRefundFeesCountCID;
+		common::Amount voidInstallmentRefundFeesAmountCID;
 ////////////////
 
 //Tip

@@ -274,7 +274,7 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
 		if(tagStat == transaction::TAG_FOUND)
 		{
 			if(!strData.empty())
-				_view->SetInstallmentPeriod("Installment NO: " + strData +"Months");
+				_view->SetInstallmentPeriod("Installment NO: " + strData + " Months");
 		}
 	///////////////////////////////////////////////////////////////////////////
 	//disclaimer1 in approved transactions only

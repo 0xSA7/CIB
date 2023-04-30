@@ -21,13 +21,15 @@
 #include "Framework\Presentation\UI\UIDefines.h"
 
 #include "Framework\Core\Utilities\string_utils.h"//--HSHM--190418--
-
+#include "Framework\Presentation\Controllers\GridYesNoViewController.h"
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
 #include "Framework\Core\Card\CardTags.h"
 #include "Framework\Core\Utilities\util.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
+#include "InstallmentPlanes.h"
+#include "Framework/Core/TMS/DBParams.h"
 using namespace netutils;
 using namespace cashier;
 
@@ -131,7 +133,59 @@ FlowReturn RefundFlow::execute() {
 	//if(!GetBaseAmount())
 		//return FLOW_RET_CANCEL;
 
-	std::string totalAmt = params.totalAmount.GetValue();
+	std::string defTrx = "";
+	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, defTrx) == true && (defTrx == "1")){
+		if(!GetInstallmentPlan())
+			return FLOW_RET_CANCEL;
+
+		//aelshal 191222 add EPP Admin FEES
+		//std::string totalAmt = params.totalAmount.GetValue();
+		m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
+
+		string period ="";
+		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_PERIOD, period);
+
+		string fees="";
+		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_FEES,fees);
+
+		string adminFees="";
+		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES,adminFees);
+
+		if(adminFees !="0"){
+			long long int amt = 0;
+			params.baseAmount.GetValue(amt);
+			int fees = stoi(adminFees);
+			common::Amount feesAmt = amt *fees /100;
+			DBGF_TRACE("fees amt %s",feesAmt.GetValue().c_str());
+
+			params.tipAmount = feesAmt;
+			m_FlowContainer.SetDataAmount(TAG_TXN_TIP_AMOUNT,  feesAmt);
+
+			params.totalAmount = params.baseAmount +feesAmt;
+			m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
+		}else{
+			m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
+		}
+
+
+		generic::GridYesNoViewController vc(1);
+		vc.setTitle("Refund Installment");
+		vc.setPageSize(5);
+		vc.addKeyValue("Amount:",  params.baseAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
+		//vc.addKeyValue("TO: ",  fees+ " Installment");
+		vc.addKeyValue("Over:", period+ " Months");
+		vc.addKeyValue("Fees %:", adminFees+ "%");
+		vc.addKeyValue("Total AMT:", params.totalAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
+		vc.execute();
+
+		if(vc.getReturnType() != VC_EVT_RET_YES)
+		{
+			return FLOW_RET_CANCEL;
+		}
+	}
+
+
+
 
 
 	// amricana
@@ -194,7 +248,7 @@ FlowReturn RefundFlow::execute() {
 	m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
 
 
-	std:string strConfig = "";
+	std::string strConfig = "";
 		//--Mirna--160322-- check whether it's Russian bin or not
 		if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_REJECT_RUSSIAN_CARDS, strConfig) == true
 				&& (strConfig != "NA"))
@@ -526,6 +580,39 @@ bool RefundFlow::PrepareCardFlowExecution()//--HSHM--071117--
 	}
 
 return true;
+}
+bool RefundFlow::GetInstallmentPlan() {
+	int selectedPlan = -1;
+	InstallmentPlanes planes;
+	planes.init();
+	planes.execute();
+	selectedPlan = planes.getSelectedPlan();
+	if(selectedPlan>=0){
+		std::string data ="";
+		if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INS+std::to_string(selectedPlan+1),data) && data!= "NA" && data.length()>0){
+			std::vector<std::string> tokens;
+			DBParams().tokenize(data,',',tokens);
+			InstallmentData tempInsData;
+
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_NAME, tokens[0]);
+
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_FEES, tokens[1]);
+
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_PERIOD, tokens[2]);
+
+			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_BENEFICIARY, tokens[3]);
+
+			//aelshal 191222 add EPP Admin FEES
+			if(tokens.size()>4){
+				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, tokens[4]);
+		    }else{
+		    	m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, "0");
+		    }
+			/////////////////////////////////////
+			return true;
+		}
+	}
+	return false;
 }
 bool RefundFlow::checkEGPBIN(int cardEntryMode){
 

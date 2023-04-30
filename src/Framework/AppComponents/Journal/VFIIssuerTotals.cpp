@@ -64,6 +64,13 @@ void VFIIssuerTotals::Reset()
 
 	installmentCountCID = 0;
 	voidInstallmentCountCID = 0;
+
+	installmentRefundCountCID = 0;
+	installmentRefundFeesCountCID =0;
+
+	voidInstallmentRefundCountCID =0;
+	voidInstallmentRefundFeesCountCID =0;
+
 ///////////
 
 //Tip
@@ -369,6 +376,114 @@ int VFIIssuerTotals::GetInstallmentCountCID()
 int VFIIssuerTotals::GetVoidInstallmentCountCID()
 {
     return voidInstallmentCountCID;
+}
+
+
+int VFIIssuerTotals::GetInstallmentRefundCountCID()
+{
+    return installmentRefundCountCID;
+}
+void VFIIssuerTotals::SetInstallmentRefundCountCID(int installmentRefundCount)
+{
+    this->installmentRefundCountCID = installmentRefundCount;
+}
+common::Amount VFIIssuerTotals::GetInstallmentRefundAmountCID()
+{
+    return installmentRefundAmountCID;
+}
+void VFIIssuerTotals::SetInstallmentRefundAmountCID(common::Amount installmentRefundAmount)
+{
+    this->installmentRefundAmountCID = installmentRefundAmount;
+}
+
+
+int VFIIssuerTotals::GetVoidInstallmentRefundCountCID()
+{
+    return voidInstallmentRefundCountCID;
+}
+void VFIIssuerTotals::SetVoidInstallmentRefundCountCID(int voidInstallmentRefundCount)
+{
+    this->voidInstallmentRefundCountCID = voidInstallmentRefundCount;
+}
+common::Amount VFIIssuerTotals::GetVoidInstallmentRefundAmountCID()
+{
+    return voidInstallmentRefundAmountCID;
+}
+void VFIIssuerTotals::SetVoidInstallmentRefundAmountCID(common::Amount voidInstallmentRefundAmount)
+{
+    this->voidInstallmentRefundAmountCID = voidInstallmentRefundAmount;
+}
+///////////
+
+
+//InstallmentFeesCID
+void VFIIssuerTotals::SetInstallmentFeesCountCID(int installmentFeesCount)
+{
+    this->installmentFeesCountCID = installmentFeesCount;
+}
+void VFIIssuerTotals::SetInstallmentFeesAmountCID(common::Amount installmentFeesAmount)
+{
+    this->installmentFeesAmountCID = installmentFeesAmount;
+}
+common::Amount VFIIssuerTotals::GetInstallmentFeesAmountCID()
+{
+    return installmentFeesAmountCID;
+}
+void VFIIssuerTotals::SetVoidInstallmentFeesCountCID(int voidInstallmentFeesCount)
+{
+    this->voidInstallmentFeesCountCID = voidInstallmentFeesCount;
+}
+common::Amount VFIIssuerTotals::GetVoidInstallmentFeesAmountCID()
+{
+    return voidInstallmentFeesAmountCID;
+}
+void VFIIssuerTotals::SetVoidInstallmentFeesAmountCID(common::Amount voidInstallmentFeesAmount)
+{
+    this->voidInstallmentFeesAmountCID = voidInstallmentFeesAmount;
+}
+int VFIIssuerTotals::GetInstallmentFeesCountCID()
+{
+    return installmentFeesCountCID;
+}
+int VFIIssuerTotals::GetVoidInstallmentFeesCountCID()
+{
+    return voidInstallmentFeesCountCID;
+}
+
+
+void VFIIssuerTotals::SetInstallmentRefundFeesCountCID(int installmentRefundFeesCount)
+{
+    this->installmentRefundFeesCountCID = installmentRefundFeesCount;
+}
+void VFIIssuerTotals::SetInstallmentRefundFeesAmountCID(common::Amount installmentRefundFeesAmount)
+{
+    this->installmentRefundFeesAmountCID = installmentRefundFeesAmount;
+}
+common::Amount VFIIssuerTotals::GetInstallmentRefundFeesAmountCID()
+{
+    return installmentRefundFeesAmountCID;
+}
+int VFIIssuerTotals::GetInstallmentRefundFeesCountCID()
+{
+    return installmentRefundFeesCountCID;
+}
+
+
+void VFIIssuerTotals::SetVoidInstallmentRefundFeesCountCID(int voidInstallmentRefundFeesCount)
+{
+    this->voidInstallmentRefundFeesCountCID = voidInstallmentRefundFeesCount;
+}
+void VFIIssuerTotals::SetVoidInstallmentRefundFeesAmountCID(common::Amount voidInstallmentRefundFeesAmount)
+{
+    this->voidInstallmentRefundFeesAmountCID = voidInstallmentRefundFeesAmount;
+}
+common::Amount VFIIssuerTotals::GetVoidInstallmentRefundFeesAmountCID()
+{
+    return voidInstallmentRefundFeesAmountCID;
+}
+int VFIIssuerTotals::GetVoidInstallmentRefundFeesCountCID()
+{
+    return voidInstallmentRefundFeesCountCID;
 }
 ///////////
 

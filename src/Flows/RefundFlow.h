@@ -33,6 +33,7 @@ private:
 	bool PrepareFlowExecution();//--HSHM--071117--
 	bool PrepareCardFlowExecution();
 	bool checkEGPBIN(int cardEntryMode);
+	bool GetInstallmentPlan();
 	vfiafc::Refund* m_ptr_refund;//--HSHM--200518--
 	bool mTransaction_result;//--HSHM--200518--
 	bool mCardResult;//--HSHM--200518--

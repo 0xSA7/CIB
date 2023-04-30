@@ -125,33 +125,52 @@ FlowReturn InstallmentFlow::execute() {
 	if(!GetInstallmentPlan())
 		return FLOW_RET_CANCEL;
 
+	//aelshal 191222 add EPP Admin FEES
+	//std::string totalAmt = params.totalAmount.GetValue();
+	m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
 
-	std::string totalAmt = params.totalAmount.GetValue();
-
-
-	generic::GridYesNoViewController vc;
-	vc.setTitle("Installment");
-	vc.setHeader("Are You Sure ?");
-
-	common::Amount txnAmt;
 	string period ="";
-	string fees="";
 	m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_PERIOD, period);
-	m_FlowContainer.GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmt);
+
+	string fees="";
 	m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_FEES,fees);
+
+	string adminFees="";
+	m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES,adminFees);
+
+	if(adminFees !="0"){
+		long long int amt = 0;
+		params.baseAmount.GetValue(amt);
+		int fees = stoi(adminFees);
+		common::Amount feesAmt = amt *fees /100;
+		DBGF_TRACE("fees amt %s",feesAmt.GetValue().c_str());
+
+		params.tipAmount = feesAmt;
+		m_FlowContainer.SetDataAmount(TAG_TXN_TIP_AMOUNT,  feesAmt);
+
+		params.totalAmount = params.baseAmount +feesAmt;
+		m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
+	}else{
+		m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
+	}
+
+
+	generic::GridYesNoViewController vc(1);
+	vc.setTitle("Installment");
+	vc.setPageSize(5);
+	vc.addKeyValue("Amount:",  params.baseAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
+	vc.addKeyValue("TO: ",  fees+ " Installment");
+	vc.addKeyValue("Over:", period+ " Months");
+	vc.addKeyValue("Fees %:", adminFees+ "%");
+	vc.addKeyValue("Total AMT:", params.totalAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
+	vc.execute();
+	////////////////////////////////////////
+
 	//double amount =  atof(txnAmt.GetValue().c_str())/100.0;
 
-	double lAmt = std::stod(totalAmt)/100.0;
-	std::ostringstream str;
-	str << std::fixed;
-	str << std::setprecision(2);
-	str<<lAmt;
-	vc.addKeyValue(txnAmt.GetCurrencySymbol(),  str.str());
-	vc.addKeyValue("to " + fees, "Installment");
-	vc.addKeyValue("over" + period, "Monthes");
 
 
-	vc.execute();
+
 
 	if(vc.getReturnType() != VC_EVT_RET_YES)
 	{
@@ -396,6 +415,14 @@ bool InstallmentFlow::GetInstallmentPlan() {
 			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_PERIOD, tokens[2]);
 
 			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_BENEFICIARY, tokens[3]);
+
+			//aelshal 191222 add EPP Admin FEES
+			if(tokens.size()>4){
+				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, tokens[4]);
+		    }else{
+		    	m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, "0");
+		    }
+			/////////////////////////////////////
 			return true;
 		}
 	}

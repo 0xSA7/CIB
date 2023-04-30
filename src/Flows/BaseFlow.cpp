@@ -74,7 +74,7 @@ namespace RefPayApp {
 	bool BaseFlow::processAuthCode(std::string &strCode) {
 		do{
 			generic::TextInputViewController authCodeVC;
-			authCodeVC.setInputMinlength(3);
+			authCodeVC.setInputMinlength(6);
 			authCodeVC.setInputMaxlength(6);
 			authCodeVC.setHeader("Auth ID");
 			//authCodeVC.setInputType(presentation::INPUT_NUMBERS);
