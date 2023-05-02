@@ -1136,21 +1136,39 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		return FLOW_RET_FAIL;
 	if(isSlave){
 		int retVal = -1;
-		retVal = ApplyConfigtoDB();
-		if(retVal <0){
-				generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
-				//svcRestart();
-				//utility::util::terminalRestart();
-			return FLOW_RET_FAIL;
-		}else{
-			std::string disName ="";
-			AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
-			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
-			//svcRestart();
-		//	utility::util::terminalRestart();
-			return FLOW_RET_OK;
+		std::string pfil = mBaseDir+"params.ini";
+		ConfigINI config(pfil.c_str(),true);
+		config.SelectSection("reg",false);
+		std::string ver ="";
+		bool ret = false;
+		ret = config.get("1.TER.31.1",ver);
+		if(ret){
+			if(ver == SOFTWARE_VERSION){
+				retVal = ApplyConfigtoDB();
+				if(retVal <0){
+						generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
+						//svcRestart();
+						//utility::util::terminalRestart();
+					return FLOW_RET_FAIL;
+				}else{
+					std::string disName ="";
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+
+					generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+					//svcRestart();
+				//	utility::util::terminalRestart();
+					return FLOW_RET_OK;
+				}
+			}else{
+				generic::AlertMessageViewController::displayError("TMS","Invalid Version");
+				return FLOW_RET_FAIL;
+			}
+		}else{
+			generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
+			return FLOW_RET_FAIL;
 		}
+
 	}
 	return ProcessPartialDownload();
 }
