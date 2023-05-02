@@ -354,6 +354,9 @@
 <field name="PARTIAL_REFUND" type="TEXT">
 <xattr name="path" value="PARTIAL_REFUND"/>
 </field>
+<field name="PRINT_RECEIPT" type="TEXT">
+<xattr name="path" value="PRINT_RECEIPT"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

@@ -174,7 +174,7 @@ protected:
 	typedef std::map<std::string, std::string> HTMLValues;
 	typedef std::map<std::string, std::string> Str2Str;
 	HTMLValues _vls;
-
+	int getPrintReceiptMode();
 	bool askPrintCopy();
 	bool _DoPrint(HTMLValues &vals, const std::string &strReportName);
 

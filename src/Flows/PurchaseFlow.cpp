@@ -368,7 +368,7 @@ FlowReturn PurchaseFlow::execute() {
 
 			std::string statusAdditionalText;
 			m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
-			//showError("Failed\n"+statusAdditionalText,1);
+			showError("Failed\n"+statusAdditionalText,1);
 			flowResult = FLOW_RET_FAIL;
 		}
 		else
@@ -381,7 +381,7 @@ FlowReturn PurchaseFlow::execute() {
 			if(std::stol(params.totalAmount.GetValue()) <= QPSAmt){
 				m_FlowContainer.SetDataInt(TAG_TXN_IS_QPS,1);
 			}
-			//showSuccessMessage("Approved");
+			showSuccessMessage("Approved");
 			flowResult = FLOW_RET_OK;
 
 			// this->mConfigProvider->set(CONFIG_TERMINAL_LAST_PAN,params.cardPAN);

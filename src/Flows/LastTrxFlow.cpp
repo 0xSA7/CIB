@@ -139,7 +139,7 @@ FlowReturn LastTrxFlow::execute() {
 
 	else
 	{
-		//showSuccessMessage("Approved");
+		showSuccessMessage("Approved");
 		flowResult = FLOW_RET_OK;
 	}
 

@@ -19,6 +19,7 @@
 #include "Framework\AppComponents\AppComponents.h"
 #include "FinancialTransactionReceipt.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
+#include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 
 namespace vfiafc {
 Transaction::Transaction(const TransactionParams& params) {
@@ -360,7 +361,8 @@ bool Transaction::registerOffline(const std::string &strAuthCode) {
 
 	DBGF_TRACE("before receipt");
 	acquirer->CommitAcquirerConfig();
-
+	//showSuccessMessage("Approved");
+	generic::AlertMessageViewController::displayNotification(mParams.name, "Approved");
 	PrintMerchantCopy();
 
 	PrintCustomerCopy();

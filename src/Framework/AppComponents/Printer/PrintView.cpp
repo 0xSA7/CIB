@@ -16,6 +16,7 @@
 #include <sysinfo/sysinfo.h>
 #include "Framework\AppComponents\Config\keys.h"
 #include "Framework\AppComponents\AppComponents.h"
+#include <sstream>
 #define VAR(id) ReportHTMLVars::GetInstance()->GetVarName(ReportHTMLVars::##id)
 
 void MerchantPrintInfo::Reset() {
@@ -106,20 +107,60 @@ void PrinterView::PrintToPNG() {
 
 	OnAfterPrint();
 }
+
+int PrinterView::getPrintReceiptMode(){
+
+	std::string sVal="";
+	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_PRINT_RECEIPT, sVal)==true) {
+		if(sVal =="" || sVal =="NA")
+			return 2;
+		std::stringstream ss(sVal);
+		int iVal;
+		ss>>iVal;
+		if(ss.fail() && !ss.eof()){
+			return 2;
+		}
+		if(iVal <0 || iVal >2)
+			return 2;
+		return iVal;
+	}
+
+	return 2;
+}
+
 bool PrinterView::askPrintCopy() {
 	/*int isPrinterAvailable = 0;
 	 vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_PRINTER_AVAILABLE ,&isPrinterAvailable);
 	 if(isPrinterAvailable == 0){
 	 return false;
 	 }*/
-	if (isMerchantCopy)
-		return true;
+	int iReceiptMode = getPrintReceiptMode();
+	if (isMerchantCopy){
 
+		if(iReceiptMode == 0){
+			generic::AlertYesNoViewController vc;
+			vc.setTitle("Confirm Print");
+			vc.setHeader("Confirmation");
+			vc.setMessage("Print a Merchant Copy?");
+			vc.setTimeout(15);
+			vc.execute();
+
+			DBGF_TRACE("getReturnType:  %d", vc.getReturnType());
+			if (vc.getReturnType() != VC_EVT_RET_YES
+					&& vc.getReturnType() != VC_EVT_RET_TIMEOUT) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	if(iReceiptMode == 0 || iReceiptMode==1 )
+		return false;
 	generic::AlertYesNoViewController vc;
 	vc.setTitle("Confirm Print");
 	vc.setHeader("Confirmation");
 	vc.setMessage("Print a Customer Copy?");
-	vc.setTimeout(5);
+	vc.setTimeout(15);
 	vc.execute();
 
 	DBGF_TRACE("getReturnType:  %d", vc.getReturnType());

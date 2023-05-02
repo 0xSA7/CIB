@@ -93,6 +93,7 @@ extern const char* const CONFIG_TERMINAL_GEOLOCATION_ON;
 extern const char* const CONFIG_TERMINAL_GEOLOCATION_TIME;
 extern const char* const CONFIG_TERMINAL_REJECT_RUSSIAN_CARDS;//--Mirna--160322
 extern const char* const CONFIG_TERMINAL_PARTIAL_REFUND; //--EMAD--180423--
+extern const char* const CONFIG_TERMINAL_PRINT_RECEIPT;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;
