@@ -151,14 +151,17 @@ FlowReturn MPGSRetrieveFlow::execute() {
 		result = m_ptr_MPGSRetrieve->execute(extendedError);//purchase.execute(extendedError);
 		mTransaction_result=result;//--HSHM--200518--
 
-		mCardResult=result;//(cardresult==CARD_SUCCESS);//--HSHM--200518--
-		//
-		if (!mCardResult)//should be considered failed if card decision failed or the flow result is failure
+		//--EMAD--020523-- check host decision only
+		int hostDecision=-1;
+		m_FlowContainer.GetDataInt(TAG_TXN_HOST_DECISION, hostDecision); //Success
+
+		if (hostDecision!=common::APPROVED)//should be considered failed if card decision failed or the flow result is failure
 		{
 			DBGF_TRACE("MPGS Retrieve failed, error = %d", extendedError);
 			std::string statusAdditionalText;
 			m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
-			showError("Failed\n"+statusAdditionalText);
+
+			showError(statusAdditionalText);
 			flowResult = FLOW_RET_FAIL;
 		}else{
 			showSuccessMessage("Approved");

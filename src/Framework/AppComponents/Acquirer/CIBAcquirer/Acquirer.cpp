@@ -8086,7 +8086,8 @@ int Acquirer::AnalyseMPGSResponse(
 
 			TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, cause+'\n'+explanation);
 			TxnDataContainer.SetDataString(TAG_TXN_HOST_RESPONSE_DISPLAY_TEXT,cause+'\n'+explanation);
-			generic::AlertMessageViewController::displayError("Response Error",cause+'\n'+explanation);
+			//--EMAD--020523-- doesn't show error here as elshal shows the error in the flow
+			//generic::AlertMessageViewController::displayError("Response Error",cause+'\n'+explanation);
 			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);	//Failure
 			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
 			//ERROR_RETURN(error);

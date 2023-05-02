@@ -170,7 +170,7 @@ FlowReturn MPGSPreAuthFlow::execute() {
 
 		std::string statusAdditionalText;
 		m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
-		showError("Failed\n"+statusAdditionalText);
+		showError(statusAdditionalText);
 		flowResult = FLOW_RET_FAIL;
 	}
 	else
