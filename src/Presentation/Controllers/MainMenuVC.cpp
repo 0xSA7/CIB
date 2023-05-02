@@ -212,14 +212,17 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				view->addButton(
 						generic::Button("Installment", common::INSTALLMENT));
 
-				view->addButton(
-						generic::Button("GET WORKING KEY", common::RKI));
 				std::string defaultTrx="0";
 				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX,defaultTrx);
 				if(defaultTrx=="2")
 				{
 					view->addButton(
 						generic::Button("MPGS RETRIEVE", common::MPGS_RETRIEVE));
+				}
+				else //--EMAD--020523 no need to show get working key in MPGS
+				{
+					view->addButton(
+							generic::Button("GET WORKING KEY", common::RKI));
 				}
 
 				BViewController::scheduleRefreshView();

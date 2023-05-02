@@ -474,7 +474,9 @@ bool MPGSSaleCompletionFlow::GetTrxnData() {
 	textInput.setInputType(presentation::INPUT_NUMBERS);
 	string lastOrderID;
 	this->mConfigProvider->get(config::CONFIG_ACQUIRER_MPGS_ORDER_ID,lastOrderID);
+#ifdef _DEBUG
 	textInput.setData(lastOrderID);
+#endif
 	textInput.execute();
 		switch(textInput.getReturnType())
 		{

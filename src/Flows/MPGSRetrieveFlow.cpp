@@ -296,12 +296,15 @@ bool MPGSRetrieveFlow::GetTrxnData() {
 
 	mConfigProvider->get(config::CONFIG_ACQUIRER_MPGS_ORDER_ID,orderId);
 	mConfigProvider->get(config::CONFIG_ACQUIRER_MPGS_TRANSACTION_ID,trxId);
+#ifdef _DEBUG
+
 	if (orderId.length()>=20 && trxId.length()>=20)
 	{
 		logIn.setData(orderId);
 		logIn.setData_2(trxId);
 
 	}
+#endif
 	logIn.execute();
 
 
