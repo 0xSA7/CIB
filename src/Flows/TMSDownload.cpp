@@ -1161,7 +1161,7 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 					return FLOW_RET_OK;
 				}
 			}else{
-				generic::AlertMessageViewController::displayError("TMS","Invalid Version");
+				generic::AlertMessageViewController::displayError("TMS","Invalid Version, Update Master App");
 				return FLOW_RET_FAIL;
 			}
 		}else{
