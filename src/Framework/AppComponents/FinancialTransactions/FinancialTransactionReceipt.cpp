@@ -27,7 +27,7 @@
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework/AppComponents/Config/keys_config.h"
 #include "Framework\AppComponents\AppComponents.h"
-
+#include <bitset>
 FinancialTransactionReceipt::FinancialTransactionReceipt(std::string aHTMLFile)
 {
 	_HTMLFile=aHTMLFile;
@@ -765,7 +765,29 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 			{
 				//_view->ShowSignLine();//use signcap line for capture signature and manual signature
 				//ahmed
+
+				bool printSignature = true;
+				int cardEntryMode = 0;
+				m_pTxnDataCtr->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+				if(cardEntryMode == card::ICard::CONTACT || cardEntryMode == card::ICard::CTLS){
+					std::string strCVMRes;
+					tagStat = m_pTxnDataCtr->GetDataString(TAG_CARD_9F34_CVM_RES, strCVMRes);
+					if(tagStat == transaction::TAG_FOUND)
+					{
+						std::string strPrintVal = utility::bytes_to_hex((const unsigned char *)strCVMRes.c_str(), strCVMRes.length());
+						std::bitset<8> binary(std::stoi(strPrintVal.substr(0,2),nullptr,16));
+						std::string binaryString = binary.to_string();
+						DBGF_TRACE("CVMResult:[%s][%s]", strPrintVal.c_str(),binaryString.c_str());
+						std::string sig = binaryString.substr(2,6);
+						if(sig != "011110")
+							printSignature = false;
+					}else{
+						printSignature = false;
+					}
+				}
+				if(printSignature){
 				_view->ShowSignCapLine();
+				}
 			}else if(_bIsMerchantCopy){
 				int cardEntryMode = 0;
 				m_pTxnDataCtr->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
