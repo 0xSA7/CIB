@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <sstream>
+#include <fstream>
 #include <fcntl.h>
 
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
@@ -1162,6 +1163,13 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 				}
 			}else{
 				generic::AlertMessageViewController::displayError("TMS","Invalid Version, Update Master App");
+				std::ofstream outFile("./flash/ver.txt");
+				if(outFile.is_open()){
+					outFile << ver;
+					outFile.close();
+					utility::util::terminalRestart();
+				}
+
 				return FLOW_RET_FAIL;
 			}
 		}else{

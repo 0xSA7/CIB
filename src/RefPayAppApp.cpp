@@ -28,6 +28,10 @@
 #include "Flows/RMGeolocation.h"
 #include "Framework\AppComponents\Config\ConfigINI\ConfigINI.h"
 #include "Framework/Core/Shared/PrepareDUKPTkey.h"
+#include <fstream>
+#include "Flows\SettlementFlow.h"
+#include "Flows\TMSDownload.h"
+#include "Framework\AppComponents\Journal\VFIJournal.h"
 vfiafc::Application *getApplication() {
 	static RefPayAppApp *ptr = NULL;
 	if (!ptr) {
@@ -87,6 +91,34 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 		 if(utility::util::CheckSettelmentStatus(0)){
 			 RefPayApp::SettlementFlow SettlFlow(0) ;
 			 SettlFlow.execute();
+		 }else{
+			std::ifstream inFile("./flash/ver.txt");
+			std::string fileVersion ="";
+			if(inFile.is_open()){
+				inFile>> fileVersion;
+				inFile.close();
+				std::remove("./flash/ver.txt");
+			}
+
+
+			std::string softwareVersion="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SW_VER,softwareVersion);
+			RefPayApp::SettlementFlow SettlFlow(0) ;
+			int totalapproved=0;
+			SettlFlow.GetApprovedCount(totalapproved);
+			if(softwareVersion != SOFTWARE_VERSION || (fileVersion != "" && fileVersion != SOFTWARE_VERSION)){
+
+				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_CHECKUPDATE,"1");
+				if(totalapproved == 0){// no batch, update configuration
+					journal::VFIJournal *ljournal = (journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+					ljournal->DeleteJournal();
+					RefPayApp::TMSDownloadFlow flow;
+					flow.Execute_PartialDld();
+				}else{// do settlement then update TMS
+					SettlFlow.execute();
+				}
+			}
+
 		 }
 	}
 	//--EMAD--
