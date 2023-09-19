@@ -202,7 +202,7 @@ FlowReturn MPGSPurchaseFlow::execute() {
 			return FLOW_RET_CANCEL;
 		}
 		m_FlowContainer.SetDataInt(TAG_TXN_IS_DCC,  0);
-		if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
+		if(utility::util::checkDCCFullPan(params.cardPAN)){
 			int result = acquirer->GetExchangeRate(m_FlowContainer);
 			if(result == CANCEL_TXN){
 				presentCardVC.alertRemoveCard();
@@ -512,27 +512,29 @@ bool MPGSPurchaseFlow::checkEGPBIN(int cardEntryMode){
 		if(currencyCode == "818")
 			return false;
 
-		if(!utility::util::checkDCC(params.cardPAN.substr(0,6),1))
+		if(cardEntryMode == card::ICard::CONTACT || cardEntryMode == card::ICard::CTLS){
+					std::string binarydata="";
+					if(m_FlowContainer.GetDataBinary(TAG_CARD_5F28_ISS_COUNTRY_CODE, binarydata) == transaction::TAG_FOUND)
+					{
+						 char asciidata[5];
+						 memset(asciidata,0,sizeof(asciidata));
+						utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)binarydata.c_str(),2);
+						int code = 0;
+						code = atoi((const char*)asciidata);
+						if(code == 818){
+							string newBin ="\r\n"+ params.cardPAN.substr(0,8);
+							FILE* fp = fopen("./flash/DCCLOCALBINS.TXT","a");
+							fputs(newBin.c_str(), fp);
+							fclose(fp);
+							return true;
+						}
+					}
+				}
+
+		if(!utility::util::checkDCCFullPan(params.cardPAN,1))
 			return true;
 
-		if(cardEntryMode == card::ICard::CONTACT || cardEntryMode == card::ICard::CTLS){
-			std::string binarydata="";
-			if(m_FlowContainer.GetDataBinary(TAG_CARD_5F28_ISS_COUNTRY_CODE, binarydata) == transaction::TAG_FOUND)
-			{
-				 char asciidata[5];
-				 memset(asciidata,0,sizeof(asciidata));
-				utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)binarydata.c_str(),2);
-				int code = 0;
-				code = atoi((const char*)asciidata);
-				if(code == 818){
-					string newBin ="\r\n"+ params.cardPAN.substr(0,6);
-					FILE* fp = fopen("./flash/DCCLOCALBINS.TXT","a");
-					fputs(newBin.c_str(), fp);
-					fclose(fp);
-					return true;
-				}
-			}
-		}
+
 
 
 	}

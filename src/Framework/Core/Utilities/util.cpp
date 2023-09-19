@@ -695,7 +695,34 @@ void GetEncryptedMasterKey(char * a_buff1,char *a_buff2 ,char *ao_buff, long a_b
 	return ;
 }
 
-bool checkDCC(std::string pan, int EGPBIN){
+//bool checkDCC(std::string pan, int EGPBIN){
+//	DBGF_TRACE("checkDCC %s",pan.c_str());
+//
+//	if(!EGPBIN){
+//		int dccON=0;
+//		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_DCC_ON), dccON);
+//		if(dccON != 1)
+//			return false;
+//	}
+//
+//	std::ifstream dccFile("./flash/DCCLOCALBINS.TXT");
+//	std::string bin;
+//	while(dccFile >>bin){
+//		//DBGF_TRACE("bin = %s", bin.c_str());
+//		if(bin == pan){
+//			dccFile.close();
+//			DBGF_TRACE("bin found bin = %s", bin.c_str());
+//			return false;
+//		}
+//		bin.clear();
+//	}
+//	dccFile.close();
+//
+//	DBGF_TRACE("DCC Card");
+//	return true;
+//}// checkDCC
+
+bool checkDCCFullPan(std::string pan, int EGPBIN){
 	DBGF_TRACE("checkDCC %s",pan.c_str());
 
 	if(!EGPBIN){
@@ -709,7 +736,7 @@ bool checkDCC(std::string pan, int EGPBIN){
 	std::string bin;
 	while(dccFile >>bin){
 		//DBGF_TRACE("bin = %s", bin.c_str());
-		if(bin == pan){
+		if(pan.compare(0,bin.length(),bin) == 0){
 			dccFile.close();
 			DBGF_TRACE("bin found bin = %s", bin.c_str());
 			return false;

@@ -271,7 +271,7 @@ FlowReturn PurchaseFlow::execute() {
 		if( (issuerName == "MASTERCARD" || issuerName == "MAESTRO" ) && cardEntryMode == card::ICard::CTLS && totalAMT <= cvm){
 
 		}else{
-			if(utility::util::checkDCC(params.cardPAN.substr(0,6))){
+			if(utility::util::checkDCCFullPan(params.cardPAN)){
 
 				if(refNum != ""){
 					SerialComm* lSerCom = SerialComm::GetInstance();
@@ -815,8 +815,7 @@ bool PurchaseFlow::checkEGPBIN(int cardEntryMode){
 		if(currencyCode == "818")
 			return false;
 
-		if(!utility::util::checkDCC(params.cardPAN.substr(0,6),1))
-			return true;
+
 
 		if(cardEntryMode == card::ICard::CONTACT || cardEntryMode == card::ICard::CTLS){
 			std::string binarydata="";
@@ -828,7 +827,7 @@ bool PurchaseFlow::checkEGPBIN(int cardEntryMode){
 				int code = 0;
 				code = atoi((const char*)asciidata);
 				if(code == 818){
-					string newBin ="\r\n"+ params.cardPAN.substr(0,6);
+					string newBin ="\r\n"+ params.cardPAN.substr(0,8);
 					FILE* fp = fopen("./flash/DCCLOCALBINS.TXT","a");
 					fputs(newBin.c_str(), fp);
 					fclose(fp);
@@ -836,6 +835,11 @@ bool PurchaseFlow::checkEGPBIN(int cardEntryMode){
 				}
 			}
 		}
+
+		if(!utility::util::checkDCCFullPan(params.cardPAN,1))
+			return true;
+
+
 
 
 	}
