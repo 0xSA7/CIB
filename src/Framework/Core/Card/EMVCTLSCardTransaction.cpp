@@ -929,7 +929,7 @@ int EMVCTLSCardTransaction::SetupTransaction()
 
 			utility::ascii2bin(pxAppliData.Scheme.VK.ContactlessTransactionLimit_DFAB41,(unsigned char *)ctlsLimit.c_str(),12);
 
-		}else if(!strcmp(pxAppliData.DefaultApplicationName_DFAB22,"MASTERCARD")){
+		}else if(!strcmp(pxAppliData.DefaultApplicationName_DFAB22,"Mastercard")){
 			memset(ascii,0,sizeof(ascii));
 			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.MK.CVMRequiredLimit_DF8126,6);
 			DBGF_TRACE("MASTERCARD LIMIT:  %s",ascii);
@@ -958,6 +958,22 @@ int EMVCTLSCardTransaction::SetupTransaction()
 			memset(ascii,0,sizeof(ascii));
 			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.JK.ContactlessTransactionLimit_DFAB41,6);
 			DBGF_TRACE("JCB LIMIT after:  %s",ascii);
+			//b_appUpdated=true;
+		}else if(!strcmp(pxAppliData.DefaultApplicationName_DFAB22,"AMEX")){
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.AK.ContactlessCVMRequiredLimit_DFAB42,6);
+			DBGF_TRACE("AMEX CVM LIMI before:  %s",ascii);
+			utility::ascii2bin(pxAppliData.Scheme.AK.ContactlessCVMRequiredLimit_DFAB42,(unsigned char *)ctlsCVMLimit.c_str(),12);
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.AK.ContactlessCVMRequiredLimit_DFAB42,6);
+			DBGF_TRACE("AMEX CVM LIMIT after:  %s",ascii);
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.AK.ContactlessTransactionLimit_DFAB41,6);
+			DBGF_TRACE("AMEX CTLS LIMIT before:  %s",ascii);
+			utility::ascii2bin(pxAppliData.Scheme.AK.ContactlessTransactionLimit_DFAB41,(unsigned char *)ctlsLimit.c_str(),12);
+			memset(ascii,0,sizeof(ascii));
+			utility::hex2asc((unsigned char *)(ascii),(unsigned char *)pxAppliData.Scheme.AK.ContactlessTransactionLimit_DFAB41,6);
+			DBGF_TRACE("AMEX LIMIT after:  %s",ascii);
 			//b_appUpdated=true;
 		}
 		EMV_ADK_HANDLE_RECORD_TYPE eHandleAppliType = EMV_ADK_SET_ONE_RECORD;
