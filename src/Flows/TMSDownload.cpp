@@ -1290,9 +1290,10 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 
 	std::string term_model="";
 	int result = vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_MODEL_NAME , term_model);
-	for(size_t index = term_model.find(' ');index != std::string::npos;index = term_model.find(' ')){
-			term_model.replace(index,1,"%20");
-	}
+//	for(size_t index = term_model.find(' ');index != std::string::npos;index = term_model.find(' ')){
+//			term_model.replace(index,1,"%20");
+//	}
+	term_model.erase(std::remove_if(term_model.begin(), term_model.end(), ::isspace), term_model.end());
 	std::string URL = "http://";
 	URL.append(IP);
 	URL.append(":");
