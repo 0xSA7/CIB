@@ -1098,6 +1098,61 @@ int TMSDownloadFlow::ProcessUpdateCheck(std::string IP,std::string Port,std::str
 	return 0;
 
 }
+bool TMSDownloadFlow::SendConfirmUpdate()
+{
+
+	AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "1");
+	std::string conPath = "";
+	conPath = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMS);
+
+	int index = 0;
+	index = conPath.find("com/");
+	if (index != string::npos) {
+		string c = conPath.substr(index);
+		conPath =c ;
+	}
+
+	std::string IP="";
+	std::string sPort = "";
+	std::string TID= "";
+	std::string APPName="";
+	std::string term_model="";
+	std::string rsp ;
+	AppComponents::getInstance()->getConfig()->get(conPath+"/0/address", IP);
+	AppComponents::getInstance()->getConfig()->get(conPath+"/0/port", sPort);
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), TID);
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_APP_NAME), APPName);
+	int result = vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_MODEL_NAME , term_model);
+	term_model.erase(std::remove_if(term_model.begin(), term_model.end(), ::isspace), term_model.end());
+
+	std::string URL = "http://";
+	URL.append(IP);
+	URL.append(":");
+	URL.append(sPort);
+	URL.append("/download-app/TerminalServices.asmx/UpdateTerminalDateTime?terminalId=");
+	URL.append(TID);
+	URL.append("&famnm=");
+	URL.append(term_model);
+	URL.append("&&appnm=");
+	URL.append(APPName);
+
+
+	HTTPDownloader downloader;
+	//new*
+	bool ret = downloader.Download(URL,rsp,m_FlowContainer);
+	//
+	if(ret)
+	{
+		if(rsp.find("success") !=  std::string::npos)
+		{
+			AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "0");
+			return true;
+		}
+	}
+	return false;
+
+}
+
 FlowReturn TMSDownloadFlow::Execute_PartialDld()
 {
 	std::string tid = "";
@@ -1111,14 +1166,14 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		return FLOW_RET_FAIL;
 	}
 
-	if(SOFTWARE_VERSION != "0.00.00.00"){
+	//if(SOFTWARE_VERSION != "0.00.00.00"){
 		std::string checkUpdate ="";
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, checkUpdate);
 		if(checkUpdate != "1"){
 			if(CheckForUpdates() != FLOW_RET_OK)
 				return FLOW_RET_FAIL;
 		}
-	}
+	//}
 
 	bool isSlave = false;
 	std::string data ="";
@@ -1138,6 +1193,9 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 	if(isSlave){
 		int retVal = -1;
 
+		std::string strInit="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT, strInit);
+
 		std::string pfil = mBaseDir+"params.ini";
 		ConfigINI config(pfil.c_str(),true);
 		config.SelectSection("reg",false);
@@ -1153,12 +1211,26 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 						//utility::util::terminalRestart();
 					return FLOW_RET_FAIL;
 				}else{
-					std::string disName ="";
-					AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+					if(strInit=="" || strInit=="0"){//Version 00
+						std::string disName ="";
+						AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
-					generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
-					//svcRestart();
-				//	utility::util::terminalRestart();
+						generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+					}else{ // new version
+					   bool confirm = SendConfirmUpdate();
+						if(confirm){
+							std::string disName ="";
+							AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+
+							generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+							return FLOW_RET_OK;
+						}else{
+							generic::AlertMessageViewController::displayError("TMS","Failed to send Confirm Update");
+							return FLOW_RET_FAIL;
+						}
+					}
+
+
 					return FLOW_RET_OK;
 				}
 			}else{
@@ -1183,20 +1255,82 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 
 FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 {
-	int retVal = -1;
-	retVal = SwitchtoVeriCenter();
-	if(retVal != FLOW_RET_OK)
-	{
-		generic::AlertMessageViewController::displayError("TMS","Failed to Connect");
-		return FLOW_RET_OK;
-	}
-	generic::StatusVC::displayWaitingStatus("TMS","PLEASE WAIT","start DOWNLOADING ...");
-	sleep(1);
 
-	TMSCallServer();
+	//showProgress();
+	DBGF_TRACE("Download App Start");
+
+
+	std::string conPath = "";
+	conPath = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMS);
+
+	int index = 0;
+	index = conPath.find("com/");
+	if (index != string::npos) {
+		string c = conPath.substr(index);
+		conPath =c ;
+	}
+	std::string IP="";
+	std::string sPort = "";
+
+	AppComponents::getInstance()->getConfig()->get(conPath+"/0/address", IP);
+	AppComponents::getInstance()->getConfig()->get(conPath+"/0/port", sPort);
+
+	std::string TID= "";
+	std::string APPName="";
+	std::string term_model="";
+
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), TID);
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_APP_NAME), APPName);
+
+	int result = vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_MODEL_NAME , term_model);
+	utility::replaceStringInPlace(term_model, " ", "");
+
+	stringstream strm;
+	strm.clear();
+	strm  << "http://" << IP <<":"<< sPort << "/download-app/TerminalServices.asmx/GetAppByVer2?version=1.0&terminalId=" << TID
+		  << "&famnm=" << term_model << "&appnm=" << APPName ;
+
+	std::string sUrl =strm.str();
+
+	char outfilename[FILENAME_MAX] = "/mnt/flash/install/dl/NEWAPP.tgz";
+//	generic::StatusVC::displayWaitingStatus("Downloading",
+//					tr(UI_STR_PLEASE_WAIT),
+//					tr(UI_STR_PROCESSING_MESSAGE));
+	HTTPDownloader downloader;
+	bool resp = downloader.DownloadBundle(outfilename,sUrl.c_str(),m_FlowContainer);
+	if (resp)
+	{
+		DBGF_TRACE("start res==CURLE_OK ");
+
+		generic::StatusVC::displayWaitingStatus("Installing",
+				tr(UI_STR_PLEASE_WAIT),
+				tr(UI_STR_PROCESSING_MESSAGE));
+		int reboot_req;
+		int error= Secins_install_pkgs( & reboot_req);
+		DBGF_TRACE("UX 300 start ERROR %d ",error);
+
+			if(error==0)
+			{
+				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_CHECKUPDATE, "1");
+				DBGF_TRACE("start Secins_install_pkgs %d ",error);
+				Secins_reboot();
+
+			}
+			else
+			{
+				stringstream ss;
+				ss << error;
+				string str ="installing "+ss.str();
+				generic::AlertMessageViewController::displayError("Error",str);
+
+			}
+	}
+	else
+		generic::AlertMessageViewController::displayError("Error","Faild to Download");
 
 	return FLOW_RET_OK;
 }
+
 
 FlowReturn TMSDownloadFlow::Execute_FullDld()
 {
@@ -1254,18 +1388,34 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 	if(type =="P" || SOFTWARE_VERSION == "0.00.00.00" ){
 		return FLOW_RET_OK;
 	}
+
+	std::string strInit="";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT, strInit);
+
 	retVal = ApplyConfigtoDB();
 	if(retVal <0){
 			generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
 		return FLOW_RET_FAIL;
 	}else{
 		AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "1");
+		if(strInit=="" || strInit=="0"){//Version 00
+			std::string disName ="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
-		std::string disName ="";
-		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+		}else{ // new version
+		   bool confirm = SendConfirmUpdate();
+			if(confirm){
+				std::string disName ="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
-		generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
-		return FLOW_RET_OK;
+				generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+				return FLOW_RET_OK;
+			}else{
+				generic::AlertMessageViewController::displayError("TMS","Failed to send Confirm Update");
+				return FLOW_RET_FAIL;
+			}
+		}
 	}
 
 	return FLOW_RET_OK;
@@ -1605,8 +1755,11 @@ int TMSDownloadFlow::ApplyTMSconfig(int isInit)
 	return retVal;
 }
 void TMSDownloadFlow::ApplyNewConfigIfExist(){
-	std::string strConfigParam;
-	strConfigParam.clear();
+	std::string strConfigParam ="";
+	std::string strInit="";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT, strInit);
+
+
 	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)){
 		if(strConfigParam == "1"){
 			std::string pfil = mBaseDir+"params.ini";
@@ -1632,6 +1785,26 @@ void TMSDownloadFlow::ApplyNewConfigIfExist(){
 					   if (isSuccess != SUCCESS) {
 						   ljournal->DeleteJournal();
 				     	}
+
+
+					   if(strInit=="" || strInit=="0"){//Version 00
+						    std::string disName ="";
+							AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+
+							generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+					   }else{ // new version
+						   bool confirm = SendConfirmUpdate();
+							if(confirm){
+								std::string disName ="";
+								AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+
+								generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+								//return FLOW_RET_OK;
+							}else{
+								generic::AlertMessageViewController::displayError("TMS","Failed to send Confirm Update");
+								//return FLOW_RET_FAIL;
+							}
+					   }
 					}
 				}
 				else{

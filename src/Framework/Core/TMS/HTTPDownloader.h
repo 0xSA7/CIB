@@ -38,6 +38,8 @@ public:
     bool ParseParamsFile(const char* FileName,std::map<std::string,std::string>&params);
 
     void SetCurlRespData(std::string aCurl_Resp_data_buff){mCurl_Resp_data_buff.append(aCurl_Resp_data_buff);};
+
+    bool DownloadBundle(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer);
 private:
     int InitCurl();
     int CleanCurl();

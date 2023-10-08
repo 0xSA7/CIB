@@ -19,6 +19,8 @@
 #include "Framework/AppComponents/AppComponents.h"
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/Acquirer.h"
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
+#include "Framework\Presentation\UI\Translation.h"
+#include "Framework\Presentation\Controllers\StatusVC.h"
 //
 struct FtpFile {
 	  const char *filename;
@@ -39,8 +41,8 @@ static size_t my_fwrite(void *buffer, size_t size, size_t nmemb, void *stream)
 
 static size_t write_data(void *ptr, size_t size, size_t nmemb, void *stream)
 {
-  //size_t written = fwrite(ptr, size, nmemb, (FILE *)stream);
-  return 10;//written;
+	 size_t written = fwrite(ptr, size, nmemb, (FILE *)stream);
+	  return written;
 }
 
 size_t write_data_stream(void *ptr, size_t size, size_t nmemb, void *stream) {
@@ -349,4 +351,55 @@ bool HTTPDownloader::ParseParamsFile(const char* FileName,std::map<std::string,s
 
 	return result;
 }
+bool HTTPDownloader::DownloadBundle(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer){
 
+	DBGF_TRACE("app_url: %s",url);
+	if (NULL >= mptrCurlHnd) {
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+
+	generic::StatusVC::displayWaitingStatus("Downloading",
+						tr(UI_STR_PLEASE_WAIT),
+						tr(UI_STR_PROCESSING_MESSAGE));
+
+	 CURLcode res;
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_CUSTOMREQUEST, "GET");
+	  /* set URL to get here */
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_URL, url);
+
+	  /* Switch on full protocol/debug output while testing */
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_VERBOSE, 1L);
+
+	  /* disable progress meter, set to 0L to enable and disable debug output */
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_NOPROGRESS, 1L);
+
+	  /* send all data to this function  */
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_WRITEFUNCTION, write_data);
+	//new
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETFUNCTION, opensocket_callback);
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
+
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
+	//
+	  /* open the file */
+	  FILE *file = fopen(FileName, "wb");
+	  if(file) {
+
+		/* write the page body to this file handle */
+		curl_easy_setopt(mptrCurlHnd, CURLOPT_WRITEDATA, file);
+
+		/* get it! */
+	    res = curl_easy_perform(mptrCurlHnd);
+		if (res != CURLE_OK) {
+		        fprintf(stderr, "curl_easy_perform() failed: %s\n",curl_easy_strerror(res));
+		    }
+
+		/* close the header file */
+		fclose(file);
+	  }
+
+	  return (res == CURLE_OK);
+
+}
