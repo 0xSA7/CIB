@@ -1166,14 +1166,14 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		return FLOW_RET_FAIL;
 	}
 
-	//if(SOFTWARE_VERSION != "0.00.00.00"){
+	if(SOFTWARE_VERSION != "0.00.00.00"){
 		std::string checkUpdate ="";
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, checkUpdate);
 		if(checkUpdate != "1"){
 			if(CheckForUpdates() != FLOW_RET_OK)
 				return FLOW_RET_FAIL;
 		}
-	//}
+	}
 
 	bool isSlave = false;
 	std::string data ="";
