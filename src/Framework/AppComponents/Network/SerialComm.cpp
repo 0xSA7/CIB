@@ -19,6 +19,7 @@
 
 #include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
 const char* const SERIAL_NETWORK = "./flash/net_serialCom1.xml";
+const char* const SERIAL_NETWORK_2 = "./flash/net_serialCom2.xml";
 
 namespace netutils
 {
@@ -56,7 +57,16 @@ int SerialComm::Connect()
 		com_ConnectClose(mCom1handle, &com_errno);
 	}
 
-	mCom1handle = com_Connect(SERIAL_NETWORK, NULL, NULL, 90000, &com_errno);
+
+	std::string isEncrypted = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncrypted);
+	if(isEncrypted == "2"){
+		mCom1handle = com_Connect(SERIAL_NETWORK_2, NULL, NULL, 90000, &com_errno);
+	}else{
+		mCom1handle = com_Connect(SERIAL_NETWORK, NULL, NULL, 90000, &com_errno);
+	}
+
+
 	if(com_errno == COM_ERR_NONE)
 	{
 		liComHandle = com_ConnectGetFD(mCom1handle, NULL);
@@ -279,4 +289,256 @@ short SerialComm::SendMessage(std::string msg,bool isSettlement){
 
 	return retval;
 }
+
+
+
+
+///////////////////////////////////////////////
+std::string SerialComm::ReceiveCarrefour()
+{
+
+	if(mCom1handle == NULL)
+			return "";
+
+	enum com_ErrorCodes errorCode;
+
+	DBGF_TRACE("com_Receive... handle %x", mCom1handle);
+
+
+	/*char RecvBuffer[1024];
+	memset(RecvBuffer, 0, sizeof(RecvBuffer));
+
+	int retval = com_Receive(mCom1handle, RecvBuffer, sizeof(RecvBuffer), &errorCode);
+	DBGF_TRACE("com_Receive returned %d %d", retval, errorCode);
+
+	if ((errorCode != COM_ERR_NONE)||(retval ==0))
+	{
+		DBGF_ERROR("[Receiving data failed. retval %d err %d]", retval, errorCode);
+		return "";
+	}
+
+	utility::util::RemoveEscChars((unsigned char*)RecvBuffer,&retval);
+
+	std::string message = utility::util::getHexMessage((unsigned char*)RecvBuffer,retval);
+	DBGF_TRACE("CarrefourLog [SerialComm::Receive: [%d][%s]]", (message.size()/2),message.c_str());
+	return message;*/
+	
+	char fullMessage[1024];
+	memset(fullMessage, 0, sizeof(fullMessage));
+	int len =0;
+	char RecvBuffer[1024];
+	int retval =0;
+	while(true){
+		DBGF_TRACE("CarrefourLog com_Receive");
+		platform::PlatformDependencyOwner::getStub().sleep(1000);
+		memset(RecvBuffer, 0, sizeof(RecvBuffer));
+		retval = com_Receive(mCom1handle, RecvBuffer, sizeof(RecvBuffer), &errorCode);
+		DBGF_TRACE("CarrefourLog com_Receive returned %d %d", retval, errorCode);
+
+		if(retval>0){
+			strncat(fullMessage,RecvBuffer,retval);
+			len+=retval;
+		}else{
+			if(len >1 && fullMessage[len-1] !=0x03){
+				DBGF_TRACE("CarrefourLog still waiting for 03");
+				continue;
+			}
+			break;
+		}
+	}
+
+
+	//platform::PlatformDependencyOwner::getStub().sleep(1000);
+	//len = com_Receive(mCom1handle, fullMessage, sizeof(fullMessage), &errorCode);
+	DBGF_TRACE("CarrefourLog com_Receive returnedd %d %d", len, errorCode);
+
+	if(len ==0){
+	if ((errorCode != COM_ERR_NONE)||(retval ==0))
+		{
+			DBGF_ERROR("CarrefourLog [Receiving data failed. retval %d err %d]", retval, errorCode);
+			return "";
+		}
+	}
+
+	utility::util::RemoveEscChars((unsigned char*)fullMessage,&len);
+
+	std::string message = utility::util::getHexMessage((unsigned char*)fullMessage,len);
+	DBGF_TRACE("CarrefourLog [SerialComm::Receive: [%d][%s]]", (message.size()/2),message.c_str());
+	return message;
+}
+
+int SerialComm::SendCarrefour(std::string message)
+{
+	if(mCom1handle == NULL)
+		return -1;
+
+	unsigned char response[1024];
+	memset(response, 0, sizeof(response));
+
+
+	DBGF_TRACE("CarrefourLog [SerialComm::Send: [%d][%s]]", (message.size()/2),message.c_str());
+	int len = utility::util::getResponseMessage(message, response);
+
+
+	LOGF_TRACE("CarrefourLog::Send: [%d] [%s]", len, response);
+	utility::util::AddEscChars(response, &len);
+	//LOGF_TRACE("CarrefourLog::Send After EscChars: [%d] [%s]", len, response);
+
+
+	enum com_ErrorCodes errorCode;
+
+	DBGF_TRACE("com_Send... handle %x", mCom1handle);
+	int retval = com_Send(mCom1handle,  response, len , &errorCode);
+	DBGF_TRACE("com_Send returned %d %d", retval, errorCode);
+	if(retval < 0)
+	{
+		DBGF_ERROR("Send Error: %d ErrorCode:%d\n", retval,errorCode);
+		return -1;
+	}
+
+
+	return retval;
+}
+
+int SerialComm::SendResponseCarrefour(std::string message)
+{
+	if(mCom1handle == NULL)
+		return -1;
+
+	unsigned char response[1024];
+	memset(response, 0, sizeof(response));
+
+
+	DBGF_TRACE("CarrefourLog [SerialComm::Send: [%d][%s]]", (message.size()/2),message.c_str());
+	int len = utility::util::getResponseMessage(message, response);
+
+
+	LOGF_TRACE("CarrefourLog::Send: [%d] [%s]", len, response);
+	utility::util::AddEscChars(response, &len);
+	//LOGF_TRACE("CarrefourLog::Send After EscChars: [%d] [%s]", len, response);
+
+
+	enum com_ErrorCodes errorCode;
+
+	DBGF_TRACE("com_Send... handle %x", mCom1handle);
+	int retval = com_Send(mCom1handle,  response, len , &errorCode);
+	DBGF_TRACE("com_Send returned %d %d", retval, errorCode);
+	if(retval < 0)
+	{
+		DBGF_ERROR("Send Error: %d ErrorCode:%d\n", retval,errorCode);
+		return -1;
+	}
+
+
+	DBGF_TRACE("CarrefourLog Wait For ACK");
+	std::string recACK = ReceiveCarrefour();
+	if(recACK == "05" || recACK == "06"){
+		DBGF_TRACE("CarrefourLog Recived ACK");
+		setACK(recACK);
+	}
+
+	DBGF_TRACE("CarrefourLog Finished Send Response");
+	return retval;
+}
+
+std::string SerialComm::ReceiveResponseCarrefour()
+{
+
+	if(mCom1handle == NULL)
+			return "";
+
+	enum com_ErrorCodes errorCode;
+
+	DBGF_TRACE("com_Receive... handle %x", mCom1handle);
+
+	char fullMessage[1024];
+	memset(fullMessage, 0, sizeof(fullMessage));
+	int len =0;
+	char RecvBuffer[1024];
+	int retval =0;
+	while(true){
+		DBGF_TRACE("CarrefourLog com_Receive");
+		memset(RecvBuffer, 0, sizeof(RecvBuffer));
+		retval = com_Receive(mCom1handle, RecvBuffer, sizeof(RecvBuffer), &errorCode);
+		DBGF_TRACE("CarrefourLog com_Receive returned %d %d", retval, errorCode);
+
+		if(retval>0){
+			strncat(fullMessage,RecvBuffer,retval);
+			len+=retval;
+		}else{
+			if(len ==1){
+				if(fullMessage[len-1]==0x05 || fullMessage[len-1]==0x06){
+					DBGF_TRACE("CarrefourLog Receive ACK exit");
+					break;
+				}
+			}else if(len >2){
+				if(fullMessage[len-1]==0x03 && fullMessage[len-2]!=0x07 ){
+					DBGF_TRACE("CarrefourLog Receive ETX exit");
+					break;
+				}
+			}
+		}
+	}
+
+
+	//platform::PlatformDependencyOwner::getStub().sleep(1000);
+	//len = com_Receive(mCom1handle, fullMessage, sizeof(fullMessage), &errorCode);
+	DBGF_TRACE("CarrefourLog com_Receive returnedd %d %d", len, errorCode);
+
+	if(len ==0){
+	if ((errorCode != COM_ERR_NONE)||(retval ==0))
+		{
+			DBGF_ERROR("CarrefourLog [Receiving data failed. retval %d err %d]", retval, errorCode);
+			return "";
+		}
+	}
+
+
+	std::string orgMessage = utility::util::getHexMessage((unsigned char*)fullMessage,len);
+	DBGF_TRACE("CarrefourLog [orgMessage::Receive: [%d][%s]]", (orgMessage.size()/2),orgMessage.c_str());
+//	std::ofstream wf("./flash/file.txt",std::ios::out | std::ios::binary);
+//	wf.write (RecvBuffer, retval);
+//	wf.close();
+	//generic::AlertMessageViewController::displayNotification("", std::string(RecvBuffer));
+
+	utility::util::RemoveEscChars((unsigned char*)fullMessage,&len);
+//	std::ofstream wf2("./flash/file2.txt",std::ios::out | std::ios::binary);
+//	wf2.write (RecvBuffer, retval);
+//	wf2.close();
+	std::string message = utility::util::getHexMessage((unsigned char*)fullMessage,len);
+//    std::ofstream wf3("./flash/file3.txt");
+//    if(wf3.is_open()){
+//    	wf3 << message;
+//    	wf3.close();
+//    }
+	DBGF_TRACE("CarrefourLog [SerialComm::Receive: [%d][%s]]", (message.size()/2),message.c_str());
+	if(message.size()>=2){
+		if(message.substr(0, 2) == "06" || message.substr(0, 2) =="05"){
+				setACK( message.substr(0, 2));
+		}
+	}
+
+	if(message.size() >2)
+		SendCarrefour(getACK());
+	return message;
+}
+
+
+int SerialComm::SendACK(){
+	return SendCarrefour(getACK());
+}
+void SerialComm::setACK(std::string ack){
+	_ack = ack;
+}
+
+std::string SerialComm::getACK(){
+
+	DBGF_TRACE("CarrefourLog Current ACK is %s:", _ack.c_str());
+
+	if(_ack == "06")
+		return "05";
+	else
+		return "06";
+}
+
 }

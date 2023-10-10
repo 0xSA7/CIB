@@ -107,4 +107,9 @@
 
 
 //#define TAG_TXN_FIELD_14							"\x1E\x4F"
+
+#define TAG_TXN_DATE 					"\x1E\x60"
+#define TAG_TXN_TIME 					"\x1E\x61"
+
+#define TAG_TXN_CARREFOUR				"\x1E\x62"
 #endif /* TAGS_TXN_H_ */

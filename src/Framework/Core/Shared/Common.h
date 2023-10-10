@@ -17,6 +17,51 @@
 
 namespace common
 {
+
+// Carrefour
+
+enum ErrorCodes{
+	UNDEFINED_ERROR = 0,
+	TRANSACTION_NOT_ALLOWED,
+	USER_CANCELLED,
+	CARD_IS_NOT_SUPPORTED,
+	TIME_OUT,
+	INVALID_RESPONSE
+};
+
+struct TLV{
+	std::string tag;
+	int len;
+	std::string value;
+	TLV(){
+		tag="";
+		len =0;
+		value="";
+	}
+};
+
+enum class CommandType
+{
+	START,
+	SETUP_LINK,
+	CLEAR_AID_LIST,
+	SUBMIT_AID,
+	CLEAR_PUBLIC_KEYS,
+	SUBMIT_PUBLIC_KEYS,
+	REVOKE_PUBLIC_KEYS,
+	EMV_PIN_BYPASS,
+	CONFIGURING_DISPLAY,
+	SETTING_AMOUNT_DOL,
+	SETTING_ONLINE_DOL,
+	SETTING_RESPONSE_DOL,
+	EXCHANGE_KEY,
+	SELECT_CURRENCY,
+	START_EMV_TRX,
+	GET_EMV_TRX_DATA,
+	COMPLETE_EMV_TRX,
+	STOP_EMV_TRX,
+};
+/////////////////////////////
 	enum class ProfileProps{
 		PRIMARY_IP=0,
 		PRIMARY_PORT,

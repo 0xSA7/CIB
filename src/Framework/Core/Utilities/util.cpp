@@ -20,7 +20,7 @@
 #include "util.h"
 #include "iosfwd"
 
-
+#include<bits/stdc++.h>
 
 #include <sysinfo/sysinfo.h>
 #include <sysinfo/sysbar.h>
@@ -985,6 +985,186 @@ bool connectCasheir(){
 	}
 	return false;
 }
+
+//Carrefour
+
+unsigned int getHexLength(std::string len) {
+	unsigned int x;
+	std::stringstream ss;
+	ss << std::hex << len;
+	ss >> x;
+
+	return static_cast<int>(x);
+}
+std::string getHexMessage(unsigned char* request, const short size) {
+	std::stringstream ss;
+	for (int i = 0; i < size; ++i)
+		ss << std::hex << std::setw(2) << std::setfill('0') << (int)request[i];
+
+	std::string message = ss.str();
+
+	transform(message.begin(),message.end(),message.begin(),::toupper);
+
+	DBGF_TRACE("Hex data %s", message.c_str());
+	return message;
+}
+std::string getCommandName(common::CommandType _commandType)
+{
+	std::string _commandName = "";
+	switch (_commandType)
+	{
+	case common::CommandType::SETUP_LINK:
+		_commandName = "SETUP_LINK";
+		break;
+	case common::CommandType::CLEAR_AID_LIST:
+		_commandName = "CLEAR_AID_LIST";
+		break;
+	case common::CommandType::SUBMIT_AID:
+		_commandName = "SUBMIT_AID";
+		break;
+	case common::CommandType::REVOKE_PUBLIC_KEYS:
+		_commandName = "REVOKE_PUBLIC_KEYS";
+		break;
+	case common::CommandType::CLEAR_PUBLIC_KEYS:
+		_commandName = "CLEAR_PUBLIC_KEYS";
+		break;
+	case common::CommandType::SUBMIT_PUBLIC_KEYS:
+		_commandName = "SUBMIT_PUBLIC_KEYS";
+		break;
+	case common::CommandType::EMV_PIN_BYPASS:
+		_commandName = "EMV_PIN_BYPASS";
+		break;
+	case common::CommandType::CONFIGURING_DISPLAY:
+		_commandName = "CONFIGURING_DISPLAY";
+		break;
+	case common::CommandType::SETTING_AMOUNT_DOL:
+		_commandName = "SETTING_AMOUNT_DOL";
+		break;
+	case common::CommandType::SETTING_ONLINE_DOL:
+		_commandName = "SETTING_ONLINE_DOL";
+		break;
+	case common::CommandType::SETTING_RESPONSE_DOL:
+		_commandName = "SETTING_RESPONSE_DOL";
+		break;
+	case common::CommandType::EXCHANGE_KEY:
+		_commandName = "EXCHANGE_KEY";
+		break;
+	case common::CommandType::START_EMV_TRX:
+		_commandName = "START_EMV_TRX";
+		break;
+	case common::CommandType::GET_EMV_TRX_DATA:
+		_commandName = "GET_EMV_TRX_DATA";
+		break;
+	case common::CommandType::COMPLETE_EMV_TRX:
+		_commandName = "COMPLETE_EMV_TRX";
+		break;
+	case common::CommandType::STOP_EMV_TRX:
+		_commandName = "STOP_EMV_TRX";
+		break;
+	}
+	return _commandName;
+}
+void RemoveEscChars(unsigned char  * a_buff, int * a_bufSiz)
+{
+	unsigned char * pkt = (unsigned char *) malloc(*a_bufSiz);
+	int nEsc = 0;
+
+	for (int i = 0, g = 0; i < *a_bufSiz; i ++, g++) {
+		if (a_buff[i] == '\x07') {
+			pkt[g] = a_buff[i+1] - 0x20;
+			i++;
+			nEsc++;
+		} else {
+			pkt[g] = a_buff[i];
+		}
+	}
+
+	*a_bufSiz = *a_bufSiz - nEsc;
+	memcpy(a_buff, pkt, *a_bufSiz);
+	free(pkt);
+}
+
+void AddEscChars(unsigned char * a_buff, int* a_bufSiz)
+{
+	unsigned char* pkt = new unsigned char[*(a_bufSiz) *2](); //allocate double the size of the current
+
+	int g = 0;
+	for (int i = 0; i < *a_bufSiz; i++, g++) {
+		if (i == 0) {//dont esc. the first character
+			pkt[i] = a_buff[i];
+			continue;
+		}
+		else if (i == *a_bufSiz - 1) {//dont esc. the last and before the last characters
+			pkt[g] = a_buff[i];
+			continue;
+		}
+		else if (a_buff[i] >= '\x00' && a_buff[i] <= '\x07') {
+			pkt[g] = '\x07';
+			pkt[g + 1] = (a_buff[i] + '\x20');
+			g++;
+		}
+		else {
+			pkt[g] = a_buff[i];
+		}
+	}
+	*a_bufSiz = g;
+	memcpy(a_buff, pkt, *a_bufSiz);
+	delete[] pkt;
+}
+
+int getResponseMessage(std::string message, unsigned char* response){
+	int index = 0;
+	unsigned int c;
+	for(int i =0 ;i < message.size();i+=2) {
+		std::istringstream istream(message.substr(i,2));
+		istream >> std::hex >> c;
+		response[index++] = c;
+	}
+	return index;
+}
+std::string calculateLRC(std::string message) {
+	int index = 0;
+	unsigned int c;
+	unsigned int lrc =0;
+	for (int i = 0; i < message.size(); i += 2) {
+		std::istringstream istream(message.substr(i, 2));
+		istream >> std::hex >> c;
+		lrc ^= c;
+	}
+
+	std::stringstream ss;
+	ss << std::hex << std::setw(2) << std::setfill('0') << lrc;
+
+	message = ss.str();
+	std::string upperMessage = "";
+	for (char c : message)
+		upperMessage += toupper(c);
+	return upperMessage;
+}
+
+void split_str( std::string const &str, const char delim,std::vector <std::string> &out )
+{
+	// create a stream from the string
+	std::stringstream s(str);
+
+	std::string s2;
+	while (std:: getline (s, s2, delim) )
+	{
+		out.push_back(s2); // store the string in s2
+	}
+}
+
+
+
+std::string intToHexString(int num, int numBytes) {
+    std::stringstream stream;
+    stream << std::setfill('0') << std::setw(numBytes * 2) << std::hex << num;
+    std::string result = stream.str();
+
+    return result;
+}
+
+////////////////////////////////////////////////
 
 }
 

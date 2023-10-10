@@ -191,6 +191,22 @@ int MsrCardTransaction::StartCardTransaction()
         m_CardContainer->SetDataInt(TAG_CARD_TRACK2_LENGTH, track2Data.length());
     }
 
+    int isCarrefour =0;
+	m_CardContainer->GetDataInt(TAG_TXN_CARREFOUR,isCarrefour);
+	if(isCarrefour == 1){
+	if (msrTrackData.t1.status == MSR_STATUS_NOERR)
+	{
+		std::string track1Data;
+		size_t trk1Len = strlen(msrTrackData.t1.data);
+
+		track1Data.assign(&msrTrackData.t1.data[1], trk1Len - 3); // magic number 3 is derived to strip off start sentinel, end sentinel and LRC,
+
+		m_CardContainer->SetDataString(TAG_CARD_TRACK1_DATA, track1Data);
+		m_CardContainer->SetDataInt(TAG_CARD_TRACK1_LEGNTH, track1Data.length());
+	}	
+	}
+    
+
     if(msrDecodedData.t2.valid)
     {
 		// Converting Ascii to BCD : Service Code
@@ -375,6 +391,9 @@ int MsrCardTransaction::ContinueCardTransaction()
         ERROR_RETURN(result);
     }
 
+    int isCarrefour =0;
+	m_CardContainer->GetDataInt(TAG_TXN_CARREFOUR,isCarrefour);
+	if(isCarrefour != 1){
     IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
 	if (acquirer == NULL) {
 		m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
@@ -402,7 +421,10 @@ int MsrCardTransaction::ContinueCardTransaction()
 				ERROR_RETURN(result);
 			}
 		}
+	}		
 	}
+	
+
     return CARD_SUCCESS;
 }
 

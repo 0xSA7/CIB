@@ -18,6 +18,7 @@ class SerialComm
 {
 private:
 	SerialComm();
+	std::string _ack;
 public:
 	static SerialComm* GetInstance();
 
@@ -33,6 +34,17 @@ public:
 	short SendErrorResponse();
 	short SendReqIDResponse();
 	short SendMessage(std::string message,bool isSettlement = false);
+
+	//Carrefour
+
+	std::string ReceiveCarrefour();
+	std::string ReceiveResponseCarrefour();
+	int SendResponseCarrefour(std::string message);
+	int SendCarrefour(std::string message);
+	int SendACK();
+	std::string getACK();
+	void setACK(std::string ack);
+	/////////////////
 protected:
     ~SerialComm();
 private:

@@ -51,7 +51,7 @@
 
 #include <iostream>
 #include <sstream>
-
+#include "Framework/AppComponents/Cashier/Cashier.h"
 #include <fstream>
 #ifndef FALSE
 #define FALSE 0
@@ -1005,6 +1005,51 @@ int EMVCTCardTransaction::StartCardTransaction()
     }
     UpdateEmvData(m_xTrxRec.xEMVTransRes); //DCC
     m_CardContainer->SetDataInt(TAG_CARD_ENTRY_MODE, CONTACT);
+
+
+
+
+
+
+
+    //Carrefour
+
+    int isCarrefour =0;
+    m_CardContainer->GetDataInt(TAG_TXN_CARREFOUR,isCarrefour);
+	if(isCarrefour == 1){
+		unsigned long requestedTags=TAG_9F07_APP_USAGE_CONTROL;
+		unsigned char tlvBuffer[100];
+		memset(tlvBuffer,0,sizeof(tlvBuffer));
+		unsigned short len=0;
+		EMV_ADK_INFO  infOut = EMV_CT_fetchTxnTags(EMV_ADK_FETCHTAGS_NO_EMPTY,&requestedTags,1,tlvBuffer,sizeof(tlvBuffer),&len);
+		if(infOut ==EMV_ADK_OK){
+
+			DBGF_TRACE("CarrefourLog Found 9F07");
+			m_CardContainer->SetDataBinary(TAG_CARD_9F07_AUC, sizeof(tlvBuffer),
+					(const char *) &tlvBuffer);
+		}else{
+			DBGF_TRACE("CarrefourLog Coudn't Find  9F07");
+		}
+
+
+		requestedTags=TAG_50_APP_LABEL;
+
+		   memset(tlvBuffer,' ',sizeof(tlvBuffer));
+		len=0;
+		infOut = EMV_CT_fetchTxnTags(EMV_ADK_FETCHTAGS_NO_EMPTY,&requestedTags,1,tlvBuffer,sizeof(tlvBuffer),&len);
+	    if(infOut ==EMV_ADK_OK){
+
+		DBGF_TRACE("CarrefourLog Found 50");
+		utility::util::printHexLog(tlvBuffer,sizeof(tlvBuffer));
+		m_CardContainer->SetDataBinary(TAG_CARD_50, sizeof(tlvBuffer),
+				  (const char *) &tlvBuffer);
+	  }else{
+		DBGF_TRACE("CarrefourLog Coudn't Find  50");
+	  }
+	}
+    //////////////////////////////////////
+
+
     return CARD_SUCCESS;
 }
 
@@ -1089,125 +1134,170 @@ int EMVCTCardTransaction::ContinueCardTransaction()
             // do not forget to set the flags accordingly
 
             int isDCC =0;
-            m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
-            if(isDCC ==1){
-            	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
-				if (acquirer == NULL) {
-					m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
-				}else{
-					common::Amount txnAmount,dccAmount;
-					std::string resMessage ="",margin ="",exchRate="";
-					m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmount);
-					m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, dccAmount);
+		    m_CardContainer->GetDataInt(TAG_TXN_IS_DCC, isDCC);
 
-					m_CardContainer->GetDataString(TAG_TXN_DCC_RES_MESSAGE, resMessage);
-					m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
-					m_CardContainer->GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, exchRate);
+		    int isCarrefour =0;
+		    m_CardContainer->GetDataInt(TAG_TXN_CARREFOUR,isCarrefour);
+		    if(isCarrefour == 1){
+				 if(isDCC ==1)
+				{
 
-					int result = -1;
-					result = acquirer->SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
-					if(result == 1){
-						m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
-						stringstream strm;
-						std::string bcdAmt;
-						strm << setfill('0') << setw(12) << dccAmount.GetValue();
-						utility::bcd::string_to_bcd(strm.str(), bcdAmt, 6);
-						memcpy((unsigned char*)m_xEMVTransType.TXN_Data.Amount, bcdAmt.c_str(), 6);  // amount
-						m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT;  //raise the flag
+					stringstream strm;
+					std::string bcdAmt;
+					common::Amount autheriseAmt;
+
+					m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, autheriseAmt);
+					strm << setfill('0') << setw(12) << autheriseAmt.GetValue();
+					utility::bcd::string_to_bcd(strm.str(), bcdAmt, 6);
+
+					memcpy((unsigned char*)m_xEMVTransType.TXN_Data.Amount, bcdAmt.c_str(), 6);  // amount
+					m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT;  //raise the flag
 
 
+					stringstream sstream;
+					std::string cCode;
+					std::string currencyCode = "";
+					m_CardContainer->GetDataString(TAG_TXN_DCC_CURRENCY_CODE, currencyCode);
 
-						stringstream sstream;
-						std::string cCode;
-						std::string currencyCode = "";
-						m_CardContainer->GetDataString(TAG_TXN_DCC_CURRENCY_CODE, currencyCode);
+					sstream << setfill('0') << setw(4) <<currencyCode;
+					//utility::ascii2bin((unsigned char*)cCode.c_str(),(unsigned char*)sstream.str().c_str(),3);
+					utility::bcd::string_to_bcd(sstream.str(), cCode, 4);
+					memcpy((unsigned char*)m_xEMVTransType.TXN_Data.CurrencyTrans, cCode.c_str(), 2);  // Currency Code
 
-						sstream << setfill('0') << setw(4) <<currencyCode;
-						//utility::ascii2bin((unsigned char*)cCode.c_str(),(unsigned char*)sstream.str().c_str(),3);
-						utility::bcd::string_to_bcd(sstream.str(), cCode, 4);
-						memcpy((unsigned char*)m_xEMVTransType.TXN_Data.CurrencyTrans, cCode.c_str(), 2);  // Currency Code
+					unsigned char tlvBuffer[5];
+					memset(tlvBuffer,0,sizeof(tlvBuffer));
 
-						unsigned char tlvBuffer[5];
-						memset(tlvBuffer,0,sizeof(tlvBuffer));
+					tlvBuffer[0]= 0x5F;
+					tlvBuffer[1]= 0x2A;
+					tlvBuffer[2]= 0x02;
+					tlvBuffer[3]= m_xEMVTransType.TXN_Data.CurrencyTrans[0];
+					tlvBuffer[4]= m_xEMVTransType.TXN_Data.CurrencyTrans[1];
 
-						tlvBuffer[0]= 0x5F;
-						tlvBuffer[1]= 0x2A;
-						tlvBuffer[2]= 0x02;
-						tlvBuffer[3]= m_xEMVTransType.TXN_Data.CurrencyTrans[0];
-						tlvBuffer[4]= m_xEMVTransType.TXN_Data.CurrencyTrans[1];
+					EMV_CT_updateTxnTags(TAG_5F2A_TRANS_CURRENCY,tlvBuffer,sizeof(tlvBuffer));
 
-						EMV_CT_updateTxnTags(TAG_5F2A_TRANS_CURRENCY,tlvBuffer,sizeof(tlvBuffer));
-
-						m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT_CURRENCY;  //raise the flag
-
-						std::string decimal="",decimalBCD="";
-						m_CardContainer->GetDataString(TAG_TXN_DCC_DECIMAL, decimal);
-
-						m_xEMVTransType.TXN_Data.ExpTrans = std::stoi(decimal);
-						unsigned char tlvBuffer2[4];
-						memset(tlvBuffer2,0,sizeof(tlvBuffer2));
-
-						tlvBuffer2[0]= 0x5F;
-						tlvBuffer2[1]= 0x36;
-						tlvBuffer2[2]= 0x01;
-						tlvBuffer2[3]= m_xEMVTransType.TXN_Data.ExpTrans;
-
-						EMV_CT_updateTxnTags(TAG_5F36_TRANS_CURRENCY_EXP,tlvBuffer2,sizeof(tlvBuffer2));
-
-						m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_CUREXPONENT;  //raise the flag
-
-					}else if(result== 2){
-						m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
-						isDCC =0;
-					}else{
-						 DBGF_TRACE("Cancel DCC");
-						 ERROR_RETURN(CARD_REMOVED_ERROR);
-					}
+					m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT_CURRENCY;  //raise the flag
 				}
-            }
 
-            if(isDCC ==0)
-            {
-				stringstream sstream;
-				std::string cCode;
-				std::string currencyCode = "";
+			}else{
 
-				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
-				sstream << setfill('0') << setw(4) <<currencyCode;
+	            if(isDCC ==1){
+	            	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
+					if (acquirer == NULL) {
+						m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+					}else{
+						common::Amount txnAmount,dccAmount;
+						std::string resMessage ="",margin ="",exchRate="";
+						m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_AMT, txnAmount);
+						m_CardContainer->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, dccAmount);
 
-				utility::bcd::string_to_bcd(sstream.str(), cCode, 4);
-				memcpy((unsigned char*)m_xEMVTransType.TXN_Data.CurrencyTrans, cCode.c_str(), 2);  // Currency Code
+						m_CardContainer->GetDataString(TAG_TXN_DCC_RES_MESSAGE, resMessage);
+						m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
+						m_CardContainer->GetDataString(TAG_TXN_DCC_EXCHANGE_RATE, exchRate);
 
-				unsigned char tlvBuffer[5];
-				memset(tlvBuffer,0,sizeof(tlvBuffer));
+						int result = -1;
+						result = acquirer->SelectCurrency(txnAmount,dccAmount,resMessage,margin,exchRate);
+						if(result == 1){
+							m_CardContainer->GetDataString(TAG_TXN_DCC_CONV_FEES, margin);
+							stringstream strm;
+							std::string bcdAmt;
+							strm << setfill('0') << setw(12) << dccAmount.GetValue();
+							utility::bcd::string_to_bcd(strm.str(), bcdAmt, 6);
+							memcpy((unsigned char*)m_xEMVTransType.TXN_Data.Amount, bcdAmt.c_str(), 6);  // amount
+							m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT;  //raise the flag
 
-				tlvBuffer[0]= 0x5F;
-				tlvBuffer[1]= 0x2A;
-				tlvBuffer[2]= 0x02;
-				tlvBuffer[3]= m_xEMVTransType.TXN_Data.CurrencyTrans[0];
-				tlvBuffer[4]= m_xEMVTransType.TXN_Data.CurrencyTrans[1];
 
-				EMV_CT_updateTxnTags(TAG_5F2A_TRANS_CURRENCY,tlvBuffer,sizeof(tlvBuffer));
 
-				m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT_CURRENCY;  //raise the flag
+							stringstream sstream;
+							std::string cCode;
+							std::string currencyCode = "";
+							m_CardContainer->GetDataString(TAG_TXN_DCC_CURRENCY_CODE, currencyCode);
 
-				std::string decimal="",decimalBCD="";
-				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS,decimal);
+							sstream << setfill('0') << setw(4) <<currencyCode;
+							//utility::ascii2bin((unsigned char*)cCode.c_str(),(unsigned char*)sstream.str().c_str(),3);
+							utility::bcd::string_to_bcd(sstream.str(), cCode, 4);
+							memcpy((unsigned char*)m_xEMVTransType.TXN_Data.CurrencyTrans, cCode.c_str(), 2);  // Currency Code
 
-				m_xEMVTransType.TXN_Data.ExpTrans = std::stoi(decimal);
-				unsigned char tlvBuffer2[4];
-				memset(tlvBuffer2,0,sizeof(tlvBuffer2));
+							unsigned char tlvBuffer[5];
+							memset(tlvBuffer,0,sizeof(tlvBuffer));
 
-				tlvBuffer2[0]= 0x5F;
-				tlvBuffer2[1]= 0x36;
-				tlvBuffer2[2]= 0x01;
-				tlvBuffer2[3]= m_xEMVTransType.TXN_Data.ExpTrans;
+							tlvBuffer[0]= 0x5F;
+							tlvBuffer[1]= 0x2A;
+							tlvBuffer[2]= 0x02;
+							tlvBuffer[3]= m_xEMVTransType.TXN_Data.CurrencyTrans[0];
+							tlvBuffer[4]= m_xEMVTransType.TXN_Data.CurrencyTrans[1];
 
-				EMV_CT_updateTxnTags(TAG_5F36_TRANS_CURRENCY_EXP,tlvBuffer2,sizeof(tlvBuffer2));
+							EMV_CT_updateTxnTags(TAG_5F2A_TRANS_CURRENCY,tlvBuffer,sizeof(tlvBuffer));
 
-				m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_CUREXPONENT;  //raise the flag
+							m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT_CURRENCY;  //raise the flag
+
+							std::string decimal="",decimalBCD="";
+							m_CardContainer->GetDataString(TAG_TXN_DCC_DECIMAL, decimal);
+
+							m_xEMVTransType.TXN_Data.ExpTrans = std::stoi(decimal);
+							unsigned char tlvBuffer2[4];
+							memset(tlvBuffer2,0,sizeof(tlvBuffer2));
+
+							tlvBuffer2[0]= 0x5F;
+							tlvBuffer2[1]= 0x36;
+							tlvBuffer2[2]= 0x01;
+							tlvBuffer2[3]= m_xEMVTransType.TXN_Data.ExpTrans;
+
+							EMV_CT_updateTxnTags(TAG_5F36_TRANS_CURRENCY_EXP,tlvBuffer2,sizeof(tlvBuffer2));
+
+							m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_CUREXPONENT;  //raise the flag
+
+						}else if(result== 2){
+							m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
+							isDCC =0;
+						}else{
+							 DBGF_TRACE("Cancel DCC");
+							 ERROR_RETURN(CARD_REMOVED_ERROR);
+						}
+					}
+	            }
+
+	            if(isDCC ==0)
+	            {
+					stringstream sstream;
+					std::string cCode;
+					std::string currencyCode = "";
+
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+					sstream << setfill('0') << setw(4) <<currencyCode;
+
+					utility::bcd::string_to_bcd(sstream.str(), cCode, 4);
+					memcpy((unsigned char*)m_xEMVTransType.TXN_Data.CurrencyTrans, cCode.c_str(), 2);  // Currency Code
+
+					unsigned char tlvBuffer[5];
+					memset(tlvBuffer,0,sizeof(tlvBuffer));
+
+					tlvBuffer[0]= 0x5F;
+					tlvBuffer[1]= 0x2A;
+					tlvBuffer[2]= 0x02;
+					tlvBuffer[3]= m_xEMVTransType.TXN_Data.CurrencyTrans[0];
+					tlvBuffer[4]= m_xEMVTransType.TXN_Data.CurrencyTrans[1];
+
+					EMV_CT_updateTxnTags(TAG_5F2A_TRANS_CURRENCY,tlvBuffer,sizeof(tlvBuffer));
+
+					m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_AMOUNT_CURRENCY;  //raise the flag
+
+					std::string decimal="",decimalBCD="";
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS,decimal);
+
+					m_xEMVTransType.TXN_Data.ExpTrans = std::stoi(decimal);
+					unsigned char tlvBuffer2[4];
+					memset(tlvBuffer2,0,sizeof(tlvBuffer2));
+
+					tlvBuffer2[0]= 0x5F;
+					tlvBuffer2[1]= 0x36;
+					tlvBuffer2[2]= 0x01;
+					tlvBuffer2[3]= m_xEMVTransType.TXN_Data.ExpTrans;
+
+					EMV_CT_updateTxnTags(TAG_5F36_TRANS_CURRENCY_EXP,tlvBuffer2,sizeof(tlvBuffer2));
+
+					m_xEMVTransType.Info_Included_Data[1] |= INPUT_OFL_CUREXPONENT;  //raise the flag
+				}
 			}
-
         }
             break;
         /**
@@ -2493,17 +2583,46 @@ bool EMVCTCardTransaction::SetupTransaction()
     unsigned long date = 0L;
     std::string bcdData;
 
-    m_CardContainer->GetDateTime(TAG_TXN_DATE_TIME, txndateTime);
-    date = (txndateTime.tm_year % 100) * 10000 + (txndateTime.tm_mon + 1) * 100 + txndateTime.tm_mday;
-    utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
-    memcpy(m_xEMVStartData.TXN_Data.Date, bcdData.c_str(), 3);
-    m_xEMVStartData.Info_Included_Data[0] |= INPUT_SEL_DATE;  //raise the flag
 
-    bcdData.clear();
-    date = (txndateTime.tm_hour % 100) * 10000 + (txndateTime.tm_min + 1) * 100 + txndateTime.tm_sec;
-    utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
-    memcpy(m_xEMVStartData.TXN_Data.Time, bcdData.c_str(), 3);
-    m_xEMVStartData.Info_Included_Data[0] |= INPUT_SEL_TIME;  //raise the flag
+
+
+    int isCarrefour =0;
+    m_CardContainer->GetDataInt(TAG_TXN_CARREFOUR,isCarrefour);
+	if(isCarrefour == 1){
+	    m_CardContainer->GetDateTime(TAG_TXN_DATE_TIME, txndateTime);
+	    std::string sDate ="", sTime="";
+	    m_CardContainer->GetDataString(TAG_TXN_DATE, sDate);
+	    m_CardContainer->GetDataString(TAG_TXN_TIME, sTime);
+	    DBGF_TRACE("Date: %s",sDate.c_str());
+	    DBGF_TRACE("Time: %s",sTime.c_str());
+	    //utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
+
+	    utility::bcd::string_to_bcd(sDate, bcdData, 3);
+	    memcpy(m_xEMVStartData.TXN_Data.Date, bcdData.c_str(), 3);
+	    m_xEMVStartData.Info_Included_Data[0] |= INPUT_SEL_DATE;  //raise the flag
+
+	    bcdData.clear();
+	    //date = (txndateTime.tm_hour % 100) * 10000 + (txndateTime.tm_min + 1) * 100 + txndateTime.tm_sec;
+	   // utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
+	    utility::bcd::string_to_bcd(sTime, bcdData, 3);
+	    memcpy(m_xEMVStartData.TXN_Data.Time, bcdData.c_str(), 3);
+	    m_xEMVStartData.Info_Included_Data[0] |= INPUT_SEL_TIME;  //raise the flag
+	}else{
+		 m_CardContainer->GetDateTime(TAG_TXN_DATE_TIME, txndateTime);
+		date = (txndateTime.tm_year % 100) * 10000 + (txndateTime.tm_mon + 1) * 100 + txndateTime.tm_mday;
+		utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
+		memcpy(m_xEMVStartData.TXN_Data.Date, bcdData.c_str(), 3);
+		m_xEMVStartData.Info_Included_Data[0] |= INPUT_SEL_DATE;  //raise the flag
+
+		bcdData.clear();
+		date = (txndateTime.tm_hour % 100) * 10000 + (txndateTime.tm_min + 1) * 100 + txndateTime.tm_sec;
+		utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
+		memcpy(m_xEMVStartData.TXN_Data.Time, bcdData.c_str(), 3);
+		m_xEMVStartData.Info_Included_Data[0] |= INPUT_SEL_TIME;  //raise the flag
+	}
+
+
+
 
 //    memcpy(m_xEMVStartData.SEL_Data.ExcludeEmvAIDs[0].AID, "\xA1\x00\x00\x00\x03\x10\x10", 7);
 //    m_xEMVStartData.SEL_Data.ExcludeEmvAIDs[0].aidlen = 7;
@@ -2673,6 +2792,8 @@ void EMVCTCardTransaction::UpdateHostResponse()
 
     if (m_CardContainer->GetDataBinary(TAG_CARD_8A_RESP_CODE, hostResponseCode) == transaction::TAG_FOUND)
     {
+    	 DBGF_TRACE("Updating the host response %s",hostResponseCode.c_str());
+    	 utility::util::printHexLog((unsigned char *)hostResponseCode.c_str(), 2);
         m_xEMVOnlineType.OnlineResult = 1;
         memcpy(m_xEMVOnlineType.AuthResp, hostResponseCode.c_str(), 2);
         m_xEMVOnlineType.Info_Included_Data[0] |= (INPUT_ONL_ONLINE_RESP | INPUT_ONL_ONLINE_AC);
@@ -3038,75 +3159,127 @@ bool EMVCTCardTransaction::IsEpalAidInCandidateList()
 
 void EMVCTCardTransaction::UpdateIssuerICCResponse()
 {
-    #define TAG_91 '\x91'
-    #define TAG_71 '\x71'
-    #define TAG_72 '\x72'
 
-    std::string iccResponse;
+	int isCarrefour =0;
+	m_CardContainer->GetDataInt(TAG_TXN_CARREFOUR,isCarrefour);
+	if(isCarrefour == 1){
+		cashier::CashierMngr* cashierMngr = cashier::CashierMngr::GetInstance();
+		common::TLV tlv71 = cashierMngr->getTLV("71");
+		common::TLV tlv72 = cashierMngr->getTLV("72");
+		common::TLV tlv91 = cashierMngr->getTLV("91");
 
-    if (m_CardContainer->GetDataBinary(TAG_TXN_HOST_ICC_RESPONSE, iccResponse) != transaction::TAG_FOUND)
-    {
-        return;
-    }
-    utility::util::printHexLog((unsigned char *)iccResponse.c_str(), iccResponse.length());
-    com_verifone_TLVLite::ConstData_t tlvData(iccResponse.c_str(), iccResponse.length());
 
-    tag71 = "";
-    tag72 = "";
-    tag91 = "";
+		unsigned char tagHexValue[200];
 
-    unsigned short index = 0;
-    unsigned short length = iccResponse.length();
-    while (index < length)
-    {
-        switch ((unsigned char)iccResponse[index])
-        {
-            case TAG_71:
-                tag71.append(iccResponse.substr(index, iccResponse[index + 1] + 2));
-                break;
+		// Tag 71
+		if (tlv71.value.size() > 0)
+		{
+			memset(tagHexValue,0,sizeof(tagHexValue));
+			utility::util::getResponseMessage(tlv71.value,tagHexValue);
+			m_xEMVOnlineType.LenScriptCrit = tlv71.len;
+			m_xEMVOnlineType.ScriptCritData = tagHexValue;
+			m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_SCRIPTCRIT;
+			DBGF_TRACE("Tag 71");
+			utility::util::printHexLog(m_xEMVOnlineType.ScriptCritData, m_xEMVOnlineType.LenScriptCrit);
+		}
 
-            case TAG_72:
-                tag72.append(iccResponse.substr(index, iccResponse[index + 1] + 2));
-                break;
+		if (tlv72.value.size() > 0)
+		{
+			memset(tagHexValue,0,sizeof(tagHexValue));
+			utility::util::getResponseMessage(tlv72.value,tagHexValue);
 
-            case TAG_91:
-                tag91.assign(iccResponse.substr(index, iccResponse[index + 1] + 2));
-                break;
-            default:
-                break;
-        }
-        index += (2 + iccResponse[index+1]);
-    }
+			m_xEMVOnlineType.LenScriptUnCrit = tlv71.len;
+			m_xEMVOnlineType.ScriptUnCritData = tagHexValue;
+			m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_SCRIPTUNCRIT;
 
-    // Tag 71
-    if (tag71.length() > 0)
-    {
-        m_xEMVOnlineType.LenScriptCrit = tag71.length();
-        m_xEMVOnlineType.ScriptCritData = (unsigned char *)tag71.c_str();
-        m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_SCRIPTCRIT;
-        DBGF_TRACE("Tag 71");
-        utility::util::printHexLog(m_xEMVOnlineType.ScriptCritData, m_xEMVOnlineType.LenScriptCrit);
-    }
+			DBGF_TRACE("Tag 72");
+			utility::util::printHexLog(m_xEMVOnlineType.ScriptUnCritData, m_xEMVOnlineType.LenScriptUnCrit);
+		}
 
-    if (tag72.length() > 0)
-    {
-        m_xEMVOnlineType.LenScriptUnCrit = tag72.length();
-        m_xEMVOnlineType.ScriptUnCritData = (unsigned char *)tag72.c_str();
-        m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_SCRIPTUNCRIT;
+		if (tlv91.value.size() > 0)
+		{
+			memset(tagHexValue,0,sizeof(tagHexValue));
+			utility::util::getResponseMessage(tlv91.value,tagHexValue);
 
-        DBGF_TRACE("Tag 72");
-        utility::util::printHexLog(m_xEMVOnlineType.ScriptUnCritData, m_xEMVOnlineType.LenScriptUnCrit);
-    }
+			m_xEMVOnlineType.LenAuth = tlv91.len;
+			m_xEMVOnlineType.AuthData = tagHexValue;
+			m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_AUTHDATA;
 
-    if (tag91.length() > 0)
-    {
-        m_xEMVOnlineType.LenAuth = tag91.length();
-        m_xEMVOnlineType.AuthData = (unsigned char *)tag91.c_str();
-        m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_AUTHDATA;
+			DBGF_TRACE("Tag 91");
+			utility::util::printHexLog(m_xEMVOnlineType.AuthData, m_xEMVOnlineType.LenAuth);
+		}
+	}else{
+#define TAG_91 '\x91'
+   #define TAG_71 '\x71'
+   #define TAG_72 '\x72'
 
-        DBGF_TRACE("Tag 91");
-        utility::util::printHexLog(m_xEMVOnlineType.AuthData, m_xEMVOnlineType.LenAuth);
-    }
+   std::string iccResponse;
+
+   if (m_CardContainer->GetDataBinary(TAG_TXN_HOST_ICC_RESPONSE, iccResponse) != transaction::TAG_FOUND)
+   {
+       return;
+   }
+   utility::util::printHexLog((unsigned char *)iccResponse.c_str(), iccResponse.length());
+   com_verifone_TLVLite::ConstData_t tlvData(iccResponse.c_str(), iccResponse.length());
+
+   tag71 = "";
+   tag72 = "";
+   tag91 = "";
+
+   unsigned short index = 0;
+   unsigned short length = iccResponse.length();
+   while (index < length)
+   {
+       switch ((unsigned char)iccResponse[index])
+       {
+           case TAG_71:
+               tag71.append(iccResponse.substr(index, iccResponse[index + 1] + 2));
+               break;
+
+           case TAG_72:
+               tag72.append(iccResponse.substr(index, iccResponse[index + 1] + 2));
+               break;
+
+           case TAG_91:
+               tag91.assign(iccResponse.substr(index, iccResponse[index + 1] + 2));
+               break;
+           default:
+               break;
+       }
+       index += (2 + iccResponse[index+1]);
+   }
+
+   // Tag 71
+   if (tag71.length() > 0)
+   {
+       m_xEMVOnlineType.LenScriptCrit = tag71.length();
+       m_xEMVOnlineType.ScriptCritData = (unsigned char *)tag71.c_str();
+       m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_SCRIPTCRIT;
+       DBGF_TRACE("Tag 71");
+       utility::util::printHexLog(m_xEMVOnlineType.ScriptCritData, m_xEMVOnlineType.LenScriptCrit);
+   }
+
+   if (tag72.length() > 0)
+   {
+       m_xEMVOnlineType.LenScriptUnCrit = tag72.length();
+       m_xEMVOnlineType.ScriptUnCritData = (unsigned char *)tag72.c_str();
+       m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_SCRIPTUNCRIT;
+
+       DBGF_TRACE("Tag 72");
+       utility::util::printHexLog(m_xEMVOnlineType.ScriptUnCritData, m_xEMVOnlineType.LenScriptUnCrit);
+   }
+
+   if (tag91.length() > 0)
+   {
+       m_xEMVOnlineType.LenAuth = tag91.length();
+       m_xEMVOnlineType.AuthData = (unsigned char *)tag91.c_str();
+       m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_AUTHDATA;
+
+       DBGF_TRACE("Tag 91");
+       utility::util::printHexLog(m_xEMVOnlineType.AuthData, m_xEMVOnlineType.LenAuth);
+   }
+	}
+
 }
 
 } /* namespace Card */

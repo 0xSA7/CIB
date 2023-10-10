@@ -9,7 +9,10 @@
 #define SRC_FRAMEWORK_APPCOMPONENTS_CASHIER_CASHIER_H_
 
 #include <string>
-
+#include "FlowCommand.h"
+#include <vector>
+#include "Framework/Core/Shared/Common.h"
+#include "Framework\Core\Shared\GenericDataContainer.h"
 namespace cashier
 {
 
@@ -55,6 +58,13 @@ class CashierMngr
 {
 private:
 	CashierMngr();
+
+	//Carrefour
+	FlowCommand commandFlow;
+	void startTrx();
+	std::string getTagValue(std::string tag,int tagSize,transaction::GenericDataContainer *txnData);
+	void init();
+	///////////////////////////////////////
 public:
 	static CashierMngr* GetInstance();
 
@@ -64,6 +74,25 @@ public:
 	bool isCashierTxn(){return m_bCashierTxn;}
 	void setCashiertxnFalse(){m_bCashierTxn = false;}
 	std::string GetCashierData(CasherDataIndex index);
+
+
+	//Carrefour
+	int Execute(std::string request);
+	void assembleSetupLinkResponse();
+	void assembleSuccessResponse();
+	void sendInsertCardResponse(transaction::GenericDataContainer *txnData);
+	void endErrorResponse(common::ErrorCodes errorCode);
+	void sendSwipeCardResponse(transaction::GenericDataContainer *txnData);
+	void sendDOLResponse(transaction::GenericDataContainer *txnData);
+	void selectCurrency();
+	std::vector<std::string> formatDCC(std::string s);
+
+	common::CommandType getCommandType();
+	common::TLV getTLV(std::string tag);
+
+	//////////////////////////////////////////////
+
+
 protected:
     ~CashierMngr();
 private:

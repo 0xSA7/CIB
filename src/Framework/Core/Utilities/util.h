@@ -10,10 +10,23 @@
 #include "stdint.h"
 //#include "Screens_ViewControllers/Bendigo/AdminReportPrintController.h"
 #include "Framework/Core/Shared/Common.h"
+#include <vector>
 namespace utility
 {
 namespace util
 {
+
+//Carrefour
+unsigned int getHexLength(std::string len);
+std::string getCommandName(common::CommandType _commandType);
+std::string getHexMessage(unsigned char *data, const short dataLen);
+int getResponseMessage(std::string message , unsigned char* response);
+void RemoveEscChars(unsigned char  * a_buff, int * a_bufSiz);
+void AddEscChars(unsigned char* a_buff, int *a_bufSiz);
+std::string calculateLRC(std::string message);
+void split_str( std::string const &str, const char delim,std::vector <std::string> &out );
+std::string intToHexString(int num, int numBytes);
+/////////////////////
 
 bool checkSIMBar();
 bool ValidateDate(std::string YYYYMMDD);

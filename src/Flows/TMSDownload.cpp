@@ -1194,7 +1194,9 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		int retVal = -1;
 
 		std::string strInit="";
+		std::string aMedia ="";
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT, strInit);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_TMS, aMedia);
 
 		std::string pfil = mBaseDir+"params.ini";
 		ConfigINI config(pfil.c_str(),true);
@@ -1211,7 +1213,7 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 						//utility::util::terminalRestart();
 					return FLOW_RET_FAIL;
 				}else{
-					if(strInit=="" || strInit=="0"){//Version 00
+					if((strInit=="" || strInit=="0") && (aMedia =="" || aMedia =="ETH/TMS")){//Version 00
 						std::string disName ="";
 						AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
@@ -1292,6 +1294,8 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 
 	std::string sUrl =strm.str();
 
+
+	 m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,common::TMS_FULL);
 	char outfilename[FILENAME_MAX] = "/mnt/flash/install/dl/NEWAPP.tgz";
 //	generic::StatusVC::displayWaitingStatus("Downloading",
 //					tr(UI_STR_PLEASE_WAIT),
@@ -1302,9 +1306,10 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 	{
 		DBGF_TRACE("start res==CURLE_OK ");
 
-		generic::StatusVC::displayWaitingStatus("Installing",
-				tr(UI_STR_PLEASE_WAIT),
-				tr(UI_STR_PROCESSING_MESSAGE));
+		generic::StatusVC::displaySplashScreen("Installing...." , 100);
+//		generic::StatusVC::displayWaitingStatus("Installing",
+//				tr(UI_STR_PLEASE_WAIT),
+//				tr(UI_STR_PROCESSING_MESSAGE));
 		int reboot_req;
 		int error= Secins_install_pkgs( & reboot_req);
 		DBGF_TRACE("UX 300 start ERROR %d ",error);
@@ -1390,7 +1395,9 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 	}
 
 	std::string strInit="";
+	std::string aMedia ="";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT, strInit);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_TMS, aMedia);
 
 	retVal = ApplyConfigtoDB();
 	if(retVal <0){
@@ -1398,7 +1405,7 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 		return FLOW_RET_FAIL;
 	}else{
 		AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "1");
-		if(strInit=="" || strInit=="0"){//Version 00
+		if((strInit=="" || strInit=="0") && (aMedia =="" || aMedia =="ETH/TMS")){//Version 00
 			std::string disName ="";
 			AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
@@ -1757,7 +1764,9 @@ int TMSDownloadFlow::ApplyTMSconfig(int isInit)
 void TMSDownloadFlow::ApplyNewConfigIfExist(){
 	std::string strConfigParam ="";
 	std::string strInit="";
+	std::string aMedia ="";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT, strInit);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_TMS, aMedia);
 
 
 	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)){
@@ -1787,7 +1796,7 @@ void TMSDownloadFlow::ApplyNewConfigIfExist(){
 				     	}
 
 
-					   if(strInit=="" || strInit=="0"){//Version 00
+					   if((strInit=="" || strInit=="0") && (aMedia =="" || aMedia =="ETH/TMS")){//Version 00
 						    std::string disName ="";
 							AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 

@@ -374,6 +374,38 @@ int EMVCTLSCardTransaction::StartCardTransaction()
     DBGF_TRACE("EMV_CTLS_ContinueOffline ret %x", info);
 
     m_CardContainer->SetDataInt(TAG_CARD_ENTRY_MODE, CTLS);
+    int isCarrefour =0;
+	m_CardContainer->GetDataInt(TAG_TXN_CARREFOUR,isCarrefour);
+	if(isCarrefour == 1){
+ unsigned long requestedTags=TAG_9F07_APP_USAGE_CONTROL;
+    unsigned char tlvBuffer[100];
+       memset(tlvBuffer,0,sizeof(tlvBuffer));
+       unsigned short len=0;
+       EMV_ADK_INFO  infOut = EMV_CTLS_fetchTxnTags(EMV_ADK_FETCHTAGS_NO_EMPTY,&requestedTags,1,tlvBuffer,sizeof(tlvBuffer),&len);
+       if(infOut ==EMV_ADK_OK){
+
+       	DBGF_TRACE("CarrefourLog Found 9F07");
+       	m_CardContainer->SetDataBinary(TAG_CARD_9F07_AUC, sizeof(tlvBuffer),
+                   (const char *) &tlvBuffer);
+       }else{
+       	DBGF_TRACE("CarrefourLog Coudn't Find  9F07");
+       }
+
+
+       requestedTags=TAG_50_APP_LABEL;
+
+	   memset(tlvBuffer,' ',sizeof(tlvBuffer));
+	len=0;
+	  infOut = EMV_CTLS_fetchTxnTags(EMV_ADK_FETCHTAGS_NO_EMPTY,&requestedTags,1,tlvBuffer,sizeof(tlvBuffer),&len);
+	  if(infOut ==EMV_ADK_OK){
+
+		DBGF_TRACE("CarrefourLog Found 50");
+		m_CardContainer->SetDataBinary(TAG_CARD_50, sizeof(tlvBuffer),
+				  (const char *) &tlvBuffer);
+	  }else{
+		DBGF_TRACE("CarrefourLog Coudn't Find  50");
+	  }
+	}
     return cardResult;
 //    return CARD_SUCCESS;
 }
@@ -401,7 +433,10 @@ int EMVCTLSCardTransaction::ContinueCardTransaction()
         ERROR_RETURN(cardResult);
     }
 
-    IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
+    int isCarrefour =0;
+	m_CardContainer->GetDataInt(TAG_TXN_CARREFOUR,isCarrefour);
+	if(isCarrefour != 1){
+		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();//getAcquirer();
 	if (acquirer == NULL) {
 		m_CardContainer->SetDataInt(TAG_TXN_IS_DCC, 0);
 	}else{
@@ -428,6 +463,8 @@ int EMVCTLSCardTransaction::ContinueCardTransaction()
 			}
 		}
 	}
+	}
+    
     return CARD_SUCCESS;
 
 
@@ -810,7 +847,31 @@ int EMVCTLSCardTransaction::SetupTransaction()
     unsigned long date = 0L;
     std::string bcdData;
 
-    m_CardContainer->GetDateTime(TAG_TXN_DATE_TIME, txndateTime);
+    int isCarrefour =0;
+	m_CardContainer->GetDataInt(TAG_TXN_CARREFOUR,isCarrefour);
+	if(isCarrefour == 1){
+		 std::string sDate ="", sTime="";
+    m_CardContainer->GetDataString(TAG_TXN_DATE, sDate);
+      m_CardContainer->GetDataString(TAG_TXN_TIME, sTime);
+
+
+  // m_CardContainer->GetDateTime(TAG_TXN_DATE_TIME, txndateTime);
+    //date = (txndateTime.tm_year % 100) * 10000 + (txndateTime.tm_mon + 1) * 100 + txndateTime.tm_mday;
+    //utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
+	utility::bcd::string_to_bcd(sDate, bcdData, 3);
+    memcpy(m_xEMVStartData.TXN_Data.Date, bcdData.c_str(), 3);
+    m_xEMVStartData.Info_Included_Data[0] |= INPUT_CTLS_SEL_DATE;  //raise the flag
+
+    bcdData.clear();
+    //date = (txndateTime.tm_hour % 100) * 10000 + (txndateTime.tm_min + 1) * 100 + txndateTime.tm_sec;
+    //utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
+
+    utility::bcd::string_to_bcd(sTime, bcdData, 3);
+    memcpy(m_xEMVStartData.TXN_Data.Time, bcdData.c_str(), 3);
+    m_xEMVStartData.Info_Included_Data[0] |= INPUT_CTLS_SEL_TIME;  //raise the flag
+
+	}else{
+	m_CardContainer->GetDateTime(TAG_TXN_DATE_TIME, txndateTime);
     date = (txndateTime.tm_year % 100) * 10000 + (txndateTime.tm_mon + 1) * 100 + txndateTime.tm_mday;
     utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
     memcpy(m_xEMVStartData.TXN_Data.Date, bcdData.c_str(), 3);
@@ -821,6 +882,8 @@ int EMVCTLSCardTransaction::SetupTransaction()
     utility::bcd::int_to_bcd((uint64_t)date, bcdData, 3);
     memcpy(m_xEMVStartData.TXN_Data.Time, bcdData.c_str(), 3);
     m_xEMVStartData.Info_Included_Data[0] |= INPUT_CTLS_SEL_TIME;  //raise the flag
+	}
+    
 
     // test: exclude AIDs
     //exclude
@@ -1330,6 +1393,7 @@ void EMVCTLSCardTransaction::UpdateEmvData(EMV_CTLS_TRANSRES_TYPE & transResult,
 //    DBGF_TRACE("82 - AIP");
     if (transResult.T_DF61_Info_Received_Data[2] & TRX_CTLS_82_AIP)
     {
+    	DBGF_TRACE("CarrefourLog TAG_CARD_82_AIP");
         m_CardContainer->SetDataBinary(TAG_CARD_82_AIP, sizeof(transResult.T_82_AIP),
                 (const char *) transResult.T_82_AIP);
     }

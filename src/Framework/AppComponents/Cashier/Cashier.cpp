@@ -29,6 +29,13 @@
 #include "Framework/Presentation/Controllers/PrinterViewController.h"
 #include "Framework/Core/Shared/FileIO.h"
 
+
+#include "Flows/PurchaseCarrefourFlow.h"
+#include "Framework/Core/Card/CardTags.h"
+#include <iomanip>
+#include <sstream>
+#include "Framework/Core/Utilities/string_utils.h"
+#include "Framework\Presentation\Controllers\SelectCurrencyViewController.h"
 using namespace netutils;
 
 using namespace  RefPayApp;
@@ -647,6 +654,824 @@ std::string CashierMngr::GetCashierData(CasherDataIndex index)
 	return "-1";
 }
 
+
+
+//Carrefour
+
+common::CommandType CashierMngr::getCommandType(){
+	return commandFlow.getCommnad().getCommandType();
+}
+void CashierMngr::init(){
+	commandFlow.setData("");
+	commandFlow.setLen(0);
+	commandFlow.getCommnad().setData("");
+	commandFlow.getCommnad().setCommandType(common::CommandType::SETUP_LINK);
+}
+int CashierMngr::Execute(std::string request)
+{
+	DBGF_TRACE("CarrefourLog CashierMngr::Execute");
+	m_bCashierTxn = true;
+
+	init();
+
+	commandFlow.DisassembleFlow(request);
+	commandFlow.display();
+
+
+	switch(commandFlow.getCommnad().getCommandType()){
+	case common::CommandType::SETUP_LINK:
+		assembleSetupLinkResponse();
+		break;
+	case common::CommandType::STOP_EMV_TRX:
+	case common::CommandType::CLEAR_AID_LIST:
+	case common::CommandType::SUBMIT_AID:
+	case common::CommandType::CLEAR_PUBLIC_KEYS:
+	case common::CommandType::REVOKE_PUBLIC_KEYS:
+	case common::CommandType::SUBMIT_PUBLIC_KEYS:
+	case common::CommandType::SETTING_AMOUNT_DOL:
+	case common::CommandType::SETTING_ONLINE_DOL:
+	case common::CommandType::SETTING_RESPONSE_DOL:
+	case common::CommandType::EXCHANGE_KEY:
+	case common::CommandType::CONFIGURING_DISPLAY:
+		assembleSuccessResponse();
+		break;
+	case common::CommandType::SELECT_CURRENCY:
+		selectCurrency();
+		break;
+	case common::CommandType::START_EMV_TRX:
+		startTrx();
+		break;
+	}
+
+	m_bCashierTxn = false;
+	return 0;
+}
+
+void CashierMngr::assembleSetupLinkResponse(){
+	FlowCommand setupLinkCommandResponse;
+	setupLinkCommandResponse.setLen(2);
+	setupLinkCommandResponse.setController(commandFlow.getController());
+	SerialComm* lSerCom = SerialComm::GetInstance();
+
+	lSerCom->SendCarrefour(setupLinkCommandResponse.assembleFlow());
+}
+
+void CashierMngr::assembleSuccessResponse(){
+	FlowCommand successResponse;
+	successResponse.setLen(4);
+	successResponse.setController(commandFlow.getController());
+	successResponse.setData("9000");
+	SerialComm* lSerCom = SerialComm::GetInstance();
+
+	lSerCom->SendCarrefour(successResponse.assembleFlow());
+}
+
+void CashierMngr::startTrx(){
+	RefPayApp::PurchaseCarrefourFlow saleTxn(false);
+	common::TLV tlvAmount = getTLV("9F02");
+	if(tlvAmount.len !=0){
+		DBGF_TRACE("CarrefourLog tag: 9F02, tagValue: %s",tlvAmount.value.c_str());
+
+		  unsigned long long amt = std::stoull(tlvAmount.value.c_str(), NULL, 10);
+		DBGF_TRACE("CarrefourLog amount %ul ",amt);
+		saleTxn.setBaseAmount(amt);
+	}
+	RefPayApp::FlowReturn iResult = saleTxn.execute();
+	//if(iResult == FLOW_RET_OK)
+//		resLen =  saleTxn.asmCahsierResponse(common::PURCHASE,buff,sizeof(buff));
+}
+
+
+
+common::TLV CashierMngr::getTLV(std::string tag){
+	return commandFlow.getCommnad().getTLV(tag);
+}
+
+void CashierMngr::sendInsertCardResponse(transaction::GenericDataContainer *txnData){
+
+	int cardEntryMode=0;
+	txnData->GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+	if (cardEntryMode == card::ICard::MSR) {
+		sendSwipeCardResponse(txnData);
+	}
+	else{
+		FlowCommand insertCardCommand;
+		insertCardCommand.setLen(4);
+		insertCardCommand.setController(commandFlow.getController());
+		if (cardEntryMode == card::ICard::CONTACT){
+			insertCardCommand.setData("C000");
+		}else if (cardEntryMode == card::ICard::CTLS) {
+			insertCardCommand.setData("D000");
+		}
+		SerialComm* lSerCom = SerialComm::GetInstance();
+		lSerCom->SendCarrefour(insertCardCommand.assembleFlow());
+	}
+}
+
+void CashierMngr::endErrorResponse(common::ErrorCodes errorCode){
+
+
+	FlowCommand errorResponseCommand;
+	errorResponseCommand.setLen(4);
+	errorResponseCommand.setController(commandFlow.getController());
+
+	std::stringstream ss;
+	ss<<"E"<<std::setw(3) <<std::setfill('0')<<std::right <<errorCode ;
+	errorResponseCommand.setData(ss.str());
+
+	SerialComm* lSerCom = SerialComm::GetInstance();
+	lSerCom->SendCarrefour(errorResponseCommand.assembleFlow());
+
+}
+void CashierMngr::sendSwipeCardResponse(transaction::GenericDataContainer *txnData){
+
+	int track1Len = 0;
+	int track2Len = 0;
+
+	std::string track1Data ="";
+	std::string track2Data ="";
+
+	txnData->GetDataString(TAG_CARD_TRACK1_DATA, track1Data);
+	txnData->GetDataString(TAG_CARD_TRACK2_DATA, track2Data);
+
+	track1Len =  track1Data.size();
+	track2Len =  track2Data.size();
+
+	std::string tempTrack1Data ="";
+	std::string tempTrack2Data ="";
+	for(int i = 0;i <track1Data.size(); i++){
+		tempTrack1Data+="0";
+		if(track1Data[i] == '='){
+			tempTrack1Data+="D";
+		}else{
+			tempTrack1Data+=track1Data[i];
+		}
+	}
+	for(int i = 0;i <track2Data.size(); i++){
+		tempTrack2Data+="0";
+		if(track2Data[i] == '='){
+			tempTrack2Data+="D";
+		}else{
+			tempTrack2Data+=track2Data[i];
+		}
+	}
+	DBGF_TRACE("CarrefourLog track1:[%d][%s]",track1Len,track1Data.c_str());
+	DBGF_TRACE("CarrefourLog track2:[%d][%s]",track2Len,track2Data.c_str());
+
+	DBGF_TRACE("CarrefourLog track1:[%d][%s]",track1Len,tempTrack1Data.c_str());
+	DBGF_TRACE("CarrefourLog track2:[%d][%s]",track2Len,tempTrack2Data.c_str());
+	std::string message="02";//Status CODE
+	message.append("01");//ISO TraCK NUMBER
+	message.append("0000");//ISO TRACK STATUS
+
+
+
+	message.append(utility::util::intToHexString(track1Len,2));//TRACK DATA LEN
+	message.append(tempTrack1Data);// TRACK DATA
+
+	message.append("02");//ISO TraCK NUMBER
+	message.append("0000");//ISO TRACK STATUS
+
+
+
+	message.append(utility::util::intToHexString(track2Len,2));//TRACK DATA LEN
+
+
+	message.append(tempTrack2Data);// TRACK DATA
+	message.append("9000");
+
+
+	FlowCommand swipeCardCommand;
+	swipeCardCommand.setLen((message.size()/2)+2);
+	swipeCardCommand.setController(commandFlow.getController());
+	swipeCardCommand.setData(message);
+	SerialComm* lSerCom = SerialComm::GetInstance();
+	lSerCom->SendCarrefour(swipeCardCommand.assembleFlow());
+
+}
+std::string CashierMngr::getTagValue(std::string tag,int tagSize,transaction::GenericDataContainer *txnData){
+	DBGF_TRACE("CarrefourLog getTagValue tag: %s",tag.c_str());
+	std::string tagValue="";
+	char asciidata[100];
+	memset(asciidata,0,sizeof(asciidata));
+	if(tag == "5A"){
+		if (txnData->GetDataBinary(TAG_CARD_5A_PAN, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+			std::stringstream stream;
+			stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+			return stream.str();
+		}
+	}
+	else if(tag == "5F24"){
+		if (txnData->GetDataBinary(TAG_CARD_5F24_APPL_EXPIRY_DATE, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+				std::stringstream stream;
+				stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+				return stream.str();
+			}
+	}
+	else if(tag == "5F25"){
+		if (txnData->GetDataBinary(TAG_CARD_5F25_APP_EFFECT_DATE, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+				std::stringstream stream;
+				stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+				return stream.str();
+			}
+	}
+	else if(tag == "5F34"){
+		if (txnData->GetDataBinary(TAG_CARD_5F34_PAN_SEQ_NO, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('F')<<"F";
+					return stream.str();
+				}
+	}
+	else if(tag == "5F20"){
+		if (txnData->GetDataBinary(TAG_CARD_5F20_CARD_HOLDER_NAME, tagValue) != transaction::TAG_NOTFOUND) {
+			if(tagValue.size()<tagSize){
+				std::stringstream stream;
+				stream << std::hex << std::setw((tagSize*2))<< std::setfill(' ')<< std::left  <<tagValue;
+				tagValue = stream.str();
+			}
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill(' ')<<" ";
+
+					utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)stream.str().c_str(),tagSize);
+					return std::string(asciidata);
+				}
+	}
+	else if(tag == "57")
+	{
+		txnData->GetDataString(TAG_CARD_TRACK2_DATA, tagValue);
+		for(int i = 0;i <tagValue.size(); i++){
+			if(tagValue[i] == '='){
+				tagValue[i] = 'D';
+				break;
+			}
+		}
+		if(tagValue.size()%2 !=0)
+			tagValue+="F";
+		std::stringstream stream;
+		stream << std::hex <<  std::setw(2) << std::setfill('0')<< tagValue.size()/2;
+
+		DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),tagValue.c_str());
+		return (std::string(stream.str()).append(tagValue));
+	}
+	else if(tag == "9F12")
+	{
+
+		txnData->GetDataString(TAG_CARD_APPL_NAME, tagValue);
+
+
+		DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s len:%d tagSize:%d",tag.c_str(),tagValue.c_str() ,tagSize,tagValue.size());
+		if(tagSize>tagValue.size()){
+			std::stringstream stream;
+			stream << std::hex <<  std::setw(tagSize) << std::setfill(' ')<< std::left << tagValue;
+			tagValue = stream.str();
+			DBGF_TRACE("CarrefourLog tag:inside");
+		}
+
+		utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagSize);
+		DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+		return std::string(asciidata);
+	}
+	else if(tag == "9F06")
+	{
+		std::string strAID="";
+		txnData->GetDataString(TAG_CARD_84_DEDICATED_FILE_NAME, strAID);
+		tagValue = utility::bytes_to_hex((const unsigned char *)strAID.c_str(), strAID.length());
+
+		if(tagValue.size()%2 !=0)
+			tagValue+="F";
+
+		std::stringstream stream;
+		stream << std::hex << std::setw(2) << std::setfill('0')<< tagValue.size()/2;
+
+		DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),tagValue.c_str());
+		return (std::string(stream.str()).append(tagValue));
+	}
+	else if(tag == "9A"){
+		if (txnData->GetDataBinary(TAG_CARD_9A_DATE, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+	}else if(tag == "9F21"){
+		if (txnData->GetDataBinary(TAG_CARD_9F21_TIME, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}else if(tag == "9F35"){
+		if (txnData->GetDataBinary(TAG_CARD_9F35_TERM_TYPE, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "9F1A"){
+		if (txnData->GetDataBinary(TAG_CARD_9F1A_TERM_COUNTRY_CODE, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "9F34"){
+		if (txnData->GetDataBinary(TAG_CARD_9F34_CVM_RES, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+
+	else if(tag == "5F2A"){
+		if (txnData->GetDataString(TAG_TXN_DCC_CURRENCY_CODE, tagValue) != transaction::TAG_NOTFOUND) {
+			//utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),tagValue.c_str());
+			return tagValue;
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "9F26"){
+		if (txnData->GetDataBinary(TAG_CARD_9F26_CRYPTOGRAM, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "82")
+	{
+		std::string strValue;
+		std::string strPrintVal;
+		transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+		tagStat = txnData->GetDataString(TAG_CARD_82_AIP, strValue);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+		strPrintVal = utility::bytes_to_hex((const unsigned char *)strValue.c_str(), strValue.length());
+
+		}else{
+			std::stringstream stream;
+			stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+			return stream.str();
+		}
+		DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),strPrintVal.c_str());
+		return strPrintVal;
+	}
+	else if(tag == "9F36"){
+		if (txnData->GetDataBinary(TAG_CARD_9F36_ATC, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}else{
+			std::stringstream stream;
+			stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+			return stream.str();
+		}
+	}
+	else if(tag == "9F37"){
+		if (txnData->GetDataBinary(TAG_CARD_9F37_RANDOM_NUMBER, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+	}
+	else if(tag == "95")
+	{
+		std::string strTVR;
+		std::string strPrintVal;
+		transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+		tagStat = txnData->GetDataString(TAG_CARD_95_TVR, strTVR);
+		if(tagStat == transaction::TAG_FOUND){
+		strPrintVal = utility::bytes_to_hex((const unsigned char *)strTVR.c_str(), strTVR.length());
+
+		}else{
+			std::stringstream stream;
+			stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+			return stream.str();
+		}
+		DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),strPrintVal.c_str());
+		return strPrintVal;
+	}
+	else if(tag == "9C")
+	{
+		std::string strTrxTyp;
+		std::string strPrintVal;
+		transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+		tagStat = txnData->GetDataString(TAG_CARD_9C_TRANS_TYPE, strTrxTyp);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+		strPrintVal = utility::bytes_to_hex((const unsigned char *)strTrxTyp.c_str(), strTrxTyp.length());
+		}else{
+			std::stringstream stream;
+			stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+			return stream.str();
+		}
+		DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),strPrintVal.c_str());
+		return strPrintVal;
+	}
+	else if(tag == "9F10"){
+		if (txnData->GetDataBinary(TAG_CARD_9F10_ISS_APPL_DATA, tagValue) != transaction::TAG_NOTFOUND) {
+
+//			std::string zData = utility::bytes_to_hex((const unsigned char *) tagValue.c_str(),
+//					tagValue.length());
+//			DBGF_TRACE("CarrefourLog tag ahmed 9F10 %d, %d, %s",tagValue.size(),tagValue.length(),zData.c_str());
+//			if(tagValue.size()%2 !=0){
+//				DBGF_TRACE("CarrefourLog tag ahmed 9F10");
+//				tagValue+="F";
+//			}
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s, tagSize :%d",tag.c_str(),asciidata,tagValue.size());
+			std::stringstream stream;
+			stream << std::hex <<  std::setw(2) << std::setfill('0')<< tagValue.size();
+
+			return std::string(stream.str()).append(asciidata);
+		}
+		else{
+					return "00";
+			}
+	}
+	else if(tag == "9F27"){
+		if (txnData->GetDataBinary(TAG_CARD_9F27_CID, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "9F08"){
+		if (txnData->GetDataBinary(TAG_CARD_9F08_ICC_APPL_VER, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "9F0D"){
+		if (txnData->GetDataBinary(TAG_CARD_9F0D_IAC_DEFAULT, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "9F0E"){
+		if (txnData->GetDataBinary(TAG_CARD_9F0E_IAC_DENIAL, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "9F0F"){
+		if (txnData->GetDataBinary(TAG_CARD_9F0F_IAC_ONLINE, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "9B")
+	{
+		std::string strTSI;
+		std::string strPrintVal;
+		transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+		tagStat = txnData->GetDataString(TAG_CARD_9B_TSI, strTSI);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+		strPrintVal = utility::bytes_to_hex((const unsigned char *)strTSI.c_str(), strTSI.length());
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+		DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),strPrintVal.c_str());
+		return strPrintVal;
+	}
+
+	else if(tag == "DF1E")
+	{
+		std::string pinBlock="";
+		txnData->GetDataString(TAG_CARD_ONLINE_PIN_BLOCK, pinBlock);
+		if(pinBlock.size()>0){
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),pinBlock.c_str());
+			return pinBlock;
+		}else{
+			std::stringstream stream;
+			stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+			return stream.str();
+		}
+
+
+	}
+
+	else if(tag == "9F41"){
+		if (txnData->GetDataBinary(TAG_CARD_9F41_TRANS_COUNT, tagValue) != transaction::TAG_NOTFOUND) {
+			utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)tagValue.c_str(),tagValue.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+			return std::string(asciidata);
+		}
+		else{
+					std::stringstream stream;
+					stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+					return stream.str();
+				}
+	}
+	else if(tag == "9F07")
+	{
+
+		if (txnData->GetDataBinary(TAG_CARD_9F07_AUC, tagValue) != transaction::TAG_NOTFOUND) {
+			//5002FFC0
+			std::string s = tagValue.substr(3,2);
+				utility::hex2asc((unsigned char *)(asciidata),(unsigned char *)s.c_str(),s.size());
+
+				DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),asciidata);
+				return std::string(asciidata);
+			}
+			else{
+				std::stringstream stream;
+				stream << std::hex << std::setw(tagSize*2) << std::setfill('0')<<"0";
+				return stream.str();
+			}
+	}
+	else if (tag == "50") {
+		if (txnData->GetDataBinary(TAG_CARD_50, tagValue)
+				!= transaction::TAG_NOTFOUND) {
+			DBGF_TRACE("CarrefourLog [%s, %d, %s]", tag.c_str(),
+					tagSize,tagValue.c_str());
+			std::string s = tagValue.substr(2, tagSize);
+			utility::hex2asc((unsigned char*) (asciidata),
+					(unsigned char*) s.c_str(), s.size());
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s", tag.c_str(),
+					asciidata);
+			return std::string(asciidata);
+		} else {
+			std::ostringstream os;
+			for(int i=0;i<tagSize;i++)
+				os <<"20";
+
+			DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s", tag.c_str(),
+								asciidata);
+			return os.str();
+		}
+	}
+	else if(tag == "DF38")
+	{
+		 long txnInfo = 0L;
+		unsigned char pinStatus=0;
+		txnData->GetDataLong(TAG_TXN_INFO, txnInfo);
+
+		txnData->GetDataChar(TAG_TXN_PIN_STATUS, pinStatus);
+		if ((txnInfo & TXN_INFO_CVM_OFFLINE_PIN  )&&(pinStatus == common::PIN_PROMPTED_AND_ENTERED))
+		{
+			tagValue= "08";
+		}
+		else if((txnInfo & TXN_INFO_CVM_ONLINE_PIN)&&(pinStatus == common::PIN_PROMPTED_AND_ENTERED))
+		{
+			tagValue= "04";
+		}else if(txnInfo & TXN_INFO_CVM_SIGNATURE){
+			tagValue= "02";
+		}else{
+			tagValue= "00";
+		}
+
+
+		DBGF_TRACE("CarrefourLog tag: %s, tagValue: %s",tag.c_str(),tagValue.c_str());
+		return std::string(tagValue);
+	}
+
+}
+void CashierMngr::sendDOLResponse(transaction::GenericDataContainer *txnData){
+	DBGF_TRACE("CarrefourLog sendDOLResponse");
+	std::vector<std::string> dolTags = commandFlow.getCommnad().getDOL();
+	std::vector<std::string> dolTagLen ;
+	char asciidata[100];
+	std::string message="00";
+	if(commandFlow.getCommnad().getCommandType() != common::CommandType::START_EMV_TRX)
+			message="01";
+	unsigned char tagHexValue[5];
+	memset(tagHexValue,0,sizeof(tagHexValue));
+
+	std::string tagName,tagLen,tagValue;
+
+	for(std::string line :dolTags){
+		tagName.clear();tagLen.clear();tagValue.clear();
+		dolTagLen.clear();
+		utility::util::split_str (line, ':', dolTagLen);
+		utility::util::getResponseMessage(dolTagLen[0],tagHexValue);
+		tagName.append(reinterpret_cast<char*>(tagHexValue));
+		tagLen =dolTagLen[1];
+		int iLen = utility::util::getHexLength(tagLen);
+
+
+		message.append(getTagValue(dolTagLen[0],iLen,txnData));
+	}
+	message.append("9000");
+
+	DBGF_TRACE("CarrefourLog setData:\t%s", message.c_str());
+
+	FlowCommand amountDOLResponse;
+	amountDOLResponse.setController(commandFlow.getController());
+	amountDOLResponse.setLen((message.size()/2)+2);
+	amountDOLResponse.setData(message);
+	SerialComm* lSerCom = SerialComm::GetInstance();
+
+	std::string response = amountDOLResponse.assembleFlow();
+	DBGF_TRACE("CarrefourLog sendDOLResponse:\t%s", response.c_str());
+	lSerCom->SendCarrefour(response);
+}
+
+
+
+std::vector<std::string> CashierMngr::formatDCC(std::string s) {
+//    std::string out = "";
+//    std::vector<std::string> outV;
+//    size_t foundPress1 = s.find("PRESS 1 FOR");
+//    size_t foundPress2 = s.find("PRESS 2 FOR");
+//    size_t foundMARKUP = s.find("MARKUP%");
+//
+//    for (int i = 0; i < s.size();i++) {
+//        if (foundPress1 != string::npos && foundPress1 == i) {
+//            outV.push_back(out);
+//            out = "";
+//        }
+//        if (foundPress2 != string::npos && foundPress2 == i) {
+//            outV.push_back(out);
+//            out = "";
+//
+//        }
+//        if (foundMARKUP != string::npos && foundMARKUP == i) {
+//            outV.push_back(out);
+//            out = "";
+//        }
+//        //if (s[i] != ' ')
+//            out += s[i];
+//    }
+//    outV.push_back(out);
+//
+//    if()
+
+	  std::vector<std::string> outV;
+		outV.push_back(s.substr(21 * 0, 21));
+	    outV.push_back(s.substr(21 * 1, 21));
+	    outV.push_back(s.substr(21 * 2, 21));
+	    outV.push_back(s.substr(21 * 3, 21));
+	    outV.push_back(s.substr(21 * 4, 21));
+	    outV.push_back(s.substr(21 * 5, 21));
+	    outV.push_back(s.substr(21 * 6, 21));
+	    outV.push_back(s.substr(21 * 7, 21));
+    return outV;
+}
+
+void CashierMngr::selectCurrency(){
+	DBGF_TRACE("CarrefourLog selectCurrency");
+
+	unsigned char in[1024];
+	memset(in, 0, sizeof(in));
+	int size = utility::util::getResponseMessage(commandFlow.getCommnad().getData(), in);
+
+	std::string message = std::string ((char*)in+1);
+	DBGF_TRACE("CarrefourLog dcc Message is %s",message.c_str());
+
+
+	// for test only
+//	memset(in, 0, sizeof(in));
+//	size = utility::util::getResponseMessage("3C434F4E56455253494F4E20524154453A2020202020202020202020202020202020202020302E323134374D41524B5550252020202020202030342E323530302020202020202020202020202020202020202020205052455353203120464F522020202020202020202020202020202020202020202031302E3530204547505052455353203220464F522020202020202020202020202020202020202020202020322E323520414544", in);
+
+//	message = std::string ((char*)in+1);
+//	DBGF_TRACE("CarrefourLog dcc Message is %s",message.c_str());
+	////////////////////
+
+	std::vector<std::string> out = formatDCC(message);
+
+
+
+
+	generic::SelectCurrencyViewController vc;
+	vc.setTitle("Select Currency");
+	if(out.size()==8){
+		vc.addKeyValue(out[0], out[1]);
+		vc.addKeyValue(out[2].substr(0,8), out[2].substr(8));
+		vc.addKeyValue(out[4], out[5]);
+		vc.addKeyValue(out[6], out[7]);
+	}
+	vc.execute();
+	int select =1;
+
+	if(vc.getReturnType() == VC_EVT_RET_LOCAL){
+		select= 2;
+	}
+
+
+
+	FlowCommand selectCurrencyResponse;
+	selectCurrencyResponse.setLen(5);
+	selectCurrencyResponse.setController(commandFlow.getController());
+	if(select == 1)
+		selectCurrencyResponse.setData("319000");
+	else
+		selectCurrencyResponse.setData("329000");
+	SerialComm* lSerCom = SerialComm::GetInstance();
+
+	lSerCom->SendCarrefour(selectCurrencyResponse.assembleFlow());
+
+
+}
+
+//////////////////////////////////////////////////////////
 }//namespace
 
 

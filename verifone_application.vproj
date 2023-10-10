@@ -1367,6 +1367,11 @@
                                     "source": "src\\Config\\net_serialCom1.xml",
                                     "destination": "flash",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\net_serialCom2.xml",
+                                    "destination": "flash",
+                                    "permission": "755"
                                 }
                             ]
                         },

@@ -53,6 +53,7 @@
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
 #include "Flows/RMGeolocation.h"
+#include "Framework\Presentation\Controllers\SelectCurrencyViewController.h"
 using namespace RefPayApp;
 using namespace netutils;
 using namespace cashier;
@@ -64,6 +65,11 @@ RefPayAppLogoViewController::RefPayAppLogoViewController() {
 	if(cashierOn == "1"){
 		setWaitEventTimeout(5 * 1000);
 		SerialComm* serCom = SerialComm::GetInstance();
+		std::string isEncrypted = "";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncrypted);
+		if(isEncrypted == "2"){
+			serCom->setACK("05");
+		}
 		serCom->Connect();
 	}
 }
@@ -161,22 +167,58 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		BViewController::scheduleRefreshView();
 	}
 	else if(viewRetunValue == LogoViewController::CANCEL){
-		generic::AlertYesNoViewController vc;
-		vc.setTitle("Power Management");
-		vc.setHeader("Shutdown");
-		vc.setMessage("Are You Sure to shutdown?");
-		vc.execute();
 
-		if(vc.getReturnType() == VC_EVT_RET_YES)
-		{
-			generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PLEASE_WAIT),"Shutting Down...");
-			int returnCode = vfisysinfo::SYS_ERR_OK ;
-			returnCode = vfisysinfo::sysShutdown();
-			if(vfisysinfo::SYS_ERR_OK !=returnCode)
+		generic::SelectCurrencyViewController vc;
+		vc.setTitle("Power Management");
+
+		vc.addKeyValue("1- ","Restart");
+		vc.addKeyValue("2- ", "Shutdown");
+
+		vc.execute();
+		int select =0;
+		if(vc.getReturnType() == VC_EVT_RET_FORIGN){
+			select= 1;
+		}
+		else if(vc.getReturnType() == VC_EVT_RET_LOCAL){
+			select= 2;
+		}
+
+		if(select == 1 || select == 2){
+			generic::AlertYesNoViewController vc;
+			vc.setTitle("Power Management");
+			if(select == 1 )
+				vc.setHeader("Restart");
+			if(select == 2)
+				vc.setHeader("Shutdown");
+			vc.setMessage("Are You Sure?");
+			vc.execute();
+
+			if(vc.getReturnType() == VC_EVT_RET_YES)
 			{
-				 generic::AlertMessageViewController::displayError("Shutdown","Error Shutdown Terminal");
+				if(select ==1 ){
+					generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PLEASE_WAIT),"Restarting...");
+					int returnCode = vfisysinfo::SYS_ERR_OK ;
+					returnCode = vfisysinfo::sysReboot();
+					if(vfisysinfo::SYS_ERR_OK !=returnCode)
+					{
+						 generic::AlertMessageViewController::displayError("Restart","Error Restarting Terminal");
+					}
+				}
+				else if(select ==2 ){
+					generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PLEASE_WAIT),"Shutting Down...");
+					int returnCode = vfisysinfo::SYS_ERR_OK ;
+					returnCode = vfisysinfo::sysShutdown();
+					if(vfisysinfo::SYS_ERR_OK !=returnCode)
+					{
+						 generic::AlertMessageViewController::displayError("Shutdown","Error Shutdown Terminal");
+					}
+				}
+
 			}
 		}
+
+
+
 		IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else if(viewRetunValue == LogoViewController::MENU) {
@@ -424,62 +466,86 @@ int RefPayAppLogoViewController::handleCOM1Event()
 		return 0;
 	}
 
-	static bool bProcessing = false;
 
-	if(bProcessing)
-	{
-		BViewController::scheduleRefreshView();
-		return ContinueExecution;
+	std::string isEncrypted = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncrypted);
+	if(isEncrypted == "2"){
+		SerialComm* lSerCom = SerialComm::GetInstance();
+		DBGF_TRACE("CarrefourLog IdleLogo ");
+		std::string message = lSerCom->ReceiveResponseCarrefour();
+
+		if(message.size()>2){
+
+			CashierMngr* cashierMgr = CashierMngr::GetInstance();
+
+			int retval = cashierMgr->Execute(message);
+		}else if(message.size()>1){
+			lSerCom->setACK(message);
+		}
+	}else{
+		static bool bProcessing = false;
+
+			if(bProcessing)
+			{
+				BViewController::scheduleRefreshView();
+				return ContinueExecution;
+			}
+
+			SerialComm* lSerCom = SerialComm::GetInstance();
+
+			char szReceivedData[1024];
+			memset(szReceivedData, 0, sizeof(szReceivedData));
+
+			int retval =  lSerCom->Receive(szReceivedData,sizeof(szReceivedData));
+			if(retval > 0)
+			{
+				bProcessing = true;
+				LOGF_TRACE("received data: [%d] [%s]", retval, szReceivedData);
+
+				CashierMngr* cashierMgr = CashierMngr::GetInstance();
+				if(! cashierMgr->Validate(szReceivedData,retval))
+				{
+					//lSerCom->SendErrorResponse();
+					BViewController::scheduleRefreshView();
+					bProcessing = false;
+					return ContinueExecution;
+				}
+
+				std::string isEncryptEnabled = "";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
+
+
+				if(cashierMgr->DsmRequest(szReceivedData,retval) <= 0)
+				{
+					if(isEncryptEnabled == "0")
+						lSerCom->TrySendNAKResponse();
+
+
+					lSerCom->SendErrorResponse();
+
+					BViewController::scheduleRefreshView();
+					bProcessing = false;
+					return ContinueExecution;
+				}
+
+				if(isEncryptEnabled == "0")
+					lSerCom->TrySendACKResponse();
+
+				retval = cashierMgr->Execute();
+
+			}
+
+
+
+			bProcessing = false;
+
 	}
 
-	SerialComm* lSerCom = SerialComm::GetInstance();
-
-	char szReceivedData[1024];
-	memset(szReceivedData, 0, sizeof(szReceivedData));
-
-	int retval =  lSerCom->Receive(szReceivedData,sizeof(szReceivedData));
-	if(retval > 0)
-	{
-		bProcessing = true;
-		LOGF_TRACE("received data: [%d] [%s]", retval, szReceivedData);
-
-		CashierMngr* cashierMgr = CashierMngr::GetInstance();
-		if(! cashierMgr->Validate(szReceivedData,retval))
-		{
-			//lSerCom->SendErrorResponse();
-			BViewController::scheduleRefreshView();
-			bProcessing = false;
-			return ContinueExecution;
-		}
-
-		std::string isEncryptEnabled = "";
-		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERENC,isEncryptEnabled);
 
 
-		if(cashierMgr->DsmRequest(szReceivedData,retval) <= 0)
-		{
-			if(isEncryptEnabled == "0")
-				lSerCom->TrySendNAKResponse();
-
-
-			lSerCom->SendErrorResponse();
-
-			BViewController::scheduleRefreshView();
-			bProcessing = false;
-			return ContinueExecution;
-		}
-
-		if(isEncryptEnabled == "0")
-			lSerCom->TrySendACKResponse();
-
-		retval = cashierMgr->Execute();
-
-	}
 
 
 	BViewController::scheduleRefreshView();
-	bProcessing = false;
-
 	return ContinueExecution;
 }
 

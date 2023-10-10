@@ -107,4 +107,7 @@
 #define TAG_CARD_8A_RESP_CODE           "\x8A"
 #define TAG_CARD_8F_CAPK_INDEX          "\x8F"
 #define TAG_CARD_9F6E_THIRD_PARTY_DATA  "\x9F\x6E"
+
+#define TAG_CARD_9F07_AUC		      "\x9F\x07"
+#define TAG_CARD_50				      "\x50"
 #endif/* defined(TAGS_CARD_H_) */

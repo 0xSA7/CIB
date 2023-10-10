@@ -41,6 +41,7 @@ static size_t my_fwrite(void *buffer, size_t size, size_t nmemb, void *stream)
 
 static size_t write_data(void *ptr, size_t size, size_t nmemb, void *stream)
 {
+	DBGF_TRACE("write_data size:%d, nmemb:%d",size, nmemb);
 	 size_t written = fwrite(ptr, size, nmemb, (FILE *)stream);
 	  return written;
 }
@@ -70,6 +71,13 @@ curl_socket_t opensocket_callback(void *clientp,curlsocktype purpose,struct curl
 	int lSocket=acquirer->GetHost()->GetSocketID();
 	if(-1== lSocket)
 		return CURL_SOCKET_BAD;
+
+
+	int txnType =0;
+	pGenericDataContainer->GetDataInt(TAG_TXN_TRN_TYPE,txnType);
+	if(common::TMS_FULL == txnType){
+		generic::StatusVC::displaySplashScreen("Downloading...." , 0);
+	}
 
 	return lSocket;
 }
