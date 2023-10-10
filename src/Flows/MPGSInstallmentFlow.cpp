@@ -115,7 +115,7 @@ FlowReturn MPGSInstallmentFlow::execute() {
 		//showError("Installment Not Allowed for the Terminal");
 		return FLOW_RET_FAIL;
 	}
-
+	m_FlowContainer.SetDataInt(TAG_TXN_CARREFOUR, 0);
 	if(!GetInstallmentPlan())
 		return FLOW_RET_CANCEL;
 

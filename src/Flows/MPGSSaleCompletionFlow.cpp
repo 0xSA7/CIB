@@ -117,7 +117,7 @@ FlowReturn MPGSSaleCompletionFlow::execute() {
 //		showError("Sale Completion Not Allowed for this Card");
 		return FLOW_RET_FAIL;
 	}
-
+	m_FlowContainer.SetDataInt(TAG_TXN_CARREFOUR, 0);
 	//if(!GetBaseAmount())
 		//return FLOW_RET_CANCEL;
 

@@ -106,7 +106,7 @@ FlowReturn MPGSRetrieveFlow::execute() {
 		return FLOW_RET_CANCEL;
 	}
 
-
+	m_FlowContainer.SetDataInt(TAG_TXN_CARREFOUR, 0);
 //--EMAD--081122--
 	//no need to check if it's allowed or not yet
 /*	if(false==PrepareFlowExecution())

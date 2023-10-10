@@ -115,7 +115,7 @@ FlowReturn MPGSPurchaseFlow::execute() {
 		DBGF_ERROR("Sale not allowed");
 		return FLOW_RET_CANCEL;
 	}
-
+	m_FlowContainer.SetDataInt(TAG_TXN_CARREFOUR, 0);
 	//---
 	showProgress();
 	DBGF_TRACE("Process card reading");

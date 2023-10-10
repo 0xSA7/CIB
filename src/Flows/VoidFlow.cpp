@@ -115,7 +115,7 @@ FlowReturn VoidFlow::execute() {
 	//	showError("Void Not Allowed for the Terminal");
 		return FLOW_RET_FAIL;
 	}
-
+	m_FlowContainer.SetDataInt(TAG_TXN_CARREFOUR, 0);
 	std::string cashierOn = "";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
 	if(cashierOn == "1"){
