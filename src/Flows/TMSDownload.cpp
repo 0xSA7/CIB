@@ -1802,17 +1802,10 @@ void TMSDownloadFlow::ApplyNewConfigIfExist(){
 
 							generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
 					   }else{ // new version
-						   bool confirm = SendConfirmUpdate();
-							if(confirm){
-								std::string disName ="";
-								AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
 
-								generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
-								//return FLOW_RET_OK;
-							}else{
-								generic::AlertMessageViewController::displayError("TMS","Failed to send Confirm Update");
-								//return FLOW_RET_FAIL;
-							}
+
+						   AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "2");
+						 // we will send confirm in init apps
 					   }
 					}
 				}

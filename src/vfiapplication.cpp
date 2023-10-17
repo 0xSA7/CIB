@@ -174,6 +174,30 @@ void Application::initAppComponents(std::string aBaseDir) {
 }
 
 void Application::initApps(){
+
+
+	std::string check ="";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, check);
+	if(check == "2"){
+
+		RefPayApp::TMSDownloadFlow flow(mAppsList[0].BaseDir);
+		   bool confirm = flow.SendConfirmUpdate();
+			if(confirm){
+				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_CHECKUPDATE, "0");
+				std::string disName ="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+
+				generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+				//return FLOW_RET_OK;
+			}else{
+				generic::AlertMessageViewController::displayError("TMS","Failed to send Confirm Update");
+				//return FLOW_RET_FAIL;
+			}
+
+	}
+
+
+
 	int appsCount =0;
 	appsCount = getApplicationsCount();
 	if(appsCount > 1){

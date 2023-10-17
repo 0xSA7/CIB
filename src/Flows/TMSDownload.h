@@ -53,6 +53,7 @@ public:
     void RegisterAPP();
     void SwitchtoVeriCenterADK();
     int SwitchtoVeriCenter();
+    bool SendConfirmUpdate();
 private:
     int DoCheckUpdate();
 
@@ -66,7 +67,7 @@ private:
     FlowReturn CheckForUpdates();
     int ProcessUpdateCheck(std::string IP,std::string Port,std::string TID);
 
-    bool SendConfirmUpdate();
+
 
     FlowReturn execute_Parameters(std::string conPath);
 
