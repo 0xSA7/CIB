@@ -40,12 +40,16 @@ public:
     void SetCurlRespData(std::string aCurl_Resp_data_buff){mCurl_Resp_data_buff.append(aCurl_Resp_data_buff);};
 
     bool DownloadBundle(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer);
+   	int appTotalSize;
+    int currenSize;
+    int percentage;
 private:
     int InitCurl();
     int CleanCurl();
 
     CURL *mptrCurlHnd;
     std::string mCurl_Resp_data_buff;
+
 };
 
 #endif  /* HTTPDOWNLOADER_HPP */

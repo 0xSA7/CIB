@@ -76,7 +76,7 @@ curl_socket_t opensocket_callback(void *clientp,curlsocktype purpose,struct curl
 	int txnType =0;
 	pGenericDataContainer->GetDataInt(TAG_TXN_TRN_TYPE,txnType);
 	if(common::TMS_FULL == txnType){
-		generic::StatusVC::displaySplashScreen("Downloading...." , 0);
+		generic::StatusVC::displaySplashScreen("Downloading....0%\nDon't Turn OFF The Terminal" , 0);
 	}
 
 	return lSocket;
@@ -101,6 +101,9 @@ int sockopt_callback(void *clientp,curl_socket_t curlfd,curlsocktype purpose)
 HTTPDownloader::HTTPDownloader() {
 	//curl_global_init(CURL_GLOBAL_ALL);
     //curl = curl_easy_init();
+	appTotalSize=0;
+	currenSize=0;
+	percentage =0;
 	InitCurl();
 }
 int HTTPDownloader::InitCurl() {
@@ -359,6 +362,92 @@ bool HTTPDownloader::ParseParamsFile(const char* FileName,std::map<std::string,s
 
 	return result;
 }
+
+int CURL_debug_download_app(CURL *handle, curl_infotype type, char *data,
+		size_t size, void *userdata) {
+	//DBGF_TRACE("libcurl debug_callback start");
+
+	switch (type) {
+	case CURLINFO_HEADER_IN: /* 1 */
+		//DBGF_TRACE("download_app :%s", "*************CURLINFO_HEADER_IN");
+		{
+			std::string header = std::string(data,size);
+			DBGF_TRACE("%s", header.c_str());
+
+			std::istringstream iss(header);
+			std::string var = "";
+
+			iss >> var;
+
+			if(var == "Content-Length:"){
+				long long len = 0;
+				iss >> len;
+				DBGF_TRACE("len :%d", len);
+
+				((HTTPDownloader*) userdata)->appTotalSize = len;
+				DBGF_TRACE("appTotalSize :%d", ((HTTPDownloader*) userdata)->appTotalSize);
+			}
+
+		}
+		break;
+
+		case CURLINFO_DATA_IN: /* 3 */
+
+			((HTTPDownloader*) userdata)->currenSize+=size;
+			DBGF_TRACE("size :%d, currentSize: %d",size,((HTTPDownloader*) userdata)->currenSize);
+			int percentage = (
+					static_cast<double> (((HTTPDownloader*) userdata)->currenSize)
+					/
+					((HTTPDownloader*) userdata)->appTotalSize
+					)  *100;
+			DBGF_TRACE("percentage:%d",percentage);
+			if(percentage <10){
+				percentage =0;
+			}else if(percentage <20){
+				percentage =10;
+			}
+			else if(percentage <30){
+				percentage =20;
+			}
+			else if(percentage <40){
+				percentage =30;
+			}
+			else if(percentage <50){
+				percentage =40;
+			}
+			else if(percentage <60){
+				percentage =50;
+			}
+			else if(percentage <70){
+				percentage =60;
+			}
+			else if(percentage <80){
+				percentage =70;
+			}
+			else if(percentage <90){
+				percentage =80;
+			}
+			else if(percentage <100){
+				percentage =90;
+			}
+			else if(percentage ==100){
+				percentage =100;
+			}
+
+			DBGF_TRACE("current:%d, stored:%d",percentage,((HTTPDownloader*) userdata)->percentage);
+			if(percentage >((HTTPDownloader*) userdata)->percentage){
+				((HTTPDownloader*) userdata)->percentage = percentage;
+				generic::StatusVC::displaySplashScreen("Downloading....  "+std::to_string(percentage) +  "% \nDon't Turn OFF The Terminal", percentage);
+			}
+			break;
+	}
+
+	//DBGF_TRACE("data  :%s", data_buff);
+	//free(data_buff);
+
+	//DBGF_TRACE("libcurl debug_callback end");
+	return 0;
+}
 bool HTTPDownloader::DownloadBundle(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer){
 
 	DBGF_TRACE("app_url: %s",url);
@@ -367,9 +456,7 @@ bool HTTPDownloader::DownloadBundle(const char* FileName,const char* url,transac
 		ERROR_RETURN(CURLE_FAILED_INIT);
 	}
 
-	generic::StatusVC::displayWaitingStatus("Downloading",
-						tr(UI_STR_PLEASE_WAIT),
-						tr(UI_STR_PROCESSING_MESSAGE));
+	generic::StatusVC::displaySplashScreen("Downloading....0%\nDon't Turn OFF The Terminal", percentage);
 
 	 CURLcode res;
 	  curl_easy_setopt(mptrCurlHnd, CURLOPT_CUSTOMREQUEST, "GET");
@@ -390,6 +477,9 @@ bool HTTPDownloader::DownloadBundle(const char* FileName,const char* url,transac
 
 	  curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION, closesocket_callback);
 	  curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION, sockopt_callback);
+
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGDATA, this);
+	  curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGFUNCTION, CURL_debug_download_app);
 	//
 	  /* open the file */
 	  FILE *file = fopen(FileName, "wb");

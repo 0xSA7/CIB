@@ -1306,13 +1306,13 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 	{
 		DBGF_TRACE("start res==CURLE_OK ");
 
-		generic::StatusVC::displaySplashScreen("Installing...." , 100);
+		generic::StatusVC::displaySplashScreen("Installing Application\nDon't Turn OFF The Terminal" , 100);
 //		generic::StatusVC::displayWaitingStatus("Installing",
 //				tr(UI_STR_PLEASE_WAIT),
 //				tr(UI_STR_PROCESSING_MESSAGE));
 		int reboot_req;
 		int error= Secins_install_pkgs( & reboot_req);
-		DBGF_TRACE("UX 300 start ERROR %d ",error);
+		DBGF_TRACE("start ERROR %d ",error);
 
 			if(error==0)
 			{
