@@ -121,6 +121,23 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 
 		 }
 	}
+
+	//--EMAD--011123--
+	//Check for update if the batch is empty
+	int totalapproved=0;
+	RefPayApp::SettlementFlow SettlFlow(0) ;
+	SettlFlow.GetApprovedCount(totalapproved);
+	std::string tmsOn ="";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_TMSON, tmsOn);
+	if(totalapproved==0&&tmsOn == "1"){
+		journal::VFIJournal *ljournal = (journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+		ljournal->DeleteJournal();
+		RefPayApp::TMSDownloadFlow flow;
+		flow.Execute_PartialDld();
+
+	}
+
+	////////////////////////////////////////////////////
 	//--EMAD--
 	std::string Geo_On = "";
 	Geo_On.clear();
