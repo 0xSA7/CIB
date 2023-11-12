@@ -3168,47 +3168,59 @@ void EMVCTCardTransaction::UpdateIssuerICCResponse()
 		common::TLV tlv72 = cashierMngr->getTLV("72");
 		common::TLV tlv91 = cashierMngr->getTLV("91");
 
+		std::string ICC_RESPONSE;
+		stringstream TRXstring;
+		//unsigned char tagHexValue[200];
 
-		unsigned char tagHexValue[200];
+	    // Tag 71
+	    if (tlv71.value.size() > 0)
+	    {
+	    	std::string TAG_71 = tlv71.value;
+			int size71=TAG_71.length()/2;
 
-		// Tag 71
-		if (tlv71.value.size() > 0)
-		{
-			memset(tagHexValue,0,sizeof(tagHexValue));
-			utility::util::getResponseMessage(tlv71.value,tagHexValue);
-			m_xEMVOnlineType.LenScriptCrit = tlv71.len;
-			m_xEMVOnlineType.ScriptCritData = tagHexValue;
-			m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_SCRIPTCRIT;
-			DBGF_TRACE("Tag 71");
-			utility::util::printHexLog(m_xEMVOnlineType.ScriptCritData, m_xEMVOnlineType.LenScriptCrit);
-		}
+			unsigned char outp[3];
+			memset(outp,0,sizeof(outp));
+			utility:: hex2asc(outp,(unsigned char*) &size71, 1);
 
-		if (tlv72.value.size() > 0)
-		{
-			memset(tagHexValue,0,sizeof(tagHexValue));
-			utility::util::getResponseMessage(tlv72.value,tagHexValue);
+			TRXstring<<"71"<< outp<<TAG_71;
+	    }
 
-			m_xEMVOnlineType.LenScriptUnCrit = tlv71.len;
-			m_xEMVOnlineType.ScriptUnCritData = tagHexValue;
-			m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_SCRIPTUNCRIT;
+	    if (tlv72.value.size() > 0)
+	    {
+	    	std::string TAG_72 = tlv72.value;
 
-			DBGF_TRACE("Tag 72");
-			utility::util::printHexLog(m_xEMVOnlineType.ScriptUnCritData, m_xEMVOnlineType.LenScriptUnCrit);
-		}
+			int size72=TAG_72.length()/2;
+			unsigned char outp[3];
+			memset(outp, 0, sizeof(outp));
+			utility::hex2asc(outp, (unsigned char*) &size72, 1); //--EMAD--HEX
 
-		if (tlv91.value.size() > 0)
-		{
-			memset(tagHexValue,0,sizeof(tagHexValue));
-			utility::util::getResponseMessage(tlv91.value,tagHexValue);
+			TRXstring << "72" << outp << TAG_72;
+	    }
 
-			m_xEMVOnlineType.LenAuth = tlv91.len;
-			m_xEMVOnlineType.AuthData = tagHexValue;
-			m_xEMVOnlineType.Info_Included_Data[0] |= INPUT_ONL_AUTHDATA;
+	    if (tlv91.value.size() > 0)
+	    {
 
-			DBGF_TRACE("Tag 91");
-			utility::util::printHexLog(m_xEMVOnlineType.AuthData, m_xEMVOnlineType.LenAuth);
-		}
-	}else{
+	    	std::string TAG_91 = tlv91.value;
+
+			int size91=TAG_91.length()/2;
+
+			unsigned char outp[3];
+			memset(outp,0,sizeof(outp));
+
+			utility:: hex2asc(outp,(unsigned char*) &size91, 1);
+
+			TRXstring<<"91"<< outp<<TAG_91;
+			DBGF_TRACE("T91 VAL = %s",TRXstring.str().c_str());
+	    }
+
+	    if(TRXstring.str().size()>0){
+	      	unsigned char ICC_RESP[150];
+	  		memset(ICC_RESP,0,sizeof(ICC_RESP));
+	  		utility::ascii2bin(ICC_RESP,(unsigned char*) TRXstring.str().c_str(),TRXstring.str().length());
+	  		DBGF_TRACE("T91 BIN VAL = %s",ICC_RESP);
+	  		m_CardContainer->SetDataBinary(TAG_TXN_HOST_ICC_RESPONSE,sizeof(ICC_RESP), (const char *) ICC_RESP);
+	    }
+	}
 #define TAG_91 '\x91'
    #define TAG_71 '\x71'
    #define TAG_72 '\x72'
@@ -3278,7 +3290,7 @@ void EMVCTCardTransaction::UpdateIssuerICCResponse()
        DBGF_TRACE("Tag 91");
        utility::util::printHexLog(m_xEMVOnlineType.AuthData, m_xEMVOnlineType.LenAuth);
    }
-	}
+
 
 }
 
