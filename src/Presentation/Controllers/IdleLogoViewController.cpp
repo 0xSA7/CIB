@@ -72,6 +72,17 @@ RefPayAppLogoViewController::RefPayAppLogoViewController() {
 		}
 		serCom->Connect();
 	}
+
+	vfisyspm::vfisyspmError returnCode = vfisyspm::SYS_PM_ERR_OK;
+	returnCode = vfisyspm::sys_CriticalSectionExit();
+	if(vfisyspm::SYS_PM_ERR_OK==returnCode)
+	{
+	   LOGF_TRACE("Critical Section ended");
+	}
+	else
+	{
+		LOGF_TRACE("Critical Section end failed:%d",returnCode);
+	}
 }
 
 RefPayAppLogoViewController::~RefPayAppLogoViewController() {
