@@ -127,6 +127,7 @@
 <column default="1" name="REJECT_RUSSIAN_CARDS" type="TEXT"/>
 <column default="1" name="PARTIAL_REFUND" type="TEXT"/>
 <column default="1" name="PRINT_RECEIPT" type="TEXT"/>
+<column default="1" name="FORCE_SIM" type="TEXT"/>
 </table>
 <table create="true" name="TERMINAL_DEFINITION">
 <column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>

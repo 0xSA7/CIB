@@ -3324,7 +3324,6 @@ int Acquirer::ConnectWait(GenericDataContainer& /*[out]*/TxnDataContainer)
 
 int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer,common::ActiveMediaModes atciveMode){
 	int result = -1;
-
 	std::string media;
 	InitConnectParamsDynamic(media,atciveMode);
 	std::string profile ="";
@@ -3345,6 +3344,53 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer,c
 	result = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
 	DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
 
+	//--EMAD--041223-- in case of MPGS application we need to prevent SIM switch
+		 ConfigManager* configManager = ConfigManager::getInstance();
+		 std::string defTrx="";
+		configManager->get(config::CONFIG_TERMINAL_DEFTRX, defTrx);
+		if (defTrx == "2") {
+			std::string forceSIM = "";
+			configManager->get(config::CONFIG_TERMINAL_FORCE_SIM, forceSIM);
+			if(((atciveMode == common::ActiveMediaModes::TMSAPP
+					||atciveMode == common::ActiveMediaModes::TMS)
+					&&(utility::inttostr(selectedSIM)==forceSIM))
+					||
+					(atciveMode != common::ActiveMediaModes::TMSAPP
+							&&atciveMode != common::ActiveMediaModes::TMS
+							&&utility::inttostr(selectedSIM)!=forceSIM))
+			{
+
+					if(!AppComponents::getInstance()->getNetworkProfile()->SwitchSIM(profile,selectedSIM)){
+						DBGF_TRACE("Failed to Switch");
+						return result;
+					}
+					vfisysinfo::sysRefreshStatusBar(1);
+					platform::PlatformDependencyOwner::getStub().sleep(3000);
+					generic::StatusVC::displayWaitingStatus("Connecting",tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+						profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(atciveMode);
+
+						AppComponents::getInstance()->getNetworkProfile()->WaitForSIMState();
+
+						com_AttachNetwork(AppComponents::getInstance()->getNetworkProfile()->gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&com_errno);
+
+						vfisysinfo::sysRefreshStatusBar(1);
+						platform::PlatformDependencyOwner::getStub().sleep(5000);
+
+
+						ConnectAsync(TxnDataContainer);
+						DBGF_TRACE("Try to connect wait");
+						result = ConnectWait(TxnDataContainer);
+						DBGF_TRACE("ConnectWait %d", result);
+						if(result == common::commSuccess){
+							TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, "");
+							return result;
+						}
+						return result;
+
+
+			}
+		}
+		//////////////////////////////////////////////////////////////////////////////////////
 
 	if(!utility::util::checkSIMBar()){
 		ConnectAsync(TxnDataContainer);
@@ -3355,6 +3401,9 @@ int Acquirer::ConnectAsyncWait(GenericDataContainer& /*[out]*/TxnDataContainer,c
 			TxnDataContainer.SetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, "");
 			return result;
 		}
+	}
+	if (defTrx == "2") {
+		return result;
 	}
 	if(!AppComponents::getInstance()->getNetworkProfile()->SwitchSIM(profile,selectedSIM)){
 		DBGF_TRACE("Failed to Switch");

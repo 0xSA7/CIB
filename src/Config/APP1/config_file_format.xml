@@ -357,6 +357,9 @@
 <field name="PRINT_RECEIPT" type="TEXT">
 <xattr name="path" value="PRINT_RECEIPT"/>
 </field>
+<field name="FORCE_SIM" type="TEXT">
+<xattr name="path" value="FORCE_SIM"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>
