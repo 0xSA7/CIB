@@ -197,7 +197,7 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 		}
 		/////////////////////////////////////////////////////////////////////////////////////////////
 		//--EMAD--130322-- Load TR31
-		std::string TR31 = "";
+		/*std::string TR31 = "";
 		AppComponents::getInstance()->getConfig()->get(
 				config::CONFIG_ACQUIRER_TR31, TR31);
 		if (TR31.length()) {
@@ -205,23 +205,31 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 			short ret = TRfile.set("TR31", TR31);
 			std::string ZK = "";
 			ConfigINI lZfile("ZK.ini", true);
-/*			if (ret && ZK.length() != 0) {
+			if (ret && ZK.length() != 0) {
 				AppComponents::getInstance()->getConfig()->set(
 						config::CONFIG_ACQUIRER_TR31, "");
 
 			} else
-				DBGF_TRACE("Failed to Inject TR31");*/
+				DBGF_TRACE("Failed to Inject TR31");
 
-			PrepareDUKPTkey prepare;
+			PrepareDUKPTkey prepare();
 			ret = prepare.CheckDUKPUTkeystatus();
 			 LOGF_TRACE("CHECK KEY VAL =%d",ret);
 
 			if (ret != SUCCESS) {
 			 LOGF_TRACE("CHECK KEY VAL =%d",ret);
-				prepare.execute();
+			ret=prepare.execute();
+			//--EMAD--0612--
+			if(ret==SUCCESS){
+				AppComponents::getInstance()->getConfig()->set(
+										config::CONFIG_ACQUIRER_TR31, "");
 
 			}
-		}
+
+
+			}
+		}*/
+
 	}
 	RefPayAppLogo::RefPayAppLogoViewController vc;
 	vc.init();

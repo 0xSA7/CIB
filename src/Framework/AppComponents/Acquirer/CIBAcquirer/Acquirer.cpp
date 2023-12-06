@@ -8033,6 +8033,9 @@ int Acquirer::BuildMPGSMessage(CIBJSONMessageID MsgID, std::string& MessageBuf,
 	}
 	std::string MID;
 	TxnDataContainer.GetDataString(TAG_ACQ_M_MID,MID);
+	//--EMAD--051223-- add CIB to the merchant ID as a double check in case if it
+	if(MID.find("CIB") == std::string::npos)
+		MID="CIB"+MID;
 
 	//--EMAD--221122-- check if the orderid & Trxid not empty
 	if(TRX_ORDER_ID.length()<=0||TRX_TRX_ID.length()<=0)
@@ -8750,8 +8753,12 @@ int Acquirer::ProcessMPGSPayment(
 		if ((result = journal->Update(TxnDataContainer)) != SUCCESS)
 			ERROR_RETURN(result);
 	}
+	//--EMAD--051223-- add CIB to the merchant ID as a double check in case if it
+	if(M_ID.find("CIB") == std::string::npos)
+		M_ID="CIB"+M_ID;
 	std::string MerID="merchant."+M_ID;
 	std::string Host_PWD="";
+	DBGF_TRACE("userName: %s", MerID.c_str());
 
 	AppComponents::getInstance()->getConfig()->get(CONFIG_HOST_MERCHANT_CONFIG_HOST_PASSWORD,Host_PWD);
 	DBGF_TRACE("Host_PWDval: %s", Host_PWD.c_str());
