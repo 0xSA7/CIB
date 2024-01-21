@@ -195,6 +195,18 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 
 
 		}
+		//--EMAD--061223--
+		if(SOFTWARE_VERSION == "0.00.00.00"&& tid == "00000000"){
+			int ret=-1;
+			ret=PrepareDUKPTkey::execute_00();
+			if(ret==SUCCESS){
+			generic::AlertMessageViewController::displayNotification("MPGS KEY", "Success !!");
+			}
+			else
+			generic::AlertMessageViewController::displayError("MPGS KEY", "Failed !!");
+
+
+		}
 		/////////////////////////////////////////////////////////////////////////////////////////////
 		//--EMAD--130322-- Load TR31
 		/*std::string TR31 = "";

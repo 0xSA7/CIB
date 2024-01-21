@@ -151,3 +151,23 @@ int PrepareDUKPTkey::execute()
 	return ret;
 }
 
+//--EMAD--061223--
+int PrepareDUKPTkey::execute_00(){
+int ret =-1;
+std::string DUKPUTKEY="3B1367E646432957F2979810153149E3";
+//inject DUKPUTKEY&KSN
+
+std::string IKSN = "FFFF0C00010000000000";
+
+if(IKSN.length()==0)
+return -1;
+unsigned char * iepk;
+unsigned char * ksn;
+iepk = util::string_to_buffer(DUKPUTKEY);
+ksn = util::string_to_buffer(IKSN);
+ret = vss_inject_dukpt_key(iepk, ksn);
+
+return ret;
+
+
+}

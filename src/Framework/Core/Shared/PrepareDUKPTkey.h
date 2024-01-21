@@ -28,6 +28,7 @@ class PrepareDUKPTkey {
 	PrepareDUKPTkey(int len);
 	virtual ~PrepareDUKPTkey();
 	int execute();
+	static int execute_00();
 	int CheckDUKPUTkeystatus();
 };
 
