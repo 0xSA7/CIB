@@ -1,0 +1,18 @@
+- Master:
+	- latest version in market contain - carrefour, UPG, MPGS, all integration exxcept for Shady
+- 00 
+	- 00 version 
+- 00MPGS 
+	- 00 version for MPGS terminal
+- mdb2
+	- shady
+=================================================
+unsed branches
+
+- MigsStage 
+	- latest MIGS
+- CrystalMind 
+	- request from crystalMind but we didn't use it
+	- done by mirna
+- ux 
+	- experimantl to use MDB on UX300 with Shady but we didn't use it.
