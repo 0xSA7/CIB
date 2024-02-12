@@ -668,7 +668,21 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
     	m_pTxnDataCtr->GetDataString(TAG_TXN_DCC_CONV_FEES, fees);
     	m_pTxnDataCtr->GetDataString(TAG_TXN_DCC_CURR_SYMBOL, symbol);
 
-    	_view->SetDCC1(rate,fees,symbol);
+    	std::string localCurrencySymbol="";
+    	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_NAME, localCurrencySymbol);
+
+    	std::ostringstream oss;
+		oss << std::fixed <<  std::setprecision(2) << std::stod(rate);
+		rate = oss.str();
+
+		oss.clear();
+		oss.str("");
+		oss << std::fixed <<  std::setprecision(2) << std::stod(fees);
+		fees = oss.str();
+
+    	std::string exchRate = "1.00 "+ localCurrencySymbol+" = "+ rate + " "+ symbol;
+
+    	_view->SetDCC1(exchRate,fees,symbol);
     }
 
     if(isDCC == 1){

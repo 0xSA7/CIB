@@ -6347,11 +6347,18 @@ int Acquirer::SelectCurrency(const common::Amount& txnAmount, const common::Amou
 	std::ostringstream oss;
 	oss << std::fixed <<  std::setprecision(2) << std::stod(margin);
 	margin = oss.str();
+
+	oss.clear();
+	oss.str("");
+	oss << std::fixed <<  std::setprecision(2) << std::stod(exchRate);
+	std::string formattedExchRate = oss.str();
+
+
 	std::string currencySymbol="";
 	AppComponents::getInstance()->getConfig()->get(CONFIG_TERMINAL_CURRENCY_SIGN,currencySymbol);
 
 
-	vc.addKeyValue("Exch rate","1.00 "+ currencySymbol+" = "+ exchRate + " "+ dccAmount.GetSymbol());
+	vc.addKeyValue("Exch rate","1.00 "+ currencySymbol+" = "+ formattedExchRate + " "+ dccAmount.GetSymbol());
 	vc.addKeyValue("Exchange rate include", margin + "% Margin" );
 	vc.addKeyValue("1- ",dccAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
 	vc.addKeyValue("2- ", txnAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
