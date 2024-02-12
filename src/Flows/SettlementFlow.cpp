@@ -15,6 +15,8 @@
 #include <iomanip>
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
+#include "Framework\Core\Utilities\SystemUtils.h"
+
 using namespace cashier;
 using namespace netutils;
 namespace RefPayApp {

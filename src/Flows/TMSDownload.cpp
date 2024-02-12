@@ -60,6 +60,8 @@
 #include "RefPayAppApp.h"
 #include "Framework\Core\Shared\FileIO.h"
 #include <iomanip>
+#include "Framework\Core\Utilities\SystemUtils.h"
+
 extern "C"
 {
 #include <svc.h>
@@ -207,7 +209,12 @@ TMSDownloadFlow::TMSDownloadFlow()  : BaseFlow() {
 	params.name = "TMS Download";
 
 	mBaseDir ="./flash/"+ getApplication()->getApplicationBaseDire();
-
+	std::string Deftrx;
+	AppComponents::getInstance()->getConfig()->get(
+			config::CONFIG_TERMINAL_DEFTRX, Deftrx);
+	if (Deftrx == "2") {
+		utility::SystemUtils::checkSwitchMPGSSIM(true);
+	}
 }
 TMSDownloadFlow::TMSDownloadFlow(std::string aBaseDir)  : BaseFlow() {
 
@@ -215,9 +222,22 @@ TMSDownloadFlow::TMSDownloadFlow(std::string aBaseDir)  : BaseFlow() {
 	params.name = "TMS Download";
 
 	mBaseDir ="./flash/"+ aBaseDir;
+	std::string Deftrx;
+	AppComponents::getInstance()->getConfig()->get(
+			config::CONFIG_TERMINAL_DEFTRX, Deftrx);
+	if (Deftrx == "2") {
+		utility::SystemUtils::checkSwitchMPGSSIM(true);
+	}
+
 
 }
 TMSDownloadFlow::~TMSDownloadFlow() {
+	std::string Deftrx;
+	AppComponents::getInstance()->getConfig()->get(
+			config::CONFIG_TERMINAL_DEFTRX, Deftrx);
+	if (Deftrx == "2") {
+		utility::SystemUtils::checkSwitchMPGSSIM(false);
+	}
 
 	// TODO Auto-generated destructor stub
 }

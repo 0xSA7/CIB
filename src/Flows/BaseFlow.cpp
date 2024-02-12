@@ -20,6 +20,8 @@
 #include "Framework\AppComponents\Journal\VFIJournal.h"
 #include <fstream>
 #include "version.h"
+#include "Framework\Core\Utilities\SystemUtils.h"
+
 using namespace cashier;
 namespace RefPayApp {
 

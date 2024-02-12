@@ -43,6 +43,7 @@ namespace utility
         static bool IsBatteryPresent();
         static std::string GetDevicePropertyStr(com_DeviceProperityString prop);
         static SystemUtils* GetInstance();
+        static void checkSwitchMPGSSIM(bool isTMS);//--EMAD--040224--
 
         void LogHeapStats();
         void LogAvailableRAM();

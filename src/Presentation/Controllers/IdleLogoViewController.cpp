@@ -54,6 +54,8 @@
 #include "Framework/AppComponents/Cashier/Cashier.h"
 #include "Flows/RMGeolocation.h"
 #include "Framework\Presentation\Controllers\SelectCurrencyViewController.h"
+#include "Framework\Core\Utilities\SystemUtils.h"
+
 using namespace RefPayApp;
 using namespace netutils;
 using namespace cashier;

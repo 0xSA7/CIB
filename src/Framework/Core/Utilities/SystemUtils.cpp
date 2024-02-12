@@ -16,8 +16,12 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <sysinfo/sysinfo.h>
 
-
+#include "Framework\AppComponents\AppComponents.h"//HSHM--071117--
+#include "Framework\Core\PlatformSpecific\PlatformDependencyOwner.h"
+#include "Framework\AppComponents\Journal\VFIJournal.h"
+#include "Framework\Core\Shared\Common.h"
 //using namespace std;
 
 namespace utility
@@ -93,6 +97,77 @@ namespace utility
         }
 
         return ret;
+    }
+
+	//--EMAD-040224-- Check if the Forced SIM selection is selected
+    void SystemUtils::checkSwitchMPGSSIM(bool isTMS){
+    		int result=-1;
+    		int selectedSIM =-1;
+    		com_ErrorCodes com_errno;
+
+    		result = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT ,&selectedSIM,&com_errno);
+    		DBGF_TRACE("Current SIM %d, %d",selectedSIM,com_errno);
+    		std::string forceSIM = "";
+    		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_FORCE_SIM, forceSIM);
+    		if(isTMS && (utility::inttostr(selectedSIM)==forceSIM)){
+
+
+    			std::string profile ="";
+    			profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMS);
+
+    			if(!AppComponents::getInstance()->getNetworkProfile()->SwitchSIM(profile,selectedSIM)){
+    										DBGF_TRACE("Failed to Switch");
+    									}
+    			vfisysinfo::sysRefreshStatusBar(1);
+    				platform::PlatformDependencyOwner::getStub().sleep(3000);
+    					profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::TMS);
+
+    					AppComponents::getInstance()->getNetworkProfile()->WaitForSIMState();
+
+    					com_AttachNetwork(AppComponents::getInstance()->getNetworkProfile()->gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&com_errno);
+
+    					vfisysinfo::sysRefreshStatusBar(1);
+    					platform::PlatformDependencyOwner::getStub().sleep(3000);
+    					transaction::GenericDataContainer dataContainer;
+    					IAcquirer *acquirer = AppComponents::getInstance()->getCIBAcquirer();
+    					if (acquirer != NULL) {
+    						transaction::GenericDataContainer dataContainer;
+    						acquirer->ConnectAsync(dataContainer);
+    						DBGF_TRACE("Try to connect wait");
+    						result =acquirer-> ConnectWait(dataContainer);
+    					}
+
+
+
+    		}
+    		else if(!isTMS && utility::inttostr(selectedSIM)!=forceSIM){
+    			std::string profile ="";
+    			profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::MPGS);
+
+    			if(!AppComponents::getInstance()->getNetworkProfile()->SwitchSIM(profile,selectedSIM)){
+    										DBGF_TRACE("Failed to Switch");
+    									}
+    			vfisysinfo::sysRefreshStatusBar(1);
+    				platform::PlatformDependencyOwner::getStub().sleep(3000);
+    					profile = AppComponents::getInstance()->getNetworkProfile()->ApplyProfile(common::ActiveMediaModes::MPGS);
+
+    					AppComponents::getInstance()->getNetworkProfile()->WaitForSIMState();
+
+    					com_AttachNetwork(AppComponents::getInstance()->getNetworkProfile()->gitProfileProp(profile,common::ProfileProps::NETWORK).c_str(),&com_errno);
+
+    					vfisysinfo::sysRefreshStatusBar(1);
+    					platform::PlatformDependencyOwner::getStub().sleep(3000);
+    					transaction::GenericDataContainer dataContainer;
+    					IAcquirer *acquirer = AppComponents::getInstance()->getCIBAcquirer();
+    					if (acquirer != NULL) {
+    						transaction::GenericDataContainer dataContainer;
+    						acquirer->ConnectAsync(dataContainer);
+    						DBGF_TRACE("Try to connect wait");
+    						result =acquirer-> ConnectWait(dataContainer);
+    					}
+
+    		}
+
     }
 
     std::string SystemUtils::GetDevicePropertyStr(com_DeviceProperityString prop)
