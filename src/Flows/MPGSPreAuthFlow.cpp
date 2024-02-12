@@ -389,10 +389,12 @@ bool MPGSPreAuthFlow::checkEGPBIN(int cardEntryMode){
 				int code = 0;
 				code = atoi((const char*)asciidata);
 				if(code == 818){
-					string newBin ="\r\n"+ params.cardPAN.substr(0,8);
-					FILE* fp = fopen("./flash/DCCLOCALBINS.TXT","a");
-					fputs(newBin.c_str(), fp);
-					fclose(fp);
+					if(!utility::util::checkDCCFullPan(params.cardPAN,1)){
+						string newBin ="\r\n"+ params.cardPAN.substr(0,8);
+						FILE* fp = fopen("./flash/DCCLOCALBINS.TXT","a");
+						fputs(newBin.c_str(), fp);
+						fclose(fp);
+					}
 					return true;
 				}
 			}
