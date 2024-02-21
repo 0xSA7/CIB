@@ -54,6 +54,16 @@ public:
 
 	void addKeyValue(const std::string &key, const std::string &value);
 
+	void addLocalFlag(const std::string& localFlag);
+	void addForeignFlag(const std::string& foreignFlag);
+
+
+	void addExchangeRate(const std::string& exchangeRate);
+	void addMargin(const std::string& margin);
+
+	void addLocalAmount(const std::string& localAmount);
+	void addForeignAmount(const std::string& foreignAmount);
+
  protected:
 
     /**

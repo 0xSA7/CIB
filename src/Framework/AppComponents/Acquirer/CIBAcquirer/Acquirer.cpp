@@ -6357,11 +6357,14 @@ int Acquirer::SelectCurrency(const common::Amount& txnAmount, const common::Amou
 	std::string currencySymbol="";
 	AppComponents::getInstance()->getConfig()->get(CONFIG_TERMINAL_CURRENCY_SIGN,currencySymbol);
 
+	vc.addExchangeRate("Exch rate: 1.00 "+ currencySymbol+" = "+ formattedExchRate + " "+ dccAmount.GetSymbol());
+	vc.addMargin("Exchange rate include: "+ margin + "% Margin");
+	vc.addForeignFlag(trFlag(dccAmount.GetSymbol()));
+	vc.addLocalFlag(trFlag(txnAmount.GetSymbol()));
 
-	vc.addKeyValue("Exch rate","1.00 "+ currencySymbol+" = "+ formattedExchRate + " "+ dccAmount.GetSymbol());
-	vc.addKeyValue("Exchange rate include", margin + "% Margin" );
-	vc.addKeyValue("1- ",dccAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
-	vc.addKeyValue("2- ", txnAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+	vc.addLocalAmount(txnAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+	vc.addForeignAmount(dccAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
+
 	//vc.setPositiveCaption(dccAmount.GetSymbol());
 	//vc.setNegativeCaption(txnAmount.GetSymbol());
 	vc.execute();

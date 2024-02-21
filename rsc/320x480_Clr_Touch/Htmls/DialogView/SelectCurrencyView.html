@@ -5,23 +5,61 @@
         <div class="header_title"><?var header_title?></div>
         
         <div class="content" style="height:320px;"><!--START [content]-->                        
-            <div class="key_value_list key_value_list_w_hdr">
-                <table cellpadding="0" cellspacing="0" 
-                       border="0"
-                       style="width: 100%;">
-                    <?foreach key_value_items ||                                    
-                        (tr)
-                            (td class="key_value_list_l" valign="middle" align="left" width="140px")
-                                (div)[left_text] (/div)
-                            (/td)
-                            (td class="key_value_list_r" valign="middle" align="left")
-                                (div)[right_text](/div)
-                            (/td)
-                        (/tr)
-                    | ?>
-                </table>
+                 <!--Grid list-->
+			
+			 <center style="font-size:18px; font-weight: 400;"> 
+                    <?var exchange_rate ?>
+              </center>
+			  <center style="font-size:18px;font-weight: 400;"> 
+                    <?var margin ?>
+              </center>
+			  
+			<div  style="font-weight: 400;padding-top:25px;">
+				<table  cellpadding="0" cellspacing="0" border="0" style="width:100%">
+					<tr>
+						<td style="padding-left:20px;padding-right:20px;">
+							<center>
+								<img src="Images/flags/<?var foreign_flag ?>.png" height="65px" width="120px" alt="" />
+							</center>							
+						</td>
+						<td style="padding-right:20px;">
+							<center>
+								<img src="Images/flags/<?var local_flag?>.png" height="65px" width="120px" alt="" />
+							</center>	
+						</td>
+					</tr>
+					
+					<tr style="padding-top:20px;">
+						<td style="padding-left:20px;padding-right:20px;">
+							<div style="font-size: 20px;font-weight: 400;">
+								<center>
+									<?var foreign_amt ?>
+								</center>
+							</div>								
+						</td>
+						<td style="padding-right:20px;">
+							<div style="font-size: 20px;font-weight: 400;">
+								<center>
+									<?var local_amt ?>
+								</center>
+							</div>	
+						</td>
+					</tr>
+					<tr style="padding-top:20px;">
+						<td style="padding-left:20px;padding-right:20px;">
+							<div style="font-size: 18px;font-weight: 400;">
+								<center>Press 1</center>
+							</div>								
+						</td>
+						<td style="padding-right:20px;">
+							<div style="font-size: 18px;font-weight: 400;">
+								<center>Press 2</center>
+							</div>	
+						</td>						
+					</tr>
+				</table>
             </div>
-        </div><!--END [content]-->
+        </div>
         
         <div style="height: 50px;">
             <button class="action_bttn negative_bttn" 

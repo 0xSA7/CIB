@@ -52,6 +52,38 @@ void SelectCurrencyViewController::addKeyValue(const std::string &key, const std
 	((generic::SelectCurrencyView *)view)->addKeyValue(key, value);
 }
 
+
+
+void SelectCurrencyViewController::addExchangeRate(const std::string& exchangeRate){
+	 view->setHtmlVariables("exchange_rate",exchangeRate);
+}
+
+void SelectCurrencyViewController::addMargin(const std::string& margin){
+	 view->setHtmlVariables("margin",margin);
+}
+
+void SelectCurrencyViewController::addLocalFlag(const std::string& localFlag){
+	 view->setHtmlVariables("local_flag",localFlag);
+}
+
+
+void SelectCurrencyViewController::addForeignFlag(const std::string& foreignFlag){
+	 view->setHtmlVariables("foreign_flag",foreignFlag);
+}
+
+
+
+void SelectCurrencyViewController::addLocalAmount(const std::string& localAmount){
+	 view->setHtmlVariables("local_amt",localAmount);
+}
+
+
+void SelectCurrencyViewController::addForeignAmount(const std::string& foreignAmount){
+	 view->setHtmlVariables("foreign_amt",foreignAmount);
+}
+
+
+
 void SelectCurrencyViewController::setTitle(const std::string &title)
 {
 	view->setTitle(title);
