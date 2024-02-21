@@ -35,7 +35,7 @@
 #include <iomanip>
 #include <sstream>
 #include "Framework/Core/Utilities/string_utils.h"
-#include "Framework\Presentation\Controllers\SelectCurrencyViewController.h"
+#include "Framework\Presentation\Controllers\SelectOptionsViewController.h"
 using namespace netutils;
 
 using namespace  RefPayApp;
@@ -1507,7 +1507,7 @@ void CashierMngr::selectCurrency(){
 
 
 
-	generic::SelectCurrencyViewController vc;
+	generic::SelectOptionsViewController vc;
 	vc.setTitle("Select Currency");
 	if(out.size()==8){
 		vc.addKeyValue(out[0], out[1]);

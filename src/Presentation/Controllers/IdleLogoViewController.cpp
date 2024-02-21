@@ -53,7 +53,7 @@
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
 #include "Flows/RMGeolocation.h"
-#include "Framework\Presentation\Controllers\SelectCurrencyViewController.h"
+#include "Framework\Presentation\Controllers\SelectOptionsViewController.h"
 #include "Framework\Core\Utilities\SystemUtils.h"
 
 using namespace RefPayApp;
@@ -181,7 +181,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 	}
 	else if(viewRetunValue == LogoViewController::CANCEL){
 
-		generic::SelectCurrencyViewController vc;
+		generic::SelectOptionsViewController vc;
 		vc.setTitle("Power Management");
 
 		vc.addKeyValue("1- ","Restart");
