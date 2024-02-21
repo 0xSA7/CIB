@@ -5,25 +5,60 @@
         <div style="  background-color: #00adee; font-size:16px;font-weight: 400; text-align: center;height:35;color:#FFFFFF;"><?var header_title ?></div>
             
         <!-- CONTENT -->
-        <div class="content" style="margin-top:-5px;">
+        <div class="content" style="margin-top:5px;">
             <!--Grid list-->
-            <div class="grid_top" style="font-weight: 400;">
-                <?foreach key_value_items ||
-                    (table cellpadding="0"
-                       cellspacing="0"
-                       border="0"
-                       class="grid")
-                    (tr)
-                        (td align="left" valign="middle" width="1px")
-                            (div class="grid_left" style="font-size: 16px;
-	font-weight: 400;")[left_text](/div)
-                        (/td)
-                        (td align="left" valign="middle")
-                            (div class="grid_right" "font-size: 16px;
-	font-weight: 400;")[right_text](/div)
-                        (/td)
-                    (/tr)
-                (/table)| ?>
+			
+			 <center style="font-size:14px;"> 
+                    <?var exchange_rate ?>
+              </center>
+			  <center style="font-size:14px;"> 
+                    <?var margin ?>
+              </center>
+			  
+			<div  style="font-weight: 400;margin-top:5px;">
+				<table class="grid" cellpadding="0" cellspacing="0" border="0">
+					<tr>
+						<td style="align=left; valign=middle; width=1px;">
+							<center>
+								<img src="Images/flags/<?var foreign_flag ?>.png" height="40px" width="75px" alt="" />
+							</center>							
+						</td>
+						<td style="align=left; valign=middle;">
+							<center>
+								<img src="Images/flags/<?var local_flag?>.png" height="40px" width="75px" alt="" />
+							</center>	
+						</td>
+					</tr>
+					
+					<tr>
+						<td style="align=left; valign=middle; width=1px;">
+							<div div class="grid_left" style="font-size: 18px;font-weight: 400;">
+								<center>
+									<?var foreign_amt ?>
+								</center>
+							</div>								
+						</td>
+						<td style="align=left; valign=middle;">
+							<div div class="grid_left" style="font-size: 18px;font-weight: 400;">
+								<center>
+									<?var local_amt ?>
+								</center>
+							</div>	
+						</td>
+					</tr>
+					<tr>
+						<td style="align=left; valign=middle; width=1px;">
+							<div div class="grid_left" style="font-size: 16px;font-weight: 400;">
+								<center>Press 1</center>
+							</div>								
+						</td>
+						<td style="align=left; valign=middle;">
+							<div div class="grid_left" style="font-size: 16px;font-weight: 400;">
+								<center>Press 2</center>
+							</div>	
+						</td>						
+					</tr>
+				</table>
             </div>
         </div>
         
