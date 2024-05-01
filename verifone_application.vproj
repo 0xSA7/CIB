@@ -690,13 +690,13 @@
                     "path": "$SDK/usr/lib"
                 },
                 {
-                    "path": "$ADK/vos2/usr/lib"
+                    "path": "$ADK/usr/lib"
                 },
                 {
-                    "path": "$ADK/vos2/usr/local/lib"
+                    "path": "$ADK/usr/local/lib"
                 },
                 {
-                    "path": "$ADK/vos2/usr/local/lib/svcmgr"
+                    "path": "$ADK/usr/local/lib/svcmgr"
                 }
             ],
             "libNames": [

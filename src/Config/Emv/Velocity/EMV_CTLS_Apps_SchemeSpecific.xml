@@ -118,7 +118,7 @@
       <MerchantCustomData_9F7C></MerchantCustomData_9F7C>
     </MasterCard>
   </Application>
-  <Application AID="A000000732100123" KernelID="020000">
+  <Application AID="A000000732" KernelID="020000">
     <ASI_DFAB02>01</ASI_DFAB02>
     <AppFlowCap_DFAB03>4C00000000</AppFlowCap_DFAB03>
     <SpecialTRXConfig_DFAB05>2120110000000000</SpecialTRXConfig_DFAB05>
