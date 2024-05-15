@@ -241,7 +241,7 @@
     <ChksumASCII_EMVCO>01250C9C</ChksumASCII_EMVCO>
     <MasterAID></MasterAID>
   </Application>
-  <Application AID="A000000732100123">
+  <Application AID="A000000732">
     <VerNum>0002</VerNum>
     <AppName>MEEZA</AppName>
     <ASI>01</ASI>
