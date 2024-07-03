@@ -181,5 +181,15 @@ const char* const CONFIG_ISSUER_PAN_TRUNC_FORMAT_CTLS_MC = "CONFIG.ISSUER.PAN_TR
 const char* const CONFIG_ISSUER_PAN_TRUNC_FORMAT_CTLS_CC = "CONFIG.ISSUER.PAN_TRUNC_FORMAT_CTLS_CC";
 const char* const CONFIG_ISSUER_PIN_BYPASS_ENABLED = "CONFIG.ISSUER.PIN_BYPASS_ENABLED";
 const char* const CONFIG_ISSUER_CVV_ON_MANUAL_ENTRY_ENABLED = "CONFIG.ISSUER.CVV_ON_MANUAL_ENTRY_ENABLED";
+/********************IPN**********************************************/
+const char* const CONFIG_IPN_ENABLED =	"CONFIG.IPN.ENABLED";
+const char* const CONFIG_IPN_REFUND_ENABLED =	"CONFIG.IPN.REFUND_ENABLED";
+const char* const CONFIG_IPN_REFUND_PWD	=	"CONFIG.IPN.REFUND_PWD";
+const char* const CONFIG_IPN_TID =	"CONFIG.IPN.TID";
+const char* const CONFIG_IPN_MID =	"CONFIG.IPN.MID";
+const char* const CONFIG_IPN_API_KEY =	"CONFIG.IPN.API_KEY";
+const char* const CONFIG_IPN_ACTIVE_MEDIA =	"CONFIG.IPN.ACTIVE_MEDIA";
+const char* const CONFIG_IPN_CANCEL_TIMEOUT =	"CONFIG.IPN.CANCEL_TIMEOUT";
+const char* const CONFIG_IPN_VALIDITY =	"CONFIG.IPN.VALIDITY";
 /*********************************************************************/
 }
