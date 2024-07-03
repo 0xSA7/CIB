@@ -2109,6 +2109,9 @@ bool ConfigManager::initialize()
 	if(!InitializeCommsDatabase())
 		return false;
 
+	if(!importPartialDB())
+		return false;
+
 	if(connectToDatabase())
 		return false;
 
@@ -2146,6 +2149,56 @@ bool ConfigManager::restore()
 
 bool ConfigManager::exportDB(std::string fileName)
 {
+    return true;
+}
+
+bool ConfigManager::importPartialDB(){
+
+    //	adding new tables into the existing DB
+
+    std::string NEW_BASE_DIR = mBaseDir + "newTables/";
+    std::string configDbSchemafile = NEW_BASE_DIR +"config_db_schema.xml";
+	std::string configFileFormat = NEW_BASE_DIR + "config_file_format.xml";
+	std::string configDataFile = NEW_BASE_DIR + "config_file_data.xml";
+
+
+    // Validate config db schema file
+    if(configDbSchemafile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDbSchemafile.c_str()))
+    {
+        DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is not available ", configDbSchemafile.c_str());
+        return true;
+    }
+    DBGF_TRACE("ConfigManager::Initialize DB Schema file[%s] is  available ", configDbSchemafile.c_str());
+    // Validate config File format file
+    if(configFileFormat.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configFileFormat.c_str()))
+    {
+        DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is not available", configFileFormat.c_str());
+        return true;
+    }
+    DBGF_TRACE("ConfigManager::Initialize Data File format file[%s] is available", configFileFormat.c_str());
+
+    // Validate config data file
+    if(configDataFile.empty() || !platform::PlatformDependencyOwner::getStub().fileExists(configDataFile.c_str()))
+    {
+        DBGF_TRACE("ConfigManager::Initialize  Data file[%s] is not available", configDataFile.c_str());
+        return true;
+    }
+    DBGF_TRACE("ConfigManager::InitializeUpdateConfigDatabase  Data file[%s] is available", configDataFile.c_str());
+
+	ErrorInfo error;
+    ErrorCode rc = info_partial_import(configFileFormat.c_str(), configDbSchemafile.c_str(), mDB_FILE_NAME_CONFIG.c_str(), configDataFile.c_str(), &error);
+	if(rc != INFO_E_OK)
+	{
+		DBGF_TRACE("ConfigManager::importPartialParams failed[%d]", rc);
+		DBGF_TRACE("Error Info [%d] [%s] [%s] [%s]",error.errorCode,error.extendedMessage,error.location,error.shortMessage );
+        return false;
+    }
+
+    remove(configDbSchemafile.c_str());
+    remove(configFileFormat.c_str());
+    remove(configDataFile.c_str());
+
+    DBGF_TRACE("ConfigManager::importPartialParams success[%d]", rc);
     return true;
 }
 

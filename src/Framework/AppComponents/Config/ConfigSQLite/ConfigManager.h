@@ -236,6 +236,8 @@ public:
 
     bool exportDB(std::string fileName);
 
+    bool importPartialDB(); //MKK -- 020724 -- for creating new tables
+
     /**
      * @brief This function will be deleted; For debug purpose alone, this fn is added
      * @param[in] tableName table records to be dumped, based on previous query
