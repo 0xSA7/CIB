@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<f:format filter="xmlfile" library_version="0.1.0"
+	xmlns:f="http://www.verifone.com/adk/information-service/schema/datafile">
+	<record_type name="IPN">
+		<xattr name="path" value="/data/IPN/REC" />
+		<field name="ID" type="TEXT">
+			<xattr name="path" value="ID" />
+		</field>
+		<field name="ENABLED" type="TEXT">
+			<xattr name="path" value="ENABLED" />
+		</field>
+		<field name="REFUND_ENABLED" type="TEXT">
+			<xattr name="path" value="REFUND_ENABLED" />
+		</field>
+		<field name="REFUND_PWD" type="TEXT">
+			<xattr name="path" value="REFUND_PWD" />
+		</field>
+		<field name="TID" type="TEXT">
+			<xattr name="path" value="TID" />
+		</field>
+		<field name="MID" type="TEXT">
+			<xattr name="path" value="MID" />
+		</field>
+		<field name="API_KEY" type="TEXT">
+			<xattr name="path" value="API_KEY" />
+		</field>
+		<field name="ACTIVE_MEDIA" type="TEXT">
+			<xattr name="path" value="ACTIVE_MEDIA" />
+		</field>
+		<field name="CANCEL_TIMEOUT" type="TEXT">
+			<xattr name="path" value="CANCEL_TIMEOUT" />
+		</field>
+		<field name="VALIDITY" type="TEXT">
+			<xattr name="path" value="VALIDITY" />
+		</field>
+	</record_type>
+</f:format>
