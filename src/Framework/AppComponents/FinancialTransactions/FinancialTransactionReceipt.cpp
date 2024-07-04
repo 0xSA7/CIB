@@ -302,7 +302,17 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
 
     			    }
     		}else if(txnType == common::INSTALLMENT){
-				_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT));
+				string adminFees="0";
+				m_pTxnDataCtr->GetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES,adminFees);
+
+				if(adminFees !="0"){
+
+					_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT)+" "+tr2(UI_STR_CUSTOMER_DISCLAIMER_ADMIN_FEES_DISCLAIMER_INSTALLMENT));
+				}
+				else{
+					_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT));
+
+				}
 				_view->SetCustomerDisclaimer2("******* THANK YOU *******");
     		}
     		else{
