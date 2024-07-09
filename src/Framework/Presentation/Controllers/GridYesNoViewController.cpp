@@ -60,6 +60,9 @@ void GridYesNoViewController::setHeader(const std::string &header)
     view->setHeader(header);
 }
 
+void GridYesNoViewController::setDisclaimer(const std::string &disclaimer){
+	view->setDisclaimer(disclaimer);
+}
 
 void GridYesNoViewController::setPositiveCaption(const std::string &pos)
 {

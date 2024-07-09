@@ -7,7 +7,7 @@
            border="0" 
            style="width: 100%;"><!--START [print_default]-->
         
-        <!-- Receipt Header Logo  – Optional and Configurable -->
+        <!-- Receipt Header Logo  ï¿½ Optional and Configurable -->
         <tr>
             <td>
                 <div style="<?var logo_overflow?>;">
@@ -522,30 +522,6 @@
             </td> 
         </tr>
         <!--END [transaction result1]-->
-		
-		<!--START [installment] --> 		
-		<tr>
-			<td>
-				<div class="="h5_black" style="<?var installment_overflow?>;">
-						<table border="0"
-							cellpadding="0"
-							cellspacing="0"
-							style="width: 100%;"> 
-							<tr>
-								<td align="left">
-								  <p><?var camp_val?></p>
-								</td>
-							</tr> 
-<tr>
-								<td align="left">
-								  <p><?var inst_val?></p>
-								</td>
-							</tr> 							
-						</table>
-				</div>
-            </td> 
-		</tr>
-		<!--END [installment name] -->
         <!--START [signature line]--> 
         <tr>
         <td>
@@ -650,6 +626,29 @@
             </td> 
         </tr>
         <!--END [customer disclaimer1]-->  
+        		<!--START [installment] --> 		
+		<tr>
+			<td>
+				<div class="="h5_black" style="<?var installment_overflow?>;">
+						<table border="0"
+							cellpadding="0"
+							cellspacing="0"
+							style="width: 100%;"> 
+							<tr>
+								<td align="left">
+								  <p><?var camp_val?></p>
+								</td>
+							</tr> 
+<tr>
+								<td align="left">
+								  <p><?var inst_val?></p>
+								</td>
+							</tr> 							
+						</table>
+				</div>
+            </td> 
+		</tr>
+		<!--END [installment name] -->
         
 		<!--START [customer disclaimer2]--> 
         <tr>

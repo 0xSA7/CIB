@@ -421,7 +421,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 					view->addButton(
 							generic::Button("TMS Download", common::TMS_MENU));
 					view->addButton(
-							generic::Button("Edit Cofnig",
+							generic::Button("Edit Config",
 									common::EDIT_CONFIG));
 					view->addButton(
 							generic::Button("Edit Date/Time",

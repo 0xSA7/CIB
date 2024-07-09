@@ -54,7 +54,10 @@ public:
 
 	void addKeyValue(const std::string &key, const std::string &value);
 	void setPageSize(int size);
- protected:
+
+	void setDisclaimer(const std::string &disclaimer);
+
+protected:
 
     /**
      * This function handles view events appropriately

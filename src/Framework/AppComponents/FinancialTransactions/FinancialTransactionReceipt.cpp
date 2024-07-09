@@ -307,7 +307,8 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
 
 				if(adminFees !="0"){
 
-					_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT)+" "+tr2(UI_STR_CUSTOMER_DISCLAIMER_ADMIN_FEES_DISCLAIMER_INSTALLMENT));
+//					_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT)+" "+tr2(UI_STR_CUSTOMER_DISCLAIMER_ADMIN_FEES_DISCLAIMER_INSTALLMENT));
+					_view->SetCustomerDisclaimer1("Admin fees will be applied.\ndetails will follow in an SMS shortly");
 				}
 				else{
 					_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT));

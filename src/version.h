@@ -1,4 +1,4 @@
-#define SOFTWARE_VERSION  "7.21.02.24"
+#define SOFTWARE_VERSION  "7.09.07.24"
 #define BUILD_NUMBER  "7.21.02.24"
 #define BUILD_DATE "07210224"
 #define GIT_REVISION "b0bfbe2"

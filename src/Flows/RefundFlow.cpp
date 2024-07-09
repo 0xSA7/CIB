@@ -179,7 +179,8 @@ FlowReturn RefundFlow::execute() {
 //		vc.addKeyValue("Fees %:", adminFees+ "%");//OP-TSK720 commented
 		vc.addKeyValue("Total AMT:", params.totalAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
 		if(adminFees !="0"){
-				vc.addKeyValue("", "SMS will be sent with all details");
+				// vc.addKeyValue("", "Admin fees will be applied.\ndetails will follow in an SMS shortly");
+				vc.setDisclaimer("Admin fees will be applied.\ndetails will follow in an SMS shortly");
 			}
 		vc.execute();
 

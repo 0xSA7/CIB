@@ -93,6 +93,7 @@ enum IconType {
     const std::string titleId = "header_title";
     const std::string headerId = "body_header";
     const std::string messageId = "body_message";
+    const std::string disclaimerId = "disclaimer";
 
     const std::string backButtonRetcodeId = "bttn_back_retcode";
     const std::string cancelButtonRetcodeId = "bttn_cancel_retcode";
