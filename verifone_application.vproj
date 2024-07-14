@@ -583,7 +583,7 @@
                         "command": "$VDEROOT\\scripts\\bin\\paxctl.exe -m $BINARIES_PATH\\$EXECUTABLE"
                     },
                     {
-                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-release --sign"
+                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-release"
                     }
                 ]
             },
