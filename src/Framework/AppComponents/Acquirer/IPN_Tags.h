@@ -1,0 +1,13 @@
+/*
+ * IPN_Tags.h
+ *
+ *  Created on: Jul 9, 2024
+ *      Author: MKK
+ */
+
+#ifndef SRC_FRAMEWORK_APPCOMPONENTS_ACQUIRER_IPN_TAGS_H_
+#define SRC_FRAMEWORK_APPCOMPONENTS_ACQUIRER_IPN_TAGS_H_
+
+#define TAG_IPN_Hide								"\x5E\x37"
+
+#endif /* SRC_FRAMEWORK_APPCOMPONENTS_ACQUIRER_IPN_TAGS_H_ */

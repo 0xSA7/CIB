@@ -28,6 +28,9 @@
 #include "Framework\Core\Utilities\util.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
+
+#include "Framework/AppComponents/Acquirer/IPN_Tags.h"
+
 using namespace netutils;
 using namespace cashier;
 namespace RefPayApp {
@@ -146,6 +149,12 @@ FlowReturn PurchaseFlow::execute() {
 		lSerCom->SendMessage("Waiting for Card");
 	}
 
+	std::string temp;
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_IPN_ENABLED), temp);
+	if (temp != "1")
+		m_FlowContainer.SetDataBool(TAG_IPN_Hide, true);
+	else
+		m_FlowContainer.SetDataBool(TAG_IPN_Hide, false);
 
 	//
 	//TODO: Update params from Card reader

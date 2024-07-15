@@ -110,15 +110,15 @@ int IPNMenu::handleUIEvent(int retcode){
 //				BViewController::scheduleRefreshView();
 //				break;
 //			}
-////			case common::IPN_REFUND:{
-////				IPNRefundFlow lIPNRefundFlow;
-////				lIPNRefundFlow.execute();
-////				BViewController::scheduleRefreshView();
-////				break;
-////			}
+//			case common::IPN_REFUND:{
+//				IPNRefundFlow lIPNRefundFlow;
+//				lIPNRefundFlow.execute();
+//				BViewController::scheduleRefreshView();
+//				break;
+//			}
 //			case common::IPN_DETAILS:{
 //				IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-////				acquirer->FetchIPNReport(common::AUDIT_REPORT);
+////				acquirer->FetchIPNReport(common::AUDIT_REPORT); // from NBE
 //				acquirer->FetchIPNReport(common::DETAILED_REPORT);
 //				BViewController::scheduleRefreshView();
 //				break;

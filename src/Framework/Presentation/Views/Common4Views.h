@@ -45,6 +45,8 @@ typedef enum {
     VC_EVT_RET_MAX_AFC_VALUE = 2000,
 	VC_EVT_RET_FLAT_MENU_BASE = VC_EVT_RET_MAX_AFC_VALUE + 1,
 
+	VC_EVT_RET_INSTAPAY,
+
     VC_EVT_RET_INVALID
 } ViewReturnCode;
 
@@ -124,6 +126,9 @@ enum IconType {
     const std::string placeholderSTAN = "000000";
     const std::string placeholderAuthID = "00000000";
     const std::string placeholderNII = "000";
+
+    const std::string enterButtonInstapayRetcode = "bttn_instapay_enter_retcode";
+    const std::string showButtonInstapay = "show_bttn_instapay";
 
 enum FacingType {
     UNDEFINED_FACING,
