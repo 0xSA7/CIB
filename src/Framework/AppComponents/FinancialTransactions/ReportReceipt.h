@@ -21,6 +21,7 @@
 #include <sstream>
 #include <iomanip>
 #include "Framework\AppComponents\Acquirer\UPG_Tags.h"
+#include "Framework\AppComponents\Acquirer\IPN_Tags.h"
 #include "Framework\AppComponents\Journal\UPGJournal.h"
 #include "version.h"
 class ReportReceipt : public FinancialTransactionReceipt
@@ -942,12 +943,245 @@ protected:
     	}
     }
 
-
-
 private:
     vfiipc::JSObject * m_pFilterTransactions;
     journal::UPGBatchTotals m_pBatchTotals;
 };
 
+
+//IPN
+class IPNReportReceipt : public FinancialTransactionReceipt
+{
+public:
+	IPNReportReceipt(std::string aHTMLFile): FinancialTransactionReceipt(aHTMLFile){
+		m_pBatchTotals=NULL;
+
+	};
+
+	IPNReportReceipt(std::string aHTMLFile,transaction::GenericDataContainer *pTDC): FinancialTransactionReceipt(aHTMLFile){
+		m_pBatchTotals=NULL;
+
+	};
+    virtual ~IPNReportReceipt(){};
+
+
+    void SetIPNTotals(journal::IPNBatchTotals* aIssuerTotals){
+    	m_pBatchTotals=aIssuerTotals;
+    };
+
+protected:
+    void UpdateFields()
+{
+	if(m_pTxnDataCtr)
+	{
+		transaction::TagStatus tagStat = transaction::TAG_NOTFOUND;
+
+        //Merchant name and address
+		std::string MerchName="";
+		std::string MerchNameOnly="";
+		std::string MerchAddress="";
+		std::string MerchCity ="";
+		std::string MerchCountry ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, MerchName);
+		_merchantPrintInfo._strMerchNameOnly = MerchName;
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, MerchAddress);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, MerchCity);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, MerchCountry);
+		MerchCity = MerchCity + " " + MerchCountry;
+		MerchName+="\n"+MerchAddress+"\n"+MerchCity;
+
+		_merchantPrintInfo._strName = MerchName;
+
+       //get terminal id
+	   m_pTxnDataCtr->GetDataString(TAG_ACQ_M_TID, _merchantPrintInfo._strTID);
+
+        //get IPN TID
+		m_pTxnDataCtr->GetDataString(TAG_IPN_terminal_id, _merchantPrintInfo._str_QR_TID);
+
+		//IPN MID
+		m_pTxnDataCtr->GetDataString(TAG_IPN_merchant_id, _merchantPrintInfo._str_QR_MID);
+
+		//Transaction time
+		tm dateTime = {0};
+		m_pTxnDataCtr->GetDateTime(TAG_TXN_DATE_TIME, dateTime);
+		FormatDateTime(&dateTime);
+
+	}
+}
+	void BuildIPNTotals(){
+	    	if(m_pBatchTotals)
+	    	{
+	    		common::Amount amount;
+	    		DBGF_TRACE("Sale count: %d", m_pBatchTotals->GetSaleCount());
+	    		DBGF_TRACE("Refund count: %d", m_pBatchTotals->GetRefundCount());
+
+	    		amount = m_pBatchTotals->GetSaleAmount();
+	    		DBGF_TRACE("Sale amount: %s", amount.GetValue().c_str());
+
+	    		amount = m_pBatchTotals->GetRefundAmount();
+	    		DBGF_TRACE("Refund amount: %s", amount.GetValue().c_str());
+         		_view->AddIPNTotals(*m_pBatchTotals);
+	    	}
+	    }
+	virtual bool ConstructReport(){
+				if(m_pTxnDataCtr == NULL)
+					return false;
+
+				if(!CreateNewReport())
+					return false;
+
+				if(!OnBeforeBuild())
+					return false;
+
+			//Generate report
+				BuildHeader();
+
+				BuildMerchantDetails();
+
+				//always set the date & time field
+				_view->SetDateTime(m_strDate, m_strTime);
+
+
+				BuildTransactionType(m_strCurrentTransactionName);
+
+				_view->SetTransactionType(m_strCurrentTransactionName);
+
+				int type = 0;
+				GetTransactionType(type);
+
+				BuildTrxDetials();
+
+				BuildIPNTotals();
+
+				BuildFooter();
+
+				if(!OnAfterBuild())
+					return false;
+
+				return true;
+
+		};
+    virtual void BuildTrxDetials(){
+    	IAcquirer* acquirer = AppComponents::getInstance()->getAcquirer();
+    	int TotalApprvoedTxns = 0;
+    	TotalApprvoedTxns = GetApprovedTransactionCount();
+    	long txnInfo = 0;
+    	int result =0;
+    	transaction::GenericDataContainer approvedTxnData;//moved outside the loop
+    	bool startfromFirst=true;
+    	journal::Position pos = journal::Position::First_Record;
+
+    	std::string lData;
+    	while(TotalApprvoedTxns--)
+    	{
+			approvedTxnData.Reset();
+			txnInfo = 0;
+			bool adviceAvailable = false;
+			if((result = FetchApprovedTxn(approvedTxnData, adviceAvailable,pos)) != SUCCESS)
+				return;
+
+			if(!adviceAvailable)
+			 return;
+
+			pos = journal::Position::Next_Record;
+			//--HSHM--190418-- need to check if the trx is reversed ,voided or type void if yes skip
+			approvedTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
+
+			int txnType = common::UNDEFINED;
+			approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+
+			if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL))
+			   continue;
+
+			IpnTxnDetails ipnTxnDetails{};
+
+			int txntype = 0;
+			approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE,txntype);
+			if(txnType == common::IPN_GENERATEPAYORDER){
+				ipnTxnDetails.TxnName = "InstaPay Sale TRX";
+			}
+			else if(txnType == common::IPN_REFUND){
+				ipnTxnDetails.TxnName = "InstaPay Refund TRX";
+			}
+			else
+				continue;
+
+			// set the amount
+			common::Amount amt;
+			approvedTxnData.GetDataAmount(TAG_TXN_BASE_AMT,amt);
+			ipnTxnDetails.Amount=amt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE);
+			
+			// set the tips
+			approvedTxnData.GetDataBool(TAG_IPN_data_tip, ipnTxnDetails.tipped);
+			if (ipnTxnDetails.tipped)
+				approvedTxnData.GetDataString(TAG_IPN_data_paid_tip, ipnTxnDetails.TipsAmount);
+			
+
+			// set the date and time
+			tm dateTime = {0};
+			std::string mdate="",mtime="";
+			approvedTxnData.GetDateTime(TAG_TXN_DATE_TIME, dateTime);
+			FormatDateTime(&dateTime,mdate,mtime);
+			ipnTxnDetails.Date = mdate;
+			ipnTxnDetails.Time = mtime;
+
+    		approvedTxnData.GetDataString(TAG_IPN_data_merchant_ref_number,ipnTxnDetails.MerchantRefNum);
+
+			approvedTxnData.GetDataString(TAG_IPN_data_payer_address,ipnTxnDetails.PayerAdress);
+
+			_view->AddIPNTrxDetails(ipnTxnDetails);
+    	}
+    }
+
+private:
+    int GetApprovedTransactionCount(){
+    	int totalTxnCount = 0;
+    	transaction::GenericDataContainer TxnDataContainer;
+
+    	journal::IJournal* ljournal = AppComponents::getInstance()->getIPNJournal();
+    	if (ljournal == NULL) {
+    		DBGF_TRACE("jounral is not defined");
+    		return 0;
+    	}
+
+    	if (ljournal->GetTxnCount(TXN_INFO_HOST_APPROVED|TXN_INFO_COMPLETED_OFFLINE, totalTxnCount,
+    			TxnDataContainer) != SUCCESS) //--Abdelazeem--260524-- should take reversal of approved transactions as well //added completed offline to take offline transactions in consideration note if advice was approved both TXN_INFO_HOST_APPROVED and TXN_INFO_COMPLETED_OFFLINE are set
+    		return 0;
+
+    	return totalTxnCount;
+    }
+
+    int FetchApprovedTxn(transaction::GenericDataContainer& /*[in,out]*/ApprovedTxnData, bool &approvedAvailable,journal::Position pos)
+    {
+        int result = -1, totalCount = 0;
+
+        approvedAvailable = false;
+
+    	journal::IJournal* ljournal = AppComponents::getInstance()->getIPNJournal();
+    	if (ljournal == NULL) {
+    		DBGF_TRACE("jounral is not defined");
+    		return 0;
+    	}
+        result = ljournal->Query(TXN_INFO_HOST_APPROVED , ApprovedTxnData, totalCount,pos);
+
+        if(result != SUCCESS)
+        {
+            if((result == JOURNAL_NO_MATCHING_RECORD_FOUND)/* || (result == BENDIGO_JOURNAL_BATCH_EMPTY_ERROR)*/)
+            {
+                //ClearException();
+                return SUCCESS;
+            }
+
+            ERROR_RETURN(result);
+        }
+
+
+        approvedAvailable = true;
+        return SUCCESS;
+    }
+
+private:
+	journal::IPNBatchTotals * m_pBatchTotals;
+};
 
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_FINANCIALTRANSACTIONS_REPORTRECEIPT_H_ */
