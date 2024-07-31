@@ -11,7 +11,5 @@
 		<column default="" name="MID" type="TEXT" />
 		<column default="" name="API_KEY" type="TEXT" />
 		<column default="" name="ACTIVE_MEDIA" type="TEXT" />
-		<column default="" name="CANCEL_TIMEOUT" type="TEXT" />
-		<column default="" name="VALIDITY" type="TEXT" />
 	</table>
 </db:schema>

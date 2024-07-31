@@ -27,11 +27,5 @@
 		<field name="ACTIVE_MEDIA" type="TEXT">
 			<xattr name="path" value="ACTIVE_MEDIA" />
 		</field>
-		<field name="CANCEL_TIMEOUT" type="TEXT">
-			<xattr name="path" value="CANCEL_TIMEOUT" />
-		</field>
-		<field name="VALIDITY" type="TEXT">
-			<xattr name="path" value="VALIDITY" />
-		</field>
 	</record_type>
 </f:format>
