@@ -15,6 +15,7 @@
 #include "Framework\AppComponents\Journal\BaseJournal.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
 #include "Framework\AppComponents\Journal\UPGJournal.h"
+#include "Framework\AppComponents\Journal\IPNJournal.h"
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include <log/liblog.h>
 #include <com/libcom.h>
@@ -103,6 +104,12 @@ int Application::switchApplication(std::string aBaseDir){
 	}
 	appComponents->resetUPGJournal();
 
+	if(SUCCESS!=journal::IPNJournal::DestroyJournalInstance())
+	{
+		return -1;
+	}
+	appComponents->resetIPNJournal();
+
 	//reset configuration
 	if(SUCCESS!=config::ConfigManager::DestroyConfigInstance())
 	{
@@ -142,6 +149,10 @@ void Application::initAppComponents(std::string aBaseDir) {
 	if (appComponents->getUPGJournal() == NULL)
 	{
 		appComponents->registerUPGJournal(journal::UPGJournal::GetUPGJournalInstance(aBaseDir));
+	}
+	if (appComponents->getIPNJournal() == NULL)
+	{
+		appComponents->registerIPNJournal(journal::IPNJournal::GetIPNJournalInstance(aBaseDir));
 	}
 
 //	if (appComponents->getAcquirer() == NULL)

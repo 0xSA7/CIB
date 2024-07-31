@@ -46,6 +46,10 @@ public:
 
 	NetworkProfile *getNetworkProfile() { return &mNetworkProfile; }
 
+    journal::IJournal* getIPNJournal();
+	void resetIPNJournal();
+	void registerIPNJournal(journal::IJournal* journal);
+
 private:
     AppComponents();
     void cleanup();
@@ -58,6 +62,7 @@ private:
     IAcquirer* mCIBAcquirer;
     journal::IJournal* mJournal;
     journal::IJournal* mUPGJournal;
+    journal::IJournal* mIPNJournal;
 	NetworkProfile mNetworkProfile;
 };
 
