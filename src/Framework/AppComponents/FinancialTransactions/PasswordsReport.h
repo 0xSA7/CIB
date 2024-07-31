@@ -140,6 +140,12 @@ protected:
 		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MANUAL_PWD,password);
 		line = "KEYED:	    		"+ password ;
 		_view->AddConfigService(line);
+		
+		password="";
+		line ="";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_REFUND_PWD,password);
+		line = "Instapay REFUND:	    		"+ password ;
+		_view->AddConfigService(line);
     }
 
 	bool ConstructReport(){

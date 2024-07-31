@@ -375,6 +375,22 @@ protected:
 			vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_HW_SERIALNO,serial);
 			_view->AddTransactionItem("POS Serial:",serial);
 
+			serial ="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_ENABLED,serial);
+			if (serial == "1")
+				_view->AddTransactionItem("Insatpay SALE:","ALLOWED");
+			else
+				_view->AddTransactionItem("Insatpay SALE:","NOT ALLOWED");
+			
+
+			serial ="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_REFUND_ENABLED,serial);
+			
+			if (serial == "1" || serial == "2")
+				_view->AddTransactionItem("Insatpay REFUND:","ALLOWED");
+			else
+				_view->AddTransactionItem("Insatpay REFUND:","NOT ALLOWED");
+
     }
 
 	bool ConstructReport(){
