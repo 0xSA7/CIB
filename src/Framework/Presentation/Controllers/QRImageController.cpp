@@ -67,7 +67,7 @@ int QRImageController::handleUIEvent(int retcode) {
 		    BaseEvents::getInstance()->stopTimer(mainTimeoutTimerId);
 			break;
 		case vfigui::UI_ERR_TIMEOUT: {
-			setReturnType(/*VC_EVT_RET_TIMEOUT*/VC_EVT_RET_NO);
+			setReturnType(VC_EVT_RET_TIMEOUT);
 
 		    BaseEvents::getInstance()->stopTimer(mainTimeoutTimerId);
 			returnVal = TerminateExecution;

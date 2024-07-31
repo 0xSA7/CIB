@@ -433,6 +433,14 @@ int PresentCardViewController::handleUIEvent(int retCode)
             ret = TerminateExecution;
             break;
 
+        case VC_EVT_RET_INSTAPAY:
+        	m_cancelled = false;
+        	m_DataContainer->SetDataInt(TAG_CARD_ENTRY_MODE, card::ICard::INSTAPAY);
+        	ret = TerminateExecution;
+        	scheduleRefreshView();
+        	break;
+
+
         case VC_EVT_RET_BACK_BUTTON:
         case VC_EVT_RET_CANCEL:
         case VC_EVT_RET_CLEAR:

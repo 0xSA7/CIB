@@ -32,8 +32,8 @@
 #include <sysinfo/sysinfo.h>
 #include <unistd.h>
 #include "Framework/Core/Utilities/string_utils.h"
-//#include "Flows/IPNSaleFlow.h"
-//#include "Flows/IPNRefundFlow.h"
+#include "Flows/IPNSaleFlow.h"
+#include "Flows/IPNRefundFlow.h"
 
 #include "EditConfig.h"
 #include "EditConfigParam.h"
@@ -101,36 +101,35 @@ int IPNMenu::handleUIEvent(int retcode){
 	{
 		if(retcode >= 0 && retcode < VC_EVT_RET_VALUE)
 		{
-//			switch(retcode)
-//			{
-//			case common::IPN_GENERATEPAYORDER:
-//			{
-//				IPNSaleFlow lIPNSaleFlow;
-//				lIPNSaleFlow.execute();
-//				BViewController::scheduleRefreshView();
-//				break;
-//			}
-//			case common::IPN_REFUND:{
-//				IPNRefundFlow lIPNRefundFlow;
-//				lIPNRefundFlow.execute();
-//				BViewController::scheduleRefreshView();
-//				break;
-//			}
-//			case common::IPN_DETAILS:{
-//				IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-////				acquirer->FetchIPNReport(common::AUDIT_REPORT); // from NBE
-//				acquirer->FetchIPNReport(common::DETAILED_REPORT);
-//				BViewController::scheduleRefreshView();
-//				break;
-//			}
-//			case common::IPN_SUMMARY:{
-//				IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
-//				acquirer->FetchIPNReport(common::SUMMRY_REPORT);
-//				BViewController::scheduleRefreshView();
-//				break;
-//			}
-//
-//			}//switch
+			switch(retcode)
+			{
+			case common::IPN_GENERATEPAYORDER:
+			{
+				RefPayApp::IPNSaleFlow lIPNSaleFlow;
+				lIPNSaleFlow.execute();
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::IPN_REFUND:{
+				RefPayApp::IPNRefundFlow lIPNRefundFlow;
+				lIPNRefundFlow.execute();
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::IPN_DETAILS:{
+				IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+				acquirer->FetchIPNReport(common::DETAILED_REPORT);
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::IPN_SUMMARY:{
+				IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+				acquirer->FetchIPNReport(common::SUMMRY_REPORT);
+				BViewController::scheduleRefreshView();
+				break;
+			}
+
+			}//switch
 		}//if
 		else {
 
