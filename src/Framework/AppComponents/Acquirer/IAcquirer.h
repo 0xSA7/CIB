@@ -82,6 +82,7 @@ class IAcquirer
         virtual int ProcessQR(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) {return 0;};
         virtual int ProcessPayment(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ProcessMPGSPayment(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
+        virtual int ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) {return 0;};
         ////////////////////////////////////////////////////////////////////////////////////////////////////
         virtual int ProcessSettlement(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ProcessReversal(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=true) = 0;
@@ -134,6 +135,8 @@ class IAcquirer
         virtual int SelectCurrency(const common::Amount& txnAmount, const common::Amount& dccAmount,const std::string& resMessage,std::string& margin, const std::string& exchRate )=0;
         virtual void IncrementBatchNumber()=0;
         virtual void AttachAvailableNetworkInterfaces(){return;};
+
+        virtual int FetchIPNReport(common::TransactionType type){return -1;};
 
     protected:
         IMessagePackerFactory *getMessagePackerFactory() { return messagePackerFactory ; }

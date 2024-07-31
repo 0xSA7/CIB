@@ -107,7 +107,26 @@ struct CIBJSONBitmapDef
 	DL_JSON_MSG_PARAM *ReqParams;
 	DL_JSON_MSG_PARAM *RspParams;
 };
-struct AttachNetworkData;
+struct AttachNetworkData;	
+
+///IPN
+enum CIBIPNMessageID
+{
+	CIBIPNMSGID_UNDEFINED = 0,
+	CIBIPNMSGID_CREATEKEY,
+	CIBIPNMSGID_GENERATEPAYORDER,
+	CIBIPNMSGID_PAYORDERNOTFICATION,
+	CIBIPNMSGID_REFUND,
+	CIBIPNMSGID_ORDERCANCEL,
+	CIBIPNMSGID_FORCECLOSURE,
+	CIBIPNMSGID_END
+};
+struct CIBIPNBitmapDef
+{
+	CIBIPNMessageID MsgID;
+	DL_IPN_MSG_PARAM *ReqParams;
+	DL_IPN_MSG_PARAM *RspParams;
+};
 
 class AcquirerMessageData ;
 
@@ -339,6 +358,13 @@ class Acquirer: public IAcquirer
 	void setConnectedPort(std::string port);
 
 	void AttachAvailableNetworkInterfaces();
+    
+    int ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+
+    int ParseAndAnalyse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
+    int curlIsRunning;
+    CURLMcode curlMCode;
+    CURLM *curlm;
 
     CURL *mptrCurlHnd;
   private:
@@ -366,9 +392,13 @@ class Acquirer: public IAcquirer
     //--EMAD--281221-- //--EMAD--070722--
 	bool isAmricana;
 
+	std::string RequestMessage;
+	std::string ResponseMessage;
+
     Acquirer(IMessagePackerFactory *factory, const AcquirerConfigParams& configParams);
     Acquirer(Acquirer const &Obj){};
     ~Acquirer();
+	int GetBitmapDef(CIBIPNMessageID /*[in]*/ID,CIBIPNBitmapDef **BmpDef);
     int GetBitmapDef(CIBMessageID /*[in]*/ ID, CIBBitmapDef **BmpDef );
     int GetBitmapDef(CIBJSONMessageID /*[in]*/ ID, CIBJSONBitmapDef **BmpDef );
     int GetMessageHeader(DL_UINT8*  /*[out]*/MessageHeader, DL_UINT16& /*[out]*/ HeaderLength, bool EncryptionEnabled, GenericDataContainer& /*[in,out]*/TxnDataContainer);
@@ -454,6 +484,8 @@ class Acquirer: public IAcquirer
     int FetchTxnAmricana(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, std::string refNum);
     int FetchReport(common::TransactionType type);
     int FetchUPGReport(common::TransactionType type);
+    int FetchIPNReport(common::TransactionType type);
+
 
     int GetExchangeRate(transaction::GenericDataContainer& TxnDataContainer);
     int ProcessFixco(GenericDataContainer& /*[in,out]*/TxnDataContainer);
@@ -464,6 +496,14 @@ class Acquirer: public IAcquirer
         		 DL_UINT16& MessageSize, GenericDataContainer& /*[in,out]*/TxnDataContainer);
 
     bool AttachNetworkInterface(int aInterface,std::string aNetwork);
+
+	//IPN
+	int GetIPNTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer,CIBIPNMessageID &ID) ;
+	int BuildIPNMessage(CIBIPNMessageID MsgID, std::string& MessageBuf,
+		DL_UINT16& MessageSize, GenericDataContainer& /*[in,out]*/TxnDataContainer);
+	int ParseIPNResponse(CIBIPNMessageID ID, std::string aMessageBuf,
+		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData);
+	int AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData);
 };
 
 #endif /* _CIBACQUIRER_H_ */

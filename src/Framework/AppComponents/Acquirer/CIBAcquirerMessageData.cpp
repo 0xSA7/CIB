@@ -58,6 +58,7 @@
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"//--HSHM--190418--
 #include "Framework\Core\Utilities\util.h"
 #include "Framework\AppComponents\Acquirer\UPG_Tags.h"
+#include "Framework/AppComponents/Acquirer/IPN_Tags.h"
 
 using namespace std;
 using namespace com_verifone_TLVLite;
@@ -4367,7 +4368,7 @@ void QRMessageData::GetField_DisplayStart_Value(
 
 /*DateFrom 			String 				12-12 				O 				The transaction execution date
  and time with format
- “yyyyMMdd” to start search
+ ï¿½yyyyMMddï¿½ to start search
  from
  -----------------------------------------------------------------------
 
@@ -4382,7 +4383,7 @@ uint16_t& fieldLength) {
 }
 /*DateTo 					String 				12-12 				O 				The transaction execution date
  and time with format
- “yyyyMMdd” to end search to
+ ï¿½yyyyMMddï¿½ to end search to
  -----------------------------------------------------------------------
 
  */
@@ -6246,3 +6247,252 @@ void MPGS_MessageData::SetField_error_Value(/*[out]*/std::string& fieldValue, /*
 
 
 // MPGS End
+
+//IPN  start
+IPNMessageData::IPNMessageData(	const AcquirerMessageDataConfigParams& configParams)
+{
+	this->m_Type = common::UNDEFINED;
+	this->m_dataContainer = NULL;
+	this->m_configParams = configParams;
+}
+IPNMessageData::~IPNMessageData() {
+
+}
+// get the value of a Field
+void IPNMessageData::GetFieldValue(uint16_t fieldNum, std::string& fieldValue,	uint16_t& fieldLength)
+{
+	//	DBGF_TRACE("GetFieldValue %d", fieldNum);
+	switch (fieldNum) {
+	case IPN_api_key: {
+		GetField_api_key_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_terminal_id: {
+		GetField_terminal_id_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_merchant_id: {
+		GetField_merchant_id_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_currency: {
+		GetField_currency_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_amount_cents: {
+		GetField_amount_cents_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_gateway_type: {
+		GetField_gateway_type_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_integration_type: {
+		GetField_integration_type_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_terminal_integration: {
+		GetField_terminal_integration_Value(fieldValue, fieldLength);
+	}
+	break;
+
+	case IPN_payment_token: {
+		GetField_payment_token_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_transaction: {
+		GetField_transaction_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_source: {
+		GetField_source_Value(fieldValue, fieldLength);
+	}
+	break;
+
+	DBGF_TRACE("GetField[%2d] (%3d) %s", fieldNum, fieldLength,
+			fieldValue.c_str());
+
+	}
+}
+// set the value of a Field
+void IPNMessageData::SetFieldValue(uint16_t fieldNum, std::string fieldValue,	uint16_t fieldLength)
+{
+	//	DBGF_TRACE("SetFieldValue %d", fieldNum);
+	switch (fieldNum) {
+
+	case IPN_success: {
+		SetField_success_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_message: {
+		SetField_message_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_qr_code: {
+		SetField_qr_code_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_data: {
+		SetField_data_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_id: {
+		SetField_id_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_payment_token: {
+			SetField_payment_token_Value(fieldValue, fieldLength);
+		}
+		break;
+
+	default:
+		DBGF_TRACE("SetField[%2d] Failed (unknown Field)!!!", fieldNum);
+		return;
+
+	}
+
+	DBGF_TRACE("SetField[%2d] (%3d) %s", fieldNum, fieldLength,
+			fieldValue.c_str());
+
+}
+
+void IPNMessageData::setTransactionDataContainer(transaction::GenericDataContainer* /*[in]*/TxnDataContainer)
+{
+	m_dataContainer = TxnDataContainer;
+}
+
+transaction::GenericDataContainer* IPNMessageData::getTransactionDataContainer(void) {
+	return m_dataContainer;
+}
+
+void IPNMessageData::Initialize(void)
+{
+}
+
+void IPNMessageData::GetRequestData(std::map<std::string, std::string> &ReqData)
+{
+	ReqData = RequestData;
+}
+
+void IPNMessageData::GetResponseData(std::map<std::string, std::string> &RespData)
+{
+	RespData = ResponseData;
+}
+
+void IPNMessageData::GetField_api_key_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_api_key, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_api_key]] = fieldValue;
+	DBGF_TRACE("GetField_api_key_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_terminal_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_terminal_id, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_terminal_id]] = fieldValue;
+	DBGF_TRACE("GetField_terminal_id_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_merchant_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_merchant_id, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_merchant_id]] = fieldValue;
+	DBGF_TRACE("GetField_merchant_id_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_currency, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_currency]] = fieldValue;
+	DBGF_TRACE("GetField_currency_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_amount_cents_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_amount_cents, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_amount_cents]] = fieldValue;
+	DBGF_TRACE("GetField_amount_cents_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_gateway_type_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_gateway_type, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_gateway_type]] = fieldValue;
+	DBGF_TRACE("GetField_gateway_type_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_integration_type_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_integration_type, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_integration_type]] = fieldValue;
+	DBGF_TRACE("GetField_integration_type_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_terminal_integration_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_terminal_integration, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_terminal_integration]] = fieldValue;
+	DBGF_TRACE("GetField_terminal_integration_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_payment_token_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_payment_token, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_payment_token]] = fieldValue;
+	DBGF_TRACE("GetField_payment_token_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_transactionId, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_transaction]] = fieldValue;
+	DBGF_TRACE("GetField_transaction_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_source_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_source, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_source]] = fieldValue;
+	DBGF_TRACE("GetField_source_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+
+void IPNMessageData::SetField_success_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	ResponseData[IPN_FIELDS_STR[IPN_success]] = fieldValue;
+	DBGF_TRACE("SetField_success_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::SetField_message_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	ResponseData[IPN_FIELDS_STR[IPN_message]] = fieldValue;
+	DBGF_TRACE("SetField_message_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::SetField_qr_code_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	ResponseData[IPN_FIELDS_STR[IPN_qr_code]] = fieldValue;
+	DBGF_TRACE("SetField_qr_code_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::SetField_data_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	ResponseData[IPN_FIELDS_STR[IPN_data]] = fieldValue;
+	DBGF_TRACE("SetField_data_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+	vfiipc::JSObject lJsonData;
+	if(lJsonData.load(fieldValue)){
+		for(int i=0;i<IPN_last_data_element;i++){
+			if(lJsonData.exists(IPN_DATA_FIELDS_STR[i])){
+				ResponseData["data_" + IPN_DATA_FIELDS_STR[i]] = lJsonData(IPN_DATA_FIELDS_STR[i]).getString();
+			}
+		}
+	}
+}
+
+void IPNMessageData::SetField_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	ResponseData[IPN_FIELDS_STR[IPN_id]] = fieldValue;
+	DBGF_TRACE("SetField_id_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::SetField_payment_token_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	ResponseData[IPN_FIELDS_STR[IPN_payment_token]] = fieldValue;
+	DBGF_TRACE("SetField_payment_token_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+

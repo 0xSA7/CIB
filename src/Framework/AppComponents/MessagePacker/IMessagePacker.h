@@ -52,6 +52,8 @@ typedef struct DL_MIGS_MSG_PARAM_S DL_MIGS_MSG_PARAM;
 typedef struct DL_MIGS_MSG_FIELD_DEF_S DL_JSON_MSG_FIELD_DEF;
 typedef struct DL_MIGS_MSG_PARAM_S DL_JSON_MSG_PARAM;
 
+typedef struct DL_MIGS_MSG_FIELD_DEF_S DL_IPN_MSG_FIELD_DEF;
+typedef struct DL_MIGS_MSG_PARAM_S DL_IPN_MSG_PARAM;
 
 class IMessagePacker
 {
