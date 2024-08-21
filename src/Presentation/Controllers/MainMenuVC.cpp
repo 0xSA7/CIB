@@ -141,7 +141,7 @@ void MainMenuVC::init() {
 	std::string IPNOn = "";
 	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_ENABLED, IPNOn)) {
 		if (IPNOn == "1"){
-			view->addButton(generic::Button("Instapay Menu", common::IPN_MENU));
+//			view->addButton(generic::Button("Instapay Menu", common::IPN_MENU));
 		}
 	}
 

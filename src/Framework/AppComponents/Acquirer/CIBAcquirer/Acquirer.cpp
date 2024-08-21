@@ -1859,6 +1859,7 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refund_req[] =	{
 };
 //Order Cancellation request
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_req[] =	{
+	{IPN_api_key,1},
 	{IPN_transaction,1},
 	{IPN_payment_token,1},
 };
@@ -9529,7 +9530,10 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
 
 	}
-	else{ // inquiry or tfc or cancel
+	else if(txnType == common::IPN_ORDERCANCEL){ // cancel
+		// do nothing // any reply is considered success
+	}
+	else{ // inquiry or tfc
 
 		if((respIter=aResData.find("id")) == aResData.end())
 		{

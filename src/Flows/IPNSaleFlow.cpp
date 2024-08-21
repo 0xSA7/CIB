@@ -71,8 +71,17 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 
 	bool finishedFlow = false;
 	for (int i=0;i<validity && !finishedFlow;i++){
+
+
+		// get the remaining time
+		int remainingTime = validity -i;
+		std::stringstream stream;
+		stream<<"Remaining time "<<std::setfill('0')<<std::setw(2)<<remainingTime /60<<":";
+		stream<<std::setfill('0')<<std::setw(2)<<(remainingTime%60);
+
+
 		lQRImageController.setTimeout(1);
-		lQRImageController.execute();
+		lQRImageController.executeIPN(amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE),  std::string(stream.str()));
 
 		acquirer->curlMCode = curl_multi_perform(acquirer->curlm, &acquirer->curlIsRunning);
 		if(acquirer->curlIsRunning == 0){
@@ -97,6 +106,10 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 
 			additional_FlowContainer.Reset();
 			Cancel();
+
+			m_FlowContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::CANCELLED);
+			theTransaction->PrintMerchantCopy();
+
 			return FLOW_RET_FAIL;
 		}
 	}
@@ -121,6 +134,21 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 		theTransaction->PrintMerchantCopy();
 		return FLOW_RET_FAIL;
 	}
+
+
+	// showing the amount and the tips
+
+	std::string strMessage = "Amount:"+ amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE);
+
+	bool tempBool = false;
+	m_FlowContainer.GetDataBool(TAG_IPN_data_tip, tempBool);
+	if (tempBool){
+		tempString.clear();
+		m_FlowContainer.GetDataString(TAG_IPN_data_paid_tip,tempString);
+		strMessage += "\nTips:"+tempString;
+	}
+
+	generic::AlertMessageViewController::displayNotification("INSTAPAY SALE", strMessage);
 
 	theTransaction->commit();
 	theTransaction->PrintCustomerCopy();
@@ -218,6 +246,10 @@ int IPNSaleFlow::Cancel(){
 	additional_FlowContainer.SetDataString(TAG_IPN_payment_token, payment_token);
 	additional_FlowContainer.SetDataString(TAG_IPN_transactionId, transactionId);
 
+	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY, tempString)==true) && (tempString != "NA")){
+		additional_FlowContainer.SetDataString(TAG_IPN_api_key, tempString);
+	}
+
 
 	vfiafc::IPNTransaction cancelTransaction(&additional_FlowContainer);
 
@@ -233,7 +265,12 @@ int IPNSaleFlow::Cancel(){
 		}
 	}
 
-	generic::AlertMessageViewController::displayError("Instapay","Transaction Canceled");
+	tempString.clear();
+	additional_FlowContainer.GetDataString(TAG_IPN_message, tempString);
+	if (tempString != "")
+		generic::AlertMessageViewController::displayError("Instapay", tempString);
+	else
+		generic::AlertMessageViewController::displayError("Instapay","Transaction Canceled");
 
 }
 

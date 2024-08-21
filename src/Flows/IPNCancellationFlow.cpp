@@ -79,6 +79,11 @@ FlowReturn IPNCancellationFlow::ProcessPendingCancellation(){
 	additional_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/instapay/cancel");
 	additional_FlowContainer.SetDataString(TAG_IPN_payment_token, payment_token);
 
+	std::string api_key;
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_API_KEY, api_key)==true) && (api_key != "NA")){
+		additional_FlowContainer.SetDataString(TAG_IPN_api_key, api_key);
+	}
+
 	vfiafc::IPNTransaction cancelTransaction(&additional_FlowContainer);
 
 	if (! cancelTransaction.execute(result)){

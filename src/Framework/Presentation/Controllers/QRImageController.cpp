@@ -128,4 +128,11 @@ void QRImageController::setTimeout(int timeoutSec)
 {
     this->timeoutSec = timeoutSec;
 }
+
+void QRImageController::executeIPN(std::string amount, std::string time){
+	view->setQrAmount(amount);
+	view->setRemianingTime(time);
+	execute();
+}
+
 } /* namespace generic */
