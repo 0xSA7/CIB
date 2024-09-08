@@ -1854,8 +1854,9 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_paymentOrderNotifications_req[] =	{
 
 // Refund IPN request
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refund_req[] =	{
-
-
+	{IPN_transaction_id,1},
+	{IPN_api_key,1},
+	{IPN_amount_cents,1},
 };
 //Order Cancellation request
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_req[] =	{
@@ -1868,6 +1869,12 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_req[] =	{
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_transactionForceClosure_req[] =	{
 	{IPN_transaction,1},
 	{IPN_payment_token,1},
+};
+
+// Refund inquiry IPN request
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refundInq_req[] =	{
+	{IPN_transaction,1},
+	{IPN_api_key,1},
 };
 
 //IPN Responses
@@ -1892,7 +1899,11 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_paymentOrderNotifications_res[] = { /
 
 
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refund_res[] = {
-
+	{IPN_id,0},
+	{IPN_success,0},
+	{IPN_message,0},
+	{IPN_data,0},
+	{IPN_pending,0},
 };
 
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_res[] = {
@@ -1909,6 +1920,13 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_transactionForceClosure_res[] = {
 	{IPN_data,0},
 };
 
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refundInq_res[] = {
+	{IPN_id,0},
+	{IPN_success,0},
+	{IPN_message,0},
+	{IPN_data,0},
+	{IPN_pending,0},
+};
 
 /////
 DL_IPN_MSG_PARAM IPNReqParams[] = {
@@ -1923,7 +1941,9 @@ DL_IPN_MSG_PARAM IPNReqParams[] = {
 	{ _CIBfields_IPN_orderCancellation_req, (sizeof(_CIBfields_IPN_orderCancellation_req)
 		/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
 	{ _CIBfields_IPN_transactionForceClosure_req, (sizeof(_CIBfields_IPN_transactionForceClosure_req)
-		/ sizeof(DL_IPN_MSG_FIELD_DEF)) }
+		/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+	{ _CIBfields_IPN_refundInq_req, (sizeof(_CIBfields_IPN_refundInq_req)
+			/ sizeof(DL_IPN_MSG_FIELD_DEF)) }
 
 };
 
@@ -1939,7 +1959,9 @@ DL_IPN_MSG_PARAM IPNRspParams[] = {
 		{ _CIBfields_IPN_orderCancellation_res, (sizeof(_CIBfields_IPN_orderCancellation_res)
 				/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
 		{ _CIBfields_IPN_transactionForceClosure_res, (sizeof(_CIBfields_IPN_transactionForceClosure_res)
-				/ sizeof(DL_IPN_MSG_FIELD_DEF)) }
+				/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+		{ _CIBfields_IPN_refundInq_res, (sizeof(_CIBfields_IPN_refundInq_res)
+					/ sizeof(DL_IPN_MSG_FIELD_DEF)) }
 };
 
 
@@ -1963,7 +1985,10 @@ static CIBIPNBitmapDef IPNBitmapDef[] = {
 				&IPNRspParams[CIBIPNMSGID_ORDERCANCEL - 1] },
 		{ CIBIPNMSGID_FORCECLOSURE,
 				&IPNReqParams[CIBIPNMSGID_FORCECLOSURE - 1],
-				&IPNRspParams[CIBIPNMSGID_FORCECLOSURE - 1] }
+				&IPNRspParams[CIBIPNMSGID_FORCECLOSURE - 1] },
+		{ CIBIPNMSGID_REFUNDINQUIRY,
+				&IPNReqParams[CIBIPNMSGID_REFUNDINQUIRY - 1],
+				&IPNRspParams[CIBIPNMSGID_REFUNDINQUIRY - 1] }
 };
 
 
@@ -9340,6 +9365,9 @@ int Acquirer::GetIPNTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContain
 	case common::IPN_FORCECLOSURE:
 		ID = CIBIPNMSGID_FORCECLOSURE;
 		break;
+	case common::IPN_REFUND_INQ:
+		ID = CIBIPNMSGID_REFUNDINQUIRY;
+		break;
 	default:
 		ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR);
 	}
@@ -9472,8 +9500,15 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 	int txnType;
 	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
-	if((respIter=aResData.find("message")) == aResData.end()){
+	if((respIter=aResData.find(IPN_FIELDS_STR[IPN_message])) == aResData.end()){
 		DBGF_TRACE("ReqData.find(IPN_message)");
+
+		if((respIter=aResData.find("data_message")) == aResData.end()){
+			DBGF_TRACE("ReqData.find(IPN_data_message)");
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_message, respIter->second);
+		}
 	}
 	else{
 		TxnDataContainer.SetDataString(TAG_IPN_message, respIter->second);
@@ -9533,9 +9568,79 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 	else if(txnType == common::IPN_ORDERCANCEL){ // cancel
 		// do nothing // any reply is considered success
 	}
+	else if(txnType == common::IPN_REFUND || txnType == common::IPN_REFUND_INQ){ // refund and refund inquiry
+
+		if((respIter=aResData.find("data_txn_response_code")) == aResData.end()){
+			DBGF_TRACE("ReqData.find(IPN_data_txn_response_code)");
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_data_txn_response_code, respIter->second);
+		}
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_id])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_id)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_transactionId, respIter->second); // get the refund id
+		}
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_pending])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_pending)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			if (respIter->second == "true"){
+				TxnDataContainer.SetDataBool(TAG_IPN_pending, true);
+				ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+			}
+			else{
+				TxnDataContainer.SetDataBool(TAG_IPN_pending, false);
+			}
+		}
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_success])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_success)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			if (respIter->second == "true"){
+				TxnDataContainer.SetDataBool(TAG_IPN_success, true);
+
+				TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
+				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
+			}else{
+				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::DECLINED);
+			}
+		}
+
+		if((respIter=aResData.find("data_payer_address")) == aResData.end()){
+			DBGF_TRACE("ReqData.find(IPN_data_payer_address)");
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_data_payer_address, respIter->second);
+		}
+		if((respIter=aResData.find("data_customer_ref_num")) == aResData.end()){
+			DBGF_TRACE("ReqData.find(IPN_data_customer_ref_num)");
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_data_customer_ref_num, respIter->second);
+		}
+
+		if((respIter=aResData.find("data_refund_ref_num")) == aResData.end()){
+			DBGF_TRACE("ReqData.find(IPN_data_refund_ref_num)");
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_data_merchant_ref_number, respIter->second);
+		}
+
+	}
 	else{ // inquiry or tfc
 
-		if((respIter=aResData.find("id")) == aResData.end())
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_id])) == aResData.end())
 		{
 			DBGF_TRACE("ReqData.find(IPN_id)");
 			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);

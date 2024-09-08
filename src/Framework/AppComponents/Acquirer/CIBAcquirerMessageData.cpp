@@ -6308,6 +6308,12 @@ void IPNMessageData::GetFieldValue(uint16_t fieldNum, std::string& fieldValue,	u
 		GetField_source_Value(fieldValue, fieldLength);
 	}
 	break;
+	case IPN_transaction_id: {
+		GetField_transaction_id_Value(fieldValue, fieldLength);
+	}
+	break;
+
+
 
 	DBGF_TRACE("GetField[%2d] (%3d) %s", fieldNum, fieldLength,
 			fieldValue.c_str());
@@ -6341,9 +6347,14 @@ void IPNMessageData::SetFieldValue(uint16_t fieldNum, std::string fieldValue,	ui
 	}
 	break;
 	case IPN_payment_token: {
-			SetField_payment_token_Value(fieldValue, fieldLength);
-		}
-		break;
+		SetField_payment_token_Value(fieldValue, fieldLength);
+	}
+	break;
+
+	case IPN_pending: {
+		SetField_pending_Value(fieldValue, fieldLength);
+	}
+	break;
 
 	default:
 		DBGF_TRACE("SetField[%2d] Failed (unknown Field)!!!", fieldNum);
@@ -6456,6 +6467,12 @@ void IPNMessageData::GetField_source_Value(/*[out]*/std::string& fieldValue, /*[
 	DBGF_TRACE("GetField_source_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
+void IPNMessageData::GetField_transaction_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_transactionId, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_transaction_id]] = fieldValue;
+	DBGF_TRACE("GetField_transaction_id_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
 
 void IPNMessageData::SetField_success_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
 	ResponseData[IPN_FIELDS_STR[IPN_success]] = fieldValue;
@@ -6495,4 +6512,8 @@ void IPNMessageData::SetField_payment_token_Value(/*[out]*/std::string& fieldVal
 	DBGF_TRACE("SetField_payment_token_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
+void IPNMessageData::SetField_pending_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	ResponseData[IPN_FIELDS_STR[IPN_pending]] = fieldValue;
+	DBGF_TRACE("SetField_pending_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
 

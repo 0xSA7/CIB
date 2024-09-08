@@ -649,11 +649,11 @@
 									</key>
 									<key>
 										<node_name>address</node_name>
-										<value>10.224.246.237</value>
+										<value>10.4.3.16</value>
 									</key>
 									<key>
 										<node_name>port</node_name>
-										<value>3003</value>
+										<value>3000</value>
 									</key>
 									<key>
 										<node_name>timeout</node_name>

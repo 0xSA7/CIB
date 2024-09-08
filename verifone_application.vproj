@@ -356,7 +356,7 @@
                         "command": "$VDEROOT\\scripts\\bin\\paxctl.exe -m $BINARIES_PATH\\$EXECUTABLE"
                     },
                     {
-                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-debug"
+                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-debug --sign"
                     }
                 ]
             },

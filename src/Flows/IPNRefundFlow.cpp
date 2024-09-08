@@ -7,7 +7,7 @@
 
 #include "IPNRefundFlow.h"
 #include "Framework\AppComponents\AppComponents.h"
-
+#include <unistd.h>
 
 namespace RefPayApp {
 
@@ -21,100 +21,97 @@ IPNRefundFlow::~IPNRefundFlow() {
 }
 
 FlowReturn IPNRefundFlow::execute(common::Amount amount) {
-/*
-	if(!processOriginalMerchantRefNum())
-		return FLOW_RET_FAIL;
 
-	uuid_t uuid;
-	char GUID[37];
-	std::string notficationResult;
-	long txnInfo = 0L;
+	std::string tempString;
+	int extendedError;
 
-	m_FlowContainer.SetDataString(TAG_IPN_refundAmount, amount.GetFormattedValue(common::Amount::PREFIX_NONE));
-	m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT, amount);
+	IPNCancellationFlow tempFlow;
+	if (tempFlow.ProcessPendingCancellation() != FLOW_RET_OK){
+		return FLOW_RET_CANCEL;
+	}
 
+	if (!processOriginalMerchantRefNum()){
+		return FLOW_RET_CANCEL;
+	}
+
+	m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT, amount.GetValue());
 	m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, "INSTAPAY REFUND");
+
+	m_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/void_refund/refund");
 	m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_REFUND);
+	m_FlowContainer.SetDataString(TAG_IPN_amount_cents, amount.GetValue());
 
-	uuid_generate_random(uuid);
-	uuid_unparse(uuid, GUID);
-	std::string  ReqRefNum = GUID;
-	m_FlowContainer.SetDataString(TAG_IPN_reqRefNum, ReqRefNum);
-	m_FlowContainer.SetDataString(TAG_IPN_API_URL, "/CollectPlusAPI/01/RefundReq?ReqRefNum="+ReqRefNum);
+	tempString.clear();
+	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY, tempString)==true) && (tempString != "NA")){
+		m_FlowContainer.SetDataString(TAG_IPN_api_key, tempString);
+	}
 
-	// refundRefNum instead of merRefNum (the merRefNum is like the STAN but the refundRefNum is GUID)
-
-	uuid_generate_random(uuid);
-	uuid_unparse(uuid, GUID);
-	std::string  refundRefNum = GUID;
-	m_FlowContainer.SetDataString(TAG_IPN_refundRefNum, refundRefNum);
-	m_FlowContainer.SetDataString(TAG_IPN_merchantRefNum, refundRefNum); // for printing
-
-	m_FlowContainer.SetDataString(TAG_IPN_refundType, "0");
-
-	showProgress();
+	std::string oldId;
+	m_FlowContainer.GetDataString(TAG_IPN_transactionId, oldId);
 
 	vfiafc::IPNTransaction refundTransaction(&m_FlowContainer);
-	int extendedError;
+
 	if (! refundTransaction.execute(extendedError)){
 
-		// if the request timed out send cancel
-		m_FlowContainer.GetDataString(TAG_IPN_notficationResult, notficationResult);
-		if (notficationResult == "TimeOut"){
+		// if the refund failed without sending back the new refund id to inquire about it
+		tempString.clear();
+		m_FlowContainer.GetDataString(TAG_IPN_transactionId, tempString);
 
-			transaction::GenericDataContainer additional_FlowContainer(common::IPN_ORDERCANCEL);
-			uuid_generate_random(uuid);
-			uuid_unparse(uuid, GUID);
-			ReqRefNum = GUID;
-			additional_FlowContainer.SetDataString(TAG_IPN_reqRefNum, ReqRefNum);
-			additional_FlowContainer.SetDataString(TAG_IPN_API_URL, "/CollectPlusAPI/01/CancelOrderReq?ReqRefNum="+ReqRefNum);
-			additional_FlowContainer.SetDataString(TAG_IPN_merchantRefNum, refundRefNum);
+		bool pending;
+		m_FlowContainer.GetDataBool(TAG_IPN_pending, pending);
 
-			vfiafc::IPNTransaction cancelTransaction(&additional_FlowContainer);
-
-			if (! cancelTransaction.execute(extendedError)){
-
-				// if the cancel timed out set reversal flag
-				additional_FlowContainer.GetDataString(TAG_IPN_notficationResult, notficationResult);
-				if (notficationResult == "TimeOut"){
-					// set the reversal flag to 1
-					m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
-					txnInfo |= TXN_INFO_REVERSAL;
-					m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
-				}
-			}
-			generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\nTime Out Error" );
-			if (notficationResult == "TimeOut"){
-				refundTransaction.commit();
-			}
+		if (oldId == tempString || pending == false){
+			tempString.clear();
+			m_FlowContainer.GetDataString(TAG_IPN_message, tempString);
+			generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\n" + tempString);
+			refundTransaction.PrintMerchantCopy();
 			return FLOW_RET_FAIL;
 		}
 
-		std::string temp;
-		m_FlowContainer.GetDataString(TAG_IPN_responseDesc, temp);
-		if(temp != ""){
-			generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\n" + temp);
+		// send refund inquiry
+		m_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/instapay/refund_inquiry");
+		m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_REFUND_INQ);
+		vfiafc::IPNTransaction refundTransactionInq(&m_FlowContainer);
+
+		while(true){
+			generic::StatusVC::displayWaitingStatus("Please wait","Please wait","Processing now");
+			sleep(10);
+
+			if (! refundTransactionInq.execute(extendedError)){
+
+				bool pending;
+				m_FlowContainer.GetDataBool(TAG_IPN_pending, pending);
+				if(pending){
+					m_FlowContainer.SetDataBool(TAG_IPN_pending, false);
+					continue;
+				}
+
+				tempString.clear();
+				m_FlowContainer.GetDataString(TAG_IPN_message, tempString);
+				generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\n" + tempString);
+				refundTransactionInq.PrintMerchantCopy();
+				return FLOW_RET_FAIL;
+			}
+			else{
+				break;
+			}
 		}
-		else{
-			generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\nwith error No: " + std::to_string(extendedError));
-		}
+	}
+
+	int txnStatus;
+	m_FlowContainer.GetDataInt(TAG_TXN_TRN_STATUS, txnStatus);
+	if(txnStatus != common::APPROVED){
+
+		tempString.clear();
+		m_FlowContainer.GetDataString(TAG_IPN_message, tempString);
+		generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\n" + tempString);
+		refundTransaction.PrintMerchantCopy();
 		return FLOW_RET_FAIL;
 	}
 
-
-//	std:: string temp, temp2;
-//	temp.clear();
-//	temp2.clear();
-//	m_FlowContainer.GetDataString(TAG_IPN_refundAmount, temp);
-//	m_FlowContainer.GetDataString(TAG_IPN_refundedAmount, temp2);
-//	if (temp2 != temp){
-//		m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT, common::Amount(long (std::stod(temp)*100) ));
-//	}
-
+	generic::AlertMessageViewController::displayNotification("INSTAPAY REFUND", "Transaction Refunded");
 	refundTransaction.commit();
 	refundTransaction.PrintCustomerCopy();
-	
-*/
 	return FLOW_RET_OK;
 }
 
@@ -172,47 +169,47 @@ bool IPNRefundFlow::GetBaseAmount() {
 	AmountEntryViewController avc;
 	long lMinAmount=0;
 	long lMaxAmount=0;
-//	config::IConfigProvider* lConfigProvider=AppComponents::getInstance()->getConfig();
+	//	config::IConfigProvider* lConfigProvider=AppComponents::getInstance()->getConfig();
 
 	m_FlowContainer.GetDataString(TAG_TXN_TRN_NAME, ltrxName);//--HSHM--071117--use container
-//	lMinAmount=lConfigProvider->get(config::CONFIG_TERMINAL_MINAMT, lMinAmount)?lMinAmount:0;
-//	lMaxAmount=lConfigProvider->get(config::CONFIG_TERMINAL_MAXAMT, lMaxAmount)?lMaxAmount:MAX_AMOUNT;
+	//	lMinAmount=lConfigProvider->get(config::CONFIG_TERMINAL_MINAMT, lMinAmount)?lMinAmount:0;
+	//	lMaxAmount=lConfigProvider->get(config::CONFIG_TERMINAL_MAXAMT, lMaxAmount)?lMaxAmount:MAX_AMOUNT;
 	avc.setMinAmount(1L);
 	avc.setMaxAmount(MAX_AMOUNT);
 
 	avc.setTitle(ltrxName);
-    avc.setMessage("Enter to continue");
+	avc.setMessage("Enter to continue");
 	bool bRet = false;
-    do{
+	do{
 		avc.execute();
 
-		 bRet = false;
+		bRet = false;
 
 		switch(avc.getReturnType()) {
-			case VC_EVT_RET_VALUE: {
-					std::string lErrorMsg;
-					long lAmountEntered=avc.getAmount();
-//					if((lMinAmount)&&(lAmountEntered<lMinAmount))
-//					{
-//						lErrorMsg=tr(UI_STR_AMOUNT_BELOW_MIN);
-//					}
-//					else if ((lMaxAmount)&&(lAmountEntered>lMaxAmount)){
-//						lErrorMsg=tr(UI_STR_AMOUNT_EXCEEDS_MAX);
-//					}
-//					if(lErrorMsg.length())
-//					{
-//						showError(lErrorMsg);
-//						continue;
-//					}
-					setBaseAmount(avc.getAmount());
+		case VC_EVT_RET_VALUE: {
+			std::string lErrorMsg;
+			long lAmountEntered=avc.getAmount();
+			//					if((lMinAmount)&&(lAmountEntered<lMinAmount))
+			//					{
+			//						lErrorMsg=tr(UI_STR_AMOUNT_BELOW_MIN);
+			//					}
+			//					else if ((lMaxAmount)&&(lAmountEntered>lMaxAmount)){
+			//						lErrorMsg=tr(UI_STR_AMOUNT_EXCEEDS_MAX);
+			//					}
+			//					if(lErrorMsg.length())
+			//					{
+			//						showError(lErrorMsg);
+			//						continue;
+			//					}
+			setBaseAmount(avc.getAmount());
 
-					bRet = true;
-					break;
-				}
-			case VC_EVT_RET_CANCEL:
-			case VC_EVT_RET_TIMEOUT:
-			default:
-				return bRet;
+			bRet = true;
+			break;
+		}
+		case VC_EVT_RET_CANCEL:
+		case VC_EVT_RET_TIMEOUT:
+		default:
+			return bRet;
 		}
 	}while(!bRet);
 	return bRet;
@@ -221,12 +218,12 @@ bool IPNRefundFlow::GetBaseAmount() {
 bool IPNRefundFlow::processOriginalMerchantRefNum() {
 	generic::TextInputViewController SystemRefNoVC;
 	std::string lTrxName;
-	   m_FlowContainer.GetDataString(TAG_TXN_TRN_NAME, lTrxName);//--HSHM--071117--use container
+	m_FlowContainer.GetDataString(TAG_TXN_TRN_NAME, lTrxName);//--HSHM--071117--use container
 
 	SystemRefNoVC.setTitle(lTrxName);
-	SystemRefNoVC.setHeader("Enter the Transaction ID");
+	SystemRefNoVC.setHeader("Enter Original Merchant Reference Number");
 	SystemRefNoVC.setInputType(presentation::INPUT_NUMBERS);
-//	SystemRefNoVC.setInputMaxlength(10);
+	//	SystemRefNoVC.setInputMaxlength(10);
 	SystemRefNoVC.execute();
 	if(SystemRefNoVC.getReturnType() == VC_EVT_RET_YES)
 	{

@@ -49,7 +49,7 @@ void IPNTransactionReceipt::SetCurrencyTotal(std::string strAmt)
 
 void IPNTransactionReceipt::GetTotalLabelStr(common::TransactionType trType, common::TransactionType trParentType, std::string &str)
 {
-            str = tr2(UI_STR_TOTAL_AMT);
+	str = tr2(UI_STR_TOTAL_AMT);
 
 }
 //////////////////////////////////////////////////////////////////////////
@@ -62,21 +62,21 @@ void IPNTransactionReceipt::UpdateFields(){
 		m_pTxnDataCtr->GetDataString(TAG_IPN_terminal_id, _merchantPrintInfo._str_QR_TID);
 		m_pTxnDataCtr->GetDataString(TAG_IPN_merchant_id, _merchantPrintInfo._str_QR_MID);
 
-	    //set date and time
-	    tm dateTime = {0};
-	    m_pTxnDataCtr->GetDateTime(TAG_TXN_DATE_TIME, dateTime);
-	    FormatDateTime(&dateTime,m_strDate,m_strTime);
+		//set date and time
+		tm dateTime = {0};
+		m_pTxnDataCtr->GetDateTime(TAG_TXN_DATE_TIME, dateTime);
+		FormatDateTime(&dateTime,m_strDate,m_strTime);
 
 	}
 }
 
 void IPNTransactionReceipt::FormatDateTime(tm *dateTime, std::string &mdate, std::string &mtime)
 {
-    if (dateTime == 0)
-    {
-        DBGF_ERROR("Cannot build the date %d", dateTime);
-        return;
-    }
+	if (dateTime == 0)
+	{
+		DBGF_ERROR("Cannot build the date %d", dateTime);
+		return;
+	}
 
 	char szTimeBuff[64];
 	strftime(szTimeBuff, 64, "%H:%M:%S", dateTime);
@@ -146,7 +146,7 @@ void IPNTransactionReceipt::BuildFinacialDetails(){
 	common::Amount baseAmt;
 	m_pTxnDataCtr->GetDataAmount(TAG_TXN_BASE_AMT, baseAmt);
 	_view->SetTotal1("Amount", baseAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL));
-	
+
 	bool tipped = false;
 	m_pTxnDataCtr->GetDataBool(TAG_IPN_data_tip, tipped);
 	if (tipped){
@@ -191,13 +191,13 @@ void IPNTransactionReceipt::BuildFinacialDetails(){
 	//--260622----according to V9.14.03.22 req remove "UPG"
 	//_view->SetEnrtryMode("UPG");
 
-    ///////////////////////////////////////////////////////////////////////////
+	///////////////////////////////////////////////////////////////////////////
 
 }
 
 void IPNTransactionReceipt::BuildTransactionDetails(){
 
-    _view->SetMerchantCustCopyIndicator(merchantCopy);
+	_view->SetMerchantCustCopyIndicator(merchantCopy);
 	PrinterViewController::BuildTransactionDetails();
 }
 
@@ -207,7 +207,7 @@ void IPNTransactionReceipt::BuildTransactionTotals(){
 
 	std::stringstream ss;
 
-    common::Amount totalAmt;
+	common::Amount totalAmt;
 	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_BASE_AMT, totalAmt);
 
 	if(tagStat == transaction::TAG_FOUND){
@@ -218,51 +218,58 @@ void IPNTransactionReceipt::BuildTransactionTotals(){
 }
 void IPNTransactionReceipt::SetTransactionReceiptStatusTxt()
 {
-	 long txnInfo = 0L;
-	 int lTrxStatus=common::DECLINED;
-	 int lHostDec=HOST_DECLINED;
-	 m_pTxnDataCtr->GetDataInt(TAG_TXN_HOST_DECISION, lHostDec);
-	 m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_STATUS,lTrxStatus);
-	 m_pTxnDataCtr->GetDataLong(TAG_TXN_INFO, txnInfo);
+	long txnInfo = 0L;
+	int lTrxStatus=common::DECLINED;
+	int lHostDec=HOST_DECLINED;
+	m_pTxnDataCtr->GetDataInt(TAG_TXN_HOST_DECISION, lHostDec);
+	m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_STATUS,lTrxStatus);
+	m_pTxnDataCtr->GetDataLong(TAG_TXN_INFO, txnInfo);
 
-	   std::string ReceiptStatusTXT;
+	std::string ReceiptStatusTXT;
 	if(common::APPROVED==lTrxStatus)
 	{
-		ReceiptStatusTXT=tr(UI_STR_TRAN_APPROVED);
-		// if((txnInfo&TXN_INFO_COMPLETED_ONLINE)&&
-		//    (txnInfo&TXN_INFO_HOST_APPROVED)&&
-		//    (HOST_APPROVED==lHostDec))
-		// {
-		// 	 ReceiptStatusTXT+= " "+tr(UI_STR_ONLINE);
-		// }
-		// else
-		// {
-		// 	ReceiptStatusTXT+= " "+tr(UI_STR_OFFLINE);
-		// }
-	   Translation::setLocale(1);
-	   ReceiptStatusTXT+="\r\n";
-	   ReceiptStatusTXT+="عملية مقبولة";
-	   Translation::setLocale(0);
+		ReceiptStatusTXT=tr(UI_STR_TRAN_APPROVED)+ " Transaction";
+		Translation::setLocale(1);
+		ReceiptStatusTXT+="\r\n";
+		ReceiptStatusTXT+="عملية مقبولة";
+		Translation::setLocale(0);
+	}
+	else if (common::CANCELLED==lTrxStatus)
+	{
+		ReceiptStatusTXT=tr(UI_STR_TRAN_CANCELLED)+ " Transaction";
+		Translation::setLocale(1);
+		ReceiptStatusTXT+="\r\n";
+		ReceiptStatusTXT+="عملية ملغاة";
+		Translation::setLocale(0);
 	}
 	else
 	{
-		ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED);
-		// if((txnInfo&TXN_INFO_COMPLETED_ONLINE)&&
-		//    (txnInfo&TXN_INFO_HOST_DECLINED)&&
-		//    (HOST_DECLINED==lHostDec))
-		// {
-		// 	 ReceiptStatusTXT+= " "+tr(UI_STR_ONLINE);
-		// }
-		// else
-		// {
-		// 	ReceiptStatusTXT+= " "+tr(UI_STR_OFFLINE);
-		// }
-	   Translation::setLocale(1);
-	   ReceiptStatusTXT+="\r\n";
-	   ReceiptStatusTXT+="عملية مرفوضة";
-	   Translation::setLocale(0);
+		std::string msg;
+		m_pTxnDataCtr->GetDataString(TAG_IPN_message, msg);
+		if (msg =="Declined by Consumer"){
+			ReceiptStatusTXT="Declined by Consumer";
+			ReceiptStatusTXT+="\r\n";
+			ReceiptStatusTXT+="عملية مرفوضة من قبل العميل";
+		}
+		else{
+			ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED)+ " Transaction";
+			Translation::setLocale(1);
+			ReceiptStatusTXT+="\r\n";
+			ReceiptStatusTXT+="عملية مرفوضة";
+			Translation::setLocale(0);
+		}
+
 	}
-  m_pTxnDataCtr->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);
+
+	std::string responseCode;
+	m_pTxnDataCtr->GetDataString(TAG_IPN_data_txn_response_code, responseCode);
+	int TRXType;
+	m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_TYPE, TRXType);
+	if (responseCode == "20308" && TRXType == common::IPN_REFUND){
+		ReceiptStatusTXT = "Refund in Progress";
+	}
+
+	m_pTxnDataCtr->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);
 }
 void IPNTransactionReceipt::BuildTransactionResult(){
 	SetTransactionReceiptStatusTxt();
@@ -273,7 +280,7 @@ void IPNTransactionReceipt::BuildTransactionResult(){
 	m_pTxnDataCtr->GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
 
 	if(!statusText.empty())
-	_view->SetTransactionRes1(statusText);
+		_view->SetTransactionRes1(statusText);
 
 
 	if(!statusAdditionalText.empty())
@@ -281,20 +288,20 @@ void IPNTransactionReceipt::BuildTransactionResult(){
 }
 
 void IPNTransactionReceipt::BuildFooter(){
-		if(!_showFooter)
-			return;
+	if(!_showFooter)
+		return;
 
-		PrinterViewController::BuildFooter();
+	PrinterViewController::BuildFooter();
 
-		std::string footer;
+	std::string footer;
 
-		transaction::TagStatus tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_RECEIPT_FOOTER, footer);
-		if(tagStat != transaction::TAG_FOUND)
-		{
-			return;
-		}
+	transaction::TagStatus tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_RECEIPT_FOOTER, footer);
+	if(tagStat != transaction::TAG_FOUND)
+	{
+		return;
+	}
 
-		utility::replaceStringInPlace(footer, "/", "\n");
-	    _view->SetFooter(footer);
+	utility::replaceStringInPlace(footer, "/", "\n");
+	_view->SetFooter(footer);
 };
 

@@ -1176,6 +1176,7 @@ private:
 	void GetField_payment_token_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_source_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_transaction_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 
 	void SetField_success_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void SetField_message_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
@@ -1183,7 +1184,7 @@ private:
 	void SetField_data_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void SetField_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void SetField_payment_token_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
-
+	void SetField_pending_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 
 };
 

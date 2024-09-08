@@ -40,6 +40,8 @@ enum IPN_FIELDS_index {
 	IPN_source,
 	IPN_data,
 	IPN_id,
+	IPN_transaction_id,
+	IPN_pending
 };
 
 static std::string IPN_FIELDS_STR[] = {
@@ -92,6 +94,12 @@ static std::string IPN_FIELDS_STR[] = {
 /*15*/	"id",/*
 		--------------------------------------------------------------------
 */
+/*16*/	"transaction_id",/*
+		--------------------------------------------------------------------
+*/
+/*17*/	"pending",/*
+		--------------------------------------------------------------------
+*/
 };
 
 enum IPN_data_fields{
@@ -104,6 +112,9 @@ enum IPN_data_fields{
 	IPN_data_merchant_ref_number,
 	IPN_data_paid_amount,
 	IPN_data_customer_ref_num,
+	IPN_data_refund_ref_num,
+	IPN_data_txn_response_code,
+	IPN_data_message,
 
 	IPN_last_data_element, // must be the last element in the enum
 
@@ -119,6 +130,9 @@ static std::string IPN_DATA_FIELDS_STR[] = {
 	"merchant_ref_number",
 	"paid_amount",
 	"customer_ref_num",
+	"refund_ref_num",
+	"txn_response_code",
+	"message",
 };
 
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_MESSAGEPACKER_IPN_FIELDS_H_ */

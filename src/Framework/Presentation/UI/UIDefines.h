@@ -63,6 +63,7 @@
 #define UI_STR_SELECT_APP "select_app"
 #define UI_STR_SELECT_APPLICATION "select_application"
 #define UI_STR_TRAN_APPROVED "tran_approved"
+#define UI_STR_TRAN_CANCELLED "tran_cancelled"
 #define UI_STR_ONLINE "online"
 #define UI_STR_OFFLINE "offline"
 #define UI_STR_TRAN_DECLINED "tran_declined"

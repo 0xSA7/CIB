@@ -261,6 +261,8 @@ int IPNSaleFlow::Cancel(){
 			txnInfo |= TXN_INFO_REVERSAL;
 			m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 
+			m_FlowContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::CANCELLED);
+
 			theTransaction->commit();
 		}
 	}
@@ -271,6 +273,8 @@ int IPNSaleFlow::Cancel(){
 		generic::AlertMessageViewController::displayError("Instapay", tempString);
 	else
 		generic::AlertMessageViewController::displayError("Instapay","Transaction Canceled");
+
+	m_FlowContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::CANCELLED);
 
 }
 

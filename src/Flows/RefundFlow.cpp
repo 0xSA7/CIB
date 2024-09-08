@@ -32,7 +32,7 @@
 #include "Framework/Core/TMS/DBParams.h"
 
 #include "Framework/AppComponents/Acquirer/IPN_Tags.h"
-// #include "Flows/IPNRefundFlow.h"
+#include "Flows/IPNRefundFlow.h"
 
 using namespace netutils;
 using namespace cashier;
@@ -218,8 +218,8 @@ FlowReturn RefundFlow::execute() {
 	int instapay = 0;
 	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, instapay);
 	if (instapay == card::ICard::INSTAPAY){
-		// IPNRefundFlow lIPNRefundFlow;
-		// return lIPNRefundFlow.execute(params.baseAmount);
+		 IPNRefundFlow lIPNRefundFlow;
+		 return lIPNRefundFlow.execute(params.baseAmount);
 	}
 
 	if(presentCardVC.isCancelled()) {
