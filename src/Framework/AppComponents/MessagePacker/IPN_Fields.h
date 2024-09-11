@@ -41,7 +41,9 @@ enum IPN_FIELDS_index {
 	IPN_data,
 	IPN_id,
 	IPN_transaction_id,
-	IPN_pending
+	IPN_pending,
+	IPN_merchant_reference,
+	IPN_original_transaction,
 };
 
 static std::string IPN_FIELDS_STR[] = {
@@ -98,6 +100,12 @@ static std::string IPN_FIELDS_STR[] = {
 		--------------------------------------------------------------------
 */
 /*17*/	"pending",/*
+		--------------------------------------------------------------------
+*/
+/*18*/	"merchant_reference",/*
+		--------------------------------------------------------------------
+*/
+/*19*/	"original_transaction",/*
 		--------------------------------------------------------------------
 */
 };

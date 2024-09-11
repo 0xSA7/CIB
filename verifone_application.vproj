@@ -547,6 +547,9 @@
                 },
                 {
                     "name": "libsvc_tms.so"
+                },
+                {
+                    "name": "libuuid.so.1"
                 }
             ],
             "environment": [],

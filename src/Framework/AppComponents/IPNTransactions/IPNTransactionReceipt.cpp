@@ -82,10 +82,8 @@ void IPNTransactionReceipt::FormatDateTime(tm *dateTime, std::string &mdate, std
 	strftime(szTimeBuff, 64, "%H:%M:%S", dateTime);
 	mtime = szTimeBuff;
 
-	strftime(szTimeBuff, 64, "%d %h ", dateTime);
-	mdate = szTimeBuff + std::to_string(dateTime->tm_year+1900);
-
-	utility::toUpper(mdate);
+	strftime(szTimeBuff, 64, "%d/%m/%y", dateTime);
+	mdate = szTimeBuff;
 }
 
 bool IPNTransactionReceipt::CreateNewReport()
@@ -236,7 +234,8 @@ void IPNTransactionReceipt::SetTransactionReceiptStatusTxt()
 	}
 	else if (common::CANCELLED==lTrxStatus)
 	{
-		ReceiptStatusTXT=tr(UI_STR_TRAN_CANCELLED)+ " Transaction";
+//		ReceiptStatusTXT=tr(UI_STR_TRAN_CANCELLED)+ " Transaction";
+		ReceiptStatusTXT="Cancelled Transaction";
 		Translation::setLocale(1);
 		ReceiptStatusTXT+="\r\n";
 		ReceiptStatusTXT+="عملية ملغاة";
@@ -265,8 +264,10 @@ void IPNTransactionReceipt::SetTransactionReceiptStatusTxt()
 	m_pTxnDataCtr->GetDataString(TAG_IPN_data_txn_response_code, responseCode);
 	int TRXType;
 	m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_TYPE, TRXType);
-	if (responseCode == "20308" && TRXType == common::IPN_REFUND){
+	if (responseCode == "20308" && (TRXType == common::IPN_REFUND ||TRXType == common::IPN_REFUND_INQ)){
 		ReceiptStatusTXT = "Refund in Progress";
+		ReceiptStatusTXT+="\r\n";
+		ReceiptStatusTXT+="جاري رد المعاملة";
 	}
 
 	m_pTxnDataCtr->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);

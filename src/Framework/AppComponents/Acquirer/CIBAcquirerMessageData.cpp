@@ -6312,7 +6312,14 @@ void IPNMessageData::GetFieldValue(uint16_t fieldNum, std::string& fieldValue,	u
 		GetField_transaction_id_Value(fieldValue, fieldLength);
 	}
 	break;
-
+	case IPN_merchant_reference: {
+		GetField_merchant_reference_Value(fieldValue, fieldLength);
+	}
+	break;
+	case IPN_original_transaction: {
+		GetField_original_transaction_Value(fieldValue, fieldLength);
+	}
+	break;
 
 
 	DBGF_TRACE("GetField[%2d] (%3d) %s", fieldNum, fieldLength,
@@ -6472,6 +6479,20 @@ void IPNMessageData::GetField_transaction_id_Value(/*[out]*/std::string& fieldVa
 	fieldLength = fieldValue.length();
 	RequestData[IPN_FIELDS_STR[IPN_transaction_id]] = fieldValue;
 	DBGF_TRACE("GetField_transaction_id_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_merchant_reference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_merchant_reference, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_merchant_reference]] = fieldValue;
+	DBGF_TRACE("GetField_merchant_reference_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
+}
+
+void IPNMessageData::GetField_original_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
+	m_dataContainer->GetDataString(TAG_IPN_original_transaction, fieldValue);
+	fieldLength = fieldValue.length();
+	RequestData[IPN_FIELDS_STR[IPN_original_transaction]] = fieldValue;
+	DBGF_TRACE("GetField_original_transaction_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
 void IPNMessageData::SetField_success_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){

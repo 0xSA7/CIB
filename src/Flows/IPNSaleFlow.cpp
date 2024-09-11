@@ -81,7 +81,7 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 
 
 		lQRImageController.setTimeout(1);
-		lQRImageController.executeIPN(amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE),  std::string(stream.str()));
+		lQRImageController.executeIPN(amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE), std::string(stream.str()));
 
 		acquirer->curlMCode = curl_multi_perform(acquirer->curlm, &acquirer->curlIsRunning);
 		if(acquirer->curlIsRunning == 0){
@@ -91,7 +91,8 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 
 			if (CURLE_OPERATION_TIMEDOUT == msg->data.result || acquirer->ParseAndAnalyse(additional_FlowContainer) != SUCCESS){
 				additional_FlowContainer.Reset();
-				TFC();
+				if (TFC() != FLOW_RET_OK)
+					return FLOW_RET_FAIL;
 			}
 
 			updateFlowContainer();
@@ -106,19 +107,15 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 
 			additional_FlowContainer.Reset();
 			Cancel();
-
-			m_FlowContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::CANCELLED);
-			theTransaction->PrintMerchantCopy();
-
 			return FLOW_RET_FAIL;
 		}
 	}
 
 	if(!finishedFlow){
 
-		// the notification socket should already be closed here
 		additional_FlowContainer.Reset();
-		TFC();
+		if (TFC() != FLOW_RET_OK)
+			return FLOW_RET_FAIL;
 		updateFlowContainer();
 	}
 
@@ -232,13 +229,18 @@ int IPNSaleFlow::TFC(){
 
 			additional_FlowContainer.Reset();
 			Cancel();
+			return FLOW_RET_CANCEL;
 
 		}
 	}
 
+	return FLOW_RET_OK;
+
 }
 
 int IPNSaleFlow::Cancel(){
+
+	m_FlowContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::CANCELLED);
 
 	additional_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_ORDERCANCEL);
 	additional_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/instapay/cancel");
@@ -260,21 +262,18 @@ int IPNSaleFlow::Cancel(){
 			m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
 			txnInfo |= TXN_INFO_REVERSAL;
 			m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
-
-			m_FlowContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::CANCELLED);
-
-			theTransaction->commit();
 		}
 	}
 
-	tempString.clear();
-	additional_FlowContainer.GetDataString(TAG_IPN_message, tempString);
-	if (tempString != "")
-		generic::AlertMessageViewController::displayError("Instapay", tempString);
-	else
-		generic::AlertMessageViewController::displayError("Instapay","Transaction Canceled");
+	generic::AlertMessageViewController::displayError("Instapay","Transaction Failed");
 
-	m_FlowContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::CANCELLED);
+	if (timedOut == "TimeOut"){
+		theTransaction->commit();
+	}
+	else{
+		theTransaction->PrintMerchantCopy();
+	}
+
 
 }
 

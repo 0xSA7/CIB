@@ -1857,6 +1857,7 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refund_req[] =	{
 	{IPN_transaction_id,1},
 	{IPN_api_key,1},
 	{IPN_amount_cents,1},
+	{IPN_merchant_reference,1},
 };
 //Order Cancellation request
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_req[] =	{
@@ -1873,8 +1874,10 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_transactionForceClosure_req[] =	{
 
 // Refund inquiry IPN request
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refundInq_req[] =	{
-	{IPN_transaction,1},
+	{IPN_transaction,0},
 	{IPN_api_key,1},
+	{IPN_merchant_reference,0},
+	{IPN_original_transaction,0},
 };
 
 //IPN Responses
@@ -9280,7 +9283,7 @@ int Acquirer::ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataC
 
 	}
 	else // to be edited
-		curl_easy_setopt(mptrCurlHnd, CURLOPT_TIMEOUT, 40L);
+		curl_easy_setopt(mptrCurlHnd, CURLOPT_TIMEOUT, 50L);
 
 	CURLcode ret = curl_easy_perform(mptrCurlHnd);
 
@@ -9291,7 +9294,7 @@ int Acquirer::ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataC
 	//statusMsg.executeAsMessage();
 	generic::StatusVC::displayWaitingStatus(TxnName,tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 
-	if (CURLE_OPERATION_TIMEDOUT == ret || CURLE_GOT_NOTHING == ret){
+	if (ret == CURLE_OPERATION_TIMEDOUT|| ret == CURLE_GOT_NOTHING || ret == CURLE_COULDNT_CONNECT){
 		TxnDataContainer.SetDataString(TAG_IPN_notficationResult,"TimeOut");
 		ERROR_RETURN(CURLE_OPERATION_TIMEDOUT);
 	}

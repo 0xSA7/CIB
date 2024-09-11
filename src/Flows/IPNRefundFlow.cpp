@@ -8,6 +8,8 @@
 #include "IPNRefundFlow.h"
 #include "Framework\AppComponents\AppComponents.h"
 #include <unistd.h>
+#include <uuid/uuid.h>
+
 
 namespace RefPayApp {
 
@@ -46,6 +48,15 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 		m_FlowContainer.SetDataString(TAG_IPN_api_key, tempString);
 	}
 
+	uuid_t uuid;
+	char GUID[37];
+	uuid_generate_random(uuid);
+	uuid_unparse(uuid, GUID);
+	std::string merchant_reference = GUID;
+
+	m_FlowContainer.SetDataString(TAG_IPN_merchant_reference, merchant_reference);
+
+
 	std::string oldId;
 	m_FlowContainer.GetDataString(TAG_IPN_transactionId, oldId);
 
@@ -53,19 +64,30 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 
 	if (! refundTransaction.execute(extendedError)){
 
-		// if the refund failed without sending back the new refund id to inquire about it
-		tempString.clear();
-		m_FlowContainer.GetDataString(TAG_IPN_transactionId, tempString);
+		m_FlowContainer.SetDataString(TAG_IPN_merchant_reference, "");
 
-		bool pending;
-		m_FlowContainer.GetDataBool(TAG_IPN_pending, pending);
+		std::string timedOut = "";
+		m_FlowContainer.GetDataString(TAG_IPN_notficationResult, timedOut);
 
-		if (oldId == tempString || pending == false){
+		if (timedOut != "TimeOut"){ // if the refund failed without sending back the new refund id to inquire about it
+
 			tempString.clear();
-			m_FlowContainer.GetDataString(TAG_IPN_message, tempString);
-			generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\n" + tempString);
-			refundTransaction.PrintMerchantCopy();
-			return FLOW_RET_FAIL;
+			m_FlowContainer.GetDataString(TAG_IPN_transactionId, tempString);
+
+			bool pending = false;
+			m_FlowContainer.GetDataBool(TAG_IPN_pending, pending);
+
+			if (oldId == tempString || pending == false){
+				tempString.clear();
+				m_FlowContainer.GetDataString(TAG_IPN_message, tempString);
+				generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\n" + tempString);
+				refundTransaction.PrintMerchantCopy();
+				return FLOW_RET_FAIL;
+			}
+
+		}else{
+			m_FlowContainer.SetDataString(TAG_IPN_original_transaction, oldId);
+			m_FlowContainer.SetDataString(TAG_IPN_transactionId, "");
 		}
 
 		// send refund inquiry
@@ -73,15 +95,19 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 		m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_REFUND_INQ);
 		vfiafc::IPNTransaction refundTransactionInq(&m_FlowContainer);
 
-		while(true){
-			generic::StatusVC::displayWaitingStatus("Please wait","Please wait","Processing now");
-			sleep(10);
+
+		for(int times=0; times<2 ;times++){
+
+			if (timedOut != "TimeOut"){
+				generic::StatusVC::displayWaitingStatus("Please wait","Please wait","Processing now");
+				sleep(10);
+			}
 
 			if (! refundTransactionInq.execute(extendedError)){
 
-				bool pending;
+				bool pending = false;
 				m_FlowContainer.GetDataBool(TAG_IPN_pending, pending);
-				if(pending){
+				if(pending && times != 1){
 					m_FlowContainer.SetDataBool(TAG_IPN_pending, false);
 					continue;
 				}
@@ -116,11 +142,6 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 }
 
 FlowReturn IPNRefundFlow::execute() {
-
-	IPNCancellationFlow tempFlow;
-	if (tempFlow.ProcessPendingCancellation() != FLOW_RET_OK){
-		return FLOW_RET_FAIL;
-	}
 
 	if (!PrepareFlowExecution())
 		return FLOW_RET_FAIL;

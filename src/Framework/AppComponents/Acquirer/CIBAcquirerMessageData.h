@@ -1177,6 +1177,8 @@ private:
 	void GetField_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_source_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void GetField_transaction_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_merchant_reference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_original_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 
 	void SetField_success_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
 	void SetField_message_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
