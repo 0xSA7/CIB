@@ -75,6 +75,7 @@ FlowReturn IPNCancellationFlow::ProcessPendingCancellation(){
 
 	transaction::GenericDataContainer additional_FlowContainer(common::IPN_ORDERCANCEL);
 	
+	additional_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_ORDERCANCEL);
 	additional_FlowContainer.SetDataString(TAG_IPN_transactionId, transactionId);
 	additional_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/instapay/cancel");
 	additional_FlowContainer.SetDataString(TAG_IPN_payment_token, payment_token);

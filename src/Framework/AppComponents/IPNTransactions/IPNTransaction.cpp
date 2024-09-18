@@ -251,8 +251,6 @@ void IPNTransaction::commit(){ // to be edited
 		//then update
 		journal->Update(*m_pTxnDC);
 	}
-
-	PrintMerchantCopy();
 }
 
 } /* namespace RefPayApp */

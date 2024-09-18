@@ -1898,6 +1898,7 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_paymentOrderNotifications_res[] = { /
 	{IPN_success,1},
 	{IPN_message,1},
 	{IPN_data,0},
+	{IPN_pending,0},
 };
 
 
@@ -1910,8 +1911,8 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refund_res[] = {
 };
 
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_res[] = {
-	{IPN_id,1},
-	{IPN_success,1},
+	{IPN_id,0},
+	{IPN_success,0},
 	{IPN_message,1},
 	{IPN_data,0},
 };
@@ -9503,6 +9504,8 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 	int txnType;
 	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
+	// the common optional fields
+	
 	if((respIter=aResData.find(IPN_FIELDS_STR[IPN_message])) == aResData.end()){
 		DBGF_TRACE("ReqData.find(IPN_message)");
 
@@ -9516,6 +9519,33 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 	else{
 		TxnDataContainer.SetDataString(TAG_IPN_message, respIter->second);
 	}
+
+	if((respIter=aResData.find("data_payer_address")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_payer_address)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_data_payer_address, respIter->second);
+	}
+	if((respIter=aResData.find("data_customer_ref_num")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_customer_ref_num)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_data_customer_ref_num, respIter->second);
+	}
+	if((respIter=aResData.find("data_merchant_ref_number")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_merchant_ref_number)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_data_merchant_ref_number, respIter->second);
+	}
+
+	if((respIter=aResData.find("data_acquirer_merchant_id")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_acquirer_merchant_id)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_merchant_id, respIter->second);
+	}
+
 
 	TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
 	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
@@ -9586,7 +9616,7 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
 		}
 		else{
-			TxnDataContainer.SetDataString(TAG_IPN_transactionId, respIter->second); // get the refund id
+			TxnDataContainer.SetDataString(TAG_IPN_transactionId, respIter->second); // get the new refund id
 		}
 
 		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_pending])) == aResData.end())
@@ -9619,29 +9649,19 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::DECLINED);
 			}
 		}
-
-		if((respIter=aResData.find("data_payer_address")) == aResData.end()){
-			DBGF_TRACE("ReqData.find(IPN_data_payer_address)");
-		}
-		else{
-			TxnDataContainer.SetDataString(TAG_IPN_data_payer_address, respIter->second);
-		}
-		if((respIter=aResData.find("data_customer_ref_num")) == aResData.end()){
-			DBGF_TRACE("ReqData.find(IPN_data_customer_ref_num)");
-		}
-		else{
-			TxnDataContainer.SetDataString(TAG_IPN_data_customer_ref_num, respIter->second);
-		}
-
-		if((respIter=aResData.find("data_refund_ref_num")) == aResData.end()){
-			DBGF_TRACE("ReqData.find(IPN_data_refund_ref_num)");
-		}
-		else{
-			TxnDataContainer.SetDataString(TAG_IPN_data_merchant_ref_number, respIter->second);
-		}
-
 	}
 	else{ // inquiry or tfc
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_pending])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_pending)");
+		}
+		else{
+			if (respIter->second == "true"){
+				TxnDataContainer.SetDataString(TAG_IPN_notficationResult,"TimeOut");
+				ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+			}
+		}
 
 		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_id])) == aResData.end())
 		{
@@ -9665,32 +9685,14 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 				tempBool = true;
 				if((respIter=aResData.find("data_paid_tip")) == aResData.end()){
 					DBGF_TRACE("ReqData.find(IPN_data_paid_tip)");
-					ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+//					ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+					TxnDataContainer.SetDataString(TAG_IPN_data_paid_tip, "0.00");
 				}
 				else{
 					TxnDataContainer.SetDataString(TAG_IPN_data_paid_tip, respIter->second);
 				}
 			}
 			TxnDataContainer.SetDataBool(TAG_IPN_data_tip, tempBool);
-		}
-
-		if((respIter=aResData.find("data_payer_address")) == aResData.end()){
-			DBGF_TRACE("ReqData.find(IPN_data_payer_address)");
-		}
-		else{
-			TxnDataContainer.SetDataString(TAG_IPN_data_payer_address, respIter->second);
-		}
-		if((respIter=aResData.find("data_customer_ref_num")) == aResData.end()){
-			DBGF_TRACE("ReqData.find(IPN_data_customer_ref_num)");
-		}
-		else{
-			TxnDataContainer.SetDataString(TAG_IPN_data_customer_ref_num, respIter->second);
-		}
-		if((respIter=aResData.find("data_merchant_ref_number")) == aResData.end()){
-			DBGF_TRACE("ReqData.find(IPN_data_merchant_ref_number)");
-		}
-		else{
-			TxnDataContainer.SetDataString(TAG_IPN_data_merchant_ref_number, respIter->second);
 		}
 
 		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_success])) == aResData.end())
@@ -9706,7 +9708,6 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
 			}
 		}
-
 	}
 
 	return SUCCESS;

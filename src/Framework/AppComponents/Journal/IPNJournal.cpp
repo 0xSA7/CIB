@@ -167,6 +167,8 @@ static const BaseJournal::JournalFields IPNJournalFields[] = {
 {TAG_IPN_data_customer_ref_num		, BaseJournal::Text},
 {TAG_TXN_DATE_TIME					, BaseJournal::DateAndTime},
 {TAG_TXN_INFO						, BaseJournal::Long},
+{TAG_IPN_transactionId				, BaseJournal::Text},
+{TAG_IPN_payment_token				, BaseJournal::Text},
 //End of tag
 {TAG_END, BaseJournal::Text}
 

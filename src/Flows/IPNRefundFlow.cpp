@@ -56,20 +56,19 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 
 	m_FlowContainer.SetDataString(TAG_IPN_merchant_reference, merchant_reference);
 
-
-	std::string oldId;
-	m_FlowContainer.GetDataString(TAG_IPN_transactionId, oldId);
+	std::string saleID;
+	m_FlowContainer.GetDataString(TAG_IPN_transactionId, saleID);
 
 	vfiafc::IPNTransaction refundTransaction(&m_FlowContainer);
 
 	if (! refundTransaction.execute(extendedError)){
 
-		m_FlowContainer.SetDataString(TAG_IPN_merchant_reference, "");
-
 		std::string timedOut = "";
 		m_FlowContainer.GetDataString(TAG_IPN_notficationResult, timedOut);
 
-		if (timedOut != "TimeOut"){ // if the refund failed without sending back the new refund id to inquire about it
+		if (timedOut != "TimeOut"){
+
+			m_FlowContainer.SetDataString(TAG_IPN_merchant_reference, "");
 
 			tempString.clear();
 			m_FlowContainer.GetDataString(TAG_IPN_transactionId, tempString);
@@ -77,7 +76,7 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 			bool pending = false;
 			m_FlowContainer.GetDataBool(TAG_IPN_pending, pending);
 
-			if (oldId == tempString || pending == false){
+			if (saleID == tempString || pending == false){
 				tempString.clear();
 				m_FlowContainer.GetDataString(TAG_IPN_message, tempString);
 				generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\n" + tempString);
@@ -86,7 +85,7 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 			}
 
 		}else{
-			m_FlowContainer.SetDataString(TAG_IPN_original_transaction, oldId);
+			m_FlowContainer.SetDataString(TAG_IPN_original_transaction, saleID);
 			m_FlowContainer.SetDataString(TAG_IPN_transactionId, "");
 		}
 
@@ -107,7 +106,7 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 
 				bool pending = false;
 				m_FlowContainer.GetDataBool(TAG_IPN_pending, pending);
-				if(pending && times != 1){
+				if(pending && times == 0){ // only once
 					m_FlowContainer.SetDataBool(TAG_IPN_pending, false);
 					continue;
 				}
@@ -137,6 +136,7 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 
 	generic::AlertMessageViewController::displayNotification("INSTAPAY REFUND", "Transaction Refunded");
 	refundTransaction.commit();
+	refundTransaction.PrintMerchantCopy();
 	refundTransaction.PrintCustomerCopy();
 	return FLOW_RET_OK;
 }

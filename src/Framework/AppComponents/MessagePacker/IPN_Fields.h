@@ -123,6 +123,7 @@ enum IPN_data_fields{
 	IPN_data_refund_ref_num,
 	IPN_data_txn_response_code,
 	IPN_data_message,
+	IPN_data_acquirer_merchant_id,
 
 	IPN_last_data_element, // must be the last element in the enum
 
@@ -141,6 +142,7 @@ static std::string IPN_DATA_FIELDS_STR[] = {
 	"refund_ref_num",
 	"txn_response_code",
 	"message",
+	"acquirer_merchant_id",
 };
 
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_MESSAGEPACKER_IPN_FIELDS_H_ */

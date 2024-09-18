@@ -62,6 +62,14 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 		return FLOW_RET_FAIL;
 	}
 
+
+	// store as reversal just in a case
+	m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+	txnInfo |= TXN_INFO_REVERSAL;
+	m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
+	theTransaction->commit();
+
+
 	//show QR
 	std::string lQR;
 	m_FlowContainer.GetDataString(TAG_IPN_qr_code, lQR);
@@ -119,16 +127,19 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 		updateFlowContainer();
 	}
 
-	if (txnStatus != common::APPROVED){
+	// set the reversal flag to 0
+	m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+	txnInfo &= ~TXN_INFO_REVERSAL;
+	m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 
-		if (txnInfo & TXN_INFO_REVERSAL){
-			theTransaction->commit();
-		}
+	if (txnStatus != common::APPROVED){
 
 		displayError(true);
 
 		m_FlowContainer.SetDataInt(TAG_TXN_TRN_STATUS, txnStatus);
+		theTransaction->commit();
 		theTransaction->PrintMerchantCopy();
+
 		return FLOW_RET_FAIL;
 	}
 
@@ -148,6 +159,7 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 	generic::AlertMessageViewController::displayNotification("INSTAPAY SALE", strMessage);
 
 	theTransaction->commit();
+	theTransaction->PrintMerchantCopy();
 	theTransaction->PrintCustomerCopy();
 	return FLOW_RET_OK;
 }
@@ -255,25 +267,21 @@ int IPNSaleFlow::Cancel(){
 
 	vfiafc::IPNTransaction cancelTransaction(&additional_FlowContainer);
 
+	timedOut = "";
 	if (! cancelTransaction.execute(extendedError)){
 		additional_FlowContainer.GetDataString(TAG_IPN_notficationResult, timedOut);
-		if (timedOut == "TimeOut"){
-			// set the reversal flag to 1
-			m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
-			txnInfo |= TXN_INFO_REVERSAL;
-			m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
-		}
 	}
 
-	generic::AlertMessageViewController::displayError("Instapay","Transaction Failed");
+//	generic::AlertMessageViewController::displayError("Instapay","Transaction Failed");
+	generic::AlertMessageViewController::displayStatus("Transaction Cancelled","");
 
-	if (timedOut == "TimeOut"){
+	if (timedOut != "TimeOut"){
+		m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
+		txnInfo &= ~TXN_INFO_REVERSAL;
+		m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 		theTransaction->commit();
 	}
-	else{
-		theTransaction->PrintMerchantCopy();
-	}
-
+	theTransaction->PrintMerchantCopy();
 
 }
 
@@ -296,6 +304,11 @@ int IPNSaleFlow::updateFlowContainer(){
 	additional_FlowContainer.GetDataString(TAG_IPN_data_merchant_ref_number, temp);
 	m_FlowContainer.SetDataString(TAG_IPN_data_merchant_ref_number, temp);
 
+	temp.clear();
+	additional_FlowContainer.GetDataString(TAG_IPN_merchant_id, temp);
+	if (temp != "")
+		m_FlowContainer.SetDataString(TAG_IPN_merchant_id, temp);
+
 	tempBool = false;
 	additional_FlowContainer.GetDataBool(TAG_IPN_data_tip, tempBool);
 	m_FlowContainer.SetDataBool(TAG_IPN_data_tip, tempBool);
@@ -306,7 +319,9 @@ int IPNSaleFlow::updateFlowContainer(){
 		if (temp.find(".") == -1)
 			temp += ".00";
 		m_FlowContainer.SetDataString(TAG_IPN_data_paid_tip, "EGP"+ temp);
-		m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT, common::Amount(long (std::stod(temp)*100)) + params.baseAmount);
+		try{
+			m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT, common::Amount(long (std::stod(temp)*100)) + params.baseAmount);
+		}catch (std::exception& e) {}
 	}
 }
 
