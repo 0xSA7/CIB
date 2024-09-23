@@ -9283,7 +9283,7 @@ int Acquirer::ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataC
 		return SUCCESS;
 
 	}
-	else // to be edited
+	else
 		curl_easy_setopt(mptrCurlHnd, CURLOPT_TIMEOUT, 50L);
 
 	CURLcode ret = curl_easy_perform(mptrCurlHnd);
@@ -9295,10 +9295,6 @@ int Acquirer::ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataC
 	//statusMsg.executeAsMessage();
 	generic::StatusVC::displayWaitingStatus(TxnName,tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
 
-	if (ret == CURLE_OPERATION_TIMEDOUT|| ret == CURLE_GOT_NOTHING || ret == CURLE_COULDNT_CONNECT){
-		TxnDataContainer.SetDataString(TAG_IPN_notficationResult,"TimeOut");
-		ERROR_RETURN(CURLE_OPERATION_TIMEDOUT);
-	}
 	if (CURLE_OK != ret){
 		ProcessProtocolException(TxnDataContainer, ret);
 		DBGF_TRACE("curl_easy_perform error: %s", curl_easy_strerror(ret));
@@ -9508,13 +9504,14 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 	
 	if((respIter=aResData.find(IPN_FIELDS_STR[IPN_message])) == aResData.end()){
 		DBGF_TRACE("ReqData.find(IPN_message)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_message, respIter->second);
+	}
 
-		if((respIter=aResData.find("data_message")) == aResData.end()){
-			DBGF_TRACE("ReqData.find(IPN_data_message)");
-		}
-		else{
-			TxnDataContainer.SetDataString(TAG_IPN_message, respIter->second);
-		}
+	// if there is message inside the data use it instead of the outside
+	if((respIter=aResData.find("data_message")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_message)");
 	}
 	else{
 		TxnDataContainer.SetDataString(TAG_IPN_message, respIter->second);
@@ -9645,8 +9642,6 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 
 				TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
 				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
-			}else{
-				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::DECLINED);
 			}
 		}
 	}
@@ -9658,7 +9653,6 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 		}
 		else{
 			if (respIter->second == "true"){
-				TxnDataContainer.SetDataString(TAG_IPN_notficationResult,"TimeOut");
 				ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
 			}
 		}

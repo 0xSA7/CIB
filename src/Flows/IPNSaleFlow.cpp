@@ -69,24 +69,21 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 	m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 	theTransaction->commit();
 
+	m_FlowContainer.SetDataString(TAG_IPN_message, "");
 
 	//show QR
 	std::string lQR;
 	m_FlowContainer.GetDataString(TAG_IPN_qr_code, lQR);
 	generic::QRImageController lQRImageController(lQR,"");
 
-	int msgs_left = -1;
-
 	bool finishedFlow = false;
 	for (int i=0;i<validity && !finishedFlow;i++){
-
 
 		// get the remaining time
 		int remainingTime = validity -i;
 		std::stringstream stream;
 		stream<<"Remaining time "<<std::setfill('0')<<std::setw(2)<<remainingTime /60<<":";
 		stream<<std::setfill('0')<<std::setw(2)<<(remainingTime%60);
-
 
 		lQRImageController.setTimeout(1);
 		lQRImageController.executeIPN(amount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE), std::string(stream.str()));
@@ -114,6 +111,9 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 			curl_global_cleanup();
 
 			additional_FlowContainer.Reset();
+
+			m_FlowContainer.SetDataBool(TAG_IPN_cancelled_by_merchant, true);
+
 			Cancel();
 			return FLOW_RET_FAIL;
 		}
@@ -236,14 +236,9 @@ int IPNSaleFlow::TFC(){
 
 	if (! TFCTransaction.execute(extendedError)){
 
-		additional_FlowContainer.GetDataString(TAG_IPN_notficationResult, timedOut);
-		if (timedOut == "TimeOut"){
-
-			additional_FlowContainer.Reset();
-			Cancel();
-			return FLOW_RET_CANCEL;
-
-		}
+		additional_FlowContainer.Reset();
+		Cancel();
+		return FLOW_RET_CANCEL;
 	}
 
 	return FLOW_RET_OK;
@@ -264,23 +259,23 @@ int IPNSaleFlow::Cancel(){
 		additional_FlowContainer.SetDataString(TAG_IPN_api_key, tempString);
 	}
 
-
 	vfiafc::IPNTransaction cancelTransaction(&additional_FlowContainer);
 
-	timedOut = "";
-	if (! cancelTransaction.execute(extendedError)){
-		additional_FlowContainer.GetDataString(TAG_IPN_notficationResult, timedOut);
-	}
-
-//	generic::AlertMessageViewController::displayError("Instapay","Transaction Failed");
-	generic::AlertMessageViewController::displayStatus("Transaction Cancelled","");
-
-	if (timedOut != "TimeOut"){
+	if (cancelTransaction.execute(extendedError)){
 		m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
 		txnInfo &= ~TXN_INFO_REVERSAL;
 		m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);
 		theTransaction->commit();
 	}
+
+	bool cancelled_by_merchant;
+	additional_FlowContainer.GetDataBool(TAG_IPN_cancelled_by_merchant, cancelled_by_merchant);
+	tempString.clear();
+	if (cancelled_by_merchant)
+		tempString = "\nBy Merchant";
+
+	generic::AlertMessageViewController::displayStatus("Transaction Cancelled"+tempString,"");
+
 	theTransaction->PrintMerchantCopy();
 
 }
@@ -308,6 +303,11 @@ int IPNSaleFlow::updateFlowContainer(){
 	additional_FlowContainer.GetDataString(TAG_IPN_merchant_id, temp);
 	if (temp != "")
 		m_FlowContainer.SetDataString(TAG_IPN_merchant_id, temp);
+
+	temp.clear();
+	additional_FlowContainer.GetDataString(TAG_IPN_message, temp);
+	if (temp != "")
+		m_FlowContainer.SetDataString(TAG_IPN_message, temp);
 
 	tempBool = false;
 	additional_FlowContainer.GetDataBool(TAG_IPN_data_tip, tempBool);

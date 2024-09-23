@@ -63,31 +63,16 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 
 	if (! refundTransaction.execute(extendedError)){
 
-		std::string timedOut = "";
-		m_FlowContainer.GetDataString(TAG_IPN_notficationResult, timedOut);
-
-		if (timedOut != "TimeOut"){
-
-			m_FlowContainer.SetDataString(TAG_IPN_merchant_reference, "");
-
-			tempString.clear();
-			m_FlowContainer.GetDataString(TAG_IPN_transactionId, tempString);
-
-			bool pending = false;
-			m_FlowContainer.GetDataBool(TAG_IPN_pending, pending);
-
-			if (saleID == tempString || pending == false){
-				tempString.clear();
-				m_FlowContainer.GetDataString(TAG_IPN_message, tempString);
-				generic::AlertMessageViewController::displayError("Instapay","Transaction Failed\n" + tempString);
-				refundTransaction.PrintMerchantCopy();
-				return FLOW_RET_FAIL;
-			}
-
-		}else{
+		tempString.clear();
+		m_FlowContainer.GetDataString(TAG_IPN_transactionId, tempString);
+		if (saleID == tempString){ // refund response error so use the second refund request {original_transaction, merchant_reference}
 			m_FlowContainer.SetDataString(TAG_IPN_original_transaction, saleID);
 			m_FlowContainer.SetDataString(TAG_IPN_transactionId, "");
 		}
+		else{
+			m_FlowContainer.SetDataString(TAG_IPN_merchant_reference, "");
+		}
+
 
 		// send refund inquiry
 		m_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/instapay/refund_inquiry");
@@ -97,10 +82,8 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 
 		for(int times=0; times<2 ;times++){
 
-			if (timedOut != "TimeOut"){
-				generic::StatusVC::displayWaitingStatus("Please wait","Please wait","Processing now");
-				sleep(10);
-			}
+			generic::StatusVC::displayWaitingStatus("Please wait","Please wait","Processing now");
+			sleep(10);
 
 			if (! refundTransactionInq.execute(extendedError)){
 

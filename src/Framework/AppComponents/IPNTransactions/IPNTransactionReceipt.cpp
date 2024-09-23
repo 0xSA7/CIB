@@ -160,10 +160,7 @@ void IPNTransactionReceipt::BuildFinacialDetails(){
 	{
 		_view->SetPayerName(strData);
 	}
-	else
-	{
-		_view->SetPayerName("");
-	}
+
 	//////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////
 	strData.clear();
@@ -226,48 +223,52 @@ void IPNTransactionReceipt::SetTransactionReceiptStatusTxt()
 	std::string ReceiptStatusTXT;
 	if(common::APPROVED==lTrxStatus)
 	{
-		ReceiptStatusTXT=tr(UI_STR_TRAN_APPROVED)+ " Transaction";
-		Translation::setLocale(1);
-		ReceiptStatusTXT+="\r\n";
-		ReceiptStatusTXT+="عملية مقبولة";
-		Translation::setLocale(0);
+		std::string responseCode;
+		m_pTxnDataCtr->GetDataString(TAG_IPN_data_txn_response_code, responseCode);
+		int txnType;
+		m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+		if (responseCode == "20308" && (txnType == common::IPN_REFUND ||txnType == common::IPN_REFUND_INQ)){
+			ReceiptStatusTXT = "Refund in Progress";
+			ReceiptStatusTXT+="\r\n";
+			ReceiptStatusTXT+="جاري رد المعاملة";
+		}else{
+			ReceiptStatusTXT=tr(UI_STR_TRAN_APPROVED)+ " "+tr(UI_STR_TRANSACTION);
+			Translation::setLocale(1);
+			ReceiptStatusTXT+="\r\n";
+			ReceiptStatusTXT+="عملية مقبولة";
+			Translation::setLocale(0);
+		}
 	}
 	else if (common::CANCELLED==lTrxStatus)
 	{
-//		ReceiptStatusTXT=tr(UI_STR_TRAN_CANCELLED)+ " Transaction";
-		ReceiptStatusTXT="Cancelled Transaction";
+		bool cancelled_by_merchant;
+		m_pTxnDataCtr->GetDataBool(TAG_IPN_cancelled_by_merchant, cancelled_by_merchant);
+
+		ReceiptStatusTXT=tr(UI_STR_TRAN_CANCELLED)+ " "+tr(UI_STR_TRANSACTION);
+		if (cancelled_by_merchant)
+			ReceiptStatusTXT+="By Merchant";
 		Translation::setLocale(1);
 		ReceiptStatusTXT+="\r\n";
 		ReceiptStatusTXT+="عملية ملغاة";
+		if (cancelled_by_merchant)
+			ReceiptStatusTXT+=" من قبل التاجر";
 		Translation::setLocale(0);
 	}
 	else
 	{
-		std::string msg;
-		m_pTxnDataCtr->GetDataString(TAG_IPN_message, msg);
-		if (msg =="Declined by Consumer"){
-			ReceiptStatusTXT="Declined by Consumer";
-			ReceiptStatusTXT+="\r\n";
-			ReceiptStatusTXT+="عملية مرفوضة من قبل العميل";
+		std::string message = "";
+		m_pTxnDataCtr->GetDataString(TAG_IPN_message, message);
+		if (message !=""){
+			ReceiptStatusTXT= message;
 		}
 		else{
-			ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED)+ " Transaction";
+			ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED)+ " "+tr(UI_STR_TRANSACTION);
 			Translation::setLocale(1);
 			ReceiptStatusTXT+="\r\n";
 			ReceiptStatusTXT+="عملية مرفوضة";
 			Translation::setLocale(0);
 		}
 
-	}
-
-	std::string responseCode;
-	m_pTxnDataCtr->GetDataString(TAG_IPN_data_txn_response_code, responseCode);
-	int TRXType;
-	m_pTxnDataCtr->GetDataInt(TAG_TXN_TRN_TYPE, TRXType);
-	if (responseCode == "20308" && (TRXType == common::IPN_REFUND ||TRXType == common::IPN_REFUND_INQ)){
-		ReceiptStatusTXT = "Refund in Progress";
-		ReceiptStatusTXT+="\r\n";
-		ReceiptStatusTXT+="جاري رد المعاملة";
 	}
 
 	m_pTxnDataCtr->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);

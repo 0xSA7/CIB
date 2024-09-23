@@ -37,11 +37,12 @@
 #define TAG_IPN_data_customer_ref_num				"\x5E\x61"
 #define TAG_IPN_API_URL	   				            "\x5E\x62"
 #define TAG_IPN_source	   				            "\x5E\x63"
-#define TAG_IPN_notficationResult		            "\x5E\x64"
+//#define TAG_IPN_notficationResult		            "\x5E\x64"
 #define TAG_IPN_pending	   				            "\x5E\x65"
 #define TAG_IPN_data_txn_response_code	            "\x5E\x66"
 #define TAG_IPN_merchant_reference	            	"\x5E\x67"
 #define TAG_IPN_original_transaction	            "\x5E\x68"
+#define TAG_IPN_cancelled_by_merchant	            "\x5E\x69"
 
 
 #endif /* SRC_FRAMEWORK_APPCOMPONENTS_ACQUIRER_IPN_TAGS_H_ */

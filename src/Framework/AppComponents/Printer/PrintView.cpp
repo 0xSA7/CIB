@@ -1556,6 +1556,9 @@ void PrinterView::InitDefVals(HTMLValues &vals) {
 	vals[RFC_CUSTOMER_DISCLAIMER_OVERFLOW1] = OVFL_HIDDEN;
 	vals[RFC_CUSTOMER_DISCLAIMER_OVERFLOW2] = OVFL_HIDDEN;
 
+	vals[RFC_PAYER_NAME_OVERFLOW] = OVFL_HIDDEN;
+	vals[RFC_CUSTOMER_REF_NO_OVERFLOW] = OVFL_HIDDEN;
+
 }
 void PrinterView::PrintPNGReceipt(std::string RcptName, std::string hmtl) {
 	//if(askPrintCopy()){
