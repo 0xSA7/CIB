@@ -256,19 +256,18 @@ void IPNTransactionReceipt::SetTransactionReceiptStatusTxt()
 	}
 	else
 	{
+		ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED)+ " "+tr(UI_STR_TRANSACTION);
+		Translation::setLocale(1);
+		ReceiptStatusTXT+="\r\n";
+		ReceiptStatusTXT+="عملية مرفوضة";
+		Translation::setLocale(0);
+
 		std::string message = "";
 		m_pTxnDataCtr->GetDataString(TAG_IPN_message, message);
 		if (message !=""){
-			ReceiptStatusTXT= message;
+			ReceiptStatusTXT+="\r\n----------------\r\n";
+			ReceiptStatusTXT+= message;
 		}
-		else{
-			ReceiptStatusTXT=tr(UI_STR_TRAN_DECLINED)+ " "+tr(UI_STR_TRANSACTION);
-			Translation::setLocale(1);
-			ReceiptStatusTXT+="\r\n";
-			ReceiptStatusTXT+="عملية مرفوضة";
-			Translation::setLocale(0);
-		}
-
 	}
 
 	m_pTxnDataCtr->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);

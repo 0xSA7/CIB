@@ -63,7 +63,7 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 	}
 
 
-	// store as reversal just in a case
+	// store as reversal just in case
 	m_FlowContainer.GetDataLong(TAG_TXN_INFO, txnInfo);
 	txnInfo |= TXN_INFO_REVERSAL;
 	m_FlowContainer.SetDataLong(TAG_TXN_INFO, txnInfo);

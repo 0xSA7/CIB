@@ -363,7 +363,7 @@ class Acquirer: public IAcquirer
     int ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
 
     int ParseAndAnalyse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer);
-    int curlIsRunning;
+    int curlIsRunning = 0;
     CURLMcode curlMCode;
     CURLM *curlm;
 

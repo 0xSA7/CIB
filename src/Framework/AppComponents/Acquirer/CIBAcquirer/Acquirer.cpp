@@ -9278,7 +9278,7 @@ int Acquirer::ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataC
 
 		curlm = curl_multi_init();
 		curl_multi_add_handle(curlm, mptrCurlHnd);
-		curlMCode = curl_multi_perform(curlm, &curlIsRunning);
+//		curlMCode = curl_multi_perform(curlm, &curlIsRunning);
 
 		return SUCCESS;
 
