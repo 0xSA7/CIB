@@ -356,7 +356,7 @@
                         "command": "$VDEROOT\\scripts\\bin\\paxctl.exe -m $BINARIES_PATH\\$EXECUTABLE"
                     },
                     {
-                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-debug --sign"
+                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-debug"
                     }
                 ]
             },
@@ -1691,47 +1691,47 @@
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP2\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP2/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP3\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP3/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP4\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP5/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP5\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP5/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP6\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP6/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP7\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP7/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP8\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP8/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP9\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP9/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP10\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP10/newTables",
                                     "permission": "755"
                                 }
@@ -2095,52 +2095,52 @@
                             },
                             "content": [
                                 {
-                                    "source": "src\\Config\\APP1\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP1/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP2\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP2/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP3\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP3/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP4\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP5/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP5\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP5/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP6\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP6/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP7\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP7/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP8\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flashAPP8/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP9\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP9/newTables",
                                     "permission": "755"
                                 },
                                 {
-                                    "source": "src\\Config\\APP10\\newTables\\*.xml",
+                                    "source": "src\\Config\\newTables\\*.xml",
                                     "destination": "flash/APP10/newTables",
                                     "permission": "755"
                                 }
