@@ -433,19 +433,19 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		    LOGF_TRACE("Failed to get the interface Info of ETH0");
 
 		    }
+		else if(!netinfo){ //OP-TSK#720 Fix crash
 		// print received data
-		LOGF_TRACE("Interface status: \t%s", netinfo->status == COM_NETWORK_STATUS_START ? "started" : "stopped");
-		LOGF_TRACE("IPV4 Address:\t%s", netinfo->IPV4_Addr);
+			LOGF_TRACE("Interface status: \t%s", netinfo->status == COM_NETWORK_STATUS_START ? "started" : "stopped");
+			LOGF_TRACE("IPV4 Address:\t%s", netinfo->IPV4_Addr);
 
-		std::string IP_AD =netinfo->IPV4_Addr;
+			std::string IP_AD =netinfo->IPV4_Addr;
+
+			com_NetworkInterfaceInfo_Free(netinfo);
+			generic::AlertMessageViewController::displayNotification("POS ID", IP_AD);
+			IdleViewController::BViewController::scheduleRefreshView();
+		}
 
 
-
-		com_NetworkInterfaceInfo_Free(netinfo);
-
-
-		generic::AlertMessageViewController::displayNotification("POS ID", IP_AD);
-		IdleViewController::BViewController::scheduleRefreshView();
 	}
 	else {
 		view->setSIMData(AppComponents::getInstance()->getNetworkProfile()->GetCurrentSIM());

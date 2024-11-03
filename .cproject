@@ -14,7 +14,7 @@
 				</extensions>
 			</storageModule>
 			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-				<configuration buildProperties="" description="" id="0.200144553" name="Default" parent="org.eclipse.cdt.build.core.prefbase.cfg">
+				<configuration buildProperties="" description="" id="0.200144553" name="Default" optionalBuildProperties="" parent="org.eclipse.cdt.build.core.prefbase.cfg">
 					<folderInfo id="0.200144553." name="/" resourcePath="">
 						<toolChain id="org.eclipse.cdt.build.core.prefbase.toolchain.1182999877" name="No ToolChain" resourceTypeBasedDiscovery="false" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
 							<targetPlatform id="org.eclipse.cdt.build.core.prefbase.toolchain.1182999877.763165730" name=""/>
@@ -48,14 +48,14 @@
 				</extensions>
 			</storageModule>
 			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-				<configuration artifactName="${ProjName}" buildProperties="" description="" id="0.1047737162.1990494376.1034744941.502233412.663004363" name="vos2-debug" parent="org.eclipse.cdt.build.core.prefbase.cfg">
+				<configuration artifactName="${ProjName}" buildProperties="" description="" id="0.1047737162.1990494376.1034744941.502233412.663004363" name="vos2-debug" optionalBuildProperties="" parent="org.eclipse.cdt.build.core.prefbase.cfg">
 					<folderInfo id="0.1047737162.1990494376.1034744941.502233412.663004363." name="/" resourcePath="">
 						<toolChain id="org.eclipse.cdt.build.core.prefbase.toolchain.597896497" name="No ToolChain" resourceTypeBasedDiscovery="false" superClass="org.eclipse.cdt.build.core.prefbase.toolchain">
 							<targetPlatform id="org.eclipse.cdt.build.core.prefbase.toolchain.597896497.1290149505" name=""/>
-							<builder cleanBuildTarget="--clean-build" command="C:\VDE\vde" id="org.eclipse.cdt.build.core.settings.default.builder.866471960" incrementalBuildTarget="--build --config-name=vos2-debug" keepEnvironmentInBuildfile="false" managedBuildOn="false" name="Gnu Make Builder" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
+							<builder autoBuildTarget="all" cleanBuildTarget="--clean-build" command="C:\VDE\vde" enableAutoBuild="false" enableCleanBuild="true" enabledIncrementalBuild="true" id="org.eclipse.cdt.build.core.settings.default.builder.866471960" incrementalBuildTarget="--build --config-name=vos2-debug" keepEnvironmentInBuildfile="false" managedBuildOn="false" name="Gnu Make Builder" parallelBuildOn="false" superClass="org.eclipse.cdt.build.core.settings.default.builder"/>
 							<tool id="org.eclipse.cdt.build.core.settings.holder.libs.301290812" name="holder for library settings" superClass="org.eclipse.cdt.build.core.settings.holder.libs"/>
 							<tool id="org.eclipse.cdt.build.core.settings.holder.2021241471" name="Assembly" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option id="org.eclipse.cdt.build.core.settings.holder.incpaths.1250666628" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.1250666628" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\local\include&quot;"/>
@@ -69,7 +69,7 @@
 								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.662167988" languageId="org.eclipse.cdt.core.assembly" languageName="Assembly" sourceContentType="org.eclipse.cdt.core.asmSource" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
 							<tool id="org.eclipse.cdt.build.core.settings.holder.1736445828" name="GNU C++" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option id="org.eclipse.cdt.build.core.settings.holder.incpaths.1185762914" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.1185762914" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\include&quot;"/>
@@ -83,7 +83,7 @@
 								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.145248313" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
 							<tool id="org.eclipse.cdt.build.core.settings.holder.1804284772" name="GNU C" superClass="org.eclipse.cdt.build.core.settings.holder">
-								<option id="org.eclipse.cdt.build.core.settings.holder.incpaths.956923313" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.956923313" name="Include Paths" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\ADKs\adk-full-ext-4.7.5-879\vos2\usr\local\include&quot;"/>
@@ -177,20 +177,17 @@
 	<storageModule moduleId="cdtBuildSystem" version="4.0.0">
 		<project id="CIB.null.821182374" name="CIB"/>
 	</storageModule>
+	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders"/>
+	<storageModule moduleId="refreshScope" versionNumber="2">
+		<configuration configurationName="vos2-debug"/>
+		<configuration configurationName="Default">
+			<resource resourceType="PROJECT" workspacePath="/CIB"/>
+		</configuration>
+		<configuration configurationName="vos2-release"/>
+	</storageModule>
+	<storageModule moduleId="org.eclipse.cdt.make.core.buildtargets"/>
 	<storageModule moduleId="scannerConfiguration">
 		<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
-		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1404446943;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1404446943.;cdt.managedbuild.tool.gnu.cross.cpp.compiler.1436046873;cdt.managedbuild.tool.gnu.cpp.compiler.input.1296207720">
-			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
-		</scannerConfigBuildInfo>
-		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.;cdt.managedbuild.tool.gnu.cross.c.compiler.2069901813;cdt.managedbuild.tool.gnu.c.compiler.input.54357898">
-			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
-		</scannerConfigBuildInfo>
-		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.;cdt.managedbuild.tool.gnu.cross.cpp.compiler.130564678;cdt.managedbuild.tool.gnu.cpp.compiler.input.1613001316">
-			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
-		</scannerConfigBuildInfo>
-		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531.;cdt.managedbuild.tool.gnu.cross.cpp.compiler.2131674518;cdt.managedbuild.tool.gnu.cpp.compiler.input.736633707">
-			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
-		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1404446943;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1404446943.;cdt.managedbuild.tool.gnu.cross.c.compiler.1914891616;cdt.managedbuild.tool.gnu.c.compiler.input.390512735">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
@@ -200,16 +197,16 @@
 		<scannerConfigBuildInfo instanceId="0.1047737162.1990494376.1034744941">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
-		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531.185179162;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531.185179162.;cdt.managedbuild.tool.gnu.cross.c.compiler.1484406523;cdt.managedbuild.tool.gnu.c.compiler.input.226451366">
-			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
-		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531.;cdt.managedbuild.tool.gnu.cross.c.compiler.2063371857;cdt.managedbuild.tool.gnu.c.compiler.input.1017975995">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
-		<scannerConfigBuildInfo instanceId="0.1826257237">
+		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531.185179162;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531.185179162.;cdt.managedbuild.tool.gnu.cross.c.compiler.1484406523;cdt.managedbuild.tool.gnu.c.compiler.input.226451366">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.release.309225470;cdt.managedbuild.config.gnu.cross.exe.release.309225470.;cdt.managedbuild.tool.gnu.cross.cpp.compiler.881923490;cdt.managedbuild.tool.gnu.cpp.compiler.input.2120731799">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="0.1826257237">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.release.309225470;cdt.managedbuild.config.gnu.cross.exe.release.309225470.;cdt.managedbuild.tool.gnu.cross.c.compiler.1863564573;cdt.managedbuild.tool.gnu.c.compiler.input.2047146166">
@@ -218,13 +215,20 @@
 		<scannerConfigBuildInfo instanceId="0.200144553">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1404446943;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1404446943.;cdt.managedbuild.tool.gnu.cross.cpp.compiler.1436046873;cdt.managedbuild.tool.gnu.cpp.compiler.input.1296207720">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.1318922531.;cdt.managedbuild.tool.gnu.cross.cpp.compiler.2131674518;cdt.managedbuild.tool.gnu.cpp.compiler.input.736633707">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.;cdt.managedbuild.tool.gnu.cross.c.compiler.2069901813;cdt.managedbuild.tool.gnu.c.compiler.input.54357898">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="0.1047737162.1990494376.1034744941.502233412.663004363">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="cdt.managedbuild.config.gnu.cross.exe.debug.911591954;cdt.managedbuild.config.gnu.cross.exe.debug.911591954.;cdt.managedbuild.tool.gnu.cross.cpp.compiler.130564678;cdt.managedbuild.tool.gnu.cpp.compiler.input.1613001316">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		</scannerConfigBuildInfo>
 	</storageModule>
-	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders"/>
-	<storageModule moduleId="refreshScope" versionNumber="2">
-		<configuration configurationName="vos2-debug"/>
-		<configuration configurationName="Default">
-			<resource resourceType="PROJECT" workspacePath="/CIB"/>
-		</configuration>
-	</storageModule>
-	<storageModule moduleId="org.eclipse.cdt.make.core.buildtargets"/>
 </cproject>

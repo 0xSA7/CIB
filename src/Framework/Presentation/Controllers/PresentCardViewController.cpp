@@ -151,7 +151,7 @@ void PresentCardViewController::init()
     std::string str;
 	
 	common::Amount totalAmt = params.totalAmount;
-	if(txnType == common::PURCHASE||txnType ==common::MPGS_PURCHASE)
+	if(txnType == common::PURCHASE||txnType ==common::MPGS_PURCHASE||txnType == common::REFUND)
 		view->setHeader(tr(UI_PRESENT_CARD));
 	else
 		view->setHeader("Insert CHIP or Swipe Card");
@@ -166,7 +166,7 @@ void PresentCardViewController::init()
 
 
 
-    if(txnType == common::PURCHASE||txnType ==common::MPGS_PURCHASE||txnType == common::INSTALLMENT||txnType == common::MPGS_INSTALMENT)
+    if(txnType == common::PURCHASE||txnType ==common::MPGS_PURCHASE||txnType == common::INSTALLMENT||txnType == common::MPGS_INSTALMENT||txnType == common::REFUND)
     	m_MonitorTechnologies =   card::ICard::MSR |card::ICard::CONTACT | card::ICard::CTLS | card::ICard::MANUAL ; //
     else
     	m_MonitorTechnologies =   card::ICard::MSR |card::ICard::CONTACT | card::ICard::MANUAL ; //

@@ -302,7 +302,18 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
 
     			    }
     		}else if(txnType == common::INSTALLMENT){
-				_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT));
+				string adminFees="0";
+				m_pTxnDataCtr->GetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES,adminFees);
+
+				if(adminFees !="0"){
+
+//					_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT)+" "+tr2(UI_STR_CUSTOMER_DISCLAIMER_ADMIN_FEES_DISCLAIMER_INSTALLMENT));
+					_view->SetCustomerDisclaimer1("Admin fees will be applied.\ndetails will follow in an SMS shortly");
+				}
+				else{
+					_view->SetCustomerDisclaimer1(tr2(UI_STR_CUSTOMER_DISCLAIMER_INSTALLMENT));
+
+				}
 				_view->SetCustomerDisclaimer2("******* THANK YOU *******");
     		}
     		else{
@@ -749,7 +760,7 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 	}
 
    if(isDCC == 1){
-		std::string issuerName ="";
+/*		std::string issuerName ="";
 		m_pTxnDataCtr->GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
 		std::string footer1 ="",footer1common ="" ;
 		//if(issuerName == "MASTERCARD"){
@@ -763,6 +774,11 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 		}else{
 			_view->SetDCC2(footer1,footer1common,"The Currency Conversion Service is provided to the merchant by FEXCO in association with CIB.");
 		}
+*/
+	   std::string footer1 ="",footer1common ="" ;
+	   footer1 = "I have been offered a choice of currencies including the merchant's local currency";
+	   footer1common = "I acknowledge choice of currency and transactions can also be conducted in ("+ totalAmt.GetSymbol()+")";
+	   _view->SetDCC2(footer1,footer1common,"Dynamic Currency Conversion (DCC) is offered by the merchant.");
 	}
 	long lTransInfo = 0;
 	tagStat = m_pTxnDataCtr->GetDataLong(TAG_TXN_INFO, lTransInfo);

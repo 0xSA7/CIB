@@ -532,6 +532,11 @@ void BaseView::setHeader(const std::string &header)
     setHtmlVariables(generic::headerId, header);
 }
 
+void BaseView::setDisclaimer(const std::string &disclaimer)
+{
+    setHtmlVariables(generic::disclaimerId, disclaimer);
+}
+
 void BaseView::setMessage(const std::string &message)
 {
     setHtmlVariables(generic::messageId, message);

@@ -114,6 +114,8 @@ public:
     virtual void setHeader(const std::string &header);
     virtual void setMessage(const std::string &message);
 
+    virtual void setDisclaimer(const std::string &disclaimer);
+
     virtual void setBackRetcode(int retcode);
     virtual void setCancelRetcode(int retcode);
     virtual void setEnterRetcode(int retcode);

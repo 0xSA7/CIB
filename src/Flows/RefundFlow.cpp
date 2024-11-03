@@ -156,16 +156,18 @@ FlowReturn RefundFlow::execute() {
 		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES,adminFees);
 
 		if(adminFees !="0"){
-			long long int amt = 0;
-			params.baseAmount.GetValue(amt);
-			int fees = stoi(adminFees);
-			common::Amount feesAmt = amt *fees /100;
-			DBGF_TRACE("fees amt %s",feesAmt.GetValue().c_str());
-
-			params.tipAmount = feesAmt;
-			m_FlowContainer.SetDataAmount(TAG_TXN_TIP_AMOUNT,  feesAmt);
-
-			params.totalAmount = params.baseAmount +feesAmt;
+			//OP-TSK720 commented ---start
+//			long long int amt = 0;
+//			params.baseAmount.GetValue(amt);
+//			int fees = stoi(adminFees);
+//			common::Amount feesAmt = amt *fees /100;
+//			DBGF_TRACE("fees amt %s",feesAmt.GetValue().c_str());
+//
+//			params.tipAmount = feesAmt;
+//			m_FlowContainer.SetDataAmount(TAG_TXN_TIP_AMOUNT,  feesAmt);
+//
+//			params.totalAmount = params.baseAmount +feesAmt;
+			//OP-TSK720 commented ---end
 			m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
 		}else{
 			m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
@@ -176,10 +178,14 @@ FlowReturn RefundFlow::execute() {
 		vc.setTitle("Refund Installment");
 		vc.setPageSize(5);
 		vc.addKeyValue("Amount:",  params.baseAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
-		//vc.addKeyValue("TO: ",  fees+ " Installment");
+		vc.addKeyValue("TO: ",  fees+ " Installment");
 		vc.addKeyValue("Over:", period+ " Months");
-		vc.addKeyValue("Fees %:", adminFees+ "%");
+//		vc.addKeyValue("Fees %:", adminFees+ "%");//OP-TSK720 commented
 		vc.addKeyValue("Total AMT:", params.totalAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
+		if(adminFees !="0"){
+				// vc.addKeyValue("", "Admin fees will be applied.\ndetails will follow in an SMS shortly");
+				vc.setDisclaimer("Admin fees will be applied.\ndetails will follow in an SMS shortly");
+			}
 		vc.execute();
 
 		if(vc.getReturnType() != VC_EVT_RET_YES)
