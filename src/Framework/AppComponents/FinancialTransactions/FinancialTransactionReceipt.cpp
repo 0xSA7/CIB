@@ -276,6 +276,17 @@ void FinancialTransactionReceipt::BuildFinacialDetails()
 			if(!strData.empty())
 				_view->SetInstallmentPeriod("Installment NO: " + strData + " Months");
 		}
+
+		strData.clear();
+		tagStat = m_pTxnDataCtr->GetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, strData);
+		if(tagStat == transaction::TAG_FOUND)
+		{
+			if(!strData.empty() && strData != "0")
+				_view->SetInstallmentCancellationFees("Cancellation Fees: " + strData + "%");
+		}
+
+
+
 	///////////////////////////////////////////////////////////////////////////
 	//disclaimer1 in approved transactions only
 

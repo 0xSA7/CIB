@@ -72,6 +72,7 @@ extern const char* const CONFIG_TERMINAL_MANAGE_PWD;
 extern const char* const CONFIG_TERMINAL_EGPBIN;
 extern const char* const CONFIG_TERMINAL_CTLSCVM;
 extern const char* const CONFIG_TERMINAL_INS;
+extern const char* const CONFIG_TERMINAL_INS_CANCEL_FEES;
 extern const char* const CONFIG_TERMINAL_DEFTRX;
 extern const char* const CONFIG_TERMINAL_TMSON;
 extern const char* const CONFIG_TERMINAL_HS;

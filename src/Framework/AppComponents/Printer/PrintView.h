@@ -82,6 +82,7 @@ public:
 	void SetCardHolderName(const std::string &strCardHolder);
 	void SetInstallmentName(const std::string &strCardHolder);
 	void SetInstallmentPeriod(const std::string &strCardHolder);
+	void SetInstallmentCancellationFees(const std::string &strInstallmentCancellationFees);
 	void SetCustomerDisclaimer1(const std::string &strCustomerDisclaimer1);
 	void SetCustomerDisclaimer2(const std::string &strCustomerDisclaimer2);
 	void SetMerchantCustCopyIndicator(bool bMerchantCopy);

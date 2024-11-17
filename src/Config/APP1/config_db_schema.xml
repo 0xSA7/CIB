@@ -104,6 +104,7 @@
 <column default="NA" name="INS16" type="TEXT"/>
 <column default="NA" name="INS17" type="TEXT"/>
 <column default="NA" name="INS18" type="TEXT"/>
+<column default="NA" name="INS_CANCEL_FEES" type="TEXT"/>
 <column default="NA" name="INS19" type="TEXT"/>
 <column default="0" name="DEFTRX" type="TEXT"/>
 <column default="1" name="TMSON" type="TEXT"/>

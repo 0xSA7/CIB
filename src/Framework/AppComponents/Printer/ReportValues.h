@@ -136,6 +136,7 @@ private:
 #define RFC_CARDHOLDER_VAL 					"cardholder_val"
 #define RFC_CAMP_VAL 					"camp_val"
 #define RFC_INST_VAL 					"inst_val"
+#define RFC_CANCEL_VAL 					"cancel_val"
 #define RFC_CUSTOMER_DISCLAIMER1			"cust_disclaimer1"
 #define RFC_CUSTOMER_DISCLAIMER2			"cust_disclaimer2"
 
@@ -221,6 +222,7 @@ private:
 #define RFC_ENTRYMODE_OVERFLOW				"entry_mode_overflow"		//--HSHM--
 #define RFC_CARDHOLDER_OVERFLOW             "cardholder_overflow" 		//--HSHM--
 #define RFC_INSTALLMENT_OVERFLOW             "installment_overflow" 		//--HSHM--
+#define RFC_INSTALLMENT_CANCEL_OVERFLOW		"installment_cancel_overflow"
 #define RFC_CUSTOMER_DISCLAIMER_OVERFLOW1   "cust_disclaimer_overflow1" //--HSHM--
 #define RFC_CUSTOMER_DISCLAIMER_OVERFLOW2   "cust_disclaimer_overflow2" //--HSHM--
 
