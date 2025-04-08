@@ -426,21 +426,28 @@ bool InstallmentFlow::GetInstallmentPlan() {
 			//aelshal 191222 add EPP Admin FEES
 			if(tokens.size()>4){
 				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, tokens[4]);
-		    }else{
-		    	m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, "0");
-		    }
+			}else{
+				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, "0");
+			}
+
+			//abdelazim--080425--#809
+			if(tokens.size()>5){
+				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, tokens[5]);
+			}else{
+				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, "0");
+			}
 			/////////////////////////////////////
 
-
-			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, "0");
-			data.clear();
-			if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INS_CANCEL_FEES,data) && data!= "NA" && data.length()>0){
-				std::vector<std::string> tokens;
-				DBParams().tokenize(data,',',tokens);
-				if(tokens.size()>selectedPlan){
-					m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, tokens[selectedPlan]);
-				}
-			}
+//
+//			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, "0");
+//			data.clear();
+//			if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INS_CANCEL_FEES,data) && data!= "NA" && data.length()>0){
+//				std::vector<std::string> tokens;
+//				DBParams().tokenize(data,',',tokens);
+//				if(tokens.size()>selectedPlan){
+//					m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, tokens[selectedPlan]);
+//				}
+//			}
 
 			return true;
 		}
