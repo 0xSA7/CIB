@@ -164,6 +164,8 @@ void Duplicate::initFields()
 						{TAG_TXN_INSTALLMENT_FEES,TAG_TXN_INSTALLMENT_FEES,journal::BaseJournal::Text},
 						{TAG_TXN_INSTALLMENT_PERIOD,TAG_TXN_INSTALLMENT_PERIOD,journal::BaseJournal::Text},
 						{TAG_TXN_INSTALLMENT_BENEFICIARY,TAG_TXN_INSTALLMENT_BENEFICIARY,journal::BaseJournal::Text},
+						{TAG_TXN_INSTALLMENT_CANCEL_FEES,TAG_TXN_INSTALLMENT_CANCEL_FEES,journal::BaseJournal::Text},
+
 						//
 
 						{TAG_TXN_TRN_TYPE,TAG_TXN_PARENT_TXN_TYPE,journal::BaseJournal::Integer},

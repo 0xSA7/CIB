@@ -295,6 +295,7 @@ void Void::initFields()
 				{TAG_TXN_INSTALLMENT_FEES,TAG_TXN_INSTALLMENT_FEES,journal::BaseJournal::Text},
 				{TAG_TXN_INSTALLMENT_PERIOD,TAG_TXN_INSTALLMENT_PERIOD,journal::BaseJournal::Text},
 				{TAG_TXN_INSTALLMENT_BENEFICIARY,TAG_TXN_INSTALLMENT_BENEFICIARY,journal::BaseJournal::Text},
+				{TAG_TXN_INSTALLMENT_CANCEL_FEES,TAG_TXN_INSTALLMENT_CANCEL_FEES,journal::BaseJournal::Text},
 				//
 						//{TAG_TXN_ID, BaseJournal::Text},
 						//{TAG_TXN_PARENT_ID, BaseJournal::Text},
