@@ -62,6 +62,9 @@ void IPNTransactionReceipt::UpdateFields(){
 		m_pTxnDataCtr->GetDataString(TAG_IPN_terminal_id, _merchantPrintInfo._str_QR_TID);
 		m_pTxnDataCtr->GetDataString(TAG_IPN_merchant_id, _merchantPrintInfo._str_QR_MID);
 
+		m_pTxnDataCtr->GetDataString(TAG_ACQ_M_TID, _merchantPrintInfo._strTID);
+		m_pTxnDataCtr->GetDataString(TAG_ACQ_M_MID, _merchantPrintInfo._strMID);
+
 		//set date and time
 		tm dateTime = {0};
 		m_pTxnDataCtr->GetDateTime(TAG_TXN_DATE_TIME, dateTime);

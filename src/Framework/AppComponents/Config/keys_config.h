@@ -191,5 +191,7 @@ extern const char* const CONFIG_IPN_TID;
 extern const char* const CONFIG_IPN_MID;
 extern const char* const CONFIG_IPN_API_KEY;
 extern const char* const CONFIG_IPN_ACTIVE_MEDIA;
+extern const char* const CONFIG_IPN_API_KEY_1 ;
+extern const char* const CONFIG_IPN_API_KEY_2 ;
 /*********************************************************************/
 }

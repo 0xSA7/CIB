@@ -255,9 +255,19 @@ int IPNSaleFlow::Cancel(){
 	additional_FlowContainer.SetDataString(TAG_IPN_payment_token, payment_token);
 	additional_FlowContainer.SetDataString(TAG_IPN_transactionId, transactionId);
 
-	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY, tempString)==true) && (tempString != "NA")){
-		additional_FlowContainer.SetDataString(TAG_IPN_api_key, tempString);
-	}
+	std::string api_key="";
+
+		if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY_1, tempString)==true) && (tempString != "NA"))
+		{
+			api_key=tempString;
+			tempString.clear();
+
+			if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY_2, tempString)==true) && (tempString != "NA"))
+				{
+				api_key+=tempString;
+				additional_FlowContainer.SetDataString(TAG_IPN_api_key, api_key);
+				}
+		}
 
 	vfiafc::IPNTransaction cancelTransaction(&additional_FlowContainer);
 
@@ -346,8 +356,18 @@ int IPNSaleFlow::createKey(){
 		additional_FlowContainer.SetDataString(TAG_IPN_merchant_id, tempString);
 	}
 	tempString.clear();
-	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY, tempString)==true) && (tempString != "NA")){
-		additional_FlowContainer.SetDataString(TAG_IPN_api_key, tempString);
+	std::string api_key="";
+
+	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY_1, tempString)==true) && (tempString != "NA"))
+	{
+		api_key=tempString;
+		tempString.clear();
+
+		if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY_2, tempString)==true) && (tempString != "NA"))
+			{
+			api_key+=tempString;
+			additional_FlowContainer.SetDataString(TAG_IPN_api_key, api_key);
+			}
 	}
 
 	showProgress();

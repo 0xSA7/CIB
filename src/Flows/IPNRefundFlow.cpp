@@ -44,8 +44,21 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 	m_FlowContainer.SetDataString(TAG_IPN_amount_cents, amount.GetValue());
 
 	tempString.clear();
-	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY, tempString)==true) && (tempString != "NA")){
-		m_FlowContainer.SetDataString(TAG_IPN_api_key, tempString);
+	//	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY, tempString)==true) && (tempString != "NA")){
+	//		m_FlowContainer.SetDataString(TAG_IPN_api_key, tempString);
+	//	}
+
+	std::string api_key="";
+	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY_1, tempString)==true) && (tempString != "NA"))
+	{
+		api_key=tempString;
+		tempString.clear();
+
+		if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY_2, tempString)==true) && (tempString != "NA"))
+		{
+			api_key+=tempString;
+			m_FlowContainer.SetDataString(TAG_IPN_api_key, api_key);
+		}
 	}
 
 	uuid_t uuid;

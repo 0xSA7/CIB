@@ -9540,7 +9540,8 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 		DBGF_TRACE("ReqData.find(IPN_data_acquirer_merchant_id)");
 	}
 	else{
-		TxnDataContainer.SetDataString(TAG_IPN_merchant_id, respIter->second);
+		if(respIter->second!="null")
+			TxnDataContainer.SetDataString(TAG_IPN_merchant_id, respIter->second);
 	}
 
 

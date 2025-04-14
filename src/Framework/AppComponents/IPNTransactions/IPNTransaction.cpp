@@ -56,6 +56,17 @@ void IPNTransaction::InitDataContainer(transaction::GenericDataContainer * dataC
     if ((mConfigProvider->get(std::string(config::CONFIG_IPN_TID), strConfigParam)==true) && (strConfigParam != "NA")){
     	dataContainer->SetDataString(TAG_IPN_terminal_id,strConfigParam);
     }
+    strConfigParam.clear();
+    if ((mConfigProvider->get(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID), strConfigParam)==true) && (strConfigParam != "NA")){
+    	dataContainer->SetDataString(TAG_ACQ_M_MID,strConfigParam);
+    }
+    strConfigParam.clear();
+    if ((mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), strConfigParam)==true) && (strConfigParam != "NA")){
+    	dataContainer->SetDataString(TAG_ACQ_M_TID,strConfigParam);
+    }
+
+
+
 
 	//Merchant name and address
 	std::string MerchName="";

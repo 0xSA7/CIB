@@ -189,5 +189,8 @@ const char* const CONFIG_IPN_TID =	"CONFIG.IPN.TID";
 const char* const CONFIG_IPN_MID =	"CONFIG.IPN.MID";
 const char* const CONFIG_IPN_API_KEY =	"CONFIG.IPN.API_KEY";
 const char* const CONFIG_IPN_ACTIVE_MEDIA =	"CONFIG.IPN.ACTIVE_MEDIA";
+const char* const CONFIG_IPN_API_KEY_1 =	"CONFIG.IPN.API_KEY_1";
+const char* const CONFIG_IPN_API_KEY_2 =	"CONFIG.IPN.API_KEY_2";
+
 /*********************************************************************/
 }
