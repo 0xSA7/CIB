@@ -280,6 +280,7 @@ enum class CommandType
 		 IPN_REFUND_INQ,
 		 IPN_DETAILS,
 		 IPN_SUMMARY,
+		 IPN_DUPLICATE,
 		 //COM TECK
 		 SELECT_TECH,
 		 TECK_AUTO,

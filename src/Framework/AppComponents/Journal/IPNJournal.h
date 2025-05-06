@@ -34,7 +34,7 @@ protected:
     virtual int InitialiseFieldDefinition();
     virtual int DeriveJournalName(transaction::GenericDataContainer *transactionData = NULL);
 
-
+    virtual int Delete(transaction::GenericDataContainer &txnData);
 private:
 	static IPNJournal* ptrIPNJournal;
 	int ComputeBatch(IPNBatchTotals &batchTotals);

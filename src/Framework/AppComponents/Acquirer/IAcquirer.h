@@ -103,6 +103,8 @@ class IAcquirer
         virtual int Select(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int IncrementStan(void) = 0;
         virtual int GetStan(long& Value) = 0;
+
+
         virtual int SetStan(long Value) = 0;
         virtual IConfigProcessor *getConfigProcessor() { return NULL; }
 
@@ -120,6 +122,7 @@ class IAcquirer
         virtual int ClearReversal() = 0;
         virtual int FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber)=0;
         virtual int FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber){return -1;};
+        virtual int FetchIPNTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber){return -1;};
         virtual int FetchTxnAmricana(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, std::string refNum){return -1;};
         virtual int FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable)=0;
         virtual int FetchReport(common::TransactionType type){return -1;};

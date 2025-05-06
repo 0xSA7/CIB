@@ -20,6 +20,8 @@ public:
 	void SetCashTotal(std::string strAmt);
 	void SetCurrencyTotal(std::string strAmt);
 	void SetCustomerCopy(bool bSet) { merchantCopy = !bSet; }
+	void SetDuplicate(bool bSet) { _bIsDuplicateCopy = bSet; }
+
 
 protected:
 	virtual void UpdateFields();
@@ -55,6 +57,8 @@ protected:
 	std::string _CashTotal;
 	std::string _CurrencyTotal;
 	bool merchantCopy;
+	bool _bIsDuplicateCopy;
+
 
 
     void GetTotalLabelStr(common::TransactionType trType, common::TransactionType trParentType, std::string &str);

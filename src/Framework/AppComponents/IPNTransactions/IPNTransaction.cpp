@@ -264,4 +264,28 @@ void IPNTransaction::commit(){ // to be edited
 	}
 }
 
+bool IPNTransaction::PrintIPNDuplicate()
+{
+	if(m_pTxnDC)
+		return PrintDuplicate(m_pTxnDC);
+	return false;
+}
+bool IPNTransaction::PrintDuplicate(transaction::GenericDataContainer *transactionDataParam)
+{
+	transaction::GenericDataContainer *transactionData = transactionDataParam;
+	int isDCC = 0;
+	transactionData->GetDataInt(TAG_TXN_IS_DCC,isDCC);
+	std::string resFile ="IPN_TRX_RCPT.html";
+
+	IPNTransactionReceipt receiptMerchantCopy(resFile);
+	receiptMerchantCopy.SetTransactionDataContainer(transactionData);
+	receiptMerchantCopy.SetCustomerCopy(false);
+	receiptMerchantCopy.SetDuplicate(true);
+	//receiptMerchantCopy.getCustomerPhone();
+	receiptMerchantCopy.execute();
+//	receiptMerchantCopy.PrintReceiptToPNG();
+	return true;
+}
+
+
 } /* namespace RefPayApp */

@@ -34,6 +34,8 @@
 #include "Framework/Core/Utilities/string_utils.h"
 #include "Flows/IPNSaleFlow.h"
 #include "Flows/IPNRefundFlow.h"
+#include "Flows/IPNDuplicateFlow.h"
+
 
 #include "EditConfig.h"
 #include "EditConfigParam.h"
@@ -75,6 +77,9 @@ void IPNMenu::init(){
 	view->addButton(generic::Button("Refund",common::IPN_REFUND));
 	view->addButton(generic::Button("Print Detailed Report",common::IPN_DETAILS));
 	view->addButton(generic::Button("Print Summary Report",common::IPN_SUMMARY));
+	view->addButton(generic::Button("Print Duplicate",common::IPN_DUPLICATE));
+
+
 
 	BViewController::scheduleRefreshView();
 }
@@ -125,6 +130,12 @@ int IPNMenu::handleUIEvent(int retcode){
 			case common::IPN_SUMMARY:{
 				IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 				acquirer->FetchIPNReport(common::SUMMRY_REPORT);
+				BViewController::scheduleRefreshView();
+				break;
+			}
+			case common::IPN_DUPLICATE:{
+				RefPayApp::IPNDuplicateFlow Flow;
+				Flow.execute();
 				BViewController::scheduleRefreshView();
 				break;
 			}

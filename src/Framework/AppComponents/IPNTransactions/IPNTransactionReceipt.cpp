@@ -36,6 +36,8 @@ void IPNTransactionReceipt::Reset()
 {
 	_CashTotal = "";
 	_CurrencyTotal = "";
+	_bIsDuplicateCopy = false;
+
 }
 void IPNTransactionReceipt::SetCashTotal(std::string strAmt)
 {
@@ -272,7 +274,7 @@ void IPNTransactionReceipt::SetTransactionReceiptStatusTxt()
 			ReceiptStatusTXT+= message;
 		}
 	}
-
+	_view->SetDuplicate(_bIsDuplicateCopy);
 	m_pTxnDataCtr->SetDataString(TAG_TXN_RECEIPT_STATUS_TEXT, ReceiptStatusTXT);
 }
 void IPNTransactionReceipt::BuildTransactionResult(){
@@ -307,5 +309,7 @@ void IPNTransactionReceipt::BuildFooter(){
 
 	utility::replaceStringInPlace(footer, "/", "\n");
 	_view->SetFooter(footer);
+
+	_view->SetDuplicate(_bIsDuplicateCopy);
 };
 

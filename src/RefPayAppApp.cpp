@@ -139,7 +139,7 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 	journal::IJournal* IPNjournal = AppComponents::getInstance()->getIPNJournal();
 	transaction::GenericDataContainer IPNtxnDummy;
 	int IPNApprovedCount = 0;
-	if (IPNjournal->GetTxnCount(TXN_INFO_REVERSAL,// | TXN_INFO_HOST_APPROVED,
+	if (IPNjournal->GetTxnCount(TXN_INFO_REVERSAL | TXN_INFO_HOST_APPROVED,
 			IPNApprovedCount, IPNtxnDummy) == SUCCESS)
 		totalapproved += IPNApprovedCount;
 

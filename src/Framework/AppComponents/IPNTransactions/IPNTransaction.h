@@ -25,6 +25,9 @@ public:
 	void PrintMerchantCopy();
 	void PrintCustomerCopy();
 	void commit();
+	bool PrintIPNDuplicate();
+	bool PrintDuplicate(transaction::GenericDataContainer *transactionDataParam);
+
 protected:
 
 	bool ConfirmCustCopy();

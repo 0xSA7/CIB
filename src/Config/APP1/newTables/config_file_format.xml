@@ -29,8 +29,15 @@
 		</field>
 		<field name="API_KEY_1" type="TEXT">
 			<xattr name="path" value="API_KEY_1" />
-		</field><field name="API_KEY_2" type="TEXT">
+		</field>
+		<field name="API_KEY_2" type="TEXT">
 			<xattr name="path" value="API_KEY_2" />
 		</field>
+		<field name="MER_RRN" type="TEXT">
+			<xattr name="path" value="MER_RRN" />
+		</field>
+		
+		
+		
 	</record_type>
 </f:format>

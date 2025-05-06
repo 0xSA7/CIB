@@ -248,6 +248,30 @@ int IPNJournal::Reset()
     return SUCCESS;
 }
 
+int IPNJournal::Delete(transaction::GenericDataContainer &txnData)
+{
+    int result = -1;
+
+    if((result = DeriveJournalName(&txnData)) != SUCCESS)
+        ERROR_RETURN(result);
+
+    journalNameIt = journalNames.find(DEFAULT_JOURNAL_NAME);
+    if(journalNameIt == journalNames.end())
+        ERROR_RETURN(JOURNAL_NAME_EMPTY);
+
+    bool exist = false;
+    if((result = JournalExist(journalNameIt->second, exist)) != SUCCESS)
+        ERROR_RETURN(result);
+
+    // Batch empty ?
+    if(!exist)
+        ERROR_RETURN(VFI_JOURNAL_BATCH_EMPTY_ERROR);
+
+    if((result = DeleteJournal() != SUCCESS))
+        ERROR_RETURN(result);
+
+    return SUCCESS;
+}
 
 } /* namespace journal */
 

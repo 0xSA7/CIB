@@ -3432,6 +3432,7 @@ int Acquirer::GetStan(long& Value)
     return SUCCESS;
 }
 
+
 int Acquirer::SetStan(long Value)
 {
 	m_configParams.stan = Value;
@@ -5524,6 +5525,44 @@ int Acquirer::FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnD
 	DBGF_TRACE("FetchTxn end: success");
     return SUCCESS;
 }
+int Acquirer::FetchIPNTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber)
+{
+    int result = -1, totalCount = 0;
+    int txnStatus=0;
+    std::string MerRrn;
+	journal::IJournal* journal = AppComponents::getInstance()->getIPNJournal();
+
+
+    DBGF_TRACE("FetchIPNTxn: aTxnNumber:%d",aTxnNumber);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_MER_RRN, MerRrn);
+
+    if(aTxnNumber>std::stol(MerRrn))
+    {
+
+        DBGF_TRACE(" aTxnNumber:%d >MerRrn:%d",aTxnNumber,std::stol(MerRrn));
+    	ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+    }
+
+
+    std::map<std::string, std::string> txnReference;
+//    txnReference[TAG_ACQ_M_BATCH_NUMBER] = utility::lltostr(this->m_configParams.batchNumber);
+    txnReference[TAG_IPN_data_merchant_ref_number] = utility::lltostr(aTxnNumber);
+    txnReference[TAG_TXN_TRN_STATUS]= utility::inttostr(common::APPROVED);
+
+	if((result = journal->GetTxn(txnReference, AdviceTxnData, totalCount,Last_Record))!=SUCCESS)
+	{
+
+        DBGF_TRACE(" getTxn failed result:%d ",result);
+	 ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+	}
+
+	DBGF_TRACE(" getTxn success result:%d totalCount:%d",result,totalCount);
+
+
+	DBGF_TRACE("FetchTxn end: success");
+    return SUCCESS;
+}
+
 int Acquirer::FetchTxnAmricana(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, std::string refNum)
 {
     int result = -1, totalCount = 0;
@@ -9061,7 +9100,7 @@ void Acquirer::GET_TRX_ORD_ID(std::string &OrderID , std::string& TrxID)
 
     	lResp("id")= "5";
     	lResp("message")= "Successful";
-    	lResp("qr_code")= "ipn://pay?VER=01&NT=01&PT=01&PA=123401234567@acqbank&MN=MerchantName&TN=terminal1&MCC=5411&TA=101.50&RN=456789123&EXP=2024-06-10T10:00:00&MVERIF=1&ISIGN=sdfubwfjsdjfn";
+    	lResp("qr_code")= "https://ipn.eg/M/Q/costasettlement4/cibmerchant?MN=COASTA%20CAFE%20%20%E2%80%93%20Americana%205th%20settlement%20%E2%80%8E4&TA=100.00&RN=283834276&EXP=2025-04-1013:50:41.740&MV=1&ISIGN=23052608MEQCIBvUIIqm+Z2XsGzst72TcDmqKqEjgbLiJTMtRmq55pB3AiBKDIOEGXd5bilp3lBxHwD85FtZvWdEXUokij54Xbu+iA==";
 		lResp("data")= ldata;
       	aResp=lResp.dump();
     #endif
@@ -9078,8 +9117,8 @@ void Acquirer::GET_TRX_ORD_ID(std::string &OrderID , std::string& TrxID)
 		ldata("payer_address")= "A@A";
 		ldata("tip")= true;
 		ldata("paid_tip")= 6;
-		ldata("customer_ref_num")= "123";
-		ldata("merchant_ref_number")= "456";
+		ldata("customer_ref_num")= "123456789";
+		ldata("merchant_ref_number")= "285540017";
 
     	lResp("id")= "5";
     	lResp("success")= true;
@@ -9122,8 +9161,8 @@ void Acquirer::GET_TRX_ORD_ID(std::string &OrderID , std::string& TrxID)
 		ldata("payer_address")= "A@A";
 		ldata("tip")= false;
 		ldata("paid_tip")= 600;
-		ldata("customer_ref_num")= "123";
-		ldata("merchant_ref_number")= "456";
+		ldata("customer_ref_num")= "123456789";
+		ldata("merchant_ref_number")= "285540017";
 
     	lResp("id")= "5";
     	lResp("success")= true;
@@ -9534,6 +9573,7 @@ int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer
 	}
 	else{
 		TxnDataContainer.SetDataString(TAG_IPN_data_merchant_ref_number, respIter->second);
+		AppComponents::getInstance()->getConfig()->set(config::CONFIG_IPN_MER_RRN, respIter->second);
 	}
 
 	if((respIter=aResData.find("data_acquirer_merchant_id")) == aResData.end()){
@@ -9763,12 +9803,12 @@ int Acquirer::FetchIPNReport(common::TransactionType type){
 	dataContainer.SetDataString(TAG_IPN_terminal_id,lData);
 
 
-	//needed to print qnb MID
+	//needed to print  MID
 	lData.clear();
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID), lData);
 	dataContainer.SetDataString(TAG_ACQ_M_MID,lData);
 
-	//needed to print qnb TID
+	//needed to print  TID
 	lData.clear();
 	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), lData);
 	dataContainer.SetDataString(TAG_ACQ_M_TID,lData);

@@ -365,6 +365,25 @@ int SettlementFlow::GetApprovedCount(int &nApprovedCount) {
 	if (journal->GetTxnCount(TXN_INFO_HOST_APPROVED	| TXN_INFO_COMPLETED_OFFLINE,
 			nApprovedCount, txnDummy) != SUCCESS)
 		return false;
+//Abdelazim--280425--add ipn
+
+	std::string IPNOn = "";
+		if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_ENABLED, IPNOn))
+		{
+			if (IPNOn == "1")
+			{
+				int ipnApprovedcount =0;
+
+				journal::IJournal* journal = AppComponents::getInstance()->getIPNJournal();
+
+				if (journal->GetTxnCount(TXN_INFO_HOST_APPROVED,	/*| TXN_INFO_COMPLETED_OFFLINE,*/
+						ipnApprovedcount, txnDummy) != SUCCESS)
+						return false;
+				nApprovedCount+=ipnApprovedcount;
+			}
+
+		}
+
 
 	return true;
 }

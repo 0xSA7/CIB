@@ -13,6 +13,9 @@
 		<column default="" name="ACTIVE_MEDIA" type="TEXT" />
 		<column default="" name="API_KEY_1" type="TEXT" />
 		<column default="" name="API_KEY_2" type="TEXT" />
+		<column default="" name="MER_RRN" type="TEXT" />
+		
+		
 		
 	</table>
 </db:schema>
