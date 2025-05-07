@@ -1088,9 +1088,13 @@ protected:
 			approvedTxnData.GetDataLong(TAG_TXN_INFO, txnInfo);
 
 			int txnType = common::UNDEFINED;
-			approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+			int txnStatus = common::UNKNOWN;
 
-			if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL))
+			approvedTxnData.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+			approvedTxnData.GetDataInt(TAG_TXN_TRN_STATUS, txnStatus);
+
+			// #715--Mostafa--060525 "View in the Report Approved Transactions ONLY"
+			if((txnInfo & TXN_INFO_REVERSAL)||(txnInfo & TXN_INFO_REPEAT_REVERSAL)||(txnStatus!=common::APPROVED))
 			   continue;
 
 			IpnTxnDetails ipnTxnDetails{};

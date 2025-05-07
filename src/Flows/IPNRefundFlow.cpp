@@ -43,6 +43,10 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 	m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_REFUND);
 	m_FlowContainer.SetDataString(TAG_IPN_amount_cents, amount.GetValue());
 
+	// Mostafa--060524 "Add Total Refunded Amount"
+	m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT, amount.GetValue());
+
+
 	tempString.clear();
 	//	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY, tempString)==true) && (tempString != "NA")){
 	//		m_FlowContainer.SetDataString(TAG_IPN_api_key, tempString);
@@ -131,6 +135,7 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 	}
 
 	generic::AlertMessageViewController::displayNotification("INSTAPAY REFUND", "Transaction Refunded");
+
 	refundTransaction.commit();
 	refundTransaction.PrintMerchantCopy();
 	refundTransaction.PrintCustomerCopy();
