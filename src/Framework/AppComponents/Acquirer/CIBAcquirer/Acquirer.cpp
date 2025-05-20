@@ -9823,7 +9823,7 @@ int Acquirer::FetchIPNReport(common::TransactionType type){
 	else{
 		IPNReportReceipt receipt("DETAILED_REPORT_IPN.html");
 
-		dataContainer.SetDataString(TAG_TXN_TRN_NAME,"");
+		dataContainer.SetDataString(TAG_TXN_TRN_NAME,"instapay Detailed Report");
 		receipt.SetTransactionDataContainer(&dataContainer);
 		receipt.SetIPNTotals(&hostTotals);
 		receipt.execute();

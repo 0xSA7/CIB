@@ -13,6 +13,7 @@
 #include "Framework\Core\Card\CardTags.h"
 #include "Framework\Core\Shared\Common.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
+#include "Framework/AppComponents/Journal/IPNJournal.h"
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 #include "Framework\AppComponents\Acquirer\ProtocolError.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
@@ -109,6 +110,7 @@ bool Settlement::PrintSettlement(){
 		retVal = PrintSettlement(m_pTxnDC);
 		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 		acquirer->FetchUPGReport(common::SUMMRY_REPORT);
+		acquirer->FetchIPNReport(common::DETAILED_REPORT);
 
 	}
 	return false;
@@ -133,7 +135,7 @@ bool Settlement::PrintSettlement(transaction::GenericDataContainer *transactionD
 	transactionData->SetDataString(TAG_TXN_RECEIPT_FOOTER, "THANK YOU FOR USING CIB NETWORK");
 
 	SettlementReceipt receipt("SETT_RCPT.html");
-	int result;
+	int result1, result2;
 	common::Amount amount;
 	journal::VFIIssuerTotals lGrandTotals;
 	journal::VFIIssuerTotals lGrandDCCTotals;
@@ -143,11 +145,28 @@ bool Settlement::PrintSettlement(transaction::GenericDataContainer *transactionD
 
 	journal::VFIJournal* ljournal = (journal::VFIJournal*)AppComponents::getInstance()->getJournal();
 
-	if((result = ljournal->GetTotals(issuerTotals)) !=SUCCESS)
+	if((result1 = ljournal->GetTotals(issuerTotals)) !=SUCCESS)
 	{
-		DBGF_TRACE("result: %d", result);
+		DBGF_TRACE("result1: %d", result1);
 		return false;
 	}
+
+	// Mostafa--190525 "get instapay journal to add ipn batch to settlment"
+	// journal::IPNJournal* lIPNjournal = (journal::IPNJournal*)AppComponents::getInstance()->getIPNJournal();
+	// journal::IPNBatchTotals IPNBatchTotals;
+
+	// if((result2 = lIPNjournal->GetTotals(IPNBatchTotals)) ==SUCCESS)
+	// {
+	// 	journal::VFIIssuerTotals IPNIssuerTotals;
+	// 	IPNBatchTotals.CvrtIPNBatchToIssuer(IPNIssuerTotals);
+	// 	issuerTotals.push_back(IPNIssuerTotals);
+	// 	DBGF_TRACE("result2: %d", result2);
+	// }
+
+	// if(result1 != SUCCESS && result2!=SUCCESS){
+	// 	DBGF_TRACE("Both Journals are Empty: No Batch");
+	// 	return false;
+	// }
 
 	//Note: long long is collected in long, as there is an issue with DBGF_TRACE
 

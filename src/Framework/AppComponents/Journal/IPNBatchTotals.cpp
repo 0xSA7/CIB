@@ -59,5 +59,19 @@ void IPNBatchTotals::SetRefundAmount(common::Amount refundAmount){
 void IPNBatchTotals::SetTerminalTotals(common::Amount terminalTotals){
     this->terminalTotals = terminalTotals;
 }
+
+// Mostafa--190525 "convert IPNBatch to NBE issuer"
+void IPNBatchTotals::CvrtIPNBatchToIssuer(VFIIssuerTotals &IPNIssuersTotals){
+    IPNIssuersTotals.SetIssuerLabel("IPN");
+    if(GetSaleCount()>0){
+        IPNIssuersTotals.SetSaleCount(GetSaleCount());
+        IPNIssuersTotals.SetSaleAmount(GetSaleAmount());
+    }
+    if(GetRefundCount()>0){
+        IPNIssuersTotals.SetRefundCount(GetRefundCount());
+        IPNIssuersTotals.SetRefundAmount(GetRefundAmount());
+    }
+}
+
 } /* namespace journal */
 #endif

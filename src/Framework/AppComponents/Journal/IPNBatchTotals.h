@@ -8,6 +8,8 @@
 #ifndef SRC_FRAMEWORK_APPCOMPONENTS_JOURNAL_IPNBatchTotals_H_
 #define SRC_FRAMEWORK_APPCOMPONENTS_JOURNAL_IPNBatchTotals_H_
 #include "Framework\Core\Shared\Amount.h"
+#include "VFIIssuerTotals.h"
+
 namespace journal {
 
 class IPNBatchTotals {
@@ -34,6 +36,7 @@ public:
 	void SetRefundAmount(common::Amount refundAmount);
 	void SetTerminalTotals(common::Amount terminalTotals);
     void SetTotalsLabel(std::string aLabel){ mLabel=aLabel;};
+	void CvrtIPNBatchToIssuer(VFIIssuerTotals &IPNIssuersTotals);
 	private:
 
 	int saleCount;
