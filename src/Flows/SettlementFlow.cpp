@@ -2,6 +2,7 @@
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include "Framework\Presentation\Controllers\GridYesNoViewController.h"
 #include "Framework\AppComponents\Journal\VFIJournal.h"
+#include "Framework\AppComponents\Journal\IPNJournal.h"
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include <log/liblog.h>
 
@@ -247,7 +248,6 @@ bool SettlementFlow::confirmTxn(vfiafc::Transaction &txn)
 
 	journal::VFIJournal* ljournal = (journal::VFIJournal*)AppComponents::getInstance()->getJournal();
 
-
 	std::string cashierOn = "";
 	std::string cashierEnc ="";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
@@ -269,7 +269,16 @@ bool SettlementFlow::confirmTxn(vfiafc::Transaction &txn)
 				lSerCom->SendErrorResponse();
 			}
 		}
-		return false;
+
+		// Mostafa--220525 "ConfirmTxn on IPN"
+		dataContainer.Reset();
+		journal::IPNJournal* lIPNjournal = (journal::IPNJournal*)AppComponents::getInstance()->getIPNJournal();
+		isSuccess = lIPNjournal->GetFirstTxn(dataContainer);
+		if(isSuccess!=SUCCESS){
+			generic::AlertMessageViewController::displayWarning("Batch", "No IPN Batch Exist");
+			return false;
+		}
+
 	}
 
 	if(showMessage !=1 ){
@@ -363,8 +372,8 @@ int SettlementFlow::GetApprovedCount(int &nApprovedCount) {
 	nApprovedCount = 0;
 
 	if (journal->GetTxnCount(TXN_INFO_HOST_APPROVED	| TXN_INFO_COMPLETED_OFFLINE,
-			nApprovedCount, txnDummy) != SUCCESS)
-		return false;
+			nApprovedCount, txnDummy) != SUCCESS);
+		//return false;
 //Abdelazim--280425--add ipn
 
 	std::string IPNOn = "";
@@ -377,8 +386,8 @@ int SettlementFlow::GetApprovedCount(int &nApprovedCount) {
 				journal::IJournal* journal = AppComponents::getInstance()->getIPNJournal();
 
 				if (journal->GetTxnCount(TXN_INFO_HOST_APPROVED,	/*| TXN_INFO_COMPLETED_OFFLINE,*/
-						ipnApprovedcount, txnDummy) != SUCCESS)
-						return false;
+						ipnApprovedcount, txnDummy) != SUCCESS);
+						//return false;
 				nApprovedCount+=ipnApprovedcount;
 			}
 

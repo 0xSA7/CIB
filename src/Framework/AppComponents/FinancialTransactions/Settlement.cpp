@@ -124,6 +124,8 @@ bool Settlement::PrintSettlement(std::string MID, std::string BatchNumber){
 		retVal = PrintSettlement(m_pTxnDC);
 		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 		acquirer->FetchUPGReport(common::SUMMRY_REPORT);
+		acquirer->FetchIPNReport(common::DETAILED_REPORT);
+
 	}
 	return false;
 }
