@@ -269,16 +269,23 @@ FlowReturn RefundFlow::execute() {
 			}
 		}
 
+		//CIB Cards
+		if(!utility::util::checkCIBCards(params.cardPAN))
+		{
 
-	//EGPBIN
+			showError("Card not supported");
+			presentCardVC.alertRemoveCard();
+			return FLOW_RET_CANCEL;
+		}
+		//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
 			showError("PLEASE USE EGP APP!");
 			presentCardVC.alertRemoveCard();
 			return FLOW_RET_CANCEL;
 		}
-	//
+		//
 
-	/*if (cardEntryMode != card::ICard::CTLS){
+		/*if (cardEntryMode != card::ICard::CTLS){
 		//check for dcc
 		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 

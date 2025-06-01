@@ -188,6 +188,14 @@ if (AppComponents::getInstance()->getConfig()->get(
 	}
 }
 
+//CIB Cards
+	if(!utility::util::checkCIBCards(params.cardPAN))
+	{
+
+		showError("Card not supported");
+		presentCardVC.alertRemoveCard();
+				return FLOW_RET_CANCEL;
+	}
 	//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
 			showError("PLEASE USE EGP APP!");

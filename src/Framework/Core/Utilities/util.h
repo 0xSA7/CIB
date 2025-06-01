@@ -75,6 +75,8 @@ std::string generateMasterKey(std::string mk1, std::string mk2, std::string mk3)
 //bool checkDCC(std::string pan,int EGPBIN =0);
 bool checkDCCFullPan(std::string pan,int EGPBIN =0);
 
+bool checkCIBCards(std::string pan);
+
 bool CheckSettelmentStatus(int showMessage = 1);
 std::string GetSettelTime();
 

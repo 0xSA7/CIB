@@ -233,12 +233,21 @@ FlowReturn InstallmentFlow::execute() {
 
 	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
+
+	//CIB Cards
+	if(!utility::util::checkCIBCards(params.cardPAN))
+	{
+
+		showError("Card not supported");
+		presentCardVC.alertRemoveCard();
+		return FLOW_RET_CANCEL;
+	}
 	//EGPBIN
-		if(checkEGPBIN(cardEntryMode)){
-			showError("PLEASE USE EGP APP!");
-			presentCardVC.alertRemoveCard();
-			return FLOW_RET_CANCEL;
-		}
+	if(checkEGPBIN(cardEntryMode)){
+		showError("PLEASE USE EGP APP!");
+		presentCardVC.alertRemoveCard();
+		return FLOW_RET_CANCEL;
+	}
 	//
 
 

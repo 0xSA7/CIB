@@ -356,7 +356,7 @@
                         "command": "$VDEROOT\\scripts\\bin\\paxctl.exe -m $BINARIES_PATH\\$EXECUTABLE"
                     },
                     {
-                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-debug --sign"
+                        "command": "$VDEROOT\\vde --app-package --config-name=vos2-debug"
                     }
                 ]
             },
@@ -1438,6 +1438,11 @@
                                 },
                                 {
                                     "source": "src\\config\\MasterCard_Russian_BINs_Rejected.TXT",
+                                    "destination": "flash",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\CIBLICENSEDBINS.TXT",
                                     "destination": "flash",
                                     "permission": "755"
                                 }
