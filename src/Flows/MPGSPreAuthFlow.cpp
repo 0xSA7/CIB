@@ -129,14 +129,22 @@ FlowReturn MPGSPreAuthFlow::execute() {
 
 	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
-	//CIB Cards
+	//Abdelazim--#879--040625
+	std::string strConfig="";
+	if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_CARDS, strConfig)
+			== true && (strConfig != "NA")&& (strConfig == "1"))
+	{
+		//CIB Cards
+
 		if(!utility::util::checkCIBCards(params.cardPAN))
 		{
 
-			showError("Card not supported");
+			showError("CIB Cards only ");
 			presentCardVC.alertRemoveCard();
-					return FLOW_RET_CANCEL;
+			return FLOW_RET_CANCEL;
 		}
+	}
+
 	//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
 			showError("PLEASE USE EGP APP!");

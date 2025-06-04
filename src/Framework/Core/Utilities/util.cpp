@@ -751,7 +751,7 @@ bool checkDCCFullPan(std::string pan, int EGPBIN){
 
 
 
-
+//Abdelazim--#880--040625
 bool checkCIBCards(std::string pan){
 	DBGF_TRACE("checkCIBCards %s",pan.c_str());
 

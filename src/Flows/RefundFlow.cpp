@@ -269,14 +269,22 @@ FlowReturn RefundFlow::execute() {
 			}
 		}
 
-		//CIB Cards
-		if(!utility::util::checkCIBCards(params.cardPAN))
+		//Abdelazim--#879--040625
+		std::string cibCard="";
+		if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_CARDS, cibCard)
+				== true && (cibCard != "NA")&& (cibCard == "1"))
 		{
+			//CIB Cards
 
-			showError("Card not supported");
-			presentCardVC.alertRemoveCard();
-			return FLOW_RET_CANCEL;
+			if(!utility::util::checkCIBCards(params.cardPAN))
+			{
+
+				showError("CIB Cards only ");
+				presentCardVC.alertRemoveCard();
+				return FLOW_RET_CANCEL;
+			}
 		}
+
 		//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
 			showError("PLEASE USE EGP APP!");
