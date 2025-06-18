@@ -3242,13 +3242,22 @@ int Acquirer::IncrementStan(void)
 {
 	int result = -1;
 	long Stan = 0L;
+	long lastStan = 0L;
 
 	if((result = GetStan(Stan))!= SUCCESS)
 		ERROR_RETURN(result);
+	//Abdelazim--180625--
+	transaction::GenericDataContainer TempTxnDataContainer;
+	if((result = journal->GetLastTxn(TempTxnDataContainer)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	TempTxnDataContainer.GetDataLong(TAG_ACQ_M_STAN,lastStan);
+	if(lastStan>Stan)  Stan=lastStan;
 
 	if(Stan>=9999) Stan=0;//--HSHM--130518--
 	if((result = SetStan(++Stan))!= SUCCESS)
 		ERROR_RETURN(result);
+
 
 	return SUCCESS;
 }
