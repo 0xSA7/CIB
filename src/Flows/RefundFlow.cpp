@@ -279,7 +279,7 @@ FlowReturn RefundFlow::execute() {
 			if(!utility::util::checkCIBCards(params.cardPAN))
 			{
 
-				showError("CIB Cards only ");
+				showError("Card not allowed T55");
 				presentCardVC.alertRemoveCard();
 				return FLOW_RET_CANCEL;
 			}

@@ -3249,7 +3249,7 @@ int Acquirer::IncrementStan(void)
 	//Abdelazim--180625--
 	transaction::GenericDataContainer TempTxnDataContainer;
 	if((result = journal->GetLastTxn(TempTxnDataContainer)) != SUCCESS)
-		ERROR_RETURN(result);
+//		ERROR_RETURN(result);
 
 	TempTxnDataContainer.GetDataLong(TAG_ACQ_M_STAN,lastStan);
 	if(lastStan>Stan)  Stan=lastStan;
