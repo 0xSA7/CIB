@@ -97,6 +97,12 @@ FlowReturn IPNCancellationFlow::ProcessPendingCancellation(){
 				}
 		}
 
+	std::string CIB_MID;
+	CIB_MID.clear();
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, CIB_MID)==true) && (CIB_MID != "NA")){
+		additional_FlowContainer.SetDataString(TAG_ACQ_M_MID, CIB_MID);
+	}
+
 	vfiafc::IPNTransaction cancelTransaction(&additional_FlowContainer);
 
 	if (! cancelTransaction.execute(result)){

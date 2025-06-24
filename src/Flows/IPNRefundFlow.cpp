@@ -40,6 +40,12 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 	m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, "INSTAPAY REFUND");
 
 	m_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/void_refund/refund");
+	std::string CIB_MID;
+	CIB_MID.clear();
+	if ((mConfigProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, CIB_MID)==true) && (CIB_MID != "NA")){
+		m_FlowContainer.SetDataString(TAG_ACQ_M_MID, CIB_MID);
+	}
+
 	m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_REFUND);
 	m_FlowContainer.SetDataString(TAG_IPN_amount_cents, amount.GetValue());
 
@@ -93,6 +99,11 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 
 		// send refund inquiry
 		m_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/instapay/refund_inquiry");
+		std::string CIB_MID;
+		CIB_MID.clear();
+		if ((mConfigProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, CIB_MID)==true) && (CIB_MID != "NA")){
+			m_FlowContainer.SetDataString(TAG_ACQ_M_MID, CIB_MID);
+		}
 		m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_REFUND_INQ);
 		vfiafc::IPNTransaction refundTransactionInq(&m_FlowContainer);
 
