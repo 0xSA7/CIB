@@ -333,6 +333,16 @@ FlowReturn RefundFlow::execute() {
 				flowResult = FLOW_RET_FAIL;
 			}
 		}else{
+
+			m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::REFUND);
+
+			if(!processOnline())//get RRN
+			{
+
+				showError("Failed");
+				return flowResult = FLOW_RET_FAIL;
+			}
+
 			int extendedError = 0;
 			bool result = m_ptr_refund->execute(extendedError);//purchase.execute(extendedError);
 			mTransaction_result=result;//--HSHM--200518--
@@ -478,6 +488,42 @@ bool RefundFlow::processOffline(vfiafc::Refund &txn) {
 
 	return true;
 }
+
+bool RefundFlow::processOnline() {
+
+	std::string rrn="";
+
+	showProgress();
+
+	std::string refNum = "";
+	m_FlowContainer.GetDataString(TAG_TXN_ECR_REF_NUM,  refNum);
+	if(refNum == ""){
+		if(!processRRN(rrn))
+			return false;
+	}
+
+
+
+		showProgress();
+	DBGF_TRACE("processOnline");
+		if(refNum != ""){
+				SerialComm* lSerCom = SerialComm::GetInstance();
+				lSerCom->SendMessage("Processing Transaction");
+				m_FlowContainer.SetDataString(TAG_TXN_REF_NUM,  refNum);
+
+			}
+		else
+			m_FlowContainer.SetDataString(TAG_TXN_REF_NUM,  rrn);
+
+
+//	if(!txn.registerOffline(strAuthCode)) {
+//		DBGF_TRACE("ContinueOffline failed");
+//		return false;
+//	}
+
+	return true;
+}
+
 
 bool RefundFlow::PrepareFlowExecution()//--HSHM--071117--
 {

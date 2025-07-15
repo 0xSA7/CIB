@@ -1068,7 +1068,23 @@ std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 
 			RequestData[FIELD_37_TAG] = fieldValue;
 		}
-	} else {
+	}else if (common::REFUND == txnType)
+	{
+		if ((transaction::TAG_FOUND== m_dataContainer->GetDataString(TAG_TXN_REF_NUM, fieldValue))
+				&& (fieldValue.length() > 0)) {
+			utility::replaceStringInPlace(fieldValue, " ", "");
+			stringstream strm;
+			strm << std::setw(12) << std::setfill('0') << std::right
+					<< fieldValue.c_str();
+			fieldValue.clear();
+			fieldValue = strm.str();
+			fieldLength = fieldValue.length();
+
+			RequestData[FIELD_37_TAG] = fieldValue;
+		}
+	}
+
+	else {
 		if ((transaction::TAG_FOUND
 				== m_dataContainer->GetDataString(TAG_ACQ_M_RRN, fieldValue))
 				&& (fieldValue.length() > 0)) {
@@ -4367,7 +4383,7 @@ void QRMessageData::GetField_DisplayStart_Value(
 
 /*DateFrom 			String 				12-12 				O 				The transaction execution date
  and time with format
- “yyyyMMdd” to start search
+ ï¿½yyyyMMddï¿½ to start search
  from
  -----------------------------------------------------------------------
 
@@ -4382,7 +4398,7 @@ uint16_t& fieldLength) {
 }
 /*DateTo 					String 				12-12 				O 				The transaction execution date
  and time with format
- “yyyyMMdd” to end search to
+ ï¿½yyyyMMddï¿½ to end search to
  -----------------------------------------------------------------------
 
  */

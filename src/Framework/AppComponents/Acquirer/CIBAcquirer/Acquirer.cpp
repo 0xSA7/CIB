@@ -288,7 +288,7 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0200_REFUND[] = {
 {   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
 //{   32 , 0, com_verifone_TLVLite::ConstData("\xDF\x32", 2)  }, // Acquiring Institution Identification Code (AIIC)
 {   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
-//{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
 {   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
 {   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
 //{   46 , 0, com_verifone_TLVLite::ConstData("\xDF\x46", 2)  }, // Amounts fee
@@ -853,7 +853,7 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0200[] = {
 {   25 , 0, com_verifone_TLVLite::ConstData("\xDF\x25", 2)  }, // Message Reason Code
 //{   32 , 0, com_verifone_TLVLite::ConstData("\xDF\x32", 2)  }, // Acquiring Institution Identification Code (AIIC)
 {   35 , 0, com_verifone_TLVLite::ConstData("\xDF\x35", 2)  }, // Track 2 data
-//{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
+{   37 , 0, com_verifone_TLVLite::ConstData("\xDF\x37", 2)  }, // Retrieval reference number
 {   41 , 1, com_verifone_TLVLite::ConstData("\xDF\x41", 2)  }, // Card Acceptor Terminal Identification (CATID)
 {   42 , 1, com_verifone_TLVLite::ConstData("\xDF\x42", 2)  }, // Card acceptor ID (CAID)
 //{   46 , 0, com_verifone_TLVLite::ConstData("\xDF\x46", 2)  }, // Amounts fee
@@ -1038,14 +1038,14 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0330[] = {
 
 DL_MSG_PARAM CIBReqParams[] = {
     {0000, "0000000000000000", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	{200,  "7824058020C0D204", _fields0200, (sizeof(_fields0200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},// 05082019 aelshal remove FIELD 2 PAN From Sale Message
+	{200,  "7824058028C0D204", _fields0200, (sizeof(_fields0200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},// 05082019 aelshal remove FIELD 2 PAN From Sale Message
 	{500,  "2020010000C00012", _fields0500, (sizeof(_fields0500)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{800,  "2020010000C00000", _fields0800, (sizeof(_fields0800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{400,  "7024058020C01204", _fields0400, (sizeof(_fields0400)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{320,  "783C05800CC0C214", _fields0320, (sizeof(_fields0320)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{200,  "783C05800CC0C214", _fields0200_Void, (sizeof(_fields0200_Void)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal Void
 	{100,  "7024058020C00204", _fields0100_PreAuth, (sizeof(_fields0100_PreAuth)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal PreAuth
-	{200,  "7824058020C0D204", _fields0200_REFUND, (sizeof(_fields0200_REFUND)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal REFUND
+	{200,  "7824058028C0D204", _fields0200_REFUND, (sizeof(_fields0200_REFUND)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},//--aelshal REFUND
 	{220,  "783C058004C0C204", _fields0220, (sizeof(_fields0220)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{220,  "783C058004C0C204", _fields0220_COMPLETION, (sizeof(_fields0220_COMPLETION)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{200,  "7024058020C01206", _fields0200_INSTALLMENT, (sizeof(_fields0200_INSTALLMENT)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},

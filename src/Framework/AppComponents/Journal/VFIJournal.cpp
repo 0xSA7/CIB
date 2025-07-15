@@ -841,6 +841,7 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 {TAG_TXN_TRN_STATE,BaseJournal::Integer},
 {TAG_TXN_MASK_EXPIRY_DATE,BaseJournal::Bool},
 {TAG_TXN_HOST_DECISION,BaseJournal::Integer},
+{TAG_TXN_REF_NUM, BaseJournal::Text},
 
 
 //for Void
