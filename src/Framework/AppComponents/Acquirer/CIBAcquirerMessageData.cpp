@@ -6501,6 +6501,9 @@ void IPNMessageData::GetField_original_transaction_Value(/*[out]*/std::string& f
 
 void IPNMessageData::GetField_additional_reference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
 	m_dataContainer->GetDataString(TAG_ACQ_M_MID, fieldValue);
+	std::string TID;
+	m_dataContainer->GetDataString(TAG_ACQ_M_TID, TID);
+	fieldValue += TID;
 	fieldLength = fieldValue.length();
 	RequestData[IPN_FIELDS_STR[IPN_additional_reference]] = fieldValue;
 	DBGF_TRACE("GetField_additional_reference_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());

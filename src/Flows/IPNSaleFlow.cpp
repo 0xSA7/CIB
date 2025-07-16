@@ -55,11 +55,6 @@ FlowReturn IPNSaleFlow::execute(common::Amount amount) {
 	additional_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_PAYORDERNOTFICATION);
 	additional_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/instapay/inquiry");
 
-	std::string CIB_MID;
-	CIB_MID.clear();
-	if ((mConfigProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, CIB_MID)==true) && (CIB_MID != "NA")){
-		additional_FlowContainer.SetDataString(TAG_ACQ_M_MID, CIB_MID);
-	}
 
 	vfiafc::IPNTransaction inquiryTransaction(&additional_FlowContainer);
 
@@ -238,12 +233,6 @@ int IPNSaleFlow::TFC(){
 	additional_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_FORCECLOSURE);
 	additional_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/instapay/force_closure");
 
-	std::string CIB_MID;
-	CIB_MID.clear();
-	if ((mConfigProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, CIB_MID)==true) && (CIB_MID != "NA")){
-		additional_FlowContainer.SetDataString(TAG_ACQ_M_MID, CIB_MID);
-	}
-
 	vfiafc::IPNTransaction TFCTransaction(&additional_FlowContainer);
 
 	if (! TFCTransaction.execute(extendedError)){
@@ -280,12 +269,6 @@ int IPNSaleFlow::Cancel(){
 				additional_FlowContainer.SetDataString(TAG_IPN_api_key, api_key);
 				}
 		}
-
-	std::string CIB_MID;
-	CIB_MID.clear();
-	if ((mConfigProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, CIB_MID)==true) && (CIB_MID != "NA")){
-		additional_FlowContainer.SetDataString(TAG_ACQ_M_MID, CIB_MID);
-	}
 
 	vfiafc::IPNTransaction cancelTransaction(&additional_FlowContainer);
 
@@ -388,12 +371,6 @@ int IPNSaleFlow::createKey(){
 			}
 	}
 
-	std::string CIB_MID;
-	CIB_MID.clear();
-	if ((mConfigProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, CIB_MID)==true) && (CIB_MID != "NA")){
-		additional_FlowContainer.SetDataString(TAG_ACQ_M_MID, CIB_MID);
-	}
-
 	showProgress();
 
 	vfiafc::IPNTransaction createKeyTransaction(&additional_FlowContainer);
@@ -413,11 +390,6 @@ int IPNSaleFlow::createKey(){
 int IPNSaleFlow::createQR(){
 
 	m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_GENERATEPAYORDER);
-	std::string CIB_MID;
-	CIB_MID.clear();
-	if ((mConfigProvider->get(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID, CIB_MID)==true) && (CIB_MID != "NA")){
-		m_FlowContainer.SetDataString(TAG_ACQ_M_MID, CIB_MID);
-	}
 	m_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/payments/pay");
 	m_FlowContainer.SetDataString(TAG_IPN_source, "{\"identifier\": \"qrcode\", \"is_qrcode\": true, \"subtype\": \"INSTAPAY_INSTORE\"}");
 
