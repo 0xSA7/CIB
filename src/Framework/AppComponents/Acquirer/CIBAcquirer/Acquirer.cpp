@@ -1038,7 +1038,7 @@ static DL_ISO8583_MSG_FIELD_DEF _fields0330[] = {
 
 DL_MSG_PARAM CIBReqParams[] = {
     {0000, "0000000000000000", _fields1800, (sizeof(_fields1800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
-	{200,  "7824058028C0D204", _fields0200, (sizeof(_fields0200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},// 05082019 aelshal remove FIELD 2 PAN From Sale Message
+	{200,  "7824058020C0D204", _fields0200, (sizeof(_fields0200)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},// 05082019 aelshal remove FIELD 2 PAN From Sale Message
 	{500,  "2020010000C00012", _fields0500, (sizeof(_fields0500)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{800,  "2020010000C00000", _fields0800, (sizeof(_fields0800)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
 	{400,  "7024058020C01204", _fields0400, (sizeof(_fields0400)/sizeof(DL_ISO8583_MSG_FIELD_DEF))},
@@ -1815,7 +1815,7 @@ static CIBBitmapDef CIB[] = {
 	{CIBMSGID_0320,        	  	CIBReqParams + CIBMSGID_0320,        	  	CIBRspParams + CIBMSGID_0320,        	  "0000000000000000", "000", false,  false},
 	{CIBMSGID_0200_VOID,      	CIBReqParams + CIBMSGID_0200_VOID,        	CIBReqParams + CIBMSGID_0200_VOID,        "0000000000000000", "000", false,  false},//--aelshal Void
 	{CIBMSGID_0100_PREAUTH,   	CIBReqParams + CIBMSGID_0100_PREAUTH,   	CIBReqParams + CIBMSGID_0100_PREAUTH,     "0000000000000000", "000", false,  false},//--aelshal PreAuth
-	{CIBMSGID_0200_REFUND,    	CIBReqParams + CIBMSGID_0200_REFUND,    	CIBReqParams + CIBMSGID_0200_VOID,        "0000000000000000", "000", false,  false},//--aelshal REFUND
+	{CIBMSGID_0200_REFUND,    	CIBReqParams + CIBMSGID_0200_REFUND,    	CIBRspParams + CIBMSGID_0200_REFUND,        "0000000000000000", "000", false,  false},//--aelshal REFUND
 	{CIBMSGID_0220,        	  	CIBReqParams + CIBMSGID_0220,        	  	CIBRspParams + CIBMSGID_0220,        	  "0000000000000000", "000", false,  false}, // advice
 	{CIBMSGID_0220_COMPLETTION,	CIBReqParams + CIBMSGID_0220_COMPLETTION,   CIBRspParams + CIBMSGID_0220_COMPLETTION, "0000000000000000", "000", false,  false}, // completeion
 	{CIBMSGID_0200_INSTALLMENT,	CIBReqParams + CIBMSGID_0200_INSTALLMENT,   CIBRspParams + CIBMSGID_0200_INSTALLMENT, "0000000000000000", "000", false,  false}, // INSTALLMENT
@@ -3216,19 +3216,21 @@ int Acquirer::GetTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer,
 		ID = CIBMSGID_0200_VOID;
 		break;
 	case common::INSTALLMENT :
-			ID = CIBMSGID_0200_INSTALLMENT;
-			break;
+		ID = CIBMSGID_0200_INSTALLMENT;
+		break;
 	case common::COMPLETION :
-			ID = CIBMSGID_0220_COMPLETTION;
-			break;
+		ID = CIBMSGID_0220_COMPLETTION;
+		break;
 	case common::PRE_AUTH :
-			ID = CIBMSGID_0100_PREAUTH;
-			break;
-		case common::PURCHASE:
-		case common::REFUND:
-		case common::CASH_OUT:
-		case common::MERCHANT_DEPOSIT:	ID = CIBMSGID_0200;
-										break;
+		ID = CIBMSGID_0100_PREAUTH;
+		break;
+	case common::REFUND:
+		ID = CIBMSGID_0200_REFUND;
+		break;
+	case common::PURCHASE:
+	case common::CASH_OUT:
+	case common::MERCHANT_DEPOSIT:	ID = CIBMSGID_0200;
+	break;
 
 
 		default:						ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR);
