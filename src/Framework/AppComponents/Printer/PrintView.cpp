@@ -390,6 +390,13 @@ void PrinterView::SetInstallmentPeriod(
 	ShowTag(true, "", RFC_INSTALLMENT_OVERFLOW);
 	_vls[RFC_INST_VAL] = strInstallmentPeriod;
 }
+
+void PrinterView::SetInstallmentCancellationFees(
+		const std::string &strInstallmentCancellationFees) {
+	ShowTag(true, "", RFC_INSTALLMENT_CANCEL_OVERFLOW);
+	_vls[RFC_CANCEL_VAL] = strInstallmentCancellationFees;
+}
+
 void PrinterView::SetCustomerDisclaimer1(
 		const std::string &strCustomerDisclaimer1) {
 	ShowTag(true, "", RFC_CUSTOMER_DISCLAIMER_OVERFLOW1);

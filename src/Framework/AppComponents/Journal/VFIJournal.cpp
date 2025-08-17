@@ -865,6 +865,8 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 {TAG_TXN_INSTALLMENT_FEES, BaseJournal::Text},
 {TAG_TXN_INSTALLMENT_PERIOD, BaseJournal::Text},
 {TAG_TXN_INSTALLMENT_BENEFICIARY, BaseJournal::Text},
+{TAG_TXN_INSTALLMENT_CANCEL_FEES, BaseJournal::Text},
+
 
 // Acquirer related tags
 {TAG_ACQ_M_STAN, BaseJournal::Long},
