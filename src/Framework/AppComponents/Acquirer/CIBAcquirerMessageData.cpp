@@ -496,6 +496,12 @@ int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode) {
 					SProcCode[1] = '2';
 				}
 			}
+			//--Abdelazim--170825--defTrx=INSTALLMENT
+			std::string defTrx = "";
+			if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, defTrx) == true && (defTrx == "1"))
+			{
+				SProcCode[2] = '2';
+			}
 
 			return SUCCESS;
 		}
