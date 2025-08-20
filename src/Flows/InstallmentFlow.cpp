@@ -429,7 +429,7 @@ bool InstallmentFlow::GetInstallmentPlan() {
 			}else{
 				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, "0");
 			}
-
+			 DBGF_TRACE("tokens.size()=%d",tokens.size());
 			//abdelazim--080425--#809
 			if(tokens.size()>5){
 				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, tokens[5]);

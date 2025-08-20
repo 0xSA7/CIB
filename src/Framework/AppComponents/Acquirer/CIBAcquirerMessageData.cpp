@@ -439,6 +439,9 @@ int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode) {
 	unsigned char accountSelected = 0;
 
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	//--Abdelazim--170825--defTrx=INSTALLMENT
+	std::string defTrx = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, defTrx);
 
 	common::Amount cashAmt;
 	m_dataContainer->GetDataAmount(TAG_TXN_CASHBACK_AMT, cashAmt);
@@ -496,9 +499,10 @@ int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode) {
 					SProcCode[1] = '2';
 				}
 			}
-			//--Abdelazim--170825--defTrx=INSTALLMENT
-			std::string defTrx = "";
-			if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, defTrx) == true && (defTrx == "1"))
+
+			int msgId;
+			m_dataContainer->GetDataInt(TAG_ACQ_M_MSG_ID, msgId);
+			if( (defTrx == "1")&& (common::REFUND==txnType))
 			{
 				SProcCode[2] = '2';
 			}
