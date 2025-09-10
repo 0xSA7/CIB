@@ -2514,14 +2514,14 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 
 
 
-	if((respIter= RespData.find(FIELD_12_TAG)) != ReqData.end())
+	if((respIter= RespData.find(FIELD_12_TAG)) != RespData.end())
 	{
 		if(respIter->second.length()>0){
 			TxnDataContainer.SetDataString(TAG_TXN_FIELD_12,respIter->second);
 		}
 	}
 
-	if((respIter= RespData.find(FIELD_13_TAG)) != ReqData.end())
+	if((respIter= RespData.find(FIELD_13_TAG)) != RespData.end())
 		{
 			if(respIter->second.length()>0){
 				TxnDataContainer.SetDataString(TAG_TXN_FIELD_13,respIter->second);
@@ -2530,7 +2530,7 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 
 #ifndef _DEBUG
 	if(txnType == common::PURCHASE){
-		if((respIter= RespData.find(FIELD_12_TAG)) != ReqData.end())
+		if((respIter= RespData.find(FIELD_12_TAG)) != RespData.end())
 			{
 				//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
 				//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
@@ -2546,7 +2546,7 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 							date);
 				}
 			}
-			if((respIter= RespData.find(FIELD_13_TAG)) != ReqData.end())
+			if((respIter= RespData.find(FIELD_13_TAG)) != RespData.end())
 			{
 				//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
 				//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
