@@ -1781,6 +1781,11 @@
                                     "source": "src\\Config\\DCCLOCALBINS.TXT",
                                     "destination": "flash",
                                     "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\CIBLICENSEDBINS.TXT",
+                                    "destination": "flash",
+                                    "permission": "755"
                                 }
                             ]
                         },
