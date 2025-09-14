@@ -1839,19 +1839,19 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_CreateKey_req[] =	{
 	{IPN_gateway_type,1},
 	{IPN_integration_type,1},
 	{IPN_terminal_integration,1},
-	{IPN_additional_reference, 0}
+	{IPN_bank_terminal_id, 0}
 };
 
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_GeneratePaymentOrder_req[] =	{
 	{IPN_source,1},
 	{IPN_payment_token,1},
-	{IPN_additional_reference, 0}
+	{IPN_bank_terminal_id, 0}
 };
 
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_paymentOrderNotifications_req[] =	{
 	{IPN_transaction,1},
 	{IPN_payment_token,1},
-	{IPN_additional_reference, 0}
+	{IPN_bank_terminal_id, 0}
 };
 
 // Refund IPN request
@@ -1860,21 +1860,21 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refund_req[] =	{
 	{IPN_api_key,1},
 	{IPN_amount_cents,1},
 	{IPN_merchant_reference,1},
-	{IPN_additional_reference, 0}
+	{IPN_bank_terminal_id, 0}
 };
 //Order Cancellation request
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_req[] =	{
 	{IPN_api_key,1},
 	{IPN_transaction,1},
 	{IPN_payment_token,1},
-	{IPN_additional_reference, 0}
+	{IPN_bank_terminal_id, 0}
 };
 
 //Transaction Force Closure request
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_transactionForceClosure_req[] =	{
 	{IPN_transaction,1},
 	{IPN_payment_token,1},
-	{IPN_additional_reference, 0}
+	{IPN_bank_terminal_id, 0}
 };
 
 // Refund inquiry IPN request
@@ -1883,7 +1883,7 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refundInq_req[] =	{
 	{IPN_api_key,1},
 	{IPN_merchant_reference,0},
 	{IPN_original_transaction,0},
-	{IPN_additional_reference, 0}
+	{IPN_bank_terminal_id, 0}
 };
 
 //IPN Responses
@@ -2693,14 +2693,14 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 
 
 
-	if((respIter= RespData.find(FIELD_12_TAG)) != ReqData.end())
+	if((respIter= RespData.find(FIELD_12_TAG)) != RespData.end())
 	{
 		if(respIter->second.length()>0){
 			TxnDataContainer.SetDataString(TAG_TXN_FIELD_12,respIter->second);
 		}
 	}
 
-	if((respIter= RespData.find(FIELD_13_TAG)) != ReqData.end())
+	if((respIter= RespData.find(FIELD_13_TAG)) != RespData.end())
 		{
 			if(respIter->second.length()>0){
 				TxnDataContainer.SetDataString(TAG_TXN_FIELD_13,respIter->second);
@@ -2709,7 +2709,7 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 
 #ifndef _DEBUG
 	if(txnType == common::PURCHASE){
-		if((respIter= RespData.find(FIELD_12_TAG)) != ReqData.end())
+		if((respIter= RespData.find(FIELD_12_TAG)) != RespData.end())
 			{
 				//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
 				//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
@@ -2725,7 +2725,7 @@ int Acquirer::AnalysePaymentResponse(GenericDataContainer& /*[out]*/TxnDataConta
 							date);
 				}
 			}
-			if((respIter= RespData.find(FIELD_13_TAG)) != ReqData.end())
+			if((respIter= RespData.find(FIELD_13_TAG)) != RespData.end())
 			{
 				//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
 				//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
