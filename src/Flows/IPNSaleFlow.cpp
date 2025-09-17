@@ -390,8 +390,10 @@ int IPNSaleFlow::createKey(){
 int IPNSaleFlow::createQR(){
 
 	m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::IPN_GENERATEPAYORDER);
+	std::string TID;
+	m_FlowContainer.GetDataString(TAG_ACQ_M_TID, TID);
 	m_FlowContainer.SetDataString(TAG_IPN_API_URL, "/api/acceptance/payments/pay");
-	m_FlowContainer.SetDataString(TAG_IPN_source, "{\"identifier\": \"qrcode\", \"is_qrcode\": true, \"subtype\": \"INSTAPAY_INSTORE\"}");
+	m_FlowContainer.SetDataString(TAG_IPN_source, "{\"identifier\": \"qrcode\", \"is_qrcode\": true, \"subtype\": \"INSTAPAY_INSTORE\",\"bank_terminal_id\":"+TID+"}");
 
 	showProgress();
 

@@ -6320,10 +6320,6 @@ void IPNMessageData::GetFieldValue(uint16_t fieldNum, std::string& fieldValue,	u
 		GetField_original_transaction_Value(fieldValue, fieldLength);
 	}
 	break;
-	case IPN_bank_terminal_id: {
-		GetField_bank_terminal_id_Value(fieldValue, fieldLength);
-	}
-	break;
 
 
 	DBGF_TRACE("GetField[%2d] (%3d) %s", fieldNum, fieldLength,
@@ -6499,15 +6495,6 @@ void IPNMessageData::GetField_original_transaction_Value(/*[out]*/std::string& f
 	DBGF_TRACE("GetField_original_transaction_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
 }
 
-void IPNMessageData::GetField_bank_terminal_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
-//	m_dataContainer->GetDataString(TAG_ACQ_M_MID, fieldValue);
-	std::string TID;
-	m_dataContainer->GetDataString(TAG_ACQ_M_TID, TID);
-	fieldValue = TID;
-	fieldLength = fieldValue.length();
-	RequestData[IPN_FIELDS_STR[IPN_bank_terminal_id]] = fieldValue;
-	DBGF_TRACE("GetField_bank_terminal_id_Value - fieldLength %d  fieldValue : %s", fieldLength, fieldValue.c_str());
-}
 
 void IPNMessageData::SetField_success_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength){
 	ResponseData[IPN_FIELDS_STR[IPN_success]] = fieldValue;

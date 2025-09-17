@@ -1838,20 +1838,17 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_CreateKey_req[] =	{
 	{IPN_amount_cents,1},
 	{IPN_gateway_type,1},
 	{IPN_integration_type,1},
-	{IPN_terminal_integration,1},
-	{IPN_bank_terminal_id, 0}
+	{IPN_terminal_integration,1}
 };
 
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_GeneratePaymentOrder_req[] =	{
 	{IPN_source,1},
-	{IPN_payment_token,1},
-	{IPN_bank_terminal_id, 0}
+	{IPN_payment_token,1}
 };
 
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_paymentOrderNotifications_req[] =	{
 	{IPN_transaction,1},
-	{IPN_payment_token,1},
-	{IPN_bank_terminal_id, 0}
+	{IPN_payment_token,1}
 };
 
 // Refund IPN request
@@ -1859,22 +1856,19 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refund_req[] =	{
 	{IPN_transaction_id,1},
 	{IPN_api_key,1},
 	{IPN_amount_cents,1},
-	{IPN_merchant_reference,1},
-	{IPN_bank_terminal_id, 0}
+	{IPN_merchant_reference,1}
 };
 //Order Cancellation request
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_req[] =	{
 	{IPN_api_key,1},
 	{IPN_transaction,1},
-	{IPN_payment_token,1},
-	{IPN_bank_terminal_id, 0}
+	{IPN_payment_token,1}
 };
 
 //Transaction Force Closure request
 static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_transactionForceClosure_req[] =	{
 	{IPN_transaction,1},
-	{IPN_payment_token,1},
-	{IPN_bank_terminal_id, 0}
+	{IPN_payment_token,1}
 };
 
 // Refund inquiry IPN request
@@ -1882,8 +1876,7 @@ static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refundInq_req[] =	{
 	{IPN_transaction,0},
 	{IPN_api_key,1},
 	{IPN_merchant_reference,0},
-	{IPN_original_transaction,0},
-	{IPN_bank_terminal_id, 0}
+	{IPN_original_transaction,0}
 };
 
 //IPN Responses
