@@ -96,6 +96,7 @@ extern const char* const CONFIG_TERMINAL_REJECT_RUSSIAN_CARDS;//--Mirna--160322
 extern const char* const CONFIG_TERMINAL_PARTIAL_REFUND; //--EMAD--180423--
 extern const char* const CONFIG_TERMINAL_PRINT_RECEIPT;
 extern const char* const CONFIG_TERMINAL_FORCE_SIM;//--EMAD--041223--
+extern const char* const CONFIG_TERMINAL_CIB_CARDS;
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;

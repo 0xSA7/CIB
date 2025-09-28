@@ -2455,39 +2455,42 @@ int Acquirer::AnalysePaymentResponse(
 
 	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
-	if ((respIter = RespData.find(FIELD_12_TAG)) != ReqData.end()) {
-		if (respIter->second.length() > 0) {
-			TxnDataContainer.SetDataString(TAG_TXN_FIELD_12, respIter->second);
+	if((respIter= RespData.find(FIELD_12_TAG)) != RespData.end())
+	{
+		if(respIter->second.length()>0){
+			TxnDataContainer.SetDataString(TAG_TXN_FIELD_12,respIter->second);
 		}
 	}
 
-	if ((respIter = RespData.find(FIELD_13_TAG)) != ReqData.end()) {
-		if (respIter->second.length() > 0) {
-			TxnDataContainer.SetDataString(TAG_TXN_FIELD_13, respIter->second);
-		}
-	}
-
-#ifndef _DEBUG
-	if (txnType == common::PURCHASE) {
-		if ((respIter = RespData.find(FIELD_12_TAG)) != ReqData.end()) {
-			//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
-			//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
-
-			if (respIter->second.size() > 0) {
-				std::string dateTime = "";
-				char date[20];
-				memset(date, 0, sizeof(date));
-				vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,
-						sizeof(date));
-				//if()
-				memcpy(date + 8, respIter->second.c_str(), 6);
-				vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
-						date);
+	if((respIter= RespData.find(FIELD_13_TAG)) != RespData.end())
+		{
+			if(respIter->second.length()>0){
+				TxnDataContainer.SetDataString(TAG_TXN_FIELD_13,respIter->second);
 			}
 		}
-		if ((respIter = RespData.find(FIELD_13_TAG)) != ReqData.end()) {
-			//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
-			//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+
+#ifndef _DEBUG
+	if(txnType == common::PURCHASE){
+		if((respIter= RespData.find(FIELD_12_TAG)) != RespData.end())
+			{
+				//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
+				//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+
+				if(respIter->second.size()>0){
+					std::string dateTime = "";
+					char date[20];
+					memset(date, 0, sizeof(date));
+					vfisysinfo::sysGetPropertyString(vfisysinfo::SYS_PROP_RTC, date,sizeof(date));
+					//if()
+					memcpy(date + 8, respIter->second.c_str(), 6);
+					vfisysinfo::sysSetPropertyString(vfisysinfo::SYS_PROP_RTC,
+							date);
+				}
+			}
+			if((respIter= RespData.find(FIELD_13_TAG)) != RespData.end())
+			{
+				//DBGF_TRACE("ReqData.find(MSG_ID_TAG)");
+				//ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
 
 			if (respIter->second.size() > 0) {
 				std::string dateTime = "";
@@ -3167,14 +3170,22 @@ int Acquirer::GetTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer,
 int Acquirer::IncrementStan(void) {
 	int result = -1;
 	long Stan = 0L;
+	long lastStan = 0L;
 
 	if ((result = GetStan(Stan)) != SUCCESS)
 		ERROR_RETURN(result);
+	//Abdelazim--180625--
+	transaction::GenericDataContainer TempTxnDataContainer;
+	if((result = journal->GetLastTxn(TempTxnDataContainer)) != SUCCESS)
+//		ERROR_RETURN(result);
 
-	if (Stan >= 9999)
-		Stan = 0;	//--HSHM--130518--
-	if ((result = SetStan(++Stan)) != SUCCESS)
+	TempTxnDataContainer.GetDataLong(TAG_ACQ_M_STAN,lastStan);
+	if(lastStan>Stan)  Stan=lastStan;
+
+	if(Stan>=9999) Stan=0;//--HSHM--130518--
+	if((result = SetStan(++Stan))!= SUCCESS)
 		ERROR_RETURN(result);
+
 
 	return SUCCESS;
 }

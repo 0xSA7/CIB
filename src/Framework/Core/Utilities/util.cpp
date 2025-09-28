@@ -749,6 +749,52 @@ bool checkDCCFullPan(std::string pan, int EGPBIN){
 	return true;
 }// checkDCC
 
+
+
+//Abdelazim--#880--040625
+bool checkCIBCards(std::string pan){
+	DBGF_TRACE("checkCIBCards %s",pan.c_str());
+
+	std::ifstream licensedFile("./flash/CIBLICENSEDBINS.TXT");
+	std::string bin;
+	while(licensedFile >>bin){
+		//DBGF_TRACE("bin = %s", bin.c_str());
+
+		size_t Pos = bin.find('-');
+		if (Pos == std::string::npos)
+		{
+			if(pan.compare(0,bin.length(),bin) == 0){
+				licensedFile.close();
+				DBGF_TRACE("bin found bin = %s", bin.c_str());
+				return true;
+			}
+
+		}
+		else //if file in ranges
+		{
+			std::string startStr = bin.substr(0, Pos);
+			std::string endStr = bin.substr(Pos + 1);
+
+			long long start = std::stoll(startStr);
+			long long end = std::stoll(endStr);
+			long long number=std::stoll(pan.substr(0, startStr.length()));
+
+			if (number >= start && number <= end)
+			{
+				licensedFile.close();
+				DBGF_TRACE("bin found bin = %s", bin.c_str());
+				return true;
+			}
+		}
+
+		bin.clear();
+	}
+	licensedFile.close();
+
+	DBGF_TRACE("DCC Card");
+	return false;
+}// checkCIBCards
+
 std::string GetSettelTime()
 {
 	config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
