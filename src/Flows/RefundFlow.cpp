@@ -133,62 +133,62 @@ FlowReturn RefundFlow::execute() {
 	//if(!GetBaseAmount())
 		//return FLOW_RET_CANCEL;
 
-	std::string defTrx = "";
-	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, defTrx) == true && (defTrx == "1")){
-		if(!GetInstallmentPlan())
-			return FLOW_RET_CANCEL;
-
-		//aelshal 191222 add EPP Admin FEES
-		//std::string totalAmt = params.totalAmount.GetValue();
-		m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
-
-		string period ="";
-		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_PERIOD, period);
-
-		string fees="";
-		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_FEES,fees);
-
-		string adminFees="";
-		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES,adminFees);
-
-		if(adminFees !="0"){
-			//OP-TSK720 commented ---start
-//			long long int amt = 0;
-//			params.baseAmount.GetValue(amt);
-//			int fees = stoi(adminFees);
-//			common::Amount feesAmt = amt *fees /100;
-//			DBGF_TRACE("fees amt %s",feesAmt.GetValue().c_str());
+//	std::string defTrx = "";
+//	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, defTrx) == true && (defTrx == "1")){
+//		if(!GetInstallmentPlan())
+//			return FLOW_RET_CANCEL;
 //
-//			params.tipAmount = feesAmt;
-//			m_FlowContainer.SetDataAmount(TAG_TXN_TIP_AMOUNT,  feesAmt);
+//		//aelshal 191222 add EPP Admin FEES
+//		//std::string totalAmt = params.totalAmount.GetValue();
+//		m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
 //
-//			params.totalAmount = params.baseAmount +feesAmt;
-			//OP-TSK720 commented ---end
-			m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
-		}else{
-			m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
-		}
+//		string period ="";
+//		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_PERIOD, period);
+//
+//		string fees="";
+//		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_FEES,fees);
+//
+//		string adminFees="";
+//		m_FlowContainer.GetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES,adminFees);
+//
+//		if(adminFees !="0"){
+//			//OP-TSK720 commented ---start
+////			long long int amt = 0;
+////			params.baseAmount.GetValue(amt);
+////			int fees = stoi(adminFees);
+////			common::Amount feesAmt = amt *fees /100;
+////			DBGF_TRACE("fees amt %s",feesAmt.GetValue().c_str());
+////
+////			params.tipAmount = feesAmt;
+////			m_FlowContainer.SetDataAmount(TAG_TXN_TIP_AMOUNT,  feesAmt);
+////
+////			params.totalAmount = params.baseAmount +feesAmt;
+//			//OP-TSK720 commented ---end
+//			m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
+//		}else{
+//			m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
+//		}
 
-
-		generic::GridYesNoViewController vc(1);
-		vc.setTitle("Refund Installment");
-		vc.setPageSize(5);
-		vc.addKeyValue("Amount:",  params.baseAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
-		vc.addKeyValue("TO: ",  fees+ " Installment");
-		vc.addKeyValue("Over:", period+ " Months");
-//		vc.addKeyValue("Fees %:", adminFees+ "%");//OP-TSK720 commented
-		vc.addKeyValue("Total AMT:", params.totalAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
-		if(adminFees !="0"){
-				// vc.addKeyValue("", "Admin fees will be applied.\ndetails will follow in an SMS shortly");
-				vc.setDisclaimer("Admin fees will be applied.\ndetails will follow in an SMS shortly");
-			}
-		vc.execute();
-
-		if(vc.getReturnType() != VC_EVT_RET_YES)
-		{
-			return FLOW_RET_CANCEL;
-		}
-	}
+//
+//		generic::GridYesNoViewController vc(1);
+//		vc.setTitle("Refund Installment");
+//		vc.setPageSize(5);
+//		vc.addKeyValue("Amount:",  params.baseAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
+//		vc.addKeyValue("TO: ",  fees+ " Installment");
+//		vc.addKeyValue("Over:", period+ " Months");
+////		vc.addKeyValue("Fees %:", adminFees+ "%");//OP-TSK720 commented
+//		vc.addKeyValue("Total AMT:", params.totalAmount.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
+//		if(adminFees !="0"){
+//				// vc.addKeyValue("", "Admin fees will be applied.\ndetails will follow in an SMS shortly");
+//				vc.setDisclaimer("Admin fees will be applied.\ndetails will follow in an SMS shortly");
+//			}
+//		vc.execute();
+//
+//		if(vc.getReturnType() != VC_EVT_RET_YES)
+//		{
+//			return FLOW_RET_CANCEL;
+//		}
+//	}
 
 
 
@@ -269,16 +269,31 @@ FlowReturn RefundFlow::execute() {
 			}
 		}
 
+		//Abdelazim--#879--040625
+		std::string cibCard="";
+		if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_CARDS, cibCard)
+				== true && (cibCard != "NA")&& (cibCard == "1"))
+		{
+			//CIB Cards
 
-	//EGPBIN
+			if(!utility::util::checkCIBCards(params.cardPAN))
+			{
+
+				showError("Card not allowed T55");
+				presentCardVC.alertRemoveCard();
+				return FLOW_RET_CANCEL;
+			}
+		}
+
+		//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
 			showError("PLEASE USE EGP APP!");
 			presentCardVC.alertRemoveCard();
 			return FLOW_RET_CANCEL;
 		}
-	//
+		//
 
-	/*if (cardEntryMode != card::ICard::CTLS){
+		/*if (cardEntryMode != card::ICard::CTLS){
 		//check for dcc
 		IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
 
@@ -333,6 +348,16 @@ FlowReturn RefundFlow::execute() {
 				flowResult = FLOW_RET_FAIL;
 			}
 		}else{
+
+			m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::REFUND);
+
+			if(!processOnline())//get RRN
+			{
+
+				showError("Failed");
+				return flowResult = FLOW_RET_FAIL;
+			}
+
 			int extendedError = 0;
 			bool result = m_ptr_refund->execute(extendedError);//purchase.execute(extendedError);
 			mTransaction_result=result;//--HSHM--200518--
@@ -478,6 +503,42 @@ bool RefundFlow::processOffline(vfiafc::Refund &txn) {
 
 	return true;
 }
+
+bool RefundFlow::processOnline() {
+
+	std::string rrn="";
+
+	showProgress();
+
+	std::string refNum = "";
+	m_FlowContainer.GetDataString(TAG_TXN_ECR_REF_NUM,  refNum);
+	if(refNum == ""){
+		if(!processRRN(rrn))
+			return false;
+	}
+
+
+
+		showProgress();
+	DBGF_TRACE("processOnline");
+		if(refNum != ""){
+				SerialComm* lSerCom = SerialComm::GetInstance();
+				lSerCom->SendMessage("Processing Transaction");
+				m_FlowContainer.SetDataString(TAG_TXN_REF_NUM,  refNum);
+
+			}
+		else
+			m_FlowContainer.SetDataString(TAG_TXN_REF_NUM,  rrn);
+
+
+//	if(!txn.registerOffline(strAuthCode)) {
+//		DBGF_TRACE("ContinueOffline failed");
+//		return false;
+//	}
+
+	return true;
+}
+
 
 bool RefundFlow::PrepareFlowExecution()//--HSHM--071117--
 {

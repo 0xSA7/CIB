@@ -200,6 +200,21 @@ FlowReturn MPGSInstallmentFlow::execute() {
 	int cardEntryMode = card::ICard::CARD_TECH_UNDEFINED;
 
 	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
+	//Abdelazim--#879--040625
+		std::string strConfig="";
+			if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_CARDS, strConfig)
+					== true && (strConfig != "NA")&& (strConfig == "1"))
+			{
+				//CIB Cards
+
+				if(!utility::util::checkCIBCards(params.cardPAN))
+				{
+
+					showError("Card not allowed T55 ");
+					presentCardVC.alertRemoveCard();
+					return FLOW_RET_CANCEL;
+				}
+			}
 
 	//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){

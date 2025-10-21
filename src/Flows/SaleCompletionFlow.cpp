@@ -188,6 +188,22 @@ if (AppComponents::getInstance()->getConfig()->get(
 	}
 }
 
+//Abdelazim--#879--040625
+std::string cibCard="";
+if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_CARDS, cibCard)
+		== true && (cibCard != "NA")&& (cibCard == "1"))
+{
+	//CIB Cards
+
+	if(!utility::util::checkCIBCards(params.cardPAN))
+	{
+
+		showError("Card not allowed T55 ");
+		presentCardVC.alertRemoveCard();
+		return FLOW_RET_CANCEL;
+	}
+}
+
 	//EGPBIN
 		if(checkEGPBIN(cardEntryMode)){
 			showError("PLEASE USE EGP APP!");

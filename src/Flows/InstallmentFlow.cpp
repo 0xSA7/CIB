@@ -233,12 +233,28 @@ FlowReturn InstallmentFlow::execute() {
 
 	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, cardEntryMode);
 
-	//EGPBIN
-		if(checkEGPBIN(cardEntryMode)){
-			showError("PLEASE USE EGP APP!");
-			presentCardVC.alertRemoveCard();
-			return FLOW_RET_CANCEL;
+	//Abdelazim--#879--040625
+	std::string strConfig="";
+		if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_CARDS, strConfig)
+				== true && (strConfig != "NA")&& (strConfig == "1"))
+		{
+			//CIB Cards
+
+			if(!utility::util::checkCIBCards(params.cardPAN))
+			{
+
+				showError("Card not allowed T55 ");
+				presentCardVC.alertRemoveCard();
+				return FLOW_RET_CANCEL;
+			}
 		}
+
+	//EGPBIN
+	if(checkEGPBIN(cardEntryMode)){
+		showError("PLEASE USE EGP APP!");
+		presentCardVC.alertRemoveCard();
+		return FLOW_RET_CANCEL;
+	}
 	//
 
 
@@ -426,10 +442,29 @@ bool InstallmentFlow::GetInstallmentPlan() {
 			//aelshal 191222 add EPP Admin FEES
 			if(tokens.size()>4){
 				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, tokens[4]);
-		    }else{
-		    	m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, "0");
-		    }
+			}else{
+				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_ADMIN_FEES, "0");
+			}
+			 DBGF_TRACE("tokens.size()=%d",tokens.size());
+			//abdelazim--080425--#809
+			if(tokens.size()>5){
+				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, tokens[5]);
+			}else{
+				m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, "0");
+			}
 			/////////////////////////////////////
+
+//
+//			m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, "0");
+//			data.clear();
+//			if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INS_CANCEL_FEES,data) && data!= "NA" && data.length()>0){
+//				std::vector<std::string> tokens;
+//				DBParams().tokenize(data,',',tokens);
+//				if(tokens.size()>selectedPlan){
+//					m_FlowContainer.SetDataString(TAG_TXN_INSTALLMENT_CANCEL_FEES, tokens[selectedPlan]);
+//				}
+//			}
+
 			return true;
 		}
 	}

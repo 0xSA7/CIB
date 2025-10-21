@@ -288,6 +288,9 @@
 <field name="INS18" type="TEXT">
 <xattr name="path" value="INS18"/>
 </field>
+<field name="INS_CANCEL_FEES" type="TEXT">
+<xattr name="path" value="INS_CANCEL_FEES"/>
+</field>
 <field name="INS19" type="TEXT">
 <xattr name="path" value="INS19"/>
 </field>

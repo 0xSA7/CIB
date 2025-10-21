@@ -104,6 +104,7 @@ std::string Translation::getResponseMessage(const char *respCode){
 			{"06","INVALID TRANSACTION \nTERM"},//"DECLINED-6 CALL BANK",
 			{"07","Pick up Card SC"},///not ofund in the excel sheet------------->2
 			{"08","ISSUER TIME OUT"},//new "DECLINED-8 ISSUER TIME OUT"
+			{"09","Please Insert Correct Data"},//new "enter invalid RRN"
 			{"11","V.I.P Approval"},///not ofund in the excel sheet--------------->3
 			{"12","INVALID TRANSACTION"},//"DECLINED-12 INVALID TRANSACTION",
 			{"13","INVALID AMOUNT"},//"DECLINED-13 INVALID AMOUNT",

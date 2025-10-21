@@ -82,6 +82,7 @@ namespace RefPayApp
         void showSuccessMessage(const std::string &message = "");
 		bool confirmContinueOffline();
 		bool processAuthCode(std::string &strCode);
+		bool processRRN(std::string &rrn);
 		bool processSignature(vfiafc::Transaction *txn);
 		bool CheckTMSStatus();
 		bool CheckSIMandBATBar();

@@ -30,6 +30,7 @@ private:
 
 	bool GetBaseAmount();
 	bool processOffline(vfiafc::Refund &txn);
+	bool processOnline();//abdelazim--140725
 	bool PrepareFlowExecution();//--HSHM--071117--
 	bool PrepareCardFlowExecution();
 	bool checkEGPBIN(int cardEntryMode);

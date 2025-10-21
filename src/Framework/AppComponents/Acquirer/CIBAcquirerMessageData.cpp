@@ -439,6 +439,9 @@ int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode) {
 	unsigned char accountSelected = 0;
 
 	m_dataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	//--Abdelazim--170825--defTrx=INSTALLMENT
+	std::string defTrx = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, defTrx);
 
 	common::Amount cashAmt;
 	m_dataContainer->GetDataAmount(TAG_TXN_CASHBACK_AMT, cashAmt);
@@ -495,6 +498,13 @@ int CIBAcquirerMessageData::GetProcessingCode(std::string &SProcCode) {
 				} else {
 					SProcCode[1] = '2';
 				}
+			}
+
+			int msgId;
+			m_dataContainer->GetDataInt(TAG_ACQ_M_MSG_ID, msgId);
+			if( (defTrx == "1")&& (common::REFUND==txnType))
+			{
+				SProcCode[2] = '2';
 			}
 
 			return SUCCESS;
@@ -1068,7 +1078,23 @@ std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 
 			RequestData[FIELD_37_TAG] = fieldValue;
 		}
-	} else {
+	}else if (common::REFUND == txnType)
+	{
+		if ((transaction::TAG_FOUND== m_dataContainer->GetDataString(TAG_TXN_REF_NUM, fieldValue))
+				&& (fieldValue.length() > 0)) {
+			utility::replaceStringInPlace(fieldValue, " ", "");
+			stringstream strm;
+			strm << std::setw(12) << std::setfill('0') << std::right
+					<< fieldValue.c_str();
+			fieldValue.clear();
+			fieldValue = strm.str();
+			fieldLength = fieldValue.length();
+
+			RequestData[FIELD_37_TAG] = fieldValue;
+		}
+	}
+
+	else {
 		if ((transaction::TAG_FOUND
 				== m_dataContainer->GetDataString(TAG_ACQ_M_RRN, fieldValue))
 				&& (fieldValue.length() > 0)) {
@@ -1487,18 +1513,26 @@ int CIBAcquirerMessageData::DeserializeSchemeAdditionalTags(
 
 std::vector<std::string> CIBAcquirerMessageData::InitializeTagListCtls(
 		transaction::GenericDataContainer & txnData) {
-	unsigned char mandateTagArray[] =
-			{
-			// "\x9F\x02\x9F\x03\x82\x9F\x36\x9F\x26\x9F\x27\x9F\x34\x9F\x1E"
-			//"\x9F\x09\x9F\x33\x9F\x1A\x95\x5F\x2A\x9A\x9F\x37\x9C\x9F\x10\x9F\x35\x84\x9F\x6E\x5F\x34"
-					"\x5F\x2A\x82\x84\x95\x9A\x9C\x9F\x02\x9F\x03\x9F\x09\x9F\x10\x9F\x1A\x9F\x26\x9F\x27"
-							"\x9F\x33\x9F\x34\x9F\x35\x9F\x36\x9F\x37\x9F\x6E\x9F\x1E\x5F\x34" };
-
+	std::string mandateTagArray;
+	std::string issuerName = "";
+	txnData.GetDataString(TAG_CARD_ISSUER_NAME, issuerName);
+	DBGF_TRACE("Issuer Name : %s", issuerName.c_str());
+	if (issuerName == "VISA") {
+		mandateTagArray ="\x5F\x2A\x82\x84\x95\x9A\x9C\x9F\x02\x9F\x03\x9F\x09\x9F\x10\x9F\x1A\x9F\x26\x9F\x27"
+							"\x9F\x33\x9F\x34\x9F\x35\x9F\x36\x9F\x37\x9F\x6E\x5F\x34" ;
+	}
+	else
+	{
+		mandateTagArray =
+				// "\x9F\x02\x9F\x03\x82\x9F\x36\x9F\x26\x9F\x27\x9F\x34\x9F\x1E"
+				//"\x9F\x09\x9F\x33\x9F\x1A\x95\x5F\x2A\x9A\x9F\x37\x9C\x9F\x10\x9F\x35\x84\x9F\x6E\x5F\x34"
+				"\x5F\x2A\x82\x84\x95\x9A\x9C\x9F\x02\x9F\x03\x9F\x09\x9F\x10\x9F\x1A\x9F\x26\x9F\x27"
+				"\x9F\x33\x9F\x34\x9F\x35\x9F\x36\x9F\x37\x9F\x6E\x9F\x1E\x5F\x34" ;
+	}
 	std::string addMandateTagArrayHex;
 	std::string tagArray;
 
-	tagArray.assign((const char *) mandateTagArray,
-			sizeof(mandateTagArray) - 1); // To eliminate null size is reduced by 1
+	tagArray=mandateTagArray;//.assign( mandateTagArray),sizeof(mandateTagArray) - 1); // To eliminate null size is reduced by 1
 
 	if (txnData.GetDataBinary(TAG_CARD_SCHEME_ADD_TAG, addMandateTagArrayHex)
 			== transaction::TAG_FOUND) {
@@ -1705,7 +1739,8 @@ std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 			&& (std::memcmp(strAid.c_str(), RID_EPAL, 5) == 0))
 		isEpal = true;
 
-	if (cardEntryMode == card::ICard::CTLS) {
+	if (cardEntryMode == card::ICard::CTLS)
+	{
 		// For CTLS, All tags need to be considered as optional tag
 		DeserializeSchemeAdditionalTags(txnData);
 		// fieldValue.append("\x9F\x6E\x07\x08\x18\x00\x00\x30\x30\x00", 10);
@@ -1731,7 +1766,8 @@ std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 		fieldLength = fieldValue.length();
 
 		fieldLength = fieldValue.length();
-	} else if ((cardEntryMode == card::ICard::CONTACT)) {
+	}
+	else if ((cardEntryMode == card::ICard::CONTACT)) {
 		DeserializeSchemeAdditionalTags(txnData);
 		// Adding Mandate Tags
 		std::vector < std::string > tagList = InitializeMandateTagList(txnData);
@@ -4367,7 +4403,7 @@ void QRMessageData::GetField_DisplayStart_Value(
 
 /*DateFrom 			String 				12-12 				O 				The transaction execution date
  and time with format
- “yyyyMMdd” to start search
+ ï¿½yyyyMMddï¿½ to start search
  from
  -----------------------------------------------------------------------
 
@@ -4382,7 +4418,7 @@ uint16_t& fieldLength) {
 }
 /*DateTo 					String 				12-12 				O 				The transaction execution date
  and time with format
- “yyyyMMdd” to end search to
+ ï¿½yyyyMMddï¿½ to end search to
  -----------------------------------------------------------------------
 
  */

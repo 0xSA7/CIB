@@ -841,6 +841,7 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 {TAG_TXN_TRN_STATE,BaseJournal::Integer},
 {TAG_TXN_MASK_EXPIRY_DATE,BaseJournal::Bool},
 {TAG_TXN_HOST_DECISION,BaseJournal::Integer},
+{TAG_TXN_REF_NUM, BaseJournal::Text},
 
 
 //for Void
@@ -864,6 +865,8 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 {TAG_TXN_INSTALLMENT_FEES, BaseJournal::Text},
 {TAG_TXN_INSTALLMENT_PERIOD, BaseJournal::Text},
 {TAG_TXN_INSTALLMENT_BENEFICIARY, BaseJournal::Text},
+{TAG_TXN_INSTALLMENT_CANCEL_FEES, BaseJournal::Text},
+
 
 // Acquirer related tags
 {TAG_ACQ_M_STAN, BaseJournal::Long},

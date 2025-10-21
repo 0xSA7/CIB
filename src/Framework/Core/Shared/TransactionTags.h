@@ -104,6 +104,7 @@
 
 #define TAG_TXN_MPGS_KSN							"\x1E\x51"
 #define TAG_TXN_MPGS_ENCRYPT_STATE					"\x1E\x52"
+#define TAG_TXN_REF_NUM								"\x1E\x53"//--Abdelazim--150725--
 
 
 //#define TAG_TXN_FIELD_14							"\x1E\x4F"
@@ -112,4 +113,5 @@
 #define TAG_TXN_TIME 					"\x1E\x61"
 
 #define TAG_TXN_CARREFOUR				"\x1E\x62"
+#define TAG_TXN_INSTALLMENT_CANCEL_FEES			"\x1E\x63"
 #endif /* TAGS_TXN_H_ */

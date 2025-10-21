@@ -108,6 +108,34 @@ namespace RefPayApp {
 		return false;
 	}
 
+	bool BaseFlow::processRRN(std::string &rrn) {
+		do{
+			generic::TextInputViewController rrnVC;
+			rrnVC.setInputMinlength(10);
+			rrnVC.setInputMaxlength(14);
+			rrnVC.setHeader("Enter RRN");
+			//authCodeVC.setInputType(presentation::INPUT_NUMBERS);
+			rrnVC.execute();
+
+			int trxType = 0;
+			m_FlowContainer.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
+
+			if(rrnVC.getReturnType() == VC_EVT_RET_YES)
+			{
+				rrn = rrnVC.getData();
+				return true;
+			}else if(rrnVC.getReturnType() ==  VC_EVT_RET_NO){
+
+				rrn = "";
+				return false;
+
+
+			}
+		}while(rrn.length()<=0);
+		return false;
+	}
+
+
 	bool BaseFlow::processSignature(vfiafc::Transaction *txn) {
 		
 		if(!txn->RequiresSignature()) {
