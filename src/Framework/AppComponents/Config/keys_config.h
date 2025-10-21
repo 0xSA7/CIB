@@ -185,5 +185,16 @@ extern const char* const CONFIG_ISSUER_PAN_TRUNC_FORMAT_CTLS_MC;
 extern const char* const CONFIG_ISSUER_PAN_TRUNC_FORMAT_CTLS_CC;
 extern const char* const CONFIG_ISSUER_PIN_BYPASS_ENABLED;
 extern const char* const CONFIG_ISSUER_CVV_ON_MANUAL_ENTRY_ENABLED;
+/********************IPN**********************************************/
+extern const char* const CONFIG_IPN_ENABLED;
+extern const char* const CONFIG_IPN_REFUND_ENABLED;
+extern const char* const CONFIG_IPN_REFUND_PWD;
+extern const char* const CONFIG_IPN_TID;
+extern const char* const CONFIG_IPN_MID;
+extern const char* const CONFIG_IPN_API_KEY;
+extern const char* const CONFIG_IPN_ACTIVE_MEDIA;
+extern const char* const CONFIG_IPN_API_KEY_1 ;
+extern const char* const CONFIG_IPN_API_KEY_2 ;
+extern const char* const CONFIG_IPN_MER_RRN;
 /*********************************************************************/
 }

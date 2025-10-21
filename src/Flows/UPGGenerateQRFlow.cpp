@@ -195,7 +195,7 @@ FlowReturn UPG_GenerateQR_Flow::execute() {
 			generic::QRImageController lQRImageController(lQRISO,lMerchant);
 			lQRImageController.setTimeout(/*l_QR_IDLE_TIME_OUT_int*/l_QR_INQ_INTEVAL_int);
 			lQRImageController.execute();
-		 	if(lQRImageController.getReturnType()==VC_EVT_RET_NO)
+		 	if(lQRImageController.getReturnType()==VC_EVT_RET_NO || lQRImageController.getReturnType()==VC_EVT_RET_TIMEOUT)
 		 		return FLOW_RET_FAIL;
 			 transaction::GenericDataContainer lCheckPaymentFlowContainer;
 

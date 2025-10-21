@@ -28,11 +28,15 @@
 #include "Framework\Core\Utilities\util.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
+
+#include "Framework/AppComponents/Acquirer/IPN_Tags.h"
+//#include "Flows/IPNSaleFlow.h"
+
 using namespace netutils;
 using namespace cashier;
 namespace RefPayApp {
 
-PurchaseFlow::PurchaseFlow(bool bOffline) : BaseFlow(), allowedCashback(false), allowedTips(false) {
+PurchaseFlow::PurchaseFlow(bool bOffline, bool bIPN) : BaseFlow(), allowedCashback(false), allowedTips(false) {
 	// TODO Auto-generated constructor stub
 	m_ptr_purchase=NULL;
 	mTransaction_result=false;//--HSHM--200518--
@@ -89,6 +93,8 @@ PurchaseFlow::PurchaseFlow(bool bOffline) : BaseFlow(), allowedCashback(false), 
 	}
    // params.txnReceiptFooter=tr(UI_STR_RECEIPTFOOTER);
     m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, params.name);//--HSHM--071117--use container
+
+    m_bIPN = bIPN;
 }
 
 PurchaseFlow::~PurchaseFlow() {
@@ -101,7 +107,6 @@ PurchaseFlow::~PurchaseFlow() {
 }
 
 FlowReturn PurchaseFlow::execute() {
-
 
 	m_FlowContainer.SetDataAmount(TAG_TXN_BASE_AMT,  params.baseAmount);
 	m_FlowContainer.SetDataAmount(TAG_TXN_TOTAL_AMT,  params.totalAmount);
@@ -147,10 +152,26 @@ FlowReturn PurchaseFlow::execute() {
 	}
 
 
+	if(m_bIPN){
+		std::string temp;
+		AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_IPN_ENABLED), temp);
+		if (temp != "1" && m_bOffline == false)
+			m_FlowContainer.SetDataBool(TAG_IPN_Hide, true);
+		else
+			m_FlowContainer.SetDataBool(TAG_IPN_Hide, false);
+	}
+
 	//
 	//TODO: Update params from Card reader
 	PresentCardViewController presentCardVC(params,&m_FlowContainer);
 	presentCardVC.execute();
+
+	int instapay = 0;
+	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, instapay);
+	if (instapay == card::ICard::INSTAPAY){
+		 IPNSaleFlow lIPNSaleFlow;
+		 return lIPNSaleFlow.execute(params.baseAmount);
+	}
 
 	if(presentCardVC.isCancelled()) {
 		return FLOW_RET_CANCEL;

@@ -88,7 +88,7 @@
     <TermIdent>3132333435363738</TermIdent>
     <FloorLimit>00000000</FloorLimit>
     <SecurityLimit>00000000</SecurityLimit>
-    <BelowLimitTerminalCapabilities>E008C8</BelowLimitTerminalCapabilities>
+    <BelowLimitTerminalCapabilities>E0F848</BelowLimitTerminalCapabilities>
     <Threshold>00000000</Threshold>
     <TargetPercentage>00</TargetPercentage>
     <MaxTargetPercentage>00</MaxTargetPercentage>
@@ -208,7 +208,7 @@
     <TermIdent>3132333435363738</TermIdent>
     <FloorLimit>00000000</FloorLimit>
     <SecurityLimit>00000000</SecurityLimit>
-    <BelowLimitTerminalCapabilities>E008C8</BelowLimitTerminalCapabilities>
+    <BelowLimitTerminalCapabilities>E0F848</BelowLimitTerminalCapabilities>
     <Threshold>000001F4</Threshold>
     <TargetPercentage>00</TargetPercentage>
     <MaxTargetPercentage>00</MaxTargetPercentage>
@@ -228,7 +228,7 @@
     <AdditionalTagsTRM>9F530152</AdditionalTagsTRM>
     <AdditionalTagsCRD></AdditionalTagsCRD>
     <MandatoryTaglistCRD></MandatoryTaglistCRD>
-    <AppTermCap>E0B8C8</AppTermCap>
+    <AppTermCap>E0F848</AppTermCap>
     <CountryCodeTerm>0818</CountryCodeTerm>
     <AppTermAddCap>6000801001</AppTermAddCap>
      <AppTerminalType>22</AppTerminalType>
@@ -321,45 +321,4 @@
     <ChksumParams>2105000000</ChksumParams>
     <ChksumASCII_EMVCO>01250C9C</ChksumASCII_EMVCO>
     <MasterAID></MasterAID></Application>
-  <Application AID="A0000000651010">
-    <VerNum>0200</VerNum>
-    <AppName>JCB</AppName>
-    <ASI>01</ASI>
-    <BrKey>5999</BrKey>
-    <TermIdent>3132333435363738</TermIdent>
-    <FloorLimit>00000000</FloorLimit>
-    <SecurityLimit>00000000</SecurityLimit>
-    <BelowLimitTerminalCapabilities>E008C8</BelowLimitTerminalCapabilities>
-    <Threshold>00000000</Threshold>
-    <TargetPercentage>00</TargetPercentage>
-    <MaxTargetPercentage>00</MaxTargetPercentage>
-    <TAC_Denial>0010000000</TAC_Denial>
-    <TAC_Online>FC60ACF800</TAC_Online>
-    <TAC_Default>FC6024A800</TAC_Default>
-    <EMV_Application>01</EMV_Application>
-    <DefaultTDOL></DefaultTDOL>
-    <DefaultDDOL>9F3704</DefaultDDOL>
-    <MerchIdent>202020202020202020202020202020</MerchIdent>
-    <CDA_Processing>00</CDA_Processing>
-    <AC_BeforeAfter>00</AC_BeforeAfter>
-    <AIP_CVM_NotSupported>00</AIP_CVM_NotSupported>
-    <POS_EntryMode>05</POS_EntryMode>
-    <AdditionalVersionNumbers>01010202030304040505FFFFFFFFFFFFFFFFFFFF</AdditionalVersionNumbers>
-    <AppFlowCap>3F1F170000</AppFlowCap>
-    <AdditionalTagsTRM>9F530152</AdditionalTagsTRM>
-    <AdditionalTagsCRD>DF2305C0029F5005</AdditionalTagsCRD>
-    <MandatoryTaglistCRD>008E</MandatoryTaglistCRD>
-      <AppTermCap>E0F8C8</AppTermCap>
-    <CountryCodeTerm>0818</CountryCodeTerm>
-    <AppTermAddCap>6000801001</AppTermAddCap>
-     <AppTerminalType>22</AppTerminalType>
-    <AID_Prio></AID_Prio>
-    <FallbackMIDs>000000</FallbackMIDs>
-    <SpecialTRX>2120110000000000</SpecialTRX>
-    <FallbackHandling>00</FallbackHandling>
-    <CustomerCVM>77</CustomerCVM>
-    <ChksumParams>2105000000</ChksumParams>
-    <ChksumASCII_EMVCO>01250C9C</ChksumASCII_EMVCO>
-    <MasterAID></MasterAID>
-    </Application>
   </ApplicationData>

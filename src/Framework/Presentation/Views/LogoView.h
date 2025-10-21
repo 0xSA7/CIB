@@ -19,11 +19,11 @@
 
 namespace presentation
 {
-enum IDLE_VIEW_STYLES
-{
-    INPUT_VIEW_STYLE_UNDEFINED,
-    INPUT_VIEW_STYLE_IDLE,              // 4
-};
+//enum IDLE_VIEW_STYLES
+//{
+//    INPUT_VIEW_STYLE_UNDEFINED,
+//    INPUT_VIEW_STYLE_IDLE,              // 4
+//};
 
 enum IDLE_ALLOWED_DATA_TYPES
 {

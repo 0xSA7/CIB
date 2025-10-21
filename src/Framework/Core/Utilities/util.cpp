@@ -188,6 +188,11 @@ bool checkPassword(common::TransactionType trxType){
 			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_SUPER_PWD), password);
 			break;
 		}
+		case common::IPN_REFUND:
+		{
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_IPN_REFUND_PWD), password);
+			break;
+		}
 
 	}
 

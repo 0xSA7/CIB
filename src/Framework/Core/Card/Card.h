@@ -68,7 +68,8 @@ public:
         CONTACT = 4,
         CTLS = 8,
         POS_MSR = 16,
-        POS_MANUAL = 32
+        POS_MANUAL = 32,
+		INSTAPAY = 64
     }CardEntryMode;
 
     typedef enum _ManualEntryType

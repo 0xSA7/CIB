@@ -119,6 +119,8 @@ public:
     virtual void setBackRetcode(int retcode);
     virtual void setCancelRetcode(int retcode);
     virtual void setEnterRetcode(int retcode);
+    virtual void setEnterIPNRetcode(int retcode);
+    virtual void setIPNShow(bool show);
 
     void SetTimeoutInMillisecs(int value);
 

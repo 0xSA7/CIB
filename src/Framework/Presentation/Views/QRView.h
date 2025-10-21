@@ -33,6 +33,8 @@ namespace QRViewNS {
     const std::string extraButtonPositiveAccessKey = "13";
     const std::string extraButtonNegativeAccessKey = "27";
 
+    const std::string QrAmount = "Qr_amount";
+	const std::string RemainingTime="remaintime";
 
 }
 
@@ -81,6 +83,11 @@ public:
      * @param[in] style - ButtonStyle
      */
 	void setExtraButtonStyle(ButtonStyle style);
+
+	void setQrAmount(std::string amount);
+
+	void setRemianingTime(const std::string &aTime);
+
 private:
 	/**
 	 * @brief the main place for basic view initialization

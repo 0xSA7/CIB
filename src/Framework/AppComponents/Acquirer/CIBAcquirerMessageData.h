@@ -1135,4 +1135,59 @@ private:
 
 };
 
+class IPNMessageData : public _MessagePacker::JSONMessagePacker::IAcquirerMessageData{
+public:
+	IPNMessageData(const AcquirerMessageDataConfigParams& configParams);
+	virtual ~IPNMessageData();
+	// get the value of a Field
+	virtual void GetFieldValue ( uint16_t fieldNum, std::string& fieldValue, uint16_t& fieldLength );
+	// set the value of a Field
+	virtual void SetFieldValue (  uint16_t fieldNum, std::string fieldValue, uint16_t fieldLength );
+
+	void setTransactionDataContainer(transaction::GenericDataContainer* /*[in]*/TxnDataContainer);
+
+	transaction::GenericDataContainer* getTransactionDataContainer(void);
+
+
+	void Initialize(void);
+
+	void GetRequestData(std::map<std::string, std::string> &ReqData);
+
+	void GetResponseData(std::map<std::string, std::string> &RespData);
+
+
+private:
+	common::TransactionType m_Type;
+	transaction::GenericDataContainer *m_dataContainer;
+
+	AcquirerMessageDataConfigParams m_configParams;
+
+	std::map<std::string, std::string> RequestData;
+	std::map<std::string, std::string> ResponseData;
+
+	void GetField_api_key_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_terminal_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_merchant_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_currency_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_amount_cents_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_gateway_type_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_integration_type_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_terminal_integration_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_payment_token_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_source_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_transaction_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_merchant_reference_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void GetField_original_transaction_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+	void SetField_success_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_message_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_qr_code_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_data_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_id_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_payment_token_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+	void SetField_pending_Value(/*[out]*/std::string& fieldValue, /*[out]*/uint16_t& fieldLength);
+
+};
+
 #endif /* defined(AcquirerMessageData_) */

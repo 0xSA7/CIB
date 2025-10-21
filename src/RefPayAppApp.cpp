@@ -134,6 +134,16 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 	SettlFlow.GetApprovedCount(totalapproved);
 	std::string tmsOn ="";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_TMSON, tmsOn);
+
+    // add the IPNjournal count (of the txn needed to be canceled) to the current count
+	journal::IJournal* IPNjournal = AppComponents::getInstance()->getIPNJournal();
+	transaction::GenericDataContainer IPNtxnDummy;
+	int IPNApprovedCount = 0;
+	if (IPNjournal->GetTxnCount(TXN_INFO_REVERSAL | TXN_INFO_HOST_APPROVED,
+			IPNApprovedCount, IPNtxnDummy) == SUCCESS)
+		totalapproved += IPNApprovedCount;
+
+
 	if(totalapproved==0&&tmsOn == "1"){
 		journal::VFIJournal *ljournal = (journal::VFIJournal*) AppComponents::getInstance()->getJournal();
 		ljournal->DeleteJournal();

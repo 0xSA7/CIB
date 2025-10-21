@@ -39,6 +39,7 @@
 #include "Flows\MPGSRefundFlow.h"
 #include "Flows\MPGSInstallmentFlow.h"
 #include "Flows\MPGSSaleCompletionFlow.h"
+#include "Flows/IPNSaleFlow.h"
 
 
 #include "RefPayAppApp.h"
@@ -87,13 +88,13 @@ int RefPayAppIdleViewController::handleUIEvent(int viewRetunValue) {
 			common::TransactionType type = IdleViewController::getTrxType();
 			if(type == common::PURCHASE){
 				if(utility::util::isTrxEnabled(common::PURCHASE)){
-					PurchaseFlow purchaseFlow;
+					PurchaseFlow purchaseFlow(false, true); // online, instapay allowed
 					purchaseFlow.setBaseAmount(amount);
 					purchaseFlow.execute();
 				}
 			}else if(type == common::PURCHASE_OFFLINE){
 				bool bOffline = true;
-				PurchaseFlow purchaseFlow(bOffline);
+				PurchaseFlow purchaseFlow(bOffline, false); // offline, instapay not allowed
 
 				purchaseFlow.setBaseAmount(amount);
 				purchaseFlow.execute();

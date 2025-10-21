@@ -82,6 +82,7 @@ class IAcquirer
         virtual int ProcessQR(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) {return 0;};
         virtual int ProcessPayment(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ProcessMPGSPayment(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
+        virtual int ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) {return 0;};
         ////////////////////////////////////////////////////////////////////////////////////////////////////
         virtual int ProcessSettlement(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int ProcessReversal(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,bool aUpdateCurrentTXN=true) = 0;
@@ -102,6 +103,8 @@ class IAcquirer
         virtual int Select(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer) = 0;
         virtual int IncrementStan(void) = 0;
         virtual int GetStan(long& Value) = 0;
+
+
         virtual int SetStan(long Value) = 0;
         virtual IConfigProcessor *getConfigProcessor() { return NULL; }
 
@@ -119,6 +122,7 @@ class IAcquirer
         virtual int ClearReversal() = 0;
         virtual int FetchTxnToVoid(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber)=0;
         virtual int FetchTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber){return -1;};
+        virtual int FetchIPNTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber){return -1;};
         virtual int FetchTxnAmricana(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, std::string refNum){return -1;};
         virtual int FetchReversal(transaction::GenericDataContainer& /*[in,out]*/ReversalTxnData, bool &reversalAvailable)=0;
         virtual int FetchReport(common::TransactionType type){return -1;};
@@ -134,6 +138,8 @@ class IAcquirer
         virtual int SelectCurrency(const common::Amount& txnAmount, const common::Amount& dccAmount,const std::string& resMessage,std::string& margin, const std::string& exchRate )=0;
         virtual void IncrementBatchNumber()=0;
         virtual void AttachAvailableNetworkInterfaces(){return;};
+
+        virtual int FetchIPNReport(common::TransactionType type){return -1;};
 
     protected:
         IMessagePackerFactory *getMessagePackerFactory() { return messagePackerFactory ; }

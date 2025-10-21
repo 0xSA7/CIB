@@ -29,6 +29,8 @@
 #include "Framework\AppComponents\Journal\VFIJournal.h"
 #include "Framework\AppComponents\Journal\UPGBatchTotals.h"
 #include "Framework\AppComponents\Journal\UPGJournal.h"
+#include "Framework/AppComponents/Journal/IPNBatchTotals.h"
+#include "Framework/AppComponents/Journal/IPNJournal.h"
 #include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
 #include "Framework\Presentation\Controllers\SelectCurrencyViewController.h"
@@ -37,6 +39,7 @@
 #include "Framework\AppComponents\FinancialTransactions\Transaction.h"
 #include "Framework\Presentation\Controllers\StatusVC.h"
 #include "Framework\AppComponents\Acquirer\UPG_Tags.h"
+#include "Framework/AppComponents/Acquirer/IPN_Tags.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "curl/curl.h"
 #include <com/libcom.h>
@@ -1753,38 +1756,191 @@ static CIBJSONBitmapDef JSONBitmapDef[] = {
 };
 /////
 
-static CIBBitmapDef CIB[] = { { CIBMSGID_0200, CIBReqParams + CIBMSGID_0200,
-		CIBRspParams + CIBMSGID_0200, "0000000000000000", "000", false, false },
-		{ CIBMSGID_0500, CIBReqParams + CIBMSGID_0500, CIBRspParams
-				+ CIBMSGID_0500, "0000000000000000", "000", false, false },
-		{ CIBMSGID_0800, CIBReqParams + CIBMSGID_0800, CIBRspParams
-				+ CIBMSGID_0800, "0000000000000000", "000", false, false },
-		{ CIBMSGID_0400, CIBReqParams + CIBMSGID_0400, CIBRspParams
-				+ CIBMSGID_0400, "0000000000000000", "000", false, false },
-		{ CIBMSGID_0320, CIBReqParams + CIBMSGID_0320, CIBRspParams
-				+ CIBMSGID_0320, "0000000000000000", "000", false, false }, {
-				CIBMSGID_0200_VOID, CIBReqParams + CIBMSGID_0200_VOID,
-				CIBReqParams + CIBMSGID_0200_VOID, "0000000000000000", "000",
-				false, false },		   	   	   	   	   	   	   //--aelshal Void
-		{ CIBMSGID_0100_PREAUTH, CIBReqParams + CIBMSGID_0100_PREAUTH,
-				CIBReqParams + CIBMSGID_0100_PREAUTH, "0000000000000000", "000",
-				false, false },		   	   	   	   	   	   	 //--aelshal PreAuth
-		{ CIBMSGID_0200_REFUND, CIBReqParams + CIBMSGID_0200_REFUND,
-				CIBRspParams + CIBMSGID_0200_REFUND, "0000000000000000", "000",
-				false, false },		   	   	   	   	   	   	  //--aelshal REFUND
-		{ CIBMSGID_0220, CIBReqParams + CIBMSGID_0220, CIBRspParams
-				+ CIBMSGID_0220, "0000000000000000", "000", false, false }, // advice
-		{ CIBMSGID_0220_COMPLETTION, CIBReqParams + CIBMSGID_0220_COMPLETTION,
-				CIBRspParams + CIBMSGID_0220_COMPLETTION, "0000000000000000",
-				"000", false, false }, // completeion
-		{ CIBMSGID_0200_INSTALLMENT, CIBReqParams + CIBMSGID_0200_INSTALLMENT,
-				CIBRspParams + CIBMSGID_0200_INSTALLMENT, "0000000000000000",
-				"000", false, false }, // INSTALLMENT
-		{ CIBMSGID_0904_DCC, CIBReqParams + CIBMSGID_0904_DCC, CIBRspParams
-				+ CIBMSGID_0904_DCC, "0000000000000000", "000", false, false }, // DCC
-		{ CIBMSGID_0400_INSTALLMENT, CIBReqParams + CIBMSGID_0400_INSTALLMENT,
-				CIBRspParams + CIBMSGID_0400, "0000000000000000", "000", false,
-				false } };
+
+static CIBBitmapDef CIB[] = {
+	{CIBMSGID_0200,        	  	CIBReqParams + CIBMSGID_0200,				CIBRspParams + CIBMSGID_0200,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0500,        	  	CIBReqParams + CIBMSGID_0500,        	  	CIBRspParams + CIBMSGID_0500,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0800,        	  	CIBReqParams + CIBMSGID_0800,        	  	CIBRspParams + CIBMSGID_0800,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0400,        	  	CIBReqParams + CIBMSGID_0400,        	  	CIBRspParams + CIBMSGID_0400,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0320,        	  	CIBReqParams + CIBMSGID_0320,        	  	CIBRspParams + CIBMSGID_0320,        	  "0000000000000000", "000", false,  false},
+	{CIBMSGID_0200_VOID,      	CIBReqParams + CIBMSGID_0200_VOID,        	CIBReqParams + CIBMSGID_0200_VOID,        "0000000000000000", "000", false,  false},//--aelshal Void
+	{CIBMSGID_0100_PREAUTH,   	CIBReqParams + CIBMSGID_0100_PREAUTH,   	CIBReqParams + CIBMSGID_0100_PREAUTH,     "0000000000000000", "000", false,  false},//--aelshal PreAuth
+	{CIBMSGID_0200_REFUND,    	CIBReqParams + CIBMSGID_0200_REFUND,    	CIBReqParams + CIBMSGID_0200_VOID,        "0000000000000000", "000", false,  false},//--aelshal REFUND
+	{CIBMSGID_0220,        	  	CIBReqParams + CIBMSGID_0220,        	  	CIBRspParams + CIBMSGID_0220,        	  "0000000000000000", "000", false,  false}, // advice
+	{CIBMSGID_0220_COMPLETTION,	CIBReqParams + CIBMSGID_0220_COMPLETTION,   CIBRspParams + CIBMSGID_0220_COMPLETTION, "0000000000000000", "000", false,  false}, // completeion
+	{CIBMSGID_0200_INSTALLMENT,	CIBReqParams + CIBMSGID_0200_INSTALLMENT,   CIBRspParams + CIBMSGID_0200_INSTALLMENT, "0000000000000000", "000", false,  false}, // INSTALLMENT
+	{CIBMSGID_0904_DCC,			CIBReqParams + CIBMSGID_0904_DCC,		    CIBRspParams + CIBMSGID_0904_DCC, 		  "0000000000000000", "000", false,  false}, // DCC
+	{CIBMSGID_0400_INSTALLMENT, CIBReqParams + CIBMSGID_0400_INSTALLMENT,   CIBRspParams + CIBMSGID_0400,        	  "0000000000000000", "000", false,  false}
+};
+
+
+//IPN
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_CreateKey_req[] =	{
+	
+	{IPN_api_key,1},
+	{IPN_terminal_id,1},
+	{IPN_merchant_id,1},
+	{IPN_currency,1},
+	{IPN_amount_cents,1},
+	{IPN_gateway_type,1},
+	{IPN_integration_type,1},
+	{IPN_terminal_integration,1}
+};
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_GeneratePaymentOrder_req[] =	{
+	{IPN_source,1},
+	{IPN_payment_token,1}
+};
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_paymentOrderNotifications_req[] =	{
+	{IPN_transaction,1},
+	{IPN_payment_token,1}
+};
+
+// Refund IPN request
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refund_req[] =	{
+	{IPN_transaction_id,1},
+	{IPN_api_key,1},
+	{IPN_amount_cents,1},
+	{IPN_merchant_reference,1}
+};
+//Order Cancellation request
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_req[] =	{
+	{IPN_api_key,1},
+	{IPN_transaction,1},
+	{IPN_payment_token,1}
+};
+
+//Transaction Force Closure request
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_transactionForceClosure_req[] =	{
+	{IPN_transaction,1},
+	{IPN_payment_token,1}
+};
+
+// Refund inquiry IPN request
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refundInq_req[] =	{
+	{IPN_transaction,0},
+	{IPN_api_key,1},
+	{IPN_merchant_reference,0},
+	{IPN_original_transaction,0}
+};
+
+//IPN Responses
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_CreateKey_res[] =	{
+	{IPN_payment_token,1},
+};
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_GeneratePaymentOrder_res[] =	{
+	{IPN_id,1},
+	{IPN_message,1},
+	{IPN_qr_code,1},
+	{IPN_data,0},
+};
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_paymentOrderNotifications_res[] = { // to be edited
+	{IPN_id,1},
+	{IPN_success,1},
+	{IPN_message,1},
+	{IPN_data,0},
+	{IPN_pending,0},
+};
+
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refund_res[] = {
+	{IPN_id,0},
+	{IPN_success,0},
+	{IPN_message,0},
+	{IPN_data,0},
+	{IPN_pending,0},
+};
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_orderCancellation_res[] = {
+	{IPN_id,0},
+	{IPN_success,0},
+	{IPN_message,1},
+	{IPN_data,0},
+};
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_transactionForceClosure_res[] = {
+	{IPN_id,1},
+	{IPN_success,1},
+	{IPN_message,1},
+	{IPN_data,0},
+};
+
+static DL_IPN_MSG_FIELD_DEF _CIBfields_IPN_refundInq_res[] = {
+	{IPN_id,0},
+	{IPN_success,0},
+	{IPN_message,0},
+	{IPN_data,0},
+	{IPN_pending,0},
+};
+
+/////
+DL_IPN_MSG_PARAM IPNReqParams[] = {
+	{ _CIBfields_IPN_CreateKey_req, (sizeof(_CIBfields_IPN_CreateKey_req)
+		/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+	{ _CIBfields_IPN_GeneratePaymentOrder_req, (sizeof(_CIBfields_IPN_GeneratePaymentOrder_req)
+		/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+	{ _CIBfields_IPN_paymentOrderNotifications_req, (sizeof(_CIBfields_IPN_paymentOrderNotifications_req)
+		/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+	{ _CIBfields_IPN_refund_req, (sizeof(_CIBfields_IPN_refund_req)
+		/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+	{ _CIBfields_IPN_orderCancellation_req, (sizeof(_CIBfields_IPN_orderCancellation_req)
+		/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+	{ _CIBfields_IPN_transactionForceClosure_req, (sizeof(_CIBfields_IPN_transactionForceClosure_req)
+		/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+	{ _CIBfields_IPN_refundInq_req, (sizeof(_CIBfields_IPN_refundInq_req)
+			/ sizeof(DL_IPN_MSG_FIELD_DEF)) }
+
+};
+
+DL_IPN_MSG_PARAM IPNRspParams[] = {
+		{ _CIBfields_IPN_CreateKey_res, (sizeof(_CIBfields_IPN_CreateKey_res)
+				/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+		{ _CIBfields_IPN_GeneratePaymentOrder_res, (sizeof(_CIBfields_IPN_GeneratePaymentOrder_res)
+				/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+		{ _CIBfields_IPN_paymentOrderNotifications_res, (sizeof(_CIBfields_IPN_paymentOrderNotifications_res)
+				/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+		{ _CIBfields_IPN_refund_res, (sizeof(_CIBfields_IPN_refund_res)
+				/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+		{ _CIBfields_IPN_orderCancellation_res, (sizeof(_CIBfields_IPN_orderCancellation_res)
+				/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+		{ _CIBfields_IPN_transactionForceClosure_res, (sizeof(_CIBfields_IPN_transactionForceClosure_res)
+				/ sizeof(DL_IPN_MSG_FIELD_DEF)) },
+		{ _CIBfields_IPN_refundInq_res, (sizeof(_CIBfields_IPN_refundInq_res)
+					/ sizeof(DL_IPN_MSG_FIELD_DEF)) }
+};
+
+
+
+static CIBIPNBitmapDef IPNBitmapDef[] = {
+	
+		{ CIBIPNMSGID_CREATEKEY,
+				&IPNReqParams[CIBIPNMSGID_CREATEKEY - 1],
+				&IPNRspParams[CIBIPNMSGID_CREATEKEY - 1] },
+		{ CIBIPNMSGID_GENERATEPAYORDER,
+				&IPNReqParams[CIBIPNMSGID_GENERATEPAYORDER - 1],
+				&IPNRspParams[CIBIPNMSGID_GENERATEPAYORDER - 1] },
+		{ CIBIPNMSGID_PAYORDERNOTFICATION,
+				&IPNReqParams[CIBIPNMSGID_PAYORDERNOTFICATION - 1],
+				&IPNRspParams[CIBIPNMSGID_PAYORDERNOTFICATION - 1] },
+		{ CIBIPNMSGID_REFUND,
+				&IPNReqParams[CIBIPNMSGID_REFUND - 1],
+				&IPNRspParams[CIBIPNMSGID_REFUND - 1] },
+		{ CIBIPNMSGID_ORDERCANCEL,
+				&IPNReqParams[CIBIPNMSGID_ORDERCANCEL - 1],
+				&IPNRspParams[CIBIPNMSGID_ORDERCANCEL - 1] },
+		{ CIBIPNMSGID_FORCECLOSURE,
+				&IPNReqParams[CIBIPNMSGID_FORCECLOSURE - 1],
+				&IPNRspParams[CIBIPNMSGID_FORCECLOSURE - 1] },
+		{ CIBIPNMSGID_REFUNDINQUIRY,
+				&IPNReqParams[CIBIPNMSGID_REFUNDINQUIRY - 1],
+				&IPNRspParams[CIBIPNMSGID_REFUNDINQUIRY - 1] }
+};
+
 
 bool Acquirer::SecInitialized = false;
 
@@ -2454,6 +2610,8 @@ int Acquirer::AnalysePaymentResponse(
 	int txnType = 0;
 
 	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+
+
 
 	if((respIter= RespData.find(FIELD_12_TAG)) != RespData.end())
 	{
@@ -3195,7 +3353,9 @@ int Acquirer::GetStan(long &Value) {
 	return SUCCESS;
 }
 
-int Acquirer::SetStan(long Value) {
+
+int Acquirer::SetStan(long Value)
+{
 	m_configParams.stan = Value;
 	return SUCCESS;
 }
@@ -5277,11 +5437,48 @@ int Acquirer::FetchTxn(
 	DBGF_TRACE("FetchTxn end: success");
 	return SUCCESS;
 }
-int Acquirer::FetchTxnAmricana(
-		transaction::GenericDataContainer & /*[in,out]*/AdviceTxnData,
-		std::string refNum) {
-	int result = -1, totalCount = 0;
-	int txnStatus = 0;
+int Acquirer::FetchIPNTxn(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, long aTxnNumber)
+{
+    int result = -1, totalCount = 0;
+    int txnStatus=0;
+    std::string MerRrn;
+	journal::IJournal* journal = AppComponents::getInstance()->getIPNJournal();
+
+
+    DBGF_TRACE("FetchIPNTxn: aTxnNumber:%d",aTxnNumber);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_MER_RRN, MerRrn);
+
+    if(aTxnNumber>std::stol(MerRrn))
+    {
+
+        DBGF_TRACE(" aTxnNumber:%d >MerRrn:%d",aTxnNumber,std::stol(MerRrn));
+    	ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+    }
+
+
+    std::map<std::string, std::string> txnReference;
+//    txnReference[TAG_ACQ_M_BATCH_NUMBER] = utility::lltostr(this->m_configParams.batchNumber);
+    txnReference[TAG_IPN_data_merchant_ref_number] = utility::lltostr(aTxnNumber);
+    txnReference[TAG_TXN_TRN_STATUS]= utility::inttostr(common::APPROVED);
+
+	if((result = journal->GetTxn(txnReference, AdviceTxnData, totalCount,Last_Record))!=SUCCESS)
+	{
+
+        DBGF_TRACE(" getTxn failed result:%d ",result);
+	 ERROR_RETURN(INVALID_RECEIPT_NUMBER);
+	}
+
+	DBGF_TRACE(" getTxn success result:%d totalCount:%d",result,totalCount);
+
+
+	DBGF_TRACE("FetchTxn end: success");
+    return SUCCESS;
+}
+
+int Acquirer::FetchTxnAmricana(transaction::GenericDataContainer& /*[in,out]*/AdviceTxnData, std::string refNum)
+{
+    int result = -1, totalCount = 0;
+    int txnStatus=0;
 
 	DBGF_TRACE("FetchTxnAmricana: RefNum:%s", refNum.c_str());
 	/*if(aTxnNumber>=this->m_configParams.stan)
@@ -9030,4 +9227,803 @@ void Acquirer::GET_TRX_ORD_ID(std::string &OrderID, std::string &TrxID) {
 	OrderID = SERIALNO + currentDateTime + currTime + TRXstring.str();
 
 }
+
+// IPN
+//#define SIMULATE_IPN_RESPONSE
+
+#ifdef SIMULATE_IPN_RESPONSE
+////////////////////////////////////// just for tests //////////////////////////////////////
+
+  // for simulate response
+
+      int setCreateKeyResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBIPNMessageID aMsgID)
+      {
+    #ifndef UX_BUILD
+
+    	vfiipc::JSObject lResp;
+
+    	lResp("payment_token")= "ZXlKaGJHY2lPaUpJVXpVeE1pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SjFjMlZ5WDJsa0lqb3hNeXdpWVcxdmRXNTBYMk5sYm5SeklqbzFNREFzSW1OMWNuSmxibU41SWpvaVJVZFFJaXdpYVc1MFpXZHlZWFJwYjI1ZmFXUWlPak01TXpRc0ltOXlaR1Z5WDJsa0lqb3hPVE14TVRJc0ltSnBiR3hwYm1kZlpHRjBZU0k2ZXlKbWFYSnpkRjl1WVcxbElqb2lUa0VpTENKc1lYTjBYMjVoYldVaU9pSk9RU0lzSW5OMGNtVmxkQ0k2SWs1Qklpd2lZblZwYkdScGJtY2lPaUlzSWl3aVpteHZiM0lpT2lJc0lpd2lZWEJoY25SdFpXNTBJam9pTENJc0ltTnBkSGtpT2lKT1FTSXNJbk4wWVhSbElqb2lUa0VpTENKamIzVnVkSEo1SWpvaVRrRWlMQ0psYldGcGJDSTZJazVCSWl3aWNHaHZibVZmYm5WdFltVnlJam9pVGtFaUxDSndiM04wWVd4ZlkyOWtaU0k2SWs1Qklpd2laWGgwY21GZlpHVnpZM0pwY0hScGIyNGlPaUpPUVNKOUxDSnNiMk5yWDI5eVpHVnlYM2RvWlc1ZmNHRnBaQ0k2Wm1Gc2MyVXNJbVY0ZEhKaElqcDdmU3dpYzJsdVoyeGxYM0JoZVcxbGJuUmZZWFIwWlcxd2RDSTZabUZzYzJVc0ltVjRjQ0k2TVRjeE5qUTJORFU1Tm4wLmg4WVRLaGNpYWEyTDBlMjQ0ZzB0Wnpvc2k3ZGJ0QUpMNHlfd21ZU3F0dHp1YlQ5NUttZVRaSFFKTmtWZk1veXN4cjhfUld5ZHpxcE5fYXZMSXZVa1Nn";
+    	lResp("integration")= 3934;
+
+      	aResp=lResp.dump();
+    #endif
+      	return SUCCESS;
+      }
+    int setGeneratePayOrderResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBIPNMessageID aMsgID)
+      {
+    #ifndef UX_BUILD
+
+    	vfiipc::JSObject lResp;
+		
+		vfiipc::JSObject ldata;
+		ldata("validity")= 60;
+
+    	lResp("id")= "5";
+    	lResp("message")= "Successful";
+    	lResp("qr_code")= "https://ipn.eg/M/Q/costasettlement4/cibmerchant?MN=COASTA%20CAFE%20%20%E2%80%93%20Americana%205th%20settlement%20%E2%80%8E4&TA=100.00&RN=283834276&EXP=2025-04-1013:50:41.740&MV=1&ISIGN=23052608MEQCIBvUIIqm+Z2XsGzst72TcDmqKqEjgbLiJTMtRmq55pB3AiBKDIOEGXd5bilp3lBxHwD85FtZvWdEXUokij54Xbu+iA==";
+		lResp("data")= ldata;
+      	aResp=lResp.dump();
+    #endif
+      	return SUCCESS;
+      }
+
+    int setPayOrderNotficationResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBIPNMessageID aMsgID)
+    {
+  #ifndef UX_BUILD
+
+    	vfiipc::JSObject lResp;
+		
+		vfiipc::JSObject ldata;
+		ldata("payer_address")= "A@A";
+		ldata("tip")= true;
+		ldata("paid_tip")= 6;
+		ldata("customer_ref_num")= "123456789";
+		ldata("merchant_ref_number")= "285540017";
+
+    	lResp("id")= "5";
+    	lResp("success")= true;
+    	lResp("message")= "success";
+		lResp("data")= ldata;
+			
+    	aResp=lResp.dump();
+   #endif
+    	return SUCCESS;
+    }
+
+    int setIPNRefundResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBIPNMessageID aMsgID)
+      {
+    #ifndef UX_BUILD
+      	vfiipc::JSObject lResp;
+
+
+      	aResp=lResp.dump();
+    #endif
+      	return SUCCESS;
+      }
+
+    int setOrderCancelResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBIPNMessageID aMsgID)
+      {
+  #ifndef UX_BUILD
+  	  vfiipc::JSObject lResp;
+
+
+      	aResp=lResp.dump();
+    #endif
+      	return SUCCESS;
+      }
+
+    int setForceClosureResponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBIPNMessageID aMsgID)
+      {
+    #ifndef UX_BUILD
+      	vfiipc::JSObject lResp;
+
+		vfiipc::JSObject ldata;
+		ldata("payer_address")= "A@A";
+		ldata("tip")= false;
+		ldata("paid_tip")= 600;
+		ldata("customer_ref_num")= "123456789";
+		ldata("merchant_ref_number")= "285540017";
+
+    	lResp("id")= "5";
+    	lResp("success")= true;
+    	lResp("message")= "Successful";
+		lResp("data")= ldata;
+
+      	aResp=lResp.dump();
+    #endif
+      	return SUCCESS;
+      }
+
+  int setIPNresponse(std::string& aResp,transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer,CIBIPNMessageID aMsgID)
+  {
+#ifndef UX_BUILD
+	  switch(aMsgID)
+  	{
+  		case CIBIPNMSGID_CREATEKEY:
+  			setCreateKeyResponse(aResp,TxnDataContainer,aMsgID);
+  		    break;
+		case CIBIPNMSGID_GENERATEPAYORDER:
+  			setGeneratePayOrderResponse(aResp,TxnDataContainer,aMsgID);
+  		    break;
+  		case CIBIPNMSGID_PAYORDERNOTFICATION:
+  			setPayOrderNotficationResponse(aResp,TxnDataContainer,aMsgID);
+  		   break;
+  		case CIBIPNMSGID_REFUND:
+  			setIPNRefundResponse(aResp,TxnDataContainer,aMsgID);
+  			break;
+  		case CIBIPNMSGID_ORDERCANCEL:
+  		    setOrderCancelResponse(aResp,TxnDataContainer,aMsgID);
+  		  	break;
+  		case CIBIPNMSGID_FORCECLOSURE:
+  			setForceClosureResponse(aResp,TxnDataContainer,aMsgID);
+  			break;
+  		default:
+  			break;
+  	}
+
+#endif
+  	return SUCCESS;
+  }
+////////////////////////////////////// just for tests //////////////////////////////////////
+#endif
+
+curl_socket_t IPN_opensocket_callback(void *clientp, curlsocktype purpose, struct curl_sockaddr *address){
+
+	Acquirer* acquirer =(Acquirer*) AppComponents::getInstance()->getCIBAcquirer();
+	if((!acquirer) || (!clientp))
+		return CURL_SOCKET_BAD;
+	transaction::GenericDataContainer* pGenericDataContainer=(transaction::GenericDataContainer*) clientp;
+	int result = acquirer->ConnectAsyncWait(*pGenericDataContainer,common::ActiveMediaModes::IPN);
+	if (result != SUCCESS){
+		return CURL_SOCKET_BAD;
+	}
+	int lSocket=acquirer->Host->GetSocketID();
+	if(-1== lSocket)
+		return CURL_SOCKET_BAD;
+	return lSocket;
+}
+
+int Acquirer::ProcessIPN(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer){
+
+	DBGF_TRACE("Acquirer ProcessIPN entry");
+
+	std::string TxnName;
+	TxnDataContainer.GetDataString(TAG_TXN_TRN_NAME,TxnName);
+
+	CIBIPNMessageID MsgID;
+	int txnType = common::UNDEFINED;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE,txnType);
+
+	if(txnType==common::IPN_ORDERCANCEL)
+	{
+		DBGF_TRACE("Display Cancel Processing...");
+		generic::StatusVC statusMsg;
+		generic::StatusVC::displayWaitingStatus(TxnName,
+				tr(UI_STR_PLEASE_WAIT),
+				"Transaction Cancelling");
+	}
+
+	DL_UINT16 ReqMsgSize = 0;
+	int RespMsgSize = 0;
+
+	ResponseMessage.clear();
+	RequestMessage.clear();
+
+	int result = 0;
+
+	DBGF_TRACE("msg data initialize");
+	ptrAcqMsgData->Initialize();
+
+	MsgID = CIBIPNMSGID_GENERATEPAYORDER;
+	DBGF_TRACE("GetTransactionMsgID");
+	if ((result = GetIPNTransactionMsgID(TxnDataContainer, MsgID)) != SUCCESS)
+	{
+		DBGF_TRACE("Cant get msgId");
+		ERROR_RETURN(result);
+	}
+
+	DBGF_TRACE("MsgID %d", MsgID);
+
+	InitCurl();
+	if (NULL >= mptrCurlHnd) {
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+	DBGF_TRACE("NBE IPN BuildMessage");
+	if ((result = BuildIPNMessage(MsgID, RequestMessage, ReqMsgSize,	TxnDataContainer)) != SUCCESS)
+	{
+		CleanCurl();
+
+		DBGF_TRACE("Cant build a message");
+
+		ERROR_RETURN(result);
+	}
+
+	DBGF_TRACE("FullMessageMIGS - MessageSize %d  Message : %s", ReqMsgSize,
+			RequestMessage.c_str());
+
+	DBGF_TRACE("msg size %d", ReqMsgSize);
+	if (ReqMsgSize <= 0) {
+		CleanCurl();
+		ERROR_RETURN(MSG_PACK_ERROR);
+	}
+
+	if (NULL >= mptrCurlHnd) {
+		CleanCurl();
+		DBGF_TRACE("before  curl_easy_perform NULL>=mptrCurlHnd");
+		ERROR_RETURN(CURLE_FAILED_INIT);
+	}
+
+
+#ifdef SIMULATE_IPN_RESPONSE
+	setIPNresponse(mCurl_Resp_data_buff,TxnDataContainer,MsgID);
+
+#else
+	struct curl_slist *list = NULL;
+	mCurl_Resp_data_buff.clear();
+
+	list = curl_slist_append(list, "Content-Type: application/json");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPHEADER, list);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDS, RequestMessage.c_str());
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_POSTFIELDSIZE_LARGE,(curl_off_t) RequestMessage.length());
+
+	list = curl_slist_append(list, "Host: accept-alpha.paymob.com");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTPHEADER, list);
+
+	if(MsgID == CIBIPNMSGID_PAYORDERNOTFICATION ){
+		int validity;
+		TxnDataContainer.GetDataInt(TAG_IPN_data_validity,validity);
+		curl_easy_setopt(mptrCurlHnd, CURLOPT_TIMEOUT, validity);
+
+		curlm = curl_multi_init();
+		curl_multi_add_handle(curlm, mptrCurlHnd);
+//		curlMCode = curl_multi_perform(curlm, &curlIsRunning);
+
+		return SUCCESS;
+
+	}
+	else
+		curl_easy_setopt(mptrCurlHnd, CURLOPT_TIMEOUT, 50L);
+
+	CURLcode ret = curl_easy_perform(mptrCurlHnd);
+
+	DBGF_TRACE("curl_easy_perform retval:%d", ret);
+
+	curl_slist_free_all(list); /* free the list again */
+
+	//statusMsg.executeAsMessage();
+	generic::StatusVC::displayWaitingStatus(TxnName,tr(UI_STR_PLEASE_WAIT),tr(UI_STR_PROCESSING_MESSAGE));
+
+	if (CURLE_OK != ret){
+		ProcessProtocolException(TxnDataContainer, ret);
+		DBGF_TRACE("curl_easy_perform error: %s", curl_easy_strerror(ret));
+		ERROR_RETURN(ret);
+	}
+#endif
+	DBGF_TRACE("IPN ParseResponse");
+	std::map<string, std::string> lResData;
+
+	result = ParseIPNResponse(MsgID, mCurl_Resp_data_buff,TxnDataContainer,lResData);
+
+	CleanCurl();
+
+	if (result != SUCCESS)
+		ERROR_RETURN(result);
+
+	   DBGF_TRACE("AnalyseIPNResponse");
+
+	if ((result = AnalyseIPNResponse(TxnDataContainer,lResData)) != SUCCESS)
+	{
+		DBGF_TRACE("IPN AnalysePaymentResponse failed ");
+
+		ERROR_RETURN(result);
+	}
+
+	DBGF_TRACE("IPN ProcessIPN done");
+	return SUCCESS;
+}
+
+int Acquirer::GetBitmapDef(CIBIPNMessageID /*[in]*/ID,
+		CIBIPNBitmapDef **BmpDef) {
+	int index = 0;
+
+	if (&IPNBitmapDef[index] == NULL)
+		ERROR_RETURN(BITMAP_NOT_DEFINED_ERROR);
+
+	DBGF_TRACE("GetBitmapDef searching for MsgID %d", ID);
+	while (&IPNBitmapDef[index] != NULL) {
+		if ((ID == IPNBitmapDef[index].MsgID)) {
+			*BmpDef = &IPNBitmapDef[index];
+			DBGF_TRACE("Found on index %d", index);
+			return SUCCESS;
+		}
+		index++;
+	}
+	ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR);
+}
+
+int Acquirer::GetIPNTransactionMsgID(GenericDataContainer /*[in]*/TxnDataContainer,CIBIPNMessageID &ID) {
+	int txnType = common::UNDEFINED;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+	switch (txnType) {
+	case common::IPN_CREATEKEY:
+		ID = CIBIPNMSGID_CREATEKEY;
+		break;
+	case common::IPN_GENERATEPAYORDER:
+		ID = CIBIPNMSGID_GENERATEPAYORDER;
+		break;
+	case common::IPN_PAYORDERNOTFICATION:
+		ID = CIBIPNMSGID_PAYORDERNOTFICATION;
+		break;
+	case common::IPN_REFUND:
+		ID = CIBIPNMSGID_REFUND;
+		break;
+	case common::IPN_ORDERCANCEL:
+		ID = CIBIPNMSGID_ORDERCANCEL;
+		break;
+	case common::IPN_FORCECLOSURE:
+		ID = CIBIPNMSGID_FORCECLOSURE;
+		break;
+	case common::IPN_REFUND_INQ:
+		ID = CIBIPNMSGID_REFUNDINQUIRY;
+		break;
+	default:
+		ERROR_RETURN(MSG_ID_NOT_SUPPORTED_ERROR);
+	}
+	return SUCCESS;
+}
+
+int Acquirer::BuildIPNMessage(CIBIPNMessageID MsgID,	std::string& MessageBuf, DL_UINT16& MessageSize,GenericDataContainer& /*[in,out]*/TxnDataContainer){
+
+	DBGF_TRACE("inside BuildIPNloadReceiptMessage");
+	CIBIPNBitmapDef* BmpDef = NULL;
+	int result = 0;
+	DL_UINT16 HeaderSize = 0;
+	bool EncryptionEnabled = false;
+
+	AcquirerMessageDataConfigParams defaultConfigParams; // Sets default config data in constructor
+	defaultConfigParams.FetchAcquirerMessageDataConfigParams(); //--HSHM--190418--
+
+//	_MessagePacker::JSONMessagePacker lMsgPacker(IPN_FIELDS_STR);
+	_MessagePacker::IPNMessagePacker lMsgPacker;
+
+	IPNMessageData lMsgData(defaultConfigParams);
+
+	lMsgData.setTransactionDataContainer(&TxnDataContainer);
+	lMsgPacker.SetAcquirerMessageData(
+//			(_MessagePacker::JSONMessagePacker::IAcquirerMessageData*) &lMsgData);
+			(_MessagePacker::IPNMessagePacker::IAcquirerMessageData*) &lMsgData);
+
+	DBGF_TRACE("GetBitmapDef...");
+	if ((result = GetBitmapDef(MsgID, &BmpDef)) != SUCCESS) {
+		DBGF_TRACE("GetBitmapDef failed");
+		ERROR_RETURN(result);
+	}
+
+	std::string lIPN_Url;
+	TxnDataContainer.GetDataString(TAG_IPN_API_URL,lIPN_Url);
+
+	// this ip & port will be overwritten by the iPN_opensocket_callback function
+	lIPN_Url = "https://10.10.10.10:443" + lIPN_Url;
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_URL,lIPN_Url.c_str());
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_USERAGENT, "POS");
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_MAXREDIRS, 50L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_HTTP_VERSION,	(long) CURL_HTTP_VERSION_2_0);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_USE_SSL, CURLUSESSL_TRY);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYPEER, 0L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYHOST, 0L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SSL_VERIFYSTATUS, 0L);
+
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETFUNCTION, IPN_opensocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_OPENSOCKETDATA,&TxnDataContainer);
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_CLOSESOCKETFUNCTION, QR_closesocket_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_SOCKOPTFUNCTION, QR_sockopt_callback);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_VERBOSE, 1L);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_TCP_KEEPALIVE, 0L);
+
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGDATA, this);
+	curl_easy_setopt(mptrCurlHnd, CURLOPT_DEBUGFUNCTION, CURL_debug_callback);
+
+//	result = lMsgPacker.PackIPN(*BmpDef->ReqParams, MessageBuf, &MessageSize);
+	result = lMsgPacker.Pack(*BmpDef->ReqParams, MessageBuf, &MessageSize);
+
+	//result=SUCCESS;//remove it
+	if (result != SUCCESS) {
+		DBGF_TRACE("Pack failed");
+		MessageSize = 0;
+		ERROR_RETURN(result);
+	}
+
+	MessageSize += HeaderSize;
+	return SUCCESS;
+}
+
+int Acquirer::ParseIPNResponse(CIBIPNMessageID ID, std::string aMessageBuf,
+		GenericDataContainer& /*[in,out]*/TxnDataContainer,std::map<string, std::string>& aResData){
+
+	int result = 0;
+	std::string lTrxName;
+	CIBIPNBitmapDef* BmpDef = NULL;
+
+	if ((aMessageBuf.length() == 0) || (ptrMsgPacker == NULL)
+			|| (ptrAcqMsgData == NULL)) {
+		DBGF_TRACE("Parse Response Failure - NULL pointer");
+		ERROR_RETURN(MSG_BUFFER_NULL_ERROR);
+	}
+
+	if ((result = GetBitmapDef(ID, &BmpDef)) != SUCCESS)
+		ERROR_RETURN(result);
+
+	DBGF_TRACE("Message After Decryption: %d", aMessageBuf.length());
+	DBGF_TRACE("%s",aMessageBuf.c_str());
+
+	AcquirerMessageDataConfigParams defaultConfigParams; // Sets default config data in constructor
+	defaultConfigParams.FetchAcquirerMessageDataConfigParams();
+
+
+//	_MessagePacker::JSONMessagePacker lMsgPacker(QR_FIELDS_STR);
+	_MessagePacker::IPNMessagePacker lMsgPacker;
+
+	IPNMessageData lMsgData(defaultConfigParams);
+
+	lMsgData.setTransactionDataContainer(&TxnDataContainer);
+//	lMsgPacker.SetAcquirerMessageData((_MessagePacker::JSONMessagePacker::IAcquirerMessageData*) &lMsgData);
+	lMsgPacker.SetAcquirerMessageData((_MessagePacker::IPNMessagePacker::IAcquirerMessageData*) &lMsgData);
+
+//	if ((result = lMsgPacker.UnPackIPN(*BmpDef->RspParams,
+	if ((result = lMsgPacker.UnPack(*BmpDef->RspParams,
+			(uint8_t*)aMessageBuf.c_str(),
+			(uint16_t)aMessageBuf.length())) != SUCCESS)
+	{
+		ERROR_RETURN(result);
+	}
+
+	lMsgData.GetResponseData(aResData);
+
+	return SUCCESS;
+}
+
+
+int Acquirer::AnalyseIPNResponse(GenericDataContainer& /*[out]*/TxnDataContainer,std::map<std::string,std::string> &aResData){
+	int result = 0;
+	std::map<std::string, std::string>::iterator respIter;
+
+	DBGF_TRACE("Acquirer::AnalyseIPNResponse...");
+
+	std::string tempString;
+	bool tempBool;
+
+	int txnType;
+	TxnDataContainer.GetDataInt(TAG_TXN_TRN_TYPE, txnType);
+
+	// the common optional fields
+	
+	if((respIter=aResData.find(IPN_FIELDS_STR[IPN_message])) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_message)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_message, respIter->second);
+	}
+
+	// if there is message inside the data use it instead of the outside
+	if((respIter=aResData.find("data_message")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_message)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_message, respIter->second);
+	}
+
+	if((respIter=aResData.find("data_payer_address")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_payer_address)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_data_payer_address, respIter->second);
+	}
+	if((respIter=aResData.find("data_customer_ref_num")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_customer_ref_num)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_data_customer_ref_num, respIter->second);
+	}
+	if((respIter=aResData.find("data_merchant_ref_number")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_merchant_ref_number)");
+	}
+	else{
+		TxnDataContainer.SetDataString(TAG_IPN_data_merchant_ref_number, respIter->second);
+		AppComponents::getInstance()->getConfig()->set(config::CONFIG_IPN_MER_RRN, respIter->second);
+	}
+
+	if((respIter=aResData.find("data_acquirer_merchant_id")) == aResData.end()){
+		DBGF_TRACE("ReqData.find(IPN_data_acquirer_merchant_id)");
+	}
+	else{
+		if(respIter->second!="null")
+			TxnDataContainer.SetDataString(TAG_IPN_merchant_id, respIter->second);
+	}
+
+
+	TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_DECLINED);
+	TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS,common::DECLINED);
+
+	if(txnType == common::IPN_CREATEKEY){
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_payment_token])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_payment_token)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_payment_token, respIter->second);
+			
+			TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
+			TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
+		}
+
+	}
+	else if(txnType == common::IPN_GENERATEPAYORDER){
+		
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_qr_code])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_qr_code)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_qr_code, respIter->second);
+		}
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_id])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_id)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_transactionId, respIter->second);
+		}
+
+		if((respIter=aResData.find("data_validity")) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_data_validity)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			TxnDataContainer.SetDataInt(TAG_IPN_data_validity, std::stoi(respIter->second));
+		}
+
+		TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
+		TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
+
+	}
+	else if(txnType == common::IPN_ORDERCANCEL){ // cancel
+		// do nothing // any reply is considered success
+	}
+	else if(txnType == common::IPN_REFUND || txnType == common::IPN_REFUND_INQ){ // refund and refund inquiry
+
+		if((respIter=aResData.find("data_txn_response_code")) == aResData.end()){
+			DBGF_TRACE("ReqData.find(IPN_data_txn_response_code)");
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_data_txn_response_code, respIter->second);
+		}
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_id])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_id)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			TxnDataContainer.SetDataString(TAG_IPN_transactionId, respIter->second); // get the new refund id
+		}
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_pending])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_pending)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			if (respIter->second == "true"){
+				TxnDataContainer.SetDataBool(TAG_IPN_pending, true);
+				ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+			}
+			else{
+				TxnDataContainer.SetDataBool(TAG_IPN_pending, false);
+			}
+		}
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_success])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_success)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			if (respIter->second == "true"){
+				TxnDataContainer.SetDataBool(TAG_IPN_success, true);
+
+				TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
+				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
+			}
+		}
+	}
+	else{ // inquiry or tfc
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_pending])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_pending)");
+		}
+		else{
+			if (respIter->second == "true"){
+				ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+			}
+		}
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_id])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_id)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			tempString.clear();
+			TxnDataContainer.GetDataString(TAG_IPN_transactionId, tempString);
+			if(respIter->second != tempString)
+				ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+
+		if((respIter=aResData.find("data_tip")) == aResData.end()){
+			DBGF_TRACE("ReqData.find(IPN_data_tip)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			tempBool = false;
+			if (respIter->second == "true"){
+				tempBool = true;
+				if((respIter=aResData.find("data_paid_tip")) == aResData.end()){
+					DBGF_TRACE("ReqData.find(IPN_data_paid_tip)");
+//					ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+					TxnDataContainer.SetDataString(TAG_IPN_data_paid_tip, "0.00");
+				}
+				else{
+					TxnDataContainer.SetDataString(TAG_IPN_data_paid_tip, respIter->second);
+				}
+			}
+			TxnDataContainer.SetDataBool(TAG_IPN_data_tip, tempBool);
+		}
+
+		if((respIter=aResData.find(IPN_FIELDS_STR[IPN_success])) == aResData.end())
+		{
+			DBGF_TRACE("ReqData.find(IPN_success)");
+			ERROR_RETURN(BASE_RESPONSE_VALIDATION_ERROR);
+		}
+		else{
+			if (respIter->second == "true"){
+				TxnDataContainer.SetDataBool(TAG_IPN_success, true);
+				
+				TxnDataContainer.SetDataInt(TAG_TXN_HOST_DECISION, HOST_APPROVED);
+				TxnDataContainer.SetDataInt(TAG_TXN_TRN_STATUS, common::APPROVED);
+			}
+		}
+	}
+
+	return SUCCESS;
+}
+
+int Acquirer::FetchIPNReport(common::TransactionType type){
+	DBGF_TRACE("FetchIPNReport");
+
+	transaction::GenericDataContainer tempDataContainer;
+	journal::IJournal* ljournal = AppComponents::getInstance()->getIPNJournal();
+	int result;
+	journal::IPNBatchTotals hostTotals;
+	if(((result = ((journal::IPNJournal*)ljournal)->GetTotals(hostTotals)) != SUCCESS)||((hostTotals.GetSaleCount()==0)&&(hostTotals.GetRefundCount()==0)))
+	{
+		DBGF_TRACE("result: %d", result);
+		//--EMAD--070722-- comment the alert as no need anymore 
+		generic::AlertMessageViewController::displayWarning("Batch", "No IPN Batch Exist");
+		return -1;
+	}
+
+	generic::StatusVC::displayWaitingStatus("Report",
+			tr(UI_STR_PLEASE_WAIT),
+			tr(UI_STR_PROCESSING_MESSAGE));
+	this->FetchAcquirerConfig();
+
+	transaction::GenericDataContainer dataContainer;
+	dataContainer.SetDataInt(TAG_TXN_TRN_TYPE, type);
+	// Merchant stuff
+	dataContainer.SetDataString(TAG_ACQ_M_MID, m_configParams.cardAcceptorId);
+	dataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+	dataContainer.SetDataString(TAG_MER_ADDRESS, m_configParams.merchantAddress);
+
+	dataContainer.SetDataLong(TAG_ACQ_M_BATCH_NUMBER, m_configParams.batchNumber);
+	DBGF_TRACE("FetchReport BatchNum %d: ",m_configParams.batchNumber);
+
+	std::string strTID = AppComponents::getInstance()->getNetworkProfile()->GetTerminalID();
+	dataContainer.SetDataString(TAG_ACQ_M_TID, strTID);
+
+
+	dataContainer.SetDataString(TAG_MER_NAME, m_configParams.merchantName);
+
+	dataContainer.SetDataString(TAG_TXN_RECEIPT_FOOTER, "THANK YOU FOR USING CIB NETWORK");
+
+	//set transaction start time
+	time_t t = time(0);
+	struct tm *dateTime = ::localtime(&t);
+	dataContainer.SetDateTime(TAG_TXN_DATE_TIME, *dateTime);
+
+//set IPN tID and MID
+	std::string lData;
+	lData.clear();
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_IPN_MID), lData);
+	dataContainer.SetDataString(TAG_IPN_merchant_id,lData);
+	//dataContainer->SetDataString(TAG_IPN_MerchantId,"10354064914"/*"10000001111"*/);
+
+	lData.clear();
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_IPN_TID), lData);
+	dataContainer.SetDataString(TAG_IPN_terminal_id,lData);
+
+
+	//needed to print  MID
+	lData.clear();
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_HOST_MERCHANT_CONFIG_CARD_ACCEPTOR_ID), lData);
+	dataContainer.SetDataString(TAG_ACQ_M_MID,lData);
+
+	//needed to print  TID
+	lData.clear();
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), lData);
+	dataContainer.SetDataString(TAG_ACQ_M_TID,lData);
+
+	if(type == common::SUMMRY_REPORT){
+		IPNReportReceipt receipt("SUMMRY_REPORT_IPN.html");
+		dataContainer.SetDataString(TAG_TXN_TRN_NAME,"instapay Summary Report");
+		receipt.SetTransactionDataContainer(&dataContainer);
+		receipt.SetIPNTotals(&hostTotals);
+		receipt.execute();
+	}
+	else{
+		IPNReportReceipt receipt("DETAILED_REPORT_IPN.html");
+
+		dataContainer.SetDataString(TAG_TXN_TRN_NAME,"instapay Detailed Report");
+		receipt.SetTransactionDataContainer(&dataContainer);
+		receipt.SetIPNTotals(&hostTotals);
+		receipt.execute();
+	}
+
+	DBGF_TRACE("FetchIPNReport end: success");
+    return SUCCESS;
+}
+
+int Acquirer::ParseAndAnalyse(transaction::GenericDataContainer& /*[in,out]*/TxnDataContainer){
+
+	DBGF_TRACE("Acquirer::ParseAndAnalyse");
+
+	DBGF_TRACE("curl_multi_perform retval:%d", curlMCode);
+
+	CIBIPNMessageID MsgID;
+	GetIPNTransactionMsgID(TxnDataContainer, MsgID);
+
+	std::map<string, std::string> lResData;
+
+	int result = ParseIPNResponse(MsgID, mCurl_Resp_data_buff,TxnDataContainer,lResData);
+
+	CleanCurl();
+
+	if (result != SUCCESS)
+		ERROR_RETURN(result);
+
+	   DBGF_TRACE("AnalyseIPNResponse");
+
+	if ((result = AnalyseIPNResponse(TxnDataContainer,lResData)) != SUCCESS)
+	{
+		DBGF_TRACE("IPN AnalysePaymentResponse failed ");
+
+		ERROR_RETURN(result);
+	}
+
+	curl_global_cleanup();
+
+	DBGF_TRACE("IPN ParseAndAnalyse done");
+	return SUCCESS;
+}
+
 

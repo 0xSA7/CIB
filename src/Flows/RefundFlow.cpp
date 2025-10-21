@@ -30,6 +30,10 @@
 #include "Framework/AppComponents/Cashier/Cashier.h"
 #include "InstallmentPlanes.h"
 #include "Framework/Core/TMS/DBParams.h"
+
+#include "Framework/AppComponents/Acquirer/IPN_Tags.h"
+#include "Flows/IPNRefundFlow.h"
+
 using namespace netutils;
 using namespace cashier;
 
@@ -203,10 +207,26 @@ FlowReturn RefundFlow::execute() {
 		lSerCom->SendMessage("Waiting for Card");
 	}
 
+
+	std::string temp, temp1;
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_IPN_ENABLED), temp);
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_IPN_REFUND_ENABLED), temp1);
+	if (temp != "1" || temp1 != "1")
+		m_FlowContainer.SetDataBool(TAG_IPN_Hide, true);
+	else
+		m_FlowContainer.SetDataBool(TAG_IPN_Hide, false);
+
+
 	//TODO: Update params from Card reader
 	PresentCardViewController presentCardVC(params,&m_FlowContainer);
 	presentCardVC.execute();
 
+	int instapay = 0;
+	m_FlowContainer.GetDataInt(TAG_CARD_ENTRY_MODE, instapay);
+	if (instapay == card::ICard::INSTAPAY){
+		 IPNRefundFlow lIPNRefundFlow;
+		 return lIPNRefundFlow.execute(params.baseAmount);
+	}
 
 	if(presentCardVC.isCancelled()) {
 			return FLOW_RET_CANCEL;

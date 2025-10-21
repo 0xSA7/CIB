@@ -10,6 +10,7 @@
 
 #include "BaseFlow.h"
 #include "Framework\AppComponents\FinancialTransactions\Purchase.h"
+#include "Flows/IPNSaleFlow.h"
 
 namespace RefPayApp {
 
@@ -18,7 +19,7 @@ namespace RefPayApp {
  */
 class PurchaseFlow : public BaseFlow {
 public:
-    PurchaseFlow(bool bOffline=false);
+    PurchaseFlow(bool bOffline=false, bool bIPN=false);
     virtual ~PurchaseFlow();
 
     void setTipsAllowedStatus(bool status);
@@ -44,6 +45,7 @@ private:
 	bool mCardResult;//--HSHM--200518--
 	bool mVendingResult;//--HSHM--200518--
 	bool m_bOffline;
+	bool m_bIPN;
 };
 bool isPANExist (const char* PAN,std::string PANranges);
 } /* namespace RefPayApp */

@@ -547,6 +547,9 @@
                 },
                 {
                     "name": "libsvc_tms.so"
+                },
+                {
+                    "name": "libuuid.so.1"
                 }
             ],
             "environment": [],
@@ -795,6 +798,9 @@
                 },
                 {
                     "name": "libsvc_tms.so"
+                },
+                {
+                    "name": "libuuid.so.1"
                 }
             ],
             "environment": [],
@@ -1679,6 +1685,65 @@
                                     "permission": "755"
                                 }
                             ]
+                        },
+                        {
+                            "name": "NewConfigTables",
+                            "control": {
+                                "control": "Package: NewConfigTables\nUser: usr1\nGroup: share\nVersion: 1.0.0\nCategory: fs\nType: user\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\APP1\\newTables\\*.xml",
+                                    "destination": "flash/APP1/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP2/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP3/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP5/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP5/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP6/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP7/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP8/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP9/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP10/newTables",
+                                    "permission": "755"
+                                }
+                            ]
                         }
                     ]
                 }
@@ -2031,6 +2096,65 @@
                                 {
                                     "source": "src\\Config\\VHQconfig.ini",
                                     "destination": "flash",
+                                    "permission": "755"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "NewConfigTables",
+                            "control": {
+                                "control": "Package: NewConfigTables\nUser: usr1\nGroup: share\nVersion: 1.0.0\nCategory: fs\nType: user\n",
+                                "start": ""
+                            },
+                            "content": [
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP1/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP2/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP3/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP5/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP5/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP6/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP7/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flashAPP8/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP9/newTables",
+                                    "permission": "755"
+                                },
+                                {
+                                    "source": "src\\Config\\newTables\\*.xml",
+                                    "destination": "flash/APP10/newTables",
                                     "permission": "755"
                                 }
                             ]
@@ -3222,7 +3346,7 @@
                 },
                 {
                     "comment": "Comment",
-                    "source": "src\\Config\\Vos\\V200t_3G_D_E.ini",
+                    "source": "src\\Config\\Vos\\V200t.ini",
                     "destination": "\\etc\\config\\adk-pm",
                     "permission": "755"
                 },

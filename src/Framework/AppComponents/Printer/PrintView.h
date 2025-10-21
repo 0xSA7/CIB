@@ -9,6 +9,7 @@
 
 #include "Framework\AppComponents\Journal\VFIIssuerTotals.h"
 #include "Framework\AppComponents\Journal\UPGBatchTotals.h"
+#include "Framework\AppComponents\Journal\IPNBatchTotals.h"
 using namespace generic;//for StringPairList
 
 struct MerchantPrintInfo
@@ -46,6 +47,20 @@ struct UPGFilterTrxDetails
 	std::string _UPG_Original_SystemReference;
 	std::string _UPG_PayerName;
 	std::string _TrxId;
+};
+
+struct IpnTxnDetails
+{
+	bool tipped;
+	std::string TxnName;
+	std::string Date;
+	std::string Time;
+	std::string MerchantRefNum;
+	std::string CustomerRefNum;
+	std::string Amount;
+	std::string TipsAmount;
+	std::string PayerAdress;
+
 };
 
 class PrinterView : public BaseView
@@ -166,6 +181,15 @@ public:
 	/////////////////////////////////////////////////////
 	void AddUPGFilterTrxDetails(UPGFilterTrxDetails& aUPGFilterTrxDetails);
 	//UPG end
+
+	void SetMerRef(const std::string &strVal);
+	void SetCustRef(const std::string &strVal);
+
+	void AddIPNTotals(journal::IPNBatchTotals  &m_pBatchTotals);
+	void AddIPNTrxDetails(std::string aPayerNum,std::string aPaiedthrough,std::string aTrxDateTime,std::string aTrxName,std::string aAmount,std::string aIPN_QR_TXN_SystemReference,std::string aIPN_SystemReference,std::string aIPN_PayerName);
+	void AddIPNTrxDetails(IpnTxnDetails& txnDetails);
+	void DumpIPNTransactionDetails();
+
 protected:
 	virtual void OnBeforePrint() {}
 	virtual void OnAfterPrint() {}
@@ -200,6 +224,8 @@ private:
 	bool isMerchantCopy;
 	typedef std:: vector<std:: vector<std::string> > singleTrxDetails;
 	std:: vector<singleTrxDetails> trxDetailsUPG;
+	
+	std:: vector<singleTrxDetails> ipnSingleTrxDetails;
 protected:
 	//the last value of prtURL
 	int m_res;

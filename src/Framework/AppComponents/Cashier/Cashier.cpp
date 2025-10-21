@@ -348,7 +348,7 @@ int CashierMngr::Execute()
 		{
 			if(nDefaultTrxId == common::PURCHASE)
 			{
-				PurchaseFlow saleTxn(false);
+				PurchaseFlow saleTxn;
 				saleTxn.setBaseAmount(amount);
 				if(isEncryptEnabled=="1"){
 					saleTxn.setECRRefNum(GetCashierData(CASHIER_DATA_REFERENCE_NUMBER));
@@ -433,7 +433,7 @@ int CashierMngr::Execute()
 	case 6:	//	Offline Request
 		if(nDefaultTrxId == common::PURCHASE)
 			{
-				PurchaseFlow saleTxn(true);
+				PurchaseFlow saleTxn(true, false); // offline, instapay not allowed
 				saleTxn.setBaseAmount(amount);
 				if(isEncryptEnabled=="1"){
 					saleTxn.setECRRefNum(GetCashierData(CASHIER_DATA_REFERENCE_NUMBER));

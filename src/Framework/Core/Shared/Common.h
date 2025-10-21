@@ -76,7 +76,8 @@ enum class CommandType
 		TMSAPP,
 		UPG,
 		RM,
-		MPGS
+		MPGS,
+		IPN
 	};
 
 	enum AllowedServices{
@@ -268,6 +269,18 @@ enum class CommandType
 		 UPG_SUMMARY,
 		 UPG_MENU,
 		 UPG_R2PAY,
+		 //IPN
+		 IPN_MENU,
+		 IPN_CREATEKEY,
+		 IPN_GENERATEPAYORDER,
+		 IPN_REFUND,
+		 IPN_PAYORDERNOTFICATION,
+		 IPN_ORDERCANCEL,
+		 IPN_FORCECLOSURE,
+		 IPN_REFUND_INQ,
+		 IPN_DETAILS,
+		 IPN_SUMMARY,
+		 IPN_DUPLICATE,
 		 //COM TECK
 		 SELECT_TECH,
 		 TECK_AUTO,

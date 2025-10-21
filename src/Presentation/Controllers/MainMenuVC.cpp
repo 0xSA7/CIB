@@ -63,6 +63,7 @@
 #include "Flows\UPGDetails.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
+#include "Presentation/Controllers/IPNMenu.h"
 /*extern "C"
  {
  #include "Framework\Core\CARD\d3des.h"
@@ -137,6 +138,13 @@ void MainMenuVC::init() {
 	}
 	}
 
+	std::string IPNOn = "";
+	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_ENABLED, IPNOn)) {
+		if (IPNOn == "1"){
+			view->addButton(generic::Button("Instapay Menu", common::IPN_MENU));
+		}
+	}
+
 	BViewController::scheduleRefreshView();
 }
 
@@ -180,6 +188,15 @@ int MainMenuVC::handleUIEvent(int retcode) {
 
 				backTrx = common::UNDEFINED;
 				QrMenu vc;
+				vc.init();
+				vc.execute();
+				IdleViewController::BViewController::scheduleRefreshView();
+				backTrx = common::UNDEFINED;
+				break;
+			}
+			case common::IPN_MENU: {
+				backTrx = common::UNDEFINED;
+				IPNMenu vc;
 				vc.init();
 				vc.execute();
 				IdleViewController::BViewController::scheduleRefreshView();

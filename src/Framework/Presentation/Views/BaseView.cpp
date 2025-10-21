@@ -557,6 +557,17 @@ void BaseView::setEnterRetcode(int retcode)
     setHtmlVariables(generic::enterButtonRetcode, retcode);
 }
 
+void BaseView::setEnterIPNRetcode(int retcode){
+    setHtmlVariables(generic::enterButtonInstapayRetcode, retcode);
+}
+
+void BaseView::setIPNShow(bool show){
+	if (show)
+		setHtmlVariables(generic::showButtonInstapay, "block");
+	else
+		setHtmlVariables(generic::showButtonInstapay, "hidden");
+}
+
 generic::FacingType BaseView::getAppFacing()
 {
     return generic::MERCHANT_FACING;

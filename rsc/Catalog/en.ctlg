@@ -448,6 +448,7 @@ gen_successful=Successful
 gen_failed=Failed
 tran_declined=Declined
 tran_approved=Approved
+tran_cancelled=Cancelled
 gen_start=START
 gen_application=Application
 gen_percentage=Percentage

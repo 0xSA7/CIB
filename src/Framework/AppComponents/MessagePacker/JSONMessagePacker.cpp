@@ -75,18 +75,18 @@ DL_ERR JSONMessagePacker::Pack(/*[in]*/DL_JSON_MSG_PARAM& msgParam, /*[out]*/
 
 			if(strFieldValue[0] !='{' && strFieldValue[0] !='[' )
 				lJsonMsgBody(m_Fields_def[lJSON_FIELD->fieldNo])=strFieldValue;
-		else{
-			vfiipc::JSObject obj;
-			bool isSuccess = false;
-			isSuccess = obj.load(strFieldValue);
-			if(isSuccess)
-				DBGF_TRACE("Load success");
-			else
-				DBGF_TRACE("load faied");
+			
+			else{
+				vfiipc::JSObject obj;
+				bool isSuccess = false;
+				isSuccess = obj.load(strFieldValue);
+				if(isSuccess)
+					DBGF_TRACE("Load success");
+				else
+					DBGF_TRACE("load faied");
 
-			lJsonMsgBody(m_Fields_def[lJSON_FIELD->fieldNo])=obj;
+				lJsonMsgBody(m_Fields_def[lJSON_FIELD->fieldNo])=obj;
 			}
-
 		}
 	}
 	lJsonMsgBody.dump(oPackBuf);
@@ -117,8 +117,8 @@ DL_ERR JSONMessagePacker::UnPack(/*[in]*/const DL_MIGS_MSG_PARAM& msgParam, /*[i
 		if (IsFieldMandatory(msgParam, npos)
 				&& (!lJsonMsgBody.exists(m_Fields_def[lJSON_FIELD->fieldNo])))
 		{
-			DBGF_TRACE("JSONMessagePacker::IsFieldMandatory failed [%d]",
-					lJSON_FIELD->fieldNo);
+			DBGF_TRACE("JSONMessagePacker::IsFieldMandatory failed [%s]",
+					m_Fields_def[lJSON_FIELD->fieldNo].c_str());
 			ERROR_RETURN(k_JSON_ERR_MANDATORY_FIELD);
 		}
 
@@ -135,6 +135,99 @@ DL_ERR JSONMessagePacker::UnPack(/*[in]*/const DL_MIGS_MSG_PARAM& msgParam, /*[i
 	}
 
 	DBGF_TRACE("JSONMessagePacker::UnPack succeeded size:%d",
+			lUnPackedMsg.length());
+	return k_JSON_SUCCESS;
+}
+
+//Pack the message data
+DL_ERR JSONMessagePacker::PackIPN(/*[in]*/DL_IPN_MSG_PARAM& msgParam, /*[out]*/
+		std::string& oPackBuf, /*[out]*/uint16_t *oPackedSize) {
+
+	DBGF_TRACE("IPNMessagePacker::Pack start");
+	//std::string lPackedMsg;
+
+	vfiipc::JSObject lIPNMsgBody;
+	DL_IPN_MSG_FIELD_DEF* lIPN_FIELD = NULL;
+	for (int npos = 0; npos < msgParam.len; npos++) {
+		lIPN_FIELD = &(msgParam.fieldArr[npos]);
+		/* get ISO message fields */
+		std::string strFieldValue;
+		uint16_t lFieldLength;
+		m_ptrAcqMsgData->GetFieldValue(lIPN_FIELD->fieldNo, strFieldValue,
+				lFieldLength);
+		if (IsFieldMandatory(msgParam, npos)
+				&& (strFieldValue.length() == 0)) {
+			DBGF_TRACE("IPNMessagePacker::IsFieldMandatory failed [%d]",
+					lIPN_FIELD->fieldNo);
+			ERROR_RETURN(k_JSON_ERR_MANDATORY_FIELD);
+		}
+
+		if (strFieldValue.length() != 0) // check the fieldValue is not empty
+		{
+			//lIPNMsgBody(m_Fields_def[lIPN_FIELD->fieldNo])=strFieldValue;
+
+			if(strFieldValue[0] !='{' && strFieldValue[0] !='[' )
+				lIPNMsgBody(m_Fields_def[lIPN_FIELD->fieldNo])=strFieldValue;
+
+			else{
+				vfiipc::JSObject obj;
+				bool isSuccess = false;
+				isSuccess = obj.load(strFieldValue);
+				if(isSuccess)
+					DBGF_TRACE("Load success");
+				else
+					DBGF_TRACE("load faied");
+
+				lIPNMsgBody(m_Fields_def[lIPN_FIELD->fieldNo])=obj;
+			}
+		}
+	}
+	lIPNMsgBody.dump(oPackBuf);
+	//DL_MEM_memcpy(oPackBuf, lPackedMsg.c_str(), lPackedMsg.length());
+
+	*oPackedSize = oPackBuf.length();
+	DBGF_TRACE("IPNMessagePacker::Pack succeeded size:%d",
+			oPackBuf.length());
+	return k_JSON_SUCCESS;
+}
+
+//unPack the message
+DL_ERR JSONMessagePacker::UnPackIPN(/*[in]*/const DL_IPN_MSG_PARAM& msgParam, /*[in]*/
+		const uint8_t *unpackBuf, /*[in]*/const uint16_t unpackedSize) {
+
+	DBGF_TRACE("IPNMessagePacker::UnPack start");
+	std::string lUnPackedMsg((char*) unpackBuf);
+	vfiipc::JSObject lIPNMsgBody;
+	if(!lIPNMsgBody.load(lUnPackedMsg))
+		ERROR_RETURN(k_JSON_ERR_UNPACK);
+	std::string lField;
+
+
+	for (int npos = 0; npos < msgParam.len; npos++) {
+		DL_IPN_MSG_FIELD_DEF* lIPN_FIELD = &(msgParam.fieldArr[npos]);
+		std::string strFieldValue;
+		strFieldValue.clear();
+		if (IsFieldMandatory(msgParam, npos)
+				&& (!lIPNMsgBody.exists(m_Fields_def[lIPN_FIELD->fieldNo])))
+		{
+			DBGF_TRACE("IPNMessagePacker::IsFieldMandatory failed [%d]",
+					lIPN_FIELD->fieldNo);
+			ERROR_RETURN(k_JSON_ERR_MANDATORY_FIELD);
+		}
+
+		if(!lIPNMsgBody.exists(m_Fields_def[lIPN_FIELD->fieldNo]))
+			continue;
+		strFieldValue = lIPNMsgBody(m_Fields_def[lIPN_FIELD->fieldNo]).getString();
+
+		if (strFieldValue.length() != 0)  // check the fieldValue is not empty
+				{
+			m_ptrAcqMsgData->SetFieldValue(lIPN_FIELD->fieldNo, strFieldValue,
+					strFieldValue.length());
+
+		}
+	}
+
+	DBGF_TRACE("IPNMessagePacker::UnPack succeeded size:%d",
 			lUnPackedMsg.length());
 	return k_JSON_SUCCESS;
 }

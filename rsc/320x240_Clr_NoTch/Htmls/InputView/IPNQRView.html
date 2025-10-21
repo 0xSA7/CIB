@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+    <body style="height:220px;">          
+        <!-- HEADER H:40px overwrite to be 20px
+        <div style="background-color: #00adee;  font-size: 20px; line-height: 20px; text-align: center;  color: #fff; height: 20px;"><?var header_title ?></div>
+    -->
+        <!-- CONTENT -->
+        <div class="content" style="height: 200px">
+                    
+
+            <!--ICON-->
+            <center class="alert_icon">
+                
+                <?barcodevar qr-q qrISO 200 200?>
+                <p style="margin-top:-182px;"><?var Qr_amount?></p>
+                <div align="center" style="margin-top:52px;"><img width="50" height="40" src="Images/IPN_logo.png"></div>
+                <p style="margin-top:61px"><?var remaintime?></p>     
+         
+            </center>
+                      
+        </div>
+                    
+        <!--HELPERS-->
+        <!--To hide all helpers, please add "display_none" class to "helpers" class-->
+        <!--Also please comment <td width="1px;"><div class="helper_line"></div></td> line if needed -->
+        <div class="helpers">
+                <table cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="height: 100%;">
+                <tr>
+                    <!--Negative icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var bttn_negative ?></td>
+                                    <td valign="top" align="right"><img src="<?var img_path?>Images/helpers/x.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line"></div></td>
+                    
+                    <!--Up icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;Up</td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/star.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <!-- Comment this line, if you have only No(cancel) and Yes(Enter) options available -->
+                    
+                    <td width="1px;"><div class="helper_line display_none"></div></td>
+                    
+                    <!--Down icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block display_none">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;Down</td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/hash.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                    <td width="1px;"><div class="helper_line"></div></td>
+                    
+                    <!--Positive icon with text. to hide it, please add "display_none" class to "helper_block" class-->
+                    <td valign="top" width="1px">
+                        <div class="helper_block">
+                            <table cellpadding="0"
+                                cellspacing="0"
+                                border="0"
+                                style="height: 100%; width: 100%;">
+                                <tr>
+                                    <td valign="top" align="right">&nbsp;&nbsp;<?var bttn_positive ?></td>
+                                    <td valign="top" align="left"><img src="<?var img_path?>Images/helpers/o.png"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    
+                </tr>
+            </table>
+            
+        </div>
+        
+        <!--HIDDEN BUTTONS-->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_negative_retcode ?>"></button>
+        <button accesskey="&#138;" style="visibility: hidden;" action="return <?var bttn_dots_retcode ?>"></button>
+        <!-- <button accesskey="&#13;" style="visibility: hidden;" action="return <?var bttn_positive_retcode ?>"></button> -->
+        <button accesskey="&#27;" style="visibility: hidden;" action="return <?var bttn_cancel_retcode ?>"></button>
+        
+    </body>
+</html>

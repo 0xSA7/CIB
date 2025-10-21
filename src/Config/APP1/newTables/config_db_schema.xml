@@ -1,0 +1,21 @@
+<?xml version="1.0" ?>
+<db:schema backend="sqlite" library_version="0.1.0"
+	xmlns:db="http://www.verifone.com/adk/information-service/schema/db">
+	<table create="true" name="IPN">
+		<column default="0" name="ID" nullable="false"
+			primary_key="true" type="INTEGER" />
+		<column default="" name="ENABLED" type="TEXT" />
+		<column default="" name="REFUND_ENABLED" type="TEXT" />
+		<column default="" name="REFUND_PWD" type="TEXT" />
+		<column default="" name="TID" type="TEXT" />
+		<column default="" name="MID" type="TEXT" />
+		<column default="" name="API_KEY" type="TEXT" />
+		<column default="" name="ACTIVE_MEDIA" type="TEXT" />
+		<column default="" name="API_KEY_1" type="TEXT" />
+		<column default="" name="API_KEY_2" type="TEXT" />
+		<column default="" name="MER_RRN" type="TEXT" />
+		
+		
+		
+	</table>
+</db:schema>

@@ -78,7 +78,7 @@ private:
     std::string mTransactionNo;
     static const std::string VIEW_ID;
     presentation::TextInputView* getCurrentView();
-    static const int INPUT_FIELD_SIZE = 6;
+    static const int INPUT_FIELD_SIZE = 12;
 
 
 };

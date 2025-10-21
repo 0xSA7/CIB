@@ -21,6 +21,7 @@ public:
 	virtual ~QRImageController();
 
 	 void setTimeout(int timeoutSec);
+	 void executeIPN(std::string amount, std::string time);
 protected:
 
 	 /**

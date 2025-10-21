@@ -146,6 +146,12 @@ protected:
 		AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/MPGS/0/port",port);
        	_view->AddTransactionItem("MPGS",":"+IP+":"+port);
 
+		//IPN
+       	IP="";port="";
+       	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/IPN/0/address",IP);
+       	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/VODAFONE/IPN/0/port",port);
+       	_view->AddTransactionItem("Instapay",":"+IP+":"+port);
+
 		_view->AddTransactionItem("","--------------");
 
 		//ORANGE
@@ -207,6 +213,12 @@ protected:
 		AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/MPGS/0/address",IP);
 		AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/MPGS/0/port",port);
        	_view->AddTransactionItem("MPGS",":"+IP+":"+port);
+
+       	//IPN
+       	IP="";port="";
+       	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/IPN/0/address",IP);
+       	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ORANGE/IPN/0/port",port);
+       	_view->AddTransactionItem("Instapay",":"+IP+":"+port);
 
 		_view->AddTransactionItem("","--------------");
 
@@ -270,6 +282,11 @@ protected:
 		AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/MPGS/0/port",port);
        	_view->AddTransactionItem("MPGS",":"+IP+":"+port);
 
+		//IPN
+       	IP="";port="";
+       	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/IPN/0/address",IP);
+       	AppComponents::getInstance()->getConfig()->get("com/con/CIB/GPRS/ETISALAT/IPN/0/port",port);
+       	_view->AddTransactionItem("Instapay",":"+IP+":"+port);
 
     }
 

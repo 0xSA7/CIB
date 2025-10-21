@@ -60,4 +60,13 @@ void QRView::setExtraButtonStyle(ButtonStyle style) {
     }
 }
 
+void QRView::setQrAmount(std::string amount){
+    htmlSourceFileName="IPNQRView.html";
+	values[QrAmount] = amount;
+}
+
+void QRView::setRemianingTime(const std::string &aTime){
+	    values[RemainingTime]=aTime;
+}
+
 } /* namespace RefPayApp */

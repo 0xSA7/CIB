@@ -15,6 +15,7 @@
 #include "QR_Fields.h"
 #include "RM_Fields.h"
 #include "MPGS_Fields.h"
+#include "IPN_Fields.h"
 #include "IMessagePacker.h"
 #include "Framework\Core\Shared\GenericDataContainer.h"
 
@@ -67,9 +68,11 @@ public:
 
 	//Pack the message data
 	DL_ERR Pack(/*[in]*/DL_JSON_MSG_PARAM& msgParam, /*[out]*/std::string& oPackBuf, /*[out]*/uint16_t *oPackedSize);
+	DL_ERR PackIPN(/*[in]*/DL_IPN_MSG_PARAM& msgParam, /*[out]*/std::string& oPackBuf, /*[out]*/uint16_t *oPackedSize);
 
 	//unPack the message
 	DL_ERR UnPack(/*[in]*/const DL_JSON_MSG_PARAM& msgParam, /*[in]*/const uint8_t *packBuf, /*[in]*/const uint16_t packedSize);
+	DL_ERR UnPackIPN(/*[in]*/const DL_IPN_MSG_PARAM& msgParam, /*[in]*/const uint8_t *packBuf, /*[in]*/const uint16_t packedSize);
 	DL_ERR DumpQRLog(std::map<std::string, std::string> &aData ,std::string& aMsgName);
 private:
 	IAcquirerMessageData* m_ptrAcqMsgData;
@@ -111,6 +114,15 @@ public:
 	// Initializes the instance
 	// returns: none
 	MPGS_JSONMessagePacker():JSONMessagePacker(MPGS_FIELDS_STR){};
+};
+
+class IPNMessagePacker: public JSONMessagePacker
+{
+
+public:
+	// Initializes the instance
+	// returns: none
+	IPNMessagePacker():JSONMessagePacker(IPN_FIELDS_STR){};
 };
 } /* namespace _MessagePacker */
 

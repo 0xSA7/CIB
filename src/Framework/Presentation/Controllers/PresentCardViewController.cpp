@@ -43,6 +43,8 @@
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework\Presentation\Controllers\AlertMessageViewController.h"
 
+#include "Framework/AppComponents/Acquirer/IPN_Tags.h"
+
 #include  <sysinfo/sysbeep.h>
 
 using namespace presentCardVC;
@@ -133,6 +135,15 @@ void PresentCardViewController::init()
 	m_DataContainer->GetDataInt(TAG_TXN_TRN_TYPE, txnType);
 
     PresentCardView *view = new PresentCardView();
+
+    view->setIPNShow(false);
+    bool tempBool = true;
+    m_DataContainer->GetDataBool(TAG_IPN_Hide, tempBool);
+    if (!tempBool){
+        view->setEnterIPNRetcode(VC_EVT_RET_INSTAPAY);
+		view->setIPNShow(true);
+    }
+
     view->setBackRetcode(VC_EVT_RET_INVALID);
     view->setCancelRetcode(VC_EVT_RET_CANCEL);
     view->setEnterRetcode(VC_EVT_RET_VALUE);
@@ -421,6 +432,14 @@ int PresentCardViewController::handleUIEvent(int retCode)
             m_DataContainer->SetDataInt(TAG_CARD_RESULT, CARD_TIME_OUT);//--HSHM--071117--
             ret = TerminateExecution;
             break;
+
+        case VC_EVT_RET_INSTAPAY:
+        	m_cancelled = false;
+        	m_DataContainer->SetDataInt(TAG_CARD_ENTRY_MODE, card::ICard::INSTAPAY);
+        	ret = TerminateExecution;
+        	scheduleRefreshView();
+        	break;
+
 
         case VC_EVT_RET_BACK_BUTTON:
         case VC_EVT_RET_CANCEL:

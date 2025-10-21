@@ -302,3 +302,9 @@ private:
 #define RFC_MPGS_BATCH_NO_VAL 				"mpgs_batch_no_val"
 #define RFC_MPGS_BATCH_NO_LBL 				"mpgs_batch_no_lbl"
 ///UPG end
+
+//IPN
+#define RFC_MERCH_REF_NO					"merchant_ref_num"
+#define RFC_CUSTOMER_REF_NO					"customer_refrence_num"
+#define RFC_MERCH_REF_NO_OVERFLOW			"merchant_ref_num_overflow"
+#define RFC_CUSTOMER_REF_NO_OVERFLOW		"customer_refrence_num_overflow"
