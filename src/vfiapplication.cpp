@@ -96,31 +96,31 @@ int Application::switchApplication(std::string aBaseDir){
 	{
 		return -1;
 	}
-	appComponents->resetJournal();
+	AppComponents::getInstance()->resetJournal();
 
 	if(SUCCESS!=journal::UPGJournal::DestroyJournalInstance())
 	{
 		return -1;
 	}
-	appComponents->resetUPGJournal();
+	AppComponents::getInstance()->resetUPGJournal();
 
 	if(SUCCESS!=journal::IPNJournal::DestroyJournalInstance())
 	{
 		return -1;
 	}
-	appComponents->resetIPNJournal();
+	AppComponents::getInstance()->resetIPNJournal();
 
 	//reset configuration
 	if(SUCCESS!=config::ConfigManager::DestroyConfigInstance())
 	{
 		return -1;
 	}
-	appComponents->resetConfig();
+	AppComponents::getInstance()->resetConfig();
 
 	//reset Acquirer
 	Acquirer::DestroyInstance();
 
-	appComponents->resetCIBAcquirer();
+	AppComponents::getInstance()->resetCIBAcquirer();
 
 	/*generic::StatusVC::displayWaitingStatus(tr(UI_STR_PLEASE_WAIT),
 			tr(UI_STR_PLEASE_WAIT),
@@ -135,24 +135,24 @@ int Application::switchApplication(std::string aBaseDir){
 	return SUCCESS;
 }
 void Application::initAppComponents(std::string aBaseDir) {
-	AppComponents* appComponents = AppComponents::getInstance();
+//	AppComponents* appComponents = AppComponents::getInstance();
 
 //config and journal have to be initialized prior to Acquirer
-	if (appComponents->getConfig() == NULL)
-		appComponents->registerConfigProvider(config::ConfigManager::getInstance(aBaseDir));
+	if (AppComponents::getInstance()->getConfig() == NULL)
+		AppComponents::getInstance()->registerConfigProvider(config::ConfigManager::getInstance(aBaseDir));
 
-	if (appComponents->getJournal() == NULL)
+	if (AppComponents::getInstance()->getJournal() == NULL)
 	{
-		appComponents->registerJournal(journal::VFIJournal::GetVFIJournalInstance(aBaseDir));
+		AppComponents::getInstance()->registerJournal(journal::VFIJournal::GetVFIJournalInstance(aBaseDir));
 	}
 	//TODO check if UPG supported
-	if (appComponents->getUPGJournal() == NULL)
+	if (AppComponents::getInstance()->getUPGJournal() == NULL)
 	{
-		appComponents->registerUPGJournal(journal::UPGJournal::GetUPGJournalInstance(aBaseDir));
+		AppComponents::getInstance()->registerUPGJournal(journal::UPGJournal::GetUPGJournalInstance(aBaseDir));
 	}
-	if (appComponents->getIPNJournal() == NULL)
+	if (AppComponents::getInstance()->getIPNJournal() == NULL)
 	{
-		appComponents->registerIPNJournal(journal::IPNJournal::GetIPNJournalInstance(aBaseDir));
+		AppComponents::getInstance()->registerIPNJournal(journal::IPNJournal::GetIPNJournalInstance(aBaseDir));
 	}
 
 //	if (appComponents->getAcquirer() == NULL)
@@ -161,11 +161,11 @@ void Application::initAppComponents(std::string aBaseDir) {
 //		SPSAcquirerConfigParams params;
 //		appComponents->registerAcquirer(SPSAcquirer::getInstance(new DefaultMessagePackerFactory(), params));
 //	}
-	if (appComponents->getCIBAcquirer() == NULL){
+	if (AppComponents::getInstance()->getCIBAcquirer() == NULL){
 			// Acquirer
 			AcquirerConfigParams params;
 			params.FetchAcquirerConfigParams();//--HSHM--190418--
-			appComponents->registerCIBAcquirer(Acquirer::getInstance(new DefaultMessagePackerFactory(), params));
+			AppComponents::getInstance()->registerCIBAcquirer(Acquirer::getInstance(new DefaultMessagePackerFactory(), params));
 
 
 			config::IConfigProvider* configProvider = AppComponents::getInstance()->getConfig();
@@ -217,15 +217,15 @@ void Application::initApps(){
 		for(int i=1 ;i < appsCount;i++){
 			switchApplication(mAppsList[i].BaseDir);
 
-			AppComponents* appComponents = AppComponents::getInstance();
+//			AppComponents* appComponents = AppComponents::getInstance();
 			std::string init = "";
-			appComponents->getConfig()->get(config::CONFIG_TERMINAL_INIT,init);
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT,init);
 			if(init != "1"){
 				RefPayApp::TMSDownloadFlow flow(mAppsList[i].BaseDir);
 				flow.Process_Params("F");
 
 				std::string lDispName="";
-				appComponents->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME,lDispName);
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME,lDispName);
 				mAppsList[i].DispName=lDispName;
 				mAppsList[i].ismApp=1;
 			}
@@ -352,7 +352,7 @@ bool Application::initComDaemon(int retries)
     int retVal = -1;
 
 	int lTech=0;
-    AppComponents* appComponents = AppComponents::getInstance();
+//    AppComponents* appComponents = AppComponents::getInstance();
     std::string hs ="";
 
 	do
@@ -451,22 +451,22 @@ struct TID_APP{
 void getSupportedApps(std::map<int,TID_APP>& aSupportedAPPs)
 {
 
-	AppComponents* appComponents = AppComponents::getInstance();
+//	AppComponents* appComponents = AppComponents::getInstance();
 	//get terminal ids and appnames from master application
 	//APPID:TID:APP
 
 	TID_APP mTID_APP;
 	std::string masterData="";
-	appComponents->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,masterData);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,masterData);
 	mTID_APP.TID=masterData;
 	 masterData="";
-	appComponents->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME,masterData);
+	 AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME,masterData);
 	mTID_APP.APPName=masterData;
 	aSupportedAPPs[1]=mTID_APP;
 
 	for (int i=1;i<=MAx_APPS;i++){
 		std::string lMAPPs;
-		if(appComponents->getConfig()->get(config::CONFIG_ACQUIRER_MAPPS+std::to_string(i),lMAPPs)&&lMAPPs.length()){
+		if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_MAPPS+std::to_string(i),lMAPPs)&&lMAPPs.length()){
 			if(lMAPPs.find(':')!=std::string::npos){
 				std::vector<std::string> lAPPData;
 				DBParams().tokenize(lMAPPs,':',lAPPData);
@@ -492,7 +492,7 @@ int Application::scanApps(){
 	}
 	//loop applications for initializing appcomponents
 
-	AppComponents* appComponents = AppComponents::getInstance();
+//	AppComponents* appComponents = AppComponents::getInstance();
 
 	std::map<int,TID_APP> lSupportedAPPs;
 
@@ -527,11 +527,11 @@ int Application::scanApps(){
 				(*it).TMS_APPName=(*lTID_APP).second.APPName;
 				(*it).TMS_TID=(*lTID_APP).second.TID;
 				//if appname or tid is not as those in master terminal then initialization is needed
-				appComponents->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,lDBTID);
-				appComponents->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME,lDBAppName);
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,lDBTID);
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_APP_NAME,lDBAppName);
 				if((lDBAppName!=(*it).TMS_APPName)||(lDBTID!=(*it).TMS_TID))
 				{
-					appComponents->getConfig()->set(config::CONFIG_TERMINAL_INIT,"0");
+					AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT,"0");
 					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), (*it).TMS_TID);
 					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_APP_NAME), (*it).TMS_APPName);
 				}
@@ -540,7 +540,7 @@ int Application::scanApps(){
 				lismApp=0;
 			}
 		(*it).ismApp=lismApp;
-		if(appComponents->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME,lDispName)&&lismApp)
+		if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME,lDispName)&&lismApp)
 		{
 
 			(*it).DispName=lDispName;

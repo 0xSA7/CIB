@@ -1419,30 +1419,55 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT, strInit);
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_TMS, aMedia);
 
-	retVal = ApplyConfigtoDB();
-	if(retVal <0){
-			generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
-		return FLOW_RET_FAIL;
-	}else{
-		AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "1");
-		if((strInit=="" || strInit=="0") && (aMedia =="" || aMedia =="ETH/TMS")){//Version 00
-			std::string disName ="";
-			AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
-
-			generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
-		}else{ // new version
-		   bool confirm = SendConfirmUpdate();
-			if(confirm){
-				std::string disName ="";
-				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
-
-				generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
-				return FLOW_RET_OK;
-			}else{
-				generic::AlertMessageViewController::displayError("TMS","Failed to send Confirm Update");
+	std::string pfil = mBaseDir+"params.ini";
+	ConfigINI config(pfil.c_str(),true);
+	config.SelectSection("reg",false);
+	std::string ver ="";
+	 ret = false;
+	ret = config.get("1.TER.31.1",ver);
+	if(ret){
+		if(ver == SOFTWARE_VERSION)
+		{
+			retVal = ApplyConfigtoDB();
+			if(retVal <0)
+			{
+				generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
 				return FLOW_RET_FAIL;
 			}
+			else
+			{
+				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_INIT, "1");
+				if((strInit=="" || strInit=="0") && (aMedia =="" || aMedia =="ETH/TMS"))
+				{//Version 00
+					std::string disName ="";
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+
+					generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+				}
+				else
+				{ // new version
+					bool confirm = SendConfirmUpdate();
+					if(confirm)
+					{
+						std::string disName ="";
+						AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+
+						generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+						return FLOW_RET_OK;
+					}
+					else
+					{
+						generic::AlertMessageViewController::displayError("TMS","Failed to send Confirm Update");
+						return FLOW_RET_FAIL;
+					}
+				}
+			}
 		}
+	}
+	else
+	{
+		generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
+		return FLOW_RET_FAIL;
 	}
 
 	return FLOW_RET_OK;

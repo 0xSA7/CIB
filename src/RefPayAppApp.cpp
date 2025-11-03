@@ -80,9 +80,9 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 	DBGF_TRACE("RefPayAppApp::onIdle - Running an IdleVC\n");
 
 	//20-09-2020 AELSHAL don't connect if we didn't init
-	AppComponents* appComponents = AppComponents::getInstance();
+//	AppComponents* appComponents = AppComponents::getInstance();
 	std::string tid="";
-	appComponents->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,tid);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID,tid);
 	if(SOFTWARE_VERSION != "0.00.00.00" && tid != "00000000")
 	{
 		std::string wkey ="";
