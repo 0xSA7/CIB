@@ -967,10 +967,31 @@ bool ConfigManager::set(const std::string &key, const std::string& value)
     int ret = 0;
     ret = sqlite3_exec(sqliteDb, updateQuery.c_str(), NULL, NULL, &errMsg);
     if( ret != SQLITE_OK ){
-        DBGF_TRACE("SQL error: [%d][%s]", ret, errMsg);
-        sqlite3_free(errMsg);
-        pthread_mutex_unlock(&configMutex);
-        return false;
+//        DBGF_TRACE("SQL error: [%d][%s]", ret, errMsg);
+//        sqlite3_free(errMsg);
+//        pthread_mutex_unlock(&configMutex);
+//        return false;
+    	DBGF_TRACE("SQL error: [%d][%s]", ret, errMsg);
+		std::string str_errMsg(errMsg);
+		utility::toUpper(str_errMsg);
+		sqlite3_free(errMsg);
+		pthread_mutex_unlock(&configMutex);
+		if((str_errMsg.find("NO SUCH COLUMN")!=std::string::npos)
+				&&AddNewConfig(tableNameValue.c_str(), fieldName)){
+			pthread_mutex_lock(&configMutex);
+			ret =sqlite3_exec(sqliteDb, updateQuery.c_str(), NULL, NULL, &errMsg);
+			if( ret != SQLITE_OK ){
+				DBGF_TRACE("SQL error after add new config: [%d][%s]", ret, errMsg);
+				sqlite3_free(errMsg);
+				pthread_mutex_unlock(&configMutex);
+				return false;
+			}
+		}
+		else{
+			sqlite3_free(errMsg);
+			pthread_mutex_unlock(&configMutex);
+			return false;
+		}
     }
 
     configTable->setLockedByChange(true);
