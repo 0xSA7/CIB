@@ -171,6 +171,7 @@ void Duplicate::initFields()
 						{TAG_TXN_TRN_TYPE,TAG_TXN_PARENT_TXN_TYPE,journal::BaseJournal::Integer},
 					    {TAG_TXN_ACCOUNT_TYPE,TAG_TXN_ACCOUNT_TYPE,journal::BaseJournal::Character},
 					    {TAG_TXN_TIP_AMOUNT,TAG_TXN_TIP_AMOUNT,journal::BaseJournal::Amount},
+						{TAG_TXN_DISCOUNT_AMT,TAG_TXN_DISCOUNT_AMT,journal::BaseJournal::Amount},
 						{TAG_TXN_TRN_STATUS,TAG_TXN_TRN_STATUS, journal::BaseJournal::Integer},
 					    {TAG_TXN_CASHBACK_AMT,TAG_TXN_CASHBACK_AMT,journal::BaseJournal::Amount},
 					    {TAG_TXN_TOTAL_AMT,TAG_TXN_PARENT_TOTAL_AMT,journal::BaseJournal::Amount},

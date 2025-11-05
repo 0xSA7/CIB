@@ -153,12 +153,16 @@ namespace journal
 		void SetCashBackCount(int cashBackCount);
 		int GetSurchargeCount();
 		void SetSurchargeCount(int surchargeCount);
+		int GetDiscountCount(int type);
+		void SetDiscountCount(int discountCount, int type);
         common::Amount GetTipAmount();
         void SetTipAmount(common::Amount tipAmount);
         common::Amount GetCashBackAmount();
         void SetCashBackAmount(common::Amount cashBackAmount);
         common::Amount GetSurchargeAmount();
         void SetSurchargeAmount(common::Amount surchargeAmount);
+		common::Amount GetDiscountAmount(int type);
+		void SetDiscountAmount(common::Amount discountAmount, int type);
 ////////////////
 
         private:
@@ -242,6 +246,10 @@ namespace journal
         common::Amount cashBackAmount;
         int surchargeCount;
         common::Amount surchargeAmount;
+		int discountCount;
+        common::Amount discountAmount;
+		int discountCountOffline;
+        common::Amount discountAmountOffline;
 ////////////////
 
 		void Copy(const VFIIssuerTotals &src)
@@ -304,6 +312,10 @@ namespace journal
 			cashBackAmount = src.cashBackAmount;
 			surchargeCount = src.surchargeCount;
 			surchargeAmount = src.surchargeAmount;
+			discountCount = src.discountCount;
+			discountAmount = src.discountAmount;
+			discountCountOffline = src.discountCountOffline;
+			discountAmountOffline = src.discountAmountOffline;
 ////////////////
 		}
     };

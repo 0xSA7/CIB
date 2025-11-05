@@ -224,6 +224,22 @@ FlowReturn PurchaseFlow::execute() {
 			if(!processTipAmount())
 				return FLOW_RET_CANCEL;
 		}
+
+		// Get CIB Cards Discount
+		std::string discountAmt = "";
+		std::string discountExp = "";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_DISCOUNT, discountAmt);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_DISCOUNT_EXPIRE, discountExp);
+		if(checkCIBCardsDiscount(params.cardPAN, discountAmt, discountExp)){
+			if(!processCIBCardsDiscount(discountAmt)){
+				return FLOW_RET_CANCEL;
+			}
+		}
+		else
+		{
+			DBGF_TRACE("No Discount for this card");
+		}
+		
 	//	std::string totalAmt = params.totalAmount.GetValue();
 	DBGF_TRACE("Total Amount %s", params.totalAmount.GetValue().c_str());
 
@@ -669,6 +685,56 @@ bool PurchaseFlow::processTipAmount() {
 	}
 
 	return success;
+}
+
+bool PurchaseFlow::checkCIBCardsDiscount(std::string &pan, std::string &discountAmt, std::string &discountExp){
+
+	// ensure card bins is CIB
+	if(!utility::util::checkCIBCards(pan))
+		return false;
+
+	// ensure discount is still applying
+	if(discountExp.empty() || discountExp=="NA")
+		return false;
+	
+	std::string currentDateStr;
+	long long currentDate =0L;
+	long long discountExpiryDate =0L;
+
+	if(utility::getCurrentDateTime(utility::YYYYMMDD,currentDateStr) == -1)
+		return false;
+	if(!utility::strtoll(currentDateStr.c_str(), currentDate, 10))
+		return false;
+	if(!utility::strtoll(discountExp.c_str(), discountExpiryDate, 10))
+		return false;
+	
+	if(currentDate > discountExpiryDate)
+		return false;
+	
+	// ensure discount amount is valid
+	if(discountAmt.empty() || discountAmt=="NA" || discountAmt=="0")
+		return false;
+	
+	return true;
+
+}
+
+bool PurchaseFlow::processCIBCardsDiscount(std::string &discountAmt){
+	long long percentage;
+	if(!utility::strtoll(discountAmt.c_str(), percentage, 10))
+		return false;
+	
+	common::Amount baseAmt = params.baseAmount;
+	long long amountValueBeforeDiscount =0L;
+	long long amountValueOfDiscount =0L;
+	if(baseAmt.GetValue(amountValueBeforeDiscount) != AMOUNT_SUCCESS)
+		return false;
+	amountValueOfDiscount = amountValueBeforeDiscount * (percentage/100.0);
+	params.discountAmount = common::Amount(amountValueOfDiscount);
+	params.totalAmount -= params.discountAmount;
+	DBGF_TRACE("CIB Cards Discount Amount %s", params.discountAmount.GetValue().c_str());
+
+	return true;
 }
 
 void PurchaseFlow::setTipsAllowedStatus(bool status) {

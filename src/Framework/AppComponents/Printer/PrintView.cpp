@@ -603,7 +603,7 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals &aIssuerTotals) {
 					std::make_pair("", "")));
 
 	if (0 < aIssuerTotals.GetSaleCount() && issuerLabel != "DCC Grand Totals") {
-		amount = aIssuerTotals.GetSaleAmount();
+		amount = aIssuerTotals.GetSaleAmount() - aIssuerTotals.GetDiscountAmount(common::PURCHASE);
 		lIssuerData.push_back(
 				std::make_pair("Sale",
 						std::make_pair(
@@ -708,7 +708,7 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals &aIssuerTotals) {
 
 	if (0 < aIssuerTotals.GetOfflineCount()
 			&& issuerLabel != "DCC Grand Totals") {
-		amount = aIssuerTotals.GetOfflineAmount();
+		amount = aIssuerTotals.GetOfflineAmount() - aIssuerTotals.GetDiscountAmount(common::PURCHASE_OFFLINE);
 		lIssuerData.push_back(
 				std::make_pair("Offline Sale",
 						std::make_pair(
@@ -1193,7 +1193,9 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals &aIssuerTotals) {
 	int totalTransactions = 0;
 	if (issuerLabel == "Grand Totals") {
 		amount = (aIssuerTotals.GetSaleAmount()
+				- aIssuerTotals.GetDiscountAmount(common::PURCHASE)
 				+ aIssuerTotals.GetOfflineAmount()
+				- aIssuerTotals.GetDiscountAmount(common::PURCHASE_OFFLINE)
 				+ aIssuerTotals.GetInstallmentAmount()
 				+ aIssuerTotals.GetVoidRefundAmount())
 				- (aIssuerTotals.GetVoidSaleAmount()
@@ -1228,8 +1230,10 @@ void PrinterView::AddssuersTotals(journal::VFIIssuerTotals &aIssuerTotals) {
 			|| issuerLabel == "DINERS"
 			|| issuerLabel == "General Grand Totals") {
 		amount = (aIssuerTotals.GetSaleAmount()
+				- aIssuerTotals.GetDiscountAmount(common::PURCHASE)
 				+ aIssuerTotals.GetSaleDCCAmount()
 				+ aIssuerTotals.GetOfflineAmount()
+				- aIssuerTotals.GetDiscountAmount(common::PURCHASE_OFFLINE)
 				+ aIssuerTotals.GetOfflineDCCAmount()
 				+ aIssuerTotals.GetInstallmentAmount()
 				+ aIssuerTotals.GetVoidRefundAmount()

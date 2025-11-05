@@ -749,6 +749,17 @@ void FinancialTransactionReceipt::BuildTransactionTotals()
 		}
 	}
 
+	common::Amount discountAmt;
+	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_DISCOUNT_AMT, discountAmt);
+	if(tagStat == transaction::TAG_FOUND)
+	{
+		if(discountAmt > (long long)0)
+		{
+			discountAmt.SetValue(std::string("-")+discountAmt.GetValue());
+			_view->SetTotal2(tr2(UI_STR_DISCOUNT_AMT), discountAmt.GetFormattedValue(common::Amount::PREFIX_CURR_SYMBOL_AND_SPACE));
+		}
+	}
+
     common::Amount totalAmt;
   /*  if(isDCC == 1)
     	tagStat = m_pTxnDataCtr->GetDataAmount(TAG_TXN_TOTAL_DCC_AMT, totalAmt);

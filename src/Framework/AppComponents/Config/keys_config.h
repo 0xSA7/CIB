@@ -97,6 +97,8 @@ extern const char* const CONFIG_TERMINAL_PARTIAL_REFUND; //--EMAD--180423--
 extern const char* const CONFIG_TERMINAL_PRINT_RECEIPT;
 extern const char* const CONFIG_TERMINAL_FORCE_SIM;//--EMAD--041223--
 extern const char* const CONFIG_TERMINAL_CIB_CARDS;
+extern const char* const CONFIG_TERMINAL_CIB_DISCOUNT; //--Mostafa--Discount on CIB Cards only
+extern const char* const CONFIG_TERMINAL_CIB_DISCOUNT_EXPIRE; //--Mostafa--CIB Cards Discount Expiry Date
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;
