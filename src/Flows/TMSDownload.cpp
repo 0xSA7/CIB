@@ -117,6 +117,519 @@ static int call_Success = 0;
 //////////Functions
 
 
+static std::string secInsError_to_string(int aSecInstError){
+	std::string lSecInsErrMsg;
+	switch(aSecInstError)
+	{
+
+	case ERROR_SECINS_NO_MEMORY             :// (ERROR_SECINS + 0)   /**< Memory allocation failure */
+		lSecInsErrMsg="Memory allocation failure";
+		break;
+	case ERROR_SECINS_MKDIR                 :// (ERROR_SECINS + 1)   /**< Failed to make directory */
+		lSecInsErrMsg="Failed to make directory";
+		break;
+	case ERROR_SECINS_FILE_AUTH             :// (ERROR_SECINS + 2)   /**< Failed to authenticate package */
+		lSecInsErrMsg="Failed to authenticate package";
+		break;
+	case ERROR_SECINS_MOUNT_RFS             :// (ERROR_SECINS + 3)   /**< Failed to mount file system */
+		lSecInsErrMsg="Failed to mount file system";
+		break;
+	case ERROR_SECINS_INVALID_INIT_FILE     :// (ERROR_SECINS + 4)   /**< System init file not found */
+		lSecInsErrMsg="System init file not found";
+		break;
+	case ERROR_SECINS_PATHNAME_TOO_LONG     :// (ERROR_SECINS + 5)   /**< Pathname too long */
+		lSecInsErrMsg="Pathname too long";
+		break;
+	case ERROR_SECINS_CHROOT                :// (ERROR_SECINS + 6)   /**< Switch root operation failed */
+		lSecInsErrMsg="Switch root operation failed";
+		break;
+	case ERROR_SECINS_EXEC_INIT             :// (ERROR_SECINS + 7)   /**< Failed to run the system init file */
+		lSecInsErrMsg="Failed to run the system init file";
+		break;
+	case ERROR_SECINS_OPENDIR               :// (ERROR_SECINS + 8)   /**< Failed to open directory */
+		lSecInsErrMsg="Failed to open directory";
+		break;
+	case ERROR_SECINS_RENAME_DIR            :// (ERROR_SECINS + 9)   /**< Failed to rename directory */
+		lSecInsErrMsg="Failed to rename directory";
+		break;
+
+	case ERROR_SECINS_CHMOD                 :// (ERROR_SECINS + 10)  /**< Failed to set file permissions */
+		lSecInsErrMsg="Failed to set file permissions";
+		break;
+	case ERROR_SECINS_CHOWN                 :// (ERROR_SECINS + 11)  /**< Failed to set file ownership */
+		lSecInsErrMsg="Failed to set file ownership";
+		break;
+	case ERROR_SECINS_FILE_CREATE           :// (ERROR_SECINS + 12)  /**< Failed to create file */
+		lSecInsErrMsg="Failed to create file";
+		break;
+	case ERROR_SECINS_FILE_OPEN             :// (ERROR_SECINS + 13)  /**< Failed to open file */
+		lSecInsErrMsg="Failed to open file";
+		break;
+	case ERROR_SECINS_FILE_WRITE            :// (ERROR_SECINS + 14)  /**< Failed to write file */
+		lSecInsErrMsg="Failed to write file";
+		break;
+	case ERROR_SECINS_NO_SIG                :// (ERROR_SECINS + 15)  /**< No package signature file */
+		lSecInsErrMsg="No package signature file";
+		break;
+	case ERROR_SECINS_NO_PKG                :// (ERROR_SECINS + 16)  /**< No matching package file with signature */
+		lSecInsErrMsg="No matching package file with signature";
+		break;
+	case ERROR_SECINS_INVALID_FILENAME      :// (ERROR_SECINS + 17)  /**< Invalid p7s signature filename */
+		lSecInsErrMsg="Invalid p7s signature filename";
+		break;
+	case ERROR_SECINS_INVALID_INSTALL       :// (ERROR_SECINS + 18)  /**< Installed package is invalid */
+		lSecInsErrMsg="Installed package is invalid";
+		break;
+	case ERROR_SECINS_INVALID_INI_SECTION   :// (ERROR_SECINS + 19)  /**< Invalid ini file section */
+		lSecInsErrMsg="Invalid ini file section";
+		break;
+
+	case ERROR_SECINS_MKNOD                 :// (ERROR_SECINS + 20)  /**< Filed to create device node */
+		lSecInsErrMsg="Filed to create device node";
+		break;
+	case ERROR_SECINS_INVALID_INI_PROPERTY  :// (ERROR_SECINS + 21)  /**< Invalid ini file property */
+		lSecInsErrMsg="Invalid ini file property";
+		break;
+	case ERROR_SECINS_NO_CONTROL_FILE       :// (ERROR_SECINS + 22)  /**< No control file in package */
+		lSecInsErrMsg="No control file in package";
+		break;
+	case ERROR_SECINS_INVALID_CONTROL_FILE  :// (ERROR_SECINS + 23)  /**< Invalid control file in package */
+		lSecInsErrMsg="Invalid control file in package";
+		break;
+	case ERROR_SECINS_CREATE_CONTROL_FILE   :// (ERROR_SECINS + 24)  /**< Failed to install control file */
+		lSecInsErrMsg="Failed to install control file";
+		break;
+	case ERROR_SECINS_OLD_PKG_VERSION       :// (ERROR_SECINS + 25)  /**< More up-to-date package already installed */
+		lSecInsErrMsg="More up-to-date package already installed";
+		break;
+	case ERROR_SECINS_INVALID_PKG_TYPE      :// (ERROR_SECINS + 26)  /**< Invalid package type */
+		lSecInsErrMsg="Invalid package type";
+		break;
+	case ERROR_SECINS_EXTRACT_PKG_CONTROL   :// (ERROR_SECINS + 27)  /**< Failed to extract pkg CONTROL dir */
+		lSecInsErrMsg="Failed to extract pkg CONTROL dir";
+		break;
+	case ERROR_SECINS_EXTRACT_PKG           :// (ERROR_SECINS + 28)  /**< Failed to extract package archive */
+		lSecInsErrMsg="Failed to extract package archive";
+		break;
+	case ERROR_SECINS_INVALID_PKG           :// (ERROR_SECINS + 29)  /**< Invalid package */
+		lSecInsErrMsg="Invalid package";
+		break;
+
+	case ERROR_SECINS_PKG_LIST              :// (ERROR_SECINS + 30)  /**< Failed to read pkg contents */
+		lSecInsErrMsg="Failed to read pkg contents";
+		break;
+	case ERROR_SECINS_PKG_FILENAME_TOO_LONG :// (ERROR_SECINS + 31)  /**< Package filename too long */
+		lSecInsErrMsg="Package filename too long";
+		break;
+	case ERROR_SECINS_INSTALL_CONTROL_FILE  :// (ERROR_SECINS + 32)  /**< Failed to install pkg control file */
+		lSecInsErrMsg="Failed to install pkg control file";
+		break;
+	case ERROR_SECINS_INSTALL_PKG           :// (ERROR_SECINS + 33)  /**< Failed to install pkg */
+		lSecInsErrMsg="Failed to install pkg";
+		break;
+	case ERROR_SECINS_INSTALL_SIG           :// (ERROR_SECINS + 34)  /**< Failed to install pkg signature */
+		lSecInsErrMsg="Failed to install pkg signature";
+		break;
+	case ERROR_SECINS_PKG_NOT_FOUND         :// (ERROR_SECINS + 35)  /**< Incomplete pkg install */
+		lSecInsErrMsg="Incomplete pkg install";
+		break;
+	case ERROR_SECINS_ADD_GROUP             :// (ERROR_SECINS + 36)  /**< Failed to add group */
+		lSecInsErrMsg="Failed to add group";
+		break;
+	case ERROR_SECINS_ADD_USER              :// (ERROR_SECINS + 37)  /**< Failed to add user */
+		lSecInsErrMsg="Failed to add user";
+		break;
+	case ERROR_SECINS_ADD_SHADOW            :// (ERROR_SECINS + 38)  /**< Failed to add shadow password entry */
+		lSecInsErrMsg="Failed to add shadow password entry";
+		break;
+	case ERROR_SECINS_GET_USER              :// (ERROR_SECINS + 39)  /**< User not found */
+		lSecInsErrMsg="User not found";
+		break;
+
+	case ERROR_SECINS_GET_GROUP             :// (ERROR_SECINS + 40)  /**< Group not found */
+		lSecInsErrMsg="Group not found";
+		break;
+	case ERROR_SECINS_PROCESS_FORK          :// (ERROR_SECINS + 41)  /**< */
+		lSecInsErrMsg="SECINS_PROCESS_FORK : 41";
+		break;
+	case ERROR_SECINS_CHECK_GRSEC           :// (ERROR_SECINS + 42)  /**< Grsecuity policy check failed */
+		lSecInsErrMsg="Grsecuity policy check failed";
+		break;
+	case ERROR_SECINS_START_GRSEC           :// (ERROR_SECINS + 43)  /**< Failed to enable Grsecurity */
+		lSecInsErrMsg="Failed to enable Grsecurity";
+		break;
+	case ERROR_SECINS_FORK                  :// (ERROR_SECINS + 44)  /**< Failed to create child process */
+		lSecInsErrMsg="Failed to create child process";
+		break;
+	case ERROR_SECINS_GET_RESOURCE          :// (ERROR_SECINS + 45)  /**< Failed to get system resource limits */
+		lSecInsErrMsg="Failed to get system resource limits";
+		break;
+	case ERROR_SECINS_SETSID                :// (ERROR_SECINS + 46)  /**< Failed to create new session */
+		lSecInsErrMsg="Failed to create new session";
+		break;
+	case ERROR_SECINS_START_LINE_TOO_LONG   :// (ERROR_SECINS + 47)  /**< Start file line too long */
+		lSecInsErrMsg="Start file line too long";
+		break;
+	case ERROR_SECINS_START_LINE_INVALID    :// (ERROR_SECINS + 48)  /**< Start file line invalid */
+		lSecInsErrMsg="Start file line invalid";
+		break;
+	case ERROR_SECINS_START_ENTRY_UNKNOWN   :// (ERROR_SECINS + 49)  /**< Start file entry unknown */
+		lSecInsErrMsg="Start file entry unknown";
+		break;
+
+	case ERROR_SECINS_EXEC_APP              :// (ERROR_SECINS + 50)  /**< Failed to start app */
+		lSecInsErrMsg="Failed to start app";
+		break;
+	case ERROR_SECINS_MODE_APP              :// (ERROR_SECINS + 51)  /**< Start file entry not executable */
+		lSecInsErrMsg="Start file entry not executable";
+		break;
+	case ERROR_SECINS_SYMLINK               :// (ERROR_SECINS + 52)  /**< Failed to create symlink */
+		lSecInsErrMsg="Failed to create symlink";
+		break;
+	case ERROR_SECINS_INVALID_INSTALL_FILE  :// (ERROR_SECINS + 53)  /**< Invalid install archive type */
+		lSecInsErrMsg="Invalid install archive type";
+		break;
+	case ERROR_SECINS_EXTRACT_INSTALL_FILE  :// (ERROR_SECINS + 54)  /**< Failed to extract download file */
+		lSecInsErrMsg="Failed to extract download file";
+		break;
+	case ERROR_SECINS_INVALID_PKG_FORMAT    :// (ERROR_SECINS + 55)  /**< Invalid package file type */
+		lSecInsErrMsg="Invalid package file type";
+		break;
+	case ERROR_SECINS_AUTH_GID              :// (ERROR_SECINS + 56)  /**< Invalid filetype for authing */
+		lSecInsErrMsg="Invalid filetype for authing";
+		break;
+	case ERROR_SECINS_ADD_CERT              :// (ERROR_SECINS + 57)  /**< Failed to add Certificate */
+		lSecInsErrMsg="Failed to add Certificate";
+		break;
+	case ERROR_SECINS_PATCH_VERSION         :// (ERROR_SECINS + 58)  /**< Patch SrcVersion does not match the installed pkg */
+		lSecInsErrMsg="Patch SrcVersion does not match the installed pkg";
+		break;
+	case ERROR_SECINS_PATCH                 :// (ERROR_SECINS + 59)  /**< Failed to patch package */
+		lSecInsErrMsg="Failed to patch package";
+		break;
+
+	case ERROR_SECINS_START_SVCSEC          :// (ERROR_SECINS + 60)  /**< Failed to start svcsec application */
+		lSecInsErrMsg="Failed to start svcsec application";
+		break;
+	case ERROR_SECINS_INVALID_CERT          :// (ERROR_SECINS + 61)  /**< Invalid cert file */
+		lSecInsErrMsg="Invalid cert file";
+		break;
+	case ERROR_SECINS_PUT_ENV               :// (ERROR_SECINS + 62)  /**< Failed to process package config file */
+		lSecInsErrMsg="Failed to process package config file";
+		break;
+	case ERROR_SECINS_SET_USER              :// (ERROR_SECINS + 63)  /**< Failed to set user id */
+		lSecInsErrMsg="Failed to set user id";
+		break;
+	case ERROR_SECINS_INVALID_PKG_CATEGORY  :// (ERROR_SECINS + 64)  /**< Invalid package category specified */
+		lSecInsErrMsg="Invalid package category specified";
+		break;
+	case ERROR_SECINS_INVALID_CMD           :// (ERROR_SECINS + 65)  /**< Invalid command in remove file */
+		lSecInsErrMsg="Invalid command in remove file";
+		break;
+	case ERROR_SECINS_INVALID_BUNDLE_FILE   :// (ERROR_SECINS + 66)  /**< Invalid bundle file */
+		lSecInsErrMsg="Invalid bundle file";
+		break;
+	case ERROR_SECINS_EXTRACT_BUNDLE_CONTROL:// (ERROR_SECINS + 67)  /**< Failed to extract bundle control file */
+		lSecInsErrMsg="Failed to extract bundle control file";
+		break;
+	case ERROR_SECINS_INVALID_BUNDLE_USER   :// (ERROR_SECINS + 68)  /**< Invalid bundle user specified */
+		lSecInsErrMsg="Invalid bundle user specified";
+		break;
+	case ERROR_SECINS_INVALID_PKG_USER      :// (ERROR_SECINS + 69)  /**< Package user does not match bundle user */
+		lSecInsErrMsg="Package user does not match bundle user";
+		break;
+
+	case ERROR_SECINS_NO_BUNDLE             :// (ERROR_SECINS + 70)  /**< No bundle file matching bundle p7s signature */
+		lSecInsErrMsg="No bundle file matching bundle p7s signature";
+		break;
+	case ERROR_SECINS_OPEN_SOCKET           :// (ERROR_SECINS + 71)  /**< Failed to open socket */
+		lSecInsErrMsg="Failed to open socket";
+		break;
+	case ERROR_SECINS_BIND_FAILURE          :// (ERROR_SECINS + 72)  /**< Failed to bind unix domain address */
+		lSecInsErrMsg="Failed to bind unix domain address";
+		break;
+	case ERROR_SECINS_UNKNOWN_MSG           :// (ERROR_SECINS + 73)  /**< Unknown secure installer msg */
+		lSecInsErrMsg="Unknown secure installer msg";
+		break;
+	case ERROR_SECINS_MSG_SND               :// (ERROR_SECINS + 74)  /**< Failed to send API response msg */
+		lSecInsErrMsg="Failed to send API response msg";
+		break;
+	case ERROR_SECINS_MSG_RCV               :// (ERROR_SECINS + 75)  /**< Failed to read API msg */
+		lSecInsErrMsg="Failed to read API msg";
+		break;
+	case ERROR_SECINS_MSG_SIZE              :// (ERROR_SECINS + 76)  /**< API message too big */
+		lSecInsErrMsg="API message too big";
+		break;
+	case ERROR_SECINS_RESP_SIZE             :// (ERROR_SECINS + 77)  /**< API response message too big */
+		lSecInsErrMsg="API response message too big";
+		break;
+	case ERROR_SECINS_INVALID_RESP          :// (ERROR_SECINS + 78)  /**< Invalid API response */
+		lSecInsErrMsg="Invalid API response";
+		break;
+	case ERROR_SECINS_FILE_READ             :// (ERROR_SECINS + 79)  /**< Failed to read file */
+		lSecInsErrMsg="Failed to read file";
+		break;
+
+	case ERROR_SECINS_FILE_RENAME           :// (ERROR_SECINS + 80)  /**< Failed to rename file */
+		lSecInsErrMsg="Failed to rename file";
+		break;
+	case ERROR_SECINS_USER_APP_START        :// (ERROR_SECINS + 81)  /**< Failed to start app */
+		lSecInsErrMsg="Failed to start app";
+		break;
+	case ERROR_SECINS_GET_CWD               :// (ERROR_SECINS + 82)  /**< Failed to get current working dir */
+		lSecInsErrMsg="Failed to get current working dir";
+		break;
+	case ERROR_SECINS_INVALID_PARAM         :// (ERROR_SECINS + 83)  /**< Invalid parameter specified */
+		lSecInsErrMsg="Invalid parameter specified";
+		break;
+	case ERROR_SECINS_NOT_ALLOWED           :// (ERROR_SECINS + 84)  /**< Permission denied */
+		lSecInsErrMsg="Permission denied";
+		break;
+	case ERROR_SECINS_SYSMODE_START         :// (ERROR_SECINS + 85)  /**< No sysmode loaded */
+		lSecInsErrMsg="No sysmode loaded";
+		break;
+	case ERROR_SECINS_INVALID_PKGLIST       :// (ERROR_SECINS + 86)  /**< Package list file invalid */
+		lSecInsErrMsg="Package list file invalid";
+		break;
+	case ERROR_SECINS_SOCK_LISTEN           :// (ERROR_SECINS + 87)  /**< Failed to setup API socket */
+		lSecInsErrMsg="Failed to setup API socket";
+		break;
+	case ERROR_SECINS_CONNECT_FAIL          :// (ERROR_SECINS + 88)  /**< Failed to connect to secins API socket */
+		lSecInsErrMsg="Failed to connect to secins API socket";
+		break;
+	case ERROR_SECINS_PATCH_APPLIED         :// (ERROR_SECINS + 89)  /**< Low Layer patch already applied */
+		lSecInsErrMsg="Low Layer patch already applied";
+		break;
+	case ERROR_SECINS_RELOAD_GRSEC          :// (ERROR_SECINS + 90)  /**< Failed to reload the grsecurity policy */
+		lSecInsErrMsg="Failed to reload the grsecurity policy";
+		break;
+	case ERROR_SECINS_CREATE_GRSEC_FILE     :// (ERROR_SECINS + 91)  /**< Failed to create grsec policy file */
+		lSecInsErrMsg="Failed to create grsec policy file";
+		break;
+	case ERROR_SECINS_GRSEC_SUBJECT         :// (ERROR_SECINS + 92)  /**< Subject in grsec file does not exist */
+		lSecInsErrMsg="Subject in grsec file does not exist";
+		break;
+	case ERROR_SECINS_INVALID_POLICY_FILE   :// (ERROR_SECINS + 93)  /**< Invalid grsec policy file */
+		lSecInsErrMsg="Invalid grsec policy file";
+		break;
+	case ERROR_SECINS_INVALID_OBJECT        :// (ERROR_SECINS + 94)  /**< Object in grsec file invalid or not allowed */
+		lSecInsErrMsg="Object in grsec file invalid or not allowed";
+		break;
+	case ERROR_SECINS_INVALID_OBJECT_MODE   :// (ERROR_SECINS + 95)  /**< Object mode in grsec file not allowed */
+		lSecInsErrMsg="Object mode in grsec file not allowed";
+		break;
+	case ERROR_SECINS_NO_POLICY_FILE        :// (ERROR_SECINS + 96)  /**< System grsec policy file not found */
+		lSecInsErrMsg="System grsec policy file not found";
+		break;
+	case ERROR_SECINS_INVALID_CAPABILITY    :// (ERROR_SECINS + 97)  /**< Capability in grsec file not allowed */
+		lSecInsErrMsg="Capability in grsec file not allowed";
+		break;
+	case ERROR_SECINS_OBJECT_NOT_HIDDEN     :// (ERROR_SECINS + 98)  /**< Object in grsec file must be hidden */
+		lSecInsErrMsg="Object in grsec file must be hidden";
+		break;
+	case ERROR_SECINS_OBJECT_NOT_FOUND      :// (ERROR_SECINS + 99)  /**< Required object in grsec file not found */
+		lSecInsErrMsg="Required object in grsec file not found";
+		break;
+
+	case ERROR_SECINS_FILE_CAPS             :// (ERROR_SECINS + 100) /**< Failed to add file capabilities */
+		lSecInsErrMsg="Failed to add file capabilities";
+		break;
+	case ERROR_SECINS_SUBJECT_MODE          :// (ERROR_SECINS + 101) /**< Invalid subject mode in grsec file */
+		lSecInsErrMsg="Invalid subject mode in grsec file";
+		break;
+	case ERROR_SECINS_REMOVE_USER           :// (ERROR_SECINS + 102) /**< Failed to remove user */
+		lSecInsErrMsg="Failed to remove user";
+		break;
+	case ERROR_SECINS_REMOVE_GROUP          :// (ERROR_SECINS + 103) /**< Failed to remove group */
+		lSecInsErrMsg="Failed to remove group";
+		break;
+	case ERROR_SECINS_PID_NOT_FOUND         :// (ERROR_SECINS + 104) /**< Process does not exist */
+		lSecInsErrMsg="Process does not exist";
+		break;
+	case ERROR_SECINS_SIGNAL_FAIL           :// (ERROR_SECINS + 105) /**< Failed to send signal */
+		lSecInsErrMsg="Failed to send signal";
+		break;
+	case ERROR_SECINS_LOAD_VSS              :// (ERROR_SECINS + 106) /**< Failed to load VSS script to vault */
+		lSecInsErrMsg="Failed to load VSS script to vault";
+		break;
+	case ERROR_SECINS_UNSIGNED_PKG_USER     :// (ERROR_SECINS + 107) /**< Unsigned pkg being installed by invalid user */
+		lSecInsErrMsg="Unsigned pkg being installed by invalid user";
+		break;
+	case ERROR_SECINS_PATCH_AUTH            :// (ERROR_SECINS + 108) /**< Failed to auth patched pkg */
+		lSecInsErrMsg="Failed to auth patched pkg";
+		break;
+	case ERROR_SECINS_EXTRACT_PATCH_CONTROL :// (ERROR_SECINS + 109) /**< Failed to extract control file from patched pkg */
+		lSecInsErrMsg="Failed to extract control file from patched pkg";
+		break;
+
+	case ERROR_SECINS_GRSEC_ENTRY_UNKNOWN   :// (ERROR_SECINS + 110) /**< grsec file entry unknown */
+		lSecInsErrMsg="grsec file entry unknown";
+		break;
+	case ERROR_SECINS_FILE_DELETE           :// (ERROR_SECINS + 111) /**< Failed to delete file */
+		lSecInsErrMsg="Failed to delete file";
+		break;
+	case ERROR_SECINS_NO_SRC_PKG            :// (ERROR_SECINS + 112) /**< Package to be patched does not exist */
+		lSecInsErrMsg="Package to be patched does not exist";
+		break;
+	case ERROR_SECINS_NO_SRC_BUNDLE         :// (ERROR_SECINS + 113) /**< Bundle to be patched does not exist */
+		lSecInsErrMsg="Bundle to be patched does not exist";
+		break;
+	case ERROR_SECINS_BUNDLE_VERSION        :// (ERROR_SECINS + 114) /**< Higher bundle version already installed */
+		lSecInsErrMsg="Higher bundle version already installed";
+		break;
+	case ERROR_SECINS_BUNDLE_SRCVERSION     :// (ERROR_SECINS + 115) /**< Bundle SrcVersion does not match the installed bundle */
+		lSecInsErrMsg="Bundle SrcVersion does not match the installed bundle";
+		break;
+	case ERROR_SECINS_WRONG_BUNDLE          :// (ERROR_SECINS + 116) /**< Package being installed already exists in a different bundle */
+		lSecInsErrMsg="Package being installed already exists in a different bundle";
+		break;
+	case ERROR_SECINS_TOKEN_FAIL            :// (ERROR_SECINS + 117) /**< Failed to install feature enablement token */
+		lSecInsErrMsg="Failed to install feature enablement token";
+		break;
+	case ERROR_SECINS_BUNDLE_CHANGED        :// (ERROR_SECINS + 118) /**< Reloading same bundle version with different pkg versions */
+		lSecInsErrMsg="Reloading same bundle version with different pkg versions";
+		break;
+	case ERROR_SECINS_BUNDLE_NOT_CHANGED    :// (ERROR_SECINS + 119) /**< New bundle version with same pkg versions */
+		lSecInsErrMsg="New bundle version with same pkg versions";
+		break;
+	case ERROR_SECINS_MANU_MODE             :// (ERROR_SECINS + 120) /**< Not allowed when unit in manufacture mode */
+		lSecInsErrMsg="Not allowed when unit in manufacture mode";
+		break;
+	case ERROR_SECINS_MANU_MODE_REQD        :// (ERROR_SECINS + 121) /**< Not allowed when unit not in manufacture mode */
+		lSecInsErrMsg="Not allowed when unit not in manufacture mode";
+		break;
+	case ERROR_SECINS_INVALID_UMASK         :// (ERROR_SECINS + 122) /**< Invalid umask in package, must be octal */
+		lSecInsErrMsg="Invalid umask in package, must be octal";
+		break;
+	case ERROR_SECINS_FILE_SEEK             :// (ERROR_SECINS + 123) /**< File seek operation failed */
+		lSecInsErrMsg="File seek operation failed";
+		break;
+	case ERROR_SECINS_MODULE_NOT_FOUND      :// (ERROR_SECINS + 124) /**< Module not installed */
+		lSecInsErrMsg="Module not installed";
+		break;
+	case ERROR_SECINS_INVALID_HMAC_CFG      :// (ERROR_SECINS + 125) /**< HMAC config file missing or invalid */
+		lSecInsErrMsg="HMAC config file missing or invalid";
+		break;
+	case ERROR_SECINS_HMAC_SETUP            :// (ERROR_SECINS + 126) /**< Vault HMAC setup error */
+		lSecInsErrMsg="Vault HMAC setup error";
+		break;
+	case ERROR_SECINS_HMAC_CHECK            :// (ERROR_SECINS + 127) /**< Vault HMAC check error */
+		lSecInsErrMsg="Vault HMAC check error";
+		break;
+	case ERROR_SECINS_CERT_NOT_FOUND        :// (ERROR_SECINS + 128) /**< Certificate not found */
+		lSecInsErrMsg="Certificate not found";
+		break;
+	case ERROR_SECINS_BUNDLE_NOT_FOUND      :// (ERROR_SECINS + 129) /**< Bundle not found */
+		lSecInsErrMsg="Bundle not found";
+		break;
+	case ERROR_SECINS_TARGET_ERROR          :// (ERROR_SECINS + 130) /**< Not installing as target not met */
+		lSecInsErrMsg="Not installing as target not met";
+		break;
+	case ERROR_SECINS_REG_CALLBACK          :// (ERROR_SECINS + 131) /**< Failed to register callback(full table) */
+		lSecInsErrMsg="Failed to register callback(full table)";
+		break;
+	case ERROR_SECINS_SET_RESOURCE          :// (ERROR_SECINS + 132) /**< Failed to set system resource */
+		lSecInsErrMsg="Failed to set system resource";
+		break;
+	case ERROR_SECINS_PATCHLIST_FILE		://	(ERROR_SECINS + 133)
+		lSecInsErrMsg="SECINS_PATCHLIST_FILE : 133";
+		break;
+	case ERROR_SECINS_SHA_COMPUTE			://(ERROR_SECINS + 134)
+		lSecInsErrMsg="SECINS_SHA_COMPUTE : 134";
+		break;
+	case ERROR_SECINS_SHA_MISMATCH			://(ERROR_SECINS + 135)
+		lSecInsErrMsg="SECINS_SHA_MISMATCH : 135";
+		break;
+	case ERROR_SECINS_COMPRESS_PKG			://(ERROR_SECINS + 136)
+		lSecInsErrMsg="SECINS_COMPRESS_PKG : 136";
+		break;
+	case ERROR_SECINS_FILE_COPY				://(ERROR_SECINS + 137)
+		lSecInsErrMsg="SECINS_FILE_COPY : 137";
+		break;
+	case ERROR_SECINS_IS_APP_DEV			://	(ERROR_SECINS + 138)
+		lSecInsErrMsg="SECINS_IS_APP_DEV :138";
+		break;
+	case ERROR_SECINS_APP_DEV_TOKEN			://(ERROR_SECINS + 139)
+		lSecInsErrMsg="SECINS_APP_DEV_TOKEN : 139";
+		break;
+	case ERROR_SECINS_APP_DEV_CERTS			://(ERROR_SECINS + 140)
+		lSecInsErrMsg="SECINS_APP_DEV_CERTS : 140";
+		break;
+	case ERROR_SECINS_DEL_CERTFILE			://(ERROR_SECINS + 141)
+		lSecInsErrMsg="SECINS_DEL_CERTFILE : 141";
+		break;
+	case ERROR_SECINS_APP_DEV_SVID			://(ERROR_SECINS + 142)
+		lSecInsErrMsg="SECINS_APP_DEV_SVID : 142";
+		break;
+	case ERROR_SECINS_SPARSE_PATCH			://(ERROR_SECINS + 143)
+		lSecInsErrMsg="SECINS_SPARSE_PATCH : 143";
+		break;
+	case ERROR_SECINS_HMAC_KEY_TOO_LONG		://(ERROR_SECINS + 146)
+		lSecInsErrMsg="SECINS_HMAC_KEY_TOO_LONG : 146";
+		break;
+	case ERROR_SECINS_VER_NOT_SUPPORTED     :// (ERROR_SECINS + 147)
+		lSecInsErrMsg="SECINS_VER_NOT_SUPPORTED : 147";
+		break;
+
+	case ERROR_SECINS_NO_KEY_ELEMENT        :// (ERROR_SECINS + 148)
+		lSecInsErrMsg="SECINS_NO_KEY_ELEMENT : 148";
+		break;
+	case ERROR_SECINS_NOT_SUPPORTED         :// (ERROR_SECINS + 149)
+		lSecInsErrMsg="SECINS_NOT_SUPPORTED : 149";
+		break;
+	case ERROR_SECINS_PARSING_ERROR         :// (ERROR_SECINS + 150)
+		lSecInsErrMsg="SECINS_PARSING_ERROR : 150";
+		break;
+	case ERROR_SECINS_INVALID_CMS           :// (ERROR_SECINS + 151)
+		lSecInsErrMsg="SECINS_INVALID_CMS : 151";
+		break;
+	case ERROR_SECINS_INSTALL_TR34JSON      :// (ERROR_SECINS + 152)
+		lSecInsErrMsg="SECINS_INSTALL_TR34JSON : 152";
+		break;
+	case ERROR_SECINS_INVALID_RETVAL        :// (ERROR_SECINS + 153)
+		lSecInsErrMsg="SECINS_INVALID_RETVAL : 153";
+		break;
+
+	case ERROR_SECINS_LOW_LAYER_INSTALL		://(ERROR_SECINS + 154) /* Low layer images failed to install */
+		lSecInsErrMsg="Low layer images failed to install";
+		break;
+	case ERROR_SECINS_NO_SN_MATCH			://(ERROR_SECINS + 155) /* VRK bundle did not contain file for this unit */
+		lSecInsErrMsg="VRK bundle did not contain file for this unit";
+		break;
+	case ERROR_SECINS_INSTALL_BUSY_SYSTEM	://(ERROR_SECINS + 156) /* Do not install as the critical section on by some user */
+		lSecInsErrMsg="Do not install as the critical section on by some user";
+		break;
+	case ERROR_SECINS_DL_ERROR				://(ERROR_SECINS + 157) /* Dynamic lib errors */
+		lSecInsErrMsg="Dynamic lib errors";
+		break;
+	case ERROR_SECINS_READ_LL_IMAGE			://(ERROR_SECINS + 158) /**< Failed to read lowlayer image from flash */
+		lSecInsErrMsg="Failed to read lowlayer image from flash";
+		break;
+	case ERROR_SECINS_FILE_TRUNCATE			://(ERROR_SECINS + 159) /**< Failed to truncate file */
+		lSecInsErrMsg="Failed to truncate file";
+		break;
+	case ERROR_SECINS_FILE_MMAP				://(ERROR_SECINS + 160)
+		lSecInsErrMsg="SECINS_FILE_MMAP : 160";
+		break;
+	case ERROR_SECINS_FILE_STAT				://(ERROR_SECINS + 161)
+		lSecInsErrMsg="SECINS_FILE_STAT : 161";
+		break;
+
+	case ERROR_SECINS_INSTSTAT_FAIL			://(ERROR_SECINS + 162)
+		lSecInsErrMsg="SECINS_INSTSTAT_FAIL : 162";
+		break;
+	case ERROR_SECINS_CRITSEC_OP_FAILED		://(ERROR_SECINS + 163)
+		lSecInsErrMsg="SECINS_CRITSEC_OP_FAILED : 163";
+		break;
+	default:
+		lSecInsErrMsg="Unknown error!";
+		break;
+	}
+
+	return lSecInsErrMsg;
+}
+
+
 int CopyFile(const char* src,const char* dst)
 {
 
@@ -1172,7 +1685,176 @@ bool TMSDownloadFlow::SendConfirmUpdate()
 	return false;
 
 }
+bool isSlave()
+{
 
+	bool isSlave = false;
+	std::string data ="";
+	std::string col(config::CONFIG_ACQUIRER_MAPPS);
+	col.append("1");
+	AppComponents::getInstance()->getConfig()->get(col, data);
+	if(data.length()<=0  && data != "NA")
+		isSlave = true;
+	return isSlave;
+}
+FlowReturn TMSDownloadFlow::DoCheckUpdate(){
+
+	FlowReturn TMSResult_overall=FLOW_RET_FAIL;
+	std::string lAppName;
+	int lNumberOfApps=getApplication()->getApplicationsCount();
+	int ind=0;
+	bool isMultiapps=false;
+	std::string currentBaseDir="";
+	std::string checkUpdate ="";
+	mMasterDir="";
+
+		do{
+			sleep(2);
+			currentBaseDir.clear();
+			checkUpdate.clear();
+			mBaseDir=BASE_DIR;
+			if(lNumberOfApps>0)
+			{
+				vfiafc::AppStrct lApp;
+				ind++;
+				if(SUCCESS==getApplication()->getApplicationByIndex(lApp,ind))
+				{
+					getApplication()->switchApplication(lApp.BaseDir);
+					isMultiapps=true;
+					currentBaseDir=lApp.BaseDir;
+					if(!isSlave())
+						mMasterDir=lApp.BaseDir;
+					mBaseDir+=lApp.BaseDir;
+				}
+				else{
+					lNumberOfApps--;
+					continue;
+				}
+			}
+			//check if initialization needed
+			std::string lInitialized;
+			std::string aMedia ="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_TMS, aMedia);
+			AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lAppName);
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT, lInitialized);
+			if((lInitialized=="" || lInitialized=="0") && (aMedia =="" || aMedia =="ETH/TMS"))
+			{
+
+				std::string disName ="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+				generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+
+			}
+			else if( (SOFTWARE_VERSION == "0.00.00.00"))
+			{
+				generic::AlertMessageViewController::displayNotification("Update Check",lAppName+" "+"Application (F) Update needed");
+				if(Process_Params("F")!= FLOW_RET_OK)
+				{
+					lNumberOfApps--;
+					continue;
+				}
+			}
+			else
+			{
+
+				std::string checkUpdate ="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, checkUpdate);
+				if(checkUpdate != "1")
+				{
+					if(CheckForUpdates() != FLOW_RET_OK)
+					{
+						lNumberOfApps--;
+						continue;
+					}
+				}
+				else
+				{
+					generic::AlertMessageViewController::displayNotification("Update Check",lAppName+" "+"Application (P) Update needed");
+				}
+				if(Process_Params("P")!= FLOW_RET_OK)
+				{
+					lNumberOfApps--;
+					continue;
+				}
+
+			}
+
+			TMSResult_overall=FLOW_RET_OK;
+
+			//mConfigProvider->set(config::CONFIG_TERMINAL_CHECKUPDATE, "1");
+
+			lNumberOfApps--;
+		}while(lNumberOfApps>0);
+		if(isMultiapps)
+		{
+			vfiafc::Application *app=getApplication();
+//			app->setLastTMSPartState(TMSResult_overall);
+			vfiafc::AppStrct lApp;
+			app->getApplicationByFileName(app->getLastActiveApp(),lApp);
+			getApplication()->switchApplication(lApp.BaseDir);
+		}
+		return TMSResult_overall;
+}
+
+bool TMSDownloadFlow::isBatchExist()
+{
+
+	int lNumberOfApps=getApplication()->getApplicationsCount();
+	int ind=0;
+	bool isMultiapps=false;
+	std::string currentBaseDir="";
+	do{
+		sleep(2);
+		currentBaseDir.clear();
+		mBaseDir=BASE_DIR;
+		if(lNumberOfApps>0)
+		{
+			vfiafc::AppStrct lApp;
+			ind++;
+			if(SUCCESS==getApplication()->getApplicationByIndex(lApp,ind))
+			{
+				getApplication()->switchApplication(lApp.BaseDir);
+				currentBaseDir=lApp.BaseDir;
+				isMultiapps=true;
+				mBaseDir+=lApp.BaseDir;
+			}
+			else{
+				lNumberOfApps--;
+				continue;
+			}
+		}
+
+		journal::VFIJournal *ljournal =(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+		int isSuccess = -1;
+		transaction::GenericDataContainer tempDataContainer;
+		isSuccess = ljournal->GetFirstTxn(tempDataContainer);
+		if (isSuccess != SUCCESS) {
+			ljournal->DeleteJournal();
+		} else
+		{
+			std::string disName="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+			generic::AlertMessageViewController::displayError("TMS Update", "Close Batch First "+disName);
+			return true;
+		}
+		lNumberOfApps--;
+
+	}while(lNumberOfApps>0);
+
+
+	if(isMultiapps)
+	{
+		vfiafc::Application *app=getApplication();
+		//			app->setLastTMSPartState(TMSResult_overall);
+		vfiafc::AppStrct lApp;
+		app->getApplicationByFileName(app->getLastActiveApp(),lApp);
+		getApplication()->switchApplication(lApp.BaseDir);
+	}
+
+	return false;
+
+
+}
 FlowReturn TMSDownloadFlow::Execute_PartialDld()
 {
 	std::string tid = "";
@@ -1185,6 +1867,43 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 	if(CheckBATBar()){
 		return FLOW_RET_FAIL;
 	}
+
+
+	if(isBatchExist())
+		{
+//			generic::AlertMessageViewController::displayError("Error","Upload Batch First");
+			return FLOW_RET_FAIL;
+		}
+
+
+	if( FLOW_RET_OK!=DoCheckUpdate())
+	{//no application has update
+		return FLOW_RET_FAIL;
+	}
+//	return FLOW_RET_OK;
+
+	if(mMasterDir!="")
+		getApplication()->switchApplication(mMasterDir);
+
+	return ProcessPartialDownload();
+
+}
+
+
+FlowReturn TMSDownloadFlow::Execute_PartialDld_Old()
+{
+	std::string tid = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_TERMINAL_ID, tid);
+	if(SOFTWARE_VERSION == "0.00.00.00" && tid == "00000000"){
+		generic::AlertMessageViewController::displayError("TMS Update","Invalid Terminal ID");
+		return FLOW_RET_FAIL;
+	}
+
+	if(CheckBATBar()){
+		return FLOW_RET_FAIL;
+	}
+
+
 
 	if(SOFTWARE_VERSION != "0.00.00.00"){
 		std::string checkUpdate ="";
@@ -1210,7 +1929,8 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 		paramsDone = Process_Params("P");
 	if(paramsDone != FLOW_RET_OK)
 		return FLOW_RET_FAIL;
-	if(isSlave){
+	if(isSlave)
+	{
 		int retVal = -1;
 
 		std::string strInit="";
@@ -1337,6 +2057,17 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 			if(error==0)
 			{
 				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_CHECKUPDATE, "1");
+				generic::AlertMessageViewController::displayNotification("TMS", std::string("Install done \n ")+APPName);
+
+				//save installation time to be used at report update success
+				time_t t = time(0);
+				struct tm *dateTime = ::localtime(&t);
+				char szTimeBuff[64];
+				memset(szTimeBuff,0,sizeof(szTimeBuff));
+				strftime(szTimeBuff, 64, "%Y-%m-%d %H:%M:%S", dateTime);
+				AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_REPORT_UPDATE_DATETIME), szTimeBuff);
+//				lRes=FlowReturn::FLOW_RET_OK;
+
 				DBGF_TRACE("start Secins_install_pkgs %d ",error);
 				Secins_reboot();
 
@@ -1345,6 +2076,7 @@ FlowReturn TMSDownloadFlow::ProcessPartialDownload()
 			{
 				stringstream ss;
 				ss << error;
+				ss << " "<<secInsError_to_string(error);
 				string str ="installing "+ss.str();
 				generic::AlertMessageViewController::displayError("Error",str);
 
@@ -1403,12 +2135,15 @@ FlowReturn TMSDownloadFlow::Process_Params(std::string type)
 	DBParams params;
 	params.RemoveUserConfig();
 
-	// Download
-	bool ret = DownloadParams(IP,sPort,APPName,TID,type);
-	if(!ret){
-		generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
-		return FLOW_RET_FAIL;
-	}
+		// Download
+		bool ret = DownloadParams(IP,sPort,APPName,TID,type);
+		if(!ret){
+			generic::AlertMessageViewController::displayError("TMS","Failed to update configurations");
+			return FLOW_RET_FAIL;
+		}
+		else
+			AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "1");
+
 	int retVal =-1;
 	if(type =="P" || SOFTWARE_VERSION == "0.00.00.00" ){
 		return FLOW_RET_OK;
@@ -1500,7 +2235,7 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 	URL.append(IP);
 	URL.append(":");
 	URL.append(Port);
-	//URL.append("/tms1/TerminalServices.asmx/GetTerminalPars2?terminalId=");//TEST Salah
+		//URL.append("/tms1/TerminalServices.asmx/GetTerminalPars2?terminalId=");//TEST Salah
 	URL.append("/TMS/TerminalServices.asmx/GetTerminalPars2?terminalId=");//LIVE
 	URL.append(TID);
 	URL.append("&famnm=");
@@ -1521,12 +2256,12 @@ bool TMSDownloadFlow::DownloadParams(std::string IP,std::string Port,std::string
 	bool ret = downloader.Download(FileName.c_str(),URL.c_str(),params,m_FlowContainer);
 	//
 	if(ret)
-	{
-		int retValue = -1;
-		retValue = UpdateParameters(params);
-		remove(FileName.c_str());
-		if(retValue <0 )
-			return false;
+		{
+			int retValue = -1;
+			retValue = UpdateParameters(params);
+			remove(FileName.c_str());
+			if(retValue <0 )
+				return false;
 	}
 
 	return ret;
@@ -1807,39 +2542,43 @@ int TMSDownloadFlow::ApplyTMSconfig(int isInit)
 	return retVal;
 }
 void TMSDownloadFlow::ApplyNewConfigIfExist(){
-	std::string strConfigParam ="";
+	std::string checkUpdate ="";
 	std::string strInit="";
 	std::string aMedia ="";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT, strInit);
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_ACTIVE_MEDIA_TMS, aMedia);
 
 
-	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, strConfigParam)){
-		if(strConfigParam == "1"){
+	if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, checkUpdate)){
+		if(checkUpdate == "1")
+		{
 			std::string pfil = mBaseDir+"params.ini";
 			ConfigINI config(pfil.c_str(),true);
 			config.SelectSection("reg",false);
 			std::string ver ="";
 			bool ret = false;
 			ret = config.get("1.TER.31.1",ver);
-			if(ret){
-				if(ver == SOFTWARE_VERSION){
+			if(ret)
+			{
+				if(ver == SOFTWARE_VERSION)
+				{
 					int retVal = -1;
 					retVal  = ApplyConfigtoDB();
-					if(retVal >=0){
+					if(retVal >=0)
+					{
 						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "0");
 						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), "2");
-					   remove(pfil.c_str());
+						remove(pfil.c_str());
 
-					   //Remove the batch if the update success and the batch is empty
-					   journal::VFIJournal *ljournal = (journal::VFIJournal*) AppComponents::getInstance()->getJournal();
-					   int isSuccess = -1;
-					   transaction::GenericDataContainer tempDataContainer;
-					   isSuccess = ljournal->GetFirstTxn(tempDataContainer);
-					   if (isSuccess != SUCCESS) {
-						   ljournal->DeleteJournal();
-				     	}
-
+						//Remove the batch if the update success and the batch is empty
+						journal::VFIJournal *ljournal = (journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+						int isSuccess = -1;
+						transaction::GenericDataContainer tempDataContainer;
+						isSuccess = ljournal->GetFirstTxn(tempDataContainer);
+						if (isSuccess != SUCCESS)
+						{
+							ljournal->DeleteJournal();
+						}
 
 					   if((strInit=="" || strInit=="0") && (aMedia =="" || aMedia =="ETH/TMS")){//Version 00
 						    std::string disName ="";
@@ -1850,24 +2589,43 @@ void TMSDownloadFlow::ApplyNewConfigIfExist(){
 
 
 						   AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_CHECKUPDATE), "2");
+						   AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_REPORT_UPDATE_SUCCESS), "1");
 						 // we will send confirm in init apps
 					   }
 					}
 				}
-				else{
+				else
+				{
 					std::string sRetry ="";
 					AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_LAST_PAN), sRetry);
-					if(sRetry ==""){
+					if(sRetry =="")
+					{
 						sRetry="2";
 						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), sRetry);
 					}
 					int iRetry = std::stoi(sRetry);
-					if(iRetry > 0){
+					if(iRetry > 0)
+					{
 						iRetry--;
 						sRetry = std::to_string(iRetry);
 						AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_LAST_PAN), sRetry);
-						Execute_PartialDld();
-					}else{
+
+						journal::VFIJournal *ljournal =(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
+						int isSuccess = -1;
+						transaction::GenericDataContainer tempDataContainer;
+						isSuccess = ljournal->GetFirstTxn(tempDataContainer);
+						if (isSuccess != SUCCESS) {
+							ljournal->DeleteJournal();
+							Execute_PartialDld();
+						} else
+						{
+							std::string disName="";
+							AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+							generic::AlertMessageViewController::displayError("TMS Update", "Close Batch First "+disName);
+						}
+
+					}else
+					{
 						/*generic::AlertYesNoViewController vc;
 						vc.setTitle("TMS Update");
 						vc.setHeader("New Software Available");

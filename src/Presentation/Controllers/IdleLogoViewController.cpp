@@ -55,6 +55,7 @@
 #include "Flows/RMGeolocation.h"
 #include "Framework\Presentation\Controllers\SelectOptionsViewController.h"
 #include "Framework\Core\Utilities\SystemUtils.h"
+#include "Framework\Core\Events\BaseEvents.h"
 
 using namespace RefPayApp;
 using namespace netutils;
@@ -85,6 +86,8 @@ RefPayAppLogoViewController::RefPayAppLogoViewController() {
 	{
 		LOGF_TRACE("Critical Section end failed:%d",returnCode);
 	}
+	setPeriodicPreoccessing(20);
+
 }
 
 RefPayAppLogoViewController::~RefPayAppLogoViewController() {
@@ -457,6 +460,8 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		view->setIdleData();
 
 	}
+	setPeriodicPreoccessing(20);
+
 	return ret;
 }
 
@@ -560,6 +565,162 @@ int RefPayAppLogoViewController::handleCOM1Event()
 
 	BViewController::scheduleRefreshView();
 	return ContinueExecution;
+}
+//Abdelazim--031125
+
+void RefPayAppLogoViewController::setPeriodicPreoccessing(long long nearstSttelDateTime){
+	 //Abdelazim--080424--application must send update success to TMS if failed retry on idle screen every 10 to 30 seconds
+	bool lReportUpdateSuccessNeeded=false;
+
+
+	//check for configuration
+	startTimers(nearstSttelDateTime);
+
+}
+
+void RefPayAppLogoViewController::startTimers(long long nearstSttelDateTime)
+{
+	cancelAllTimers();
+	uint32_t lSeconds=20;
+	std::string lCheckNeeded="0";
+//	std::string MAppsState="0";
+//	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_REPORT_MAPPS_STATE),MAppsState);
+
+	int lReportUpdateSuccessNeeded=getApplication()->getReportUpdateSuccessState();
+
+	if(lReportUpdateSuccessNeeded )
+	{
+		ReprotUpdateSuccessTimerId = BaseEvents::getInstance()->startTimer(lSeconds * 1000);
+		DBGF_TRACE("start timeout %d. handle %ld", lSeconds, ReprotUpdateSuccessTimerId);
+
+	}
+	else if (nearstSttelDateTime>0)
+	{
+		if(nearstSttelDateTime<20)
+			nearstSttelDateTime=20;
+		ReprotUpdateSuccessTimerId = BaseEvents::getInstance()->startTimer(nearstSttelDateTime * 1000);
+		DBGF_TRACE("start timeout %d. handle %ld", nearstSttelDateTime, ReprotUpdateSuccessTimerId);
+
+
+	}
+
+}
+
+void RefPayAppLogoViewController::resetPeriodicPreoccessing(){
+	 cancelAllTimers();
+}
+int RefPayAppLogoViewController::cancelAllTimers() {
+	if(ReprotUpdateSuccessTimerId >= 0){
+		BaseEvents::getInstance()->stopTimer(ReprotUpdateSuccessTimerId);
+		ReprotUpdateSuccessTimerId=-1;
+	}
+
+    return 0;
+}
+
+int RefPayAppLogoViewController::handleTimerEvent(long timerId)
+{
+	int lReprotUpdateSuccessTimerId=ReprotUpdateSuccessTimerId;
+	int nearstSttelDateTime=-1;
+	resetPeriodicPreoccessing();
+    DBGF_TRACE("received a timer event. handle %ld", timerId);
+
+	if(lReprotUpdateSuccessTimerId==timerId)
+    {
+
+			/*AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_TMS_UNLOCK_REQUIRED),lCheckNeeded);
+
+			if(lCheckNeeded=="1")
+			{
+				if(FLOW_RET_OK==lTMSFlow.TMSUnlockPOS())
+				{
+				   AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_TERMINAL_TMS_UNLOCK_REQUIRED),"0");
+				}
+			}*/
+		//Abdelazim--031125--switch APPS
+
+		int ret =DoReportUpdateSuccess();
+
+		if (ret==SUCCESS){
+			getApplication()->setReportUpdateSuccessState(0);
+		}
+		else
+			getApplication()->setReportUpdateSuccessState(1);
+//
+//		if(utility::util::AutoSettelmentCheck(nearstSttelDateTime))
+//		{
+//			ret=DoSettlement();
+////			if(ret!=SUCCESS)
+//			if(utility::util::AutoSettelmentCheck(nearstSttelDateTime))
+//				nearstSttelDateTime=20;
+//
+//		}
+
+    }
+
+	setPeriodicPreoccessing(nearstSttelDateTime);
+	BViewController::scheduleRefreshView();
+
+   // BaseEvents::getInstance()->stopTimer(BatchUploadChecktTimerId);
+  //  return TerminateExecution;
+   return ContinueExecution;
+}
+
+
+int RefPayAppLogoViewController::DoReportUpdateSuccess() {
+
+	int lReportUpdateSuccesslResult_overall=SUCCESS;
+    std::string lAppName;
+    int lNumberOfApps=getApplication()->getApplicationsCount();
+    bool isMultiapps=false;
+    int ind=0;
+
+    std::string lCheckNeeded="0";
+	std::string reportUpdate ="";
+
+    do{
+		if(lNumberOfApps>0)
+		{
+			vfiafc::AppStrct lApp;
+			ind++;
+		   if(SUCCESS==getApplication()->getApplicationByIndex(lApp,ind))
+		   {
+		    getApplication()->switchApplication(lApp.BaseDir);
+		    isMultiapps=true;
+		   }
+		   else{
+				lNumberOfApps--;
+				continue;
+		   }
+		}
+
+		TMSDownloadFlow lTMSFlow;
+
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, lCheckNeeded);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_REPORT_UPDATE_SUCCESS, reportUpdate);
+
+		if((lCheckNeeded == "2")||(reportUpdate=="1"))
+		{
+			if(false==lTMSFlow.SendConfirmUpdate())
+			{
+				lReportUpdateSuccesslResult_overall=-1;
+			}
+
+		}
+
+		lNumberOfApps--;
+      }while(lNumberOfApps>0);
+    if(isMultiapps)
+    {
+    	vfiafc::Application *app=getApplication();
+    	//app->setLastSettlState(settlResult_overall);
+    	vfiafc::AppStrct lApp;
+    	app->getApplicationByFileName(app->getLastActiveApp(),lApp);
+		getApplication()->switchApplication(lApp.BaseDir);
+    }
+
+
+	return lReportUpdateSuccesslResult_overall;
 }
 
 
