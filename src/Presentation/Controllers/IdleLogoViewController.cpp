@@ -86,7 +86,7 @@ RefPayAppLogoViewController::RefPayAppLogoViewController() {
 	{
 		LOGF_TRACE("Critical Section end failed:%d",returnCode);
 	}
-	setPeriodicPreoccessing(20);
+	setPeriodicPreoccessing(0);
 
 }
 
@@ -460,7 +460,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 		view->setIdleData();
 
 	}
-	setPeriodicPreoccessing(20);
+	setPeriodicPreoccessing(0);
 
 	return ret;
 }
