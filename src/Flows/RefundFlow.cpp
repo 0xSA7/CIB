@@ -542,13 +542,17 @@ bool RefundFlow::processOnline() {
 		showProgress();
 	DBGF_TRACE("processOnline");
 		if(refNum != ""){
-				SerialComm* lSerCom = SerialComm::GetInstance();
-				lSerCom->SendMessage("Processing Transaction");
-				m_FlowContainer.SetDataString(TAG_TXN_REF_NUM,  refNum);
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendMessage("Processing Transaction");
+			m_FlowContainer.SetDataString(TAG_TXN_REF_NUM,  refNum);
+//			m_FlowContainer.SetDataString(TAG_ACQ_M_RRN,  refNum);
 
-			}
+		}
 		else
+		{
 			m_FlowContainer.SetDataString(TAG_TXN_REF_NUM,  rrn);
+//			m_FlowContainer.SetDataString(TAG_ACQ_M_RRN,  refNum);
+		}
 
 
 //	if(!txn.registerOffline(strAuthCode)) {

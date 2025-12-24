@@ -1079,7 +1079,7 @@ std::string& fieldValue, /*[out]*/DL_UINT16& fieldLength) {
 
 			RequestData[FIELD_37_TAG] = fieldValue;
 		}
-	}else if (common::REFUND == txnType)
+	}else if (common::REFUND == txnType && msgId == 200)
 	{
 		if ((transaction::TAG_FOUND== m_dataContainer->GetDataString(TAG_TXN_REF_NUM, fieldValue))
 				&& (fieldValue.length() > 0)) {
