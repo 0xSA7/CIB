@@ -188,12 +188,17 @@ void Application::initApps(){
 
 
 	std::string check ="";
+	std::string reportUpdate ="";
 	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, check);
-	if(check == "2"){
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_REPORT_UPDATE_SUCCESS, reportUpdate);
+
+
+	if((check == "2")||(reportUpdate=="1")){
 
 		RefPayApp::TMSDownloadFlow flow(mAppsList[0].BaseDir);
 		   bool confirm = flow.SendConfirmUpdate();
 			if(confirm){
+				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_REPORT_UPDATE_SUCCESS, "0");
 				AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_CHECKUPDATE, "0");
 				std::string disName ="";
 				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
@@ -219,6 +224,10 @@ void Application::initApps(){
 
 //			AppComponents* appComponents = AppComponents::getInstance();
 			std::string init = "";
+			std::string check ="";
+			std::string reportUpdate ="";
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CHECKUPDATE, check);
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_REPORT_UPDATE_SUCCESS, reportUpdate);
 			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_INIT,init);
 			if(init != "1"){
 				RefPayApp::TMSDownloadFlow flow(mAppsList[i].BaseDir);
@@ -228,6 +237,24 @@ void Application::initApps(){
 				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME,lDispName);
 				mAppsList[i].DispName=lDispName;
 				mAppsList[i].ismApp=1;
+			}
+			else if((check == "2")||(reportUpdate=="1"))
+			{
+				RefPayApp::TMSDownloadFlow flow(mAppsList[i].BaseDir);
+				bool confirm = flow.SendConfirmUpdate();
+				if(confirm){
+					AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_REPORT_UPDATE_SUCCESS, "0");
+					AppComponents::getInstance()->getConfig()->set(config::CONFIG_TERMINAL_CHECKUPDATE, "0");
+					std::string disName ="";
+					AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_DISPNAME, disName);
+
+					generic::AlertMessageViewController::displayNotification("TMS","Success to update configurations "+ disName);
+					//return FLOW_RET_OK;
+				}else{
+					generic::AlertMessageViewController::displayError("TMS","Failed to send Confirm Update");
+					//return FLOW_RET_FAIL;
+				}
+
 			}
 		}
 
@@ -497,6 +524,8 @@ int Application::scanApps(){
 	std::map<int,TID_APP> lSupportedAPPs;
 
     int lInitialized=1;
+    int reportUpdateSuccessNeeded=0;
+
 
 	for(std::vector<AppStrct>::iterator it=lAppsList.begin();it!=lAppsList.end();it++)
 	{
@@ -516,12 +545,19 @@ int Application::scanApps(){
 //		if(appComponents->getConfig()->get(config::CONFIG_ACQUIRER_ISMAPP,lismApp)&&lismApp)
 //		{
 
-			if(lSupportedAPPs.find((*it).ID)!=lSupportedAPPs.end()){
+			if(lSupportedAPPs.find((*it).ID)!=lSupportedAPPs.end())
+			{
 				lismApp=1;
 				std::string lAppInitialized;
 				std::string lDBAppName;
 				std::string lDBTID;
 				std::map<int,TID_APP>::iterator lTID_APP;
+
+				//Abdelazim--061125
+				if(it!=lAppsList.begin())
+				{
+					RefPayApp::TMSDownloadFlow((*it).BaseDir).ApplyNewConfigIfExist();
+				}
 
 				lTID_APP=lSupportedAPPs.find((*it).ID);
 				(*it).TMS_APPName=(*lTID_APP).second.APPName;
@@ -535,8 +571,18 @@ int Application::scanApps(){
 					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_TERMINAL_ID), (*it).TMS_TID);
 					AppComponents::getInstance()->getConfig()->set(std::string(config::CONFIG_ACQUIRER_APP_NAME), (*it).TMS_APPName);
 				}
+
+				std::string reportUpdate ="";
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_REPORT_UPDATE_SUCCESS, reportUpdate);
+				if(reportUpdate == "1")
+				{
+					reportUpdateSuccessNeeded=1;
+
+				}
+
 			}
-			else{
+			else
+			{
 				lismApp=0;
 			}
 		(*it).ismApp=lismApp;
@@ -561,6 +607,8 @@ int Application::scanApps(){
 	}
 	if(mAppsList.size()>0){
        setLastTMSINITState(lInitialized);
+       setReportUpdateSuccessState(reportUpdateSuccessNeeded);
+
 	}
 	return SUCCESS;
 }
@@ -649,6 +697,17 @@ int Application::getApplicationByFileName(std::string aApp_FileName,AppStrct& aA
 		}
 	return -1;
 }
+
+int Application::getReportUpdateSuccessState(){
+	int l_ReportUpdateSuccessState=0;
+	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+	 if (platform::PlatformDependencyOwner::getStub().fileExists((lAppFileName).c_str()))
+		{
+    		ConfigINI iniFile(lAppFileName.c_str());
+			iniFile.get("ReportUpdateSuccessSTATE",l_ReportUpdateSuccessState);
+		}
+	return l_ReportUpdateSuccessState;
+}
 std::string Application::getLastActiveApp(){
 	 std::string l_LastActiveApp;
 	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
@@ -658,6 +717,13 @@ std::string Application::getLastActiveApp(){
 			iniFile.get("LASTACTIVEAPP",l_LastActiveApp);
 		}
 	return l_LastActiveApp;
+}
+//Abdelazim--041125
+void Application::setReportUpdateSuccessState(int aState){
+	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";
+	ConfigINI iniFile(lAppFileName.c_str());
+	iniFile.set("ReportUpdateSuccessSTATE",aState);
+	return ;
 }
 void Application::setLastActiveApp(std::string aApp){
 	std::string lAppFileName=std::string(APPS_BASEDIR)+APPS_BASEFILENAME+".ini";

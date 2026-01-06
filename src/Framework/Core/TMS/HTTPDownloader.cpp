@@ -448,6 +448,22 @@ int CURL_debug_download_app(CURL *handle, curl_infotype type, char *data,
 	//DBGF_TRACE("libcurl debug_callback end");
 	return 0;
 }
+
+std::string HTTPDownloader::DoUrlEncode(std::string aStr){
+   	std::string  lstrOut;
+		if(mptrCurlHnd) {
+		  char *output = curl_easy_escape(mptrCurlHnd, aStr.c_str(), aStr.length());
+
+		  if(output) {
+
+		     lstrOut.assign(output);
+		     LOGF_INFO("Encoded: %s", output);
+		    curl_free(output);
+		  }
+
+		}
+   	 return lstrOut;
+}
 bool HTTPDownloader::DownloadBundle(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer){
 
 	DBGF_TRACE("app_url: %s",url);

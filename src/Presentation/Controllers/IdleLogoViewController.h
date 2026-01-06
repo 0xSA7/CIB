@@ -17,11 +17,20 @@ class RefPayAppLogoViewController : public LogoViewController {
 
 public:
 	RefPayAppLogoViewController();
-    virtual ~RefPayAppLogoViewController();
+	virtual ~RefPayAppLogoViewController();
 
+	int handleTimerEvent(long timerId);
+	void startTimers(long long aSeconds=120);
+	int  cancelAllTimers();
+	void resetPeriodicPreoccessing();
+	void setPeriodicPreoccessing(long long nearstSttelDateTime);
+private:
+	long ReprotUpdateSuccessTimerId;
 protected:
 	virtual int handleUIEvent(int retcode);
 	virtual int handleCOM1Event();
+    int DoReportUpdateSuccess();
+
 
 };
 } //namespace RefPayAppLogo

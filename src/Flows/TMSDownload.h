@@ -37,6 +37,7 @@ public:
 
     virtual FlowReturn execute();
     FlowReturn Execute_FullDld();
+    FlowReturn Execute_PartialDld_Old();
     FlowReturn Execute_PartialDld();
     FlowReturn Process_Params(std::string type);
     FlowReturn Init();
@@ -47,7 +48,7 @@ public:
     int ApplyConfigtoDB();
 
     void ApplyNewConfigIfExist();
-
+    bool isBatchExist();
 
 
     void RegisterAPP();
@@ -55,9 +56,8 @@ public:
     int SwitchtoVeriCenter();
     bool SendConfirmUpdate();
 private:
-    int DoCheckUpdate();
+    FlowReturn DoCheckUpdate();
 
-    FlowReturn ProcessMultiPartialDownload();
     int UpdateParameters(std::map<std::string,std::string>& params);
     int ParseGetParamsItem(std::string& item,std::string& key,std::string& val);
     bool ParseGetParamsRsp(std::string& Rsp,std::map<string,string>& Params);
@@ -66,16 +66,13 @@ private:
     int SelectDownloadType();
     FlowReturn CheckForUpdates();
     int ProcessUpdateCheck(std::string IP,std::string Port,std::string TID);
-
-
-
     FlowReturn execute_Parameters(std::string conPath);
-
-
 
     FlowReturn ProcessPartialDownload();
 
     std::string mBaseDir;
+    std::string mMasterDir;
+
 };
 
 } /* namespace RefPayApp */

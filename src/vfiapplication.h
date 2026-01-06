@@ -53,6 +53,8 @@ class Application {
 		void setLastTMSINITState(int aState);
 		int  getLastTMSINITState();
 		void setLastSettlState(int aState);
+		void setReportUpdateSuccessState(int aState);
+		int getReportUpdateSuccessState();
 
 		int getLastSettlState();
 		void initADK();

@@ -40,6 +40,7 @@ public:
     void SetCurlRespData(std::string aCurl_Resp_data_buff){mCurl_Resp_data_buff.append(aCurl_Resp_data_buff);};
 
     bool DownloadBundle(const char* FileName,const char* url,transaction::GenericDataContainer& TxnDataContainer);
+    std::string DoUrlEncode(std::string aStr);
    	int appTotalSize;
     int currenSize;
     int percentage;
