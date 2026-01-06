@@ -1168,7 +1168,7 @@ int VFIJournal::ExtractJournalEntry(transaction::GenericDataContainer &txnData)
     int data = 0, length = 0;
     long longData = 0L;
     unsigned char tagData[8] = {0};
-
+    DBGF_TRACE(" --------------------ExtractJournalEntry Start--------------------");
     for (FieldDefinition::iterator it = journalFieldDef.begin(); it != journalFieldDef.end(); it++)
     {
         data = longData = 0;
@@ -1177,20 +1177,22 @@ int VFIJournal::ExtractJournalEntry(transaction::GenericDataContainer &txnData)
         FieldValue::iterator it1 = journalFieldData.find(it->first);
 
         if(it1 == journalFieldData.end())
-            break;
+//            break;
+        	continue;
 
         memset(tagData, 0x00, sizeof(tagData));
 
         // we need a utility function that operates on string objects
-        utility::bcd::ascii_to_hex_buffer((unsigned char*)it->first.c_str(), tagData, &length);
+        utility::bcd::ascii_to_hex_buffer((unsigned char*)it1->first.c_str(), tagData, &length);
         tag.assign((const char *)tagData, length);
 
 	    if(it1->second.empty())
 	    {
-            DBGF_TRACE("it1_tag->is Empty [%s]",it->first.c_str());
+            DBGF_TRACE("it1_tag->is Empty [%s]",it1->first.c_str());
        		continue;
         }
-
+	    else
+	    	DBGF_TRACE(" [%s] : [%s]",it1->first.c_str(),it1->second.c_str());
         switch(it->second)
         {
             case Integer:
@@ -1250,6 +1252,7 @@ int VFIJournal::ExtractJournalEntry(transaction::GenericDataContainer &txnData)
             }
         }
     }
+    DBGF_TRACE(" --------------------ExtractJournalEntry END--------------------");
 
     return SUCCESS;
 }

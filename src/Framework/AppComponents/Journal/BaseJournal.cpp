@@ -673,15 +673,22 @@ int BaseJournal::ReadRecord(std::string journalName, SearchMethod method, FieldV
     }
 
     journalFieldData = FieldValue();
-    FieldDefinition::iterator it = journalFieldDef.begin();
+    // FieldDefinition::iterator it = journalFieldDef.begin();
     std::string data = "";
 
     int coloumnCount = sqlite3_column_count(stmt);
     int column = 0;
 
     DBGF_TRACE("coloumnCount: %d", coloumnCount);
-    while(column <= coloumnCount)
+    while(column < coloumnCount)
     {
+    	const char* colName = sqlite3_column_name(stmt, column);
+
+    	    	// Check if this column exists in field definition
+    	    	FieldDefinition::iterator it = journalFieldDef.find(colName);
+    	    	if (it == journalFieldDef.end())
+    	    		continue;   // column not required
+
         ret = sqlite3_column_type(stmt, column);
         switch(ret)
         {
@@ -740,17 +747,24 @@ int BaseJournal::ReadRecord(std::string query)
     }
 
     journalFieldData = FieldValue();
-    FieldDefinition::iterator it = journalFieldDef.begin();
+//    FieldDefinition::iterator it = journalFieldDef.begin();
     std::string data = "";
 
     int coloumnCount = sqlite3_column_count(stmt);
     int column = 0;
 
     DBGF_TRACE("coloumnCount: %d", coloumnCount);
-    while(column <= coloumnCount)
+    DBGF_TRACE(" --------------------ReadRecord Start--------------------");
+    while(column < coloumnCount)
     {
-        ret = sqlite3_column_type(stmt, column);
-        switch(ret)
+    	ret = sqlite3_column_type(stmt, column);
+    	const char* colName = sqlite3_column_name(stmt, column);
+    	// Check if this column exists in field definition
+    	FieldDefinition::iterator it = journalFieldDef.find(colName);
+    	if (it == journalFieldDef.end())
+    		continue;   // column not required
+
+    	switch(ret)
         {
             case SQLITE_NULL:
                 break;
@@ -758,18 +772,26 @@ int BaseJournal::ReadRecord(std::string query)
             case SQLITE_BLOB:
                 data = "";
                 data.append((const char*)sqlite3_column_blob(stmt, column), sqlite3_column_bytes(stmt, column));
-                journalFieldData[it->first] = data;
                 break;
 
             default:
-                journalFieldData[it->first] = (const char*)sqlite3_column_text(stmt, column);
+            	const unsigned char* txt = sqlite3_column_text(stmt, column);
+            	if (txt)
+            	    data.assign((const char*)(txt));
+            	else
+            	    data.clear();
+//            	 data = "";
+//            	 data.append((const char*)sqlite3_column_text(stmt, column));
                 break;
         }
+        journalFieldData[it->first] = data;
+
+        DBGF_TRACE(" [%s] : [%s]",it->first.c_str(), (ret == SQLITE_BLOB ? "<BLOB>" : data.c_str()));
 
         column++;
-        it++;
-    }
 
+    }
+    DBGF_TRACE(" --------------------ReadRecord End--------------------");
     sqlite3_finalize(stmt);
     Close();
     DBGF_TRACE("ReadRecord successful...!!!");
