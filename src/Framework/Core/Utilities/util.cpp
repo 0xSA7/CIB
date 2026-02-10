@@ -28,6 +28,8 @@
 #include "Framework/AppComponents/Config/ConfigSQLite/ConfigManager.h"
 #include "Framework/AppComponents/Config/keys_config.h"
 #include "Framework/AppComponents/AppComponents.h"
+#include "Flows/SettlementFlow.h"
+#include "Flows\TMSDownload.h"
 #include "string_utils.h"
 #include "Framework\Presentation\Controllers\TextInputViewController.h"
 #include "Framework/Presentation/Controllers/AlertMessageViewController.h"
@@ -41,6 +43,7 @@
 #include "version.h"
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
+
 using namespace netutils;
 using namespace cashier;
 extern "C"
@@ -817,6 +820,129 @@ std::string GetSettelTime()
 	return "";
    }
    return settelTime;
+}
+
+int DoSettlementMultiApps(){
+
+		int settlResult_overall=SUCCESS;
+	    std::string lAppName;
+	    int lNumberOfApps=getApplication()->getApplicationsCount();
+	    vfiafc::AppStrct lApp;
+	    bool isMultiapps=false;
+	    int ind=0;
+	   bool lIsPWEntered=false;
+	   std::string currApp = getApplication()->getLastActiveApp();
+	   if(lNumberOfApps>0)
+	   	{
+		   getApplication()->setLastSettlState(0);
+	   	}
+	    do{
+			if(lNumberOfApps>0)
+			{
+				vfiafc::AppStrct lApp;
+				ind++;
+			   if(SUCCESS==getApplication()->getApplicationByIndex(lApp,ind))
+			   {
+			    getApplication()->switchApplication(lApp.BaseDir);
+			    isMultiapps=true;
+			   }
+			   else{
+					lNumberOfApps--;
+					continue;
+			   }
+			}
+
+		    config::IConfigProvider* mConfigProvider=AppComponents::getInstance()->getConfig();
+			mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lAppName);
+
+			RefPayApp::SettlementFlow lSettlFlow(0);
+
+
+			int settlResult = (lSettlFlow.autoExecute()==RefPayApp::FLOW_RET_OK)?SUCCESS:-1;
+			settlResult_overall|=settlResult;
+
+			lNumberOfApps--;
+	      }while(lNumberOfApps>0);
+
+	    if(SUCCESS==settlResult_overall)
+	    {
+
+					getApplication()->setLastSettlState(1);
+					RefPayApp::TMSDownloadFlow flow;
+					flow.Execute_PartialDld();
+	    }
+
+	//when the settlement is full completed, it switches
+	//to the app that invoked the settlement at first
+	//set the last active app to be that app
+
+
+	lNumberOfApps = getApplication()->getApplicationsCount();
+	if (currApp != "" && lNumberOfApps > 1)
+	{
+		getApplication()->getApplicationByFileName(currApp, lApp);
+		getApplication()->switchApplication(lApp.BaseDir);
+		getApplication()->setLastActiveApp(currApp);
+	}
+
+		return settlResult_overall;
+  }
+
+bool CheckSettelmentStatusMultiAPPS()
+{
+
+	bool  settlResult_overall=false;
+		    std::string lAppName;
+		    int lNumberOfApps=getApplication()->getApplicationsCount();
+		    vfiafc::AppStrct lApp;
+		    bool isMultiapps=false;
+		    int ind=0;
+		   bool lIsPWEntered=false;
+		   std::string currApp = getApplication()->getLastActiveApp();
+		   if(lNumberOfApps>0)
+		   	{
+			   getApplication()->setLastSettlState(0);
+		   	}
+		    do{
+				if(lNumberOfApps>0)
+				{
+					vfiafc::AppStrct lApp;
+					ind++;
+				   if(SUCCESS==getApplication()->getApplicationByIndex(lApp,ind))
+				   {
+				    getApplication()->switchApplication(lApp.BaseDir);
+				    isMultiapps=true;
+				   }
+				   else{
+						lNumberOfApps--;
+						continue;
+				   }
+				}
+
+				if(CheckSettelmentStatus(0)==true)
+				{
+					settlResult_overall=true;
+				}
+
+				lNumberOfApps--;
+		      }while(lNumberOfApps>0);
+
+		//when the settlement is full completed, it switches
+		//to the app that invoked the settlement at first
+		//set the last active app to be that app
+
+
+		lNumberOfApps = getApplication()->getApplicationsCount();
+		if (currApp != "" && lNumberOfApps > 1)
+		{
+			getApplication()->getApplicationByFileName(currApp, lApp);
+			getApplication()->switchApplication(lApp.BaseDir);
+			getApplication()->setLastActiveApp(currApp);
+		}
+
+			return settlResult_overall;
+
+
 }
 bool CheckSettelmentStatus(int showMessage){
 

@@ -571,8 +571,13 @@ int RefPayAppLogoViewController::handleCOM1Event()
 void RefPayAppLogoViewController::setPeriodicPreoccessing(long long nearstSttelDateTime){
 	 //Abdelazim--080424--application must send update success to TMS if failed retry on idle screen every 10 to 30 seconds
 	bool lReportUpdateSuccessNeeded=false;
+	uint32_t lSeconds=20;
+//abdelazim--100226--call new function for check auto settlement
 
-
+if(utility::util::CheckSettelmentStatusMultiAPPS())
+{
+	nearstSttelDateTime=40;
+}
 	//check for configuration
 	startTimers(nearstSttelDateTime);
 
@@ -587,6 +592,7 @@ void RefPayAppLogoViewController::startTimers(long long nearstSttelDateTime)
 //	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_TERMINAL_REPORT_MAPPS_STATE),MAppsState);
 
 	int lReportUpdateSuccessNeeded=getApplication()->getReportUpdateSuccessState();
+	int lSettelmentNeeded=getApplication()->getLastSettlState();
 
 	if(lReportUpdateSuccessNeeded )
 	{
@@ -594,12 +600,18 @@ void RefPayAppLogoViewController::startTimers(long long nearstSttelDateTime)
 		DBGF_TRACE("start timeout %d. handle %ld", lSeconds, ReprotUpdateSuccessTimerId);
 
 	}
+	else if (lSettelmentNeeded)
+	{
+		SettlementTimerId = BaseEvents::getInstance()->startTimer(lSeconds * 1000);
+			DBGF_TRACE("start timeout %d. handle %ld", lSeconds, SettlementTimerId);
+
+	}
 	else if (nearstSttelDateTime>0)
 	{
 		if(nearstSttelDateTime<20)
 			nearstSttelDateTime=20;
-		ReprotUpdateSuccessTimerId = BaseEvents::getInstance()->startTimer(nearstSttelDateTime * 1000);
-		DBGF_TRACE("start timeout %d. handle %ld", nearstSttelDateTime, ReprotUpdateSuccessTimerId);
+		SettlementTimerId = BaseEvents::getInstance()->startTimer(nearstSttelDateTime * 1000);
+		DBGF_TRACE("start timeout %d. handle %ld", nearstSttelDateTime, SttlementTimerId);
 
 
 	}
@@ -613,6 +625,10 @@ int RefPayAppLogoViewController::cancelAllTimers() {
 	if(ReprotUpdateSuccessTimerId >= 0){
 		BaseEvents::getInstance()->stopTimer(ReprotUpdateSuccessTimerId);
 		ReprotUpdateSuccessTimerId=-1;
+	}
+	else if(SettlementTimerId >= 0){
+		BaseEvents::getInstance()->stopTimer(SettlementTimerId);
+		SettlementTimerId=-1;
 	}
 
     return 0;
@@ -657,6 +673,17 @@ int RefPayAppLogoViewController::handleTimerEvent(long timerId)
 //		}
 
     }
+	else if(SettlementTimerId==timerId)
+	{
+		int ret =utility::util::DoSettlementMultiApps();
+
+		if (ret==SUCCESS){
+					getApplication()->setLastSettlState(0);
+				}
+				else
+					getApplication()->setLastSettlState(1);
+		//
+	}
 
 	setPeriodicPreoccessing(nearstSttelDateTime);
 	BViewController::scheduleRefreshView();

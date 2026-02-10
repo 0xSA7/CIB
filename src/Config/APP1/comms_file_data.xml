@@ -53,32 +53,36 @@
 								</key>
 								<key>
 									<node_name>address</node_name>
-									<value>113.197.126.77</value>
+									<value>192.168.160.81</value>
 								</key>
 								<key>
 									<node_name>port</node_name>
-									<value>49603</value>
+									<value>5858</value>
 								</key>
 								<key>
 									<node_name>timeout</node_name>
 									<value>30000</value>
 								</key>
 								<key>
-									<node_name>ssl_ca_cert_file</node_name>
-									<value>ca_cert.pem</value>
-								</key>
-								<key>
-									<node_name>ssl_own_cert</node_name>
-									<value />
-								</key>
-								<key>
-									<node_name>ssl_own_pkey</node_name>
-									<value />
-								</key>
-								<key>
-									<node_name>ssl_prot_version</node_name>
-									<value>TLS1_0</value>
-								</key>
+										<node_name>ssl_ca_cert_file</node_name>
+										<value>./flash/CIB_CA_CERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_cert</node_name>
+										<value>./flash/CIBPOSCERT_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_own_pkey</node_name>
+										<value>./flash/CIBPOSKEY_NEW.PEM</value>
+									</key>
+									<key>
+										<node_name>ssl_prot_version</node_name>
+										<value>TLS1_2</value>
+									</key>
+									<key>
+										<node_name>ssl_policy</node_name>
+										<value>8</value>
+									</key>
 								<key>
 									<node_name>ssl_cipher_list</node_name>
 									<value />
