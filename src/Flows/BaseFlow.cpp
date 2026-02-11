@@ -113,7 +113,7 @@ namespace RefPayApp {
 			generic::TextInputViewController rrnVC;
 			rrnVC.setInputMinlength(10);
 			rrnVC.setInputMaxlength(14);
-			rrnVC.setHeader("Enter RRN");
+			rrnVC.setHeader("Enter REF NO.");
 			//authCodeVC.setInputType(presentation::INPUT_NUMBERS);
 			rrnVC.execute();
 
