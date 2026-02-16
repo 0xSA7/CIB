@@ -621,7 +621,7 @@ int RefPayAppLogoViewController::cancelAllTimers() {
 int RefPayAppLogoViewController::handleTimerEvent(long timerId)
 {
 	int lReprotUpdateSuccessTimerId=ReprotUpdateSuccessTimerId;
-	int nearstSttelDateTime=-1;
+	int lnearstSttelDateTime=SettlementTimerId;
 	resetPeriodicPreoccessing();
     DBGF_TRACE("received a timer event. handle %ld", timerId);
 
@@ -658,7 +658,7 @@ int RefPayAppLogoViewController::handleTimerEvent(long timerId)
 
     }
 
-	setPeriodicPreoccessing(nearstSttelDateTime);
+	setPeriodicPreoccessing(lnearstSttelDateTime);
 	BViewController::scheduleRefreshView();
 
    // BaseEvents::getInstance()->stopTimer(BatchUploadChecktTimerId);

@@ -41,7 +41,7 @@ FlowReturn SettlementFlow::execute() {
 	}
 	//--MPGS
 	std::string DefTrx;
-	mConfigProvider->get(config::CONFIG_TERMINAL_DEFTRX, DefTrx);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, DefTrx);
 
 
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
@@ -146,7 +146,7 @@ FlowReturn SettlementFlow::execute() {
 		int WrkeyResult = s.CheckWorkingKey();
 
 		std::string tmsOn ="";
-		if ( mConfigProvider->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
+		if ( AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
 			//--EMAD--200122--
 			journal::VFIJournal *ljournal =
 					(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
@@ -222,7 +222,7 @@ FlowReturn SettlementFlow::execute() {
 	int WrkeyResult = s.CheckWorkingKey();
 
 	std::string tmsOn ="";
-	if ( mConfigProvider->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
+	if ( AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
 		//--EMAD--200122--
 			journal::VFIJournal *ljournal =
 					(journal::VFIJournal*) AppComponents::getInstance()->getJournal();

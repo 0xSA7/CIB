@@ -66,26 +66,28 @@ PurchaseFlow::PurchaseFlow(bool bOffline, bool bIPN) : BaseFlow(), allowedCashba
 
 	strConfigParam.clear();
 
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+//	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+
 	{
 	    params.merchantName=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 	    params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCountry=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
@@ -413,14 +415,16 @@ FlowReturn PurchaseFlow::execute() {
 			//this->mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN,params.cardPAN);
 
 			long QPSAmt =0;
-			this->mConfigProvider->get(config::CONFIG_CARD_QUICK_PAYMENT,QPSAmt);
+//			this->mConfigProvider->get(config::CONFIG_CARD_QUICK_PAYMENT,QPSAmt);
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_CARD_QUICK_PAYMENT,QPSAmt);
+
 			if(std::stol(params.totalAmount.GetValue()) <= QPSAmt){
 				m_FlowContainer.SetDataInt(TAG_TXN_IS_QPS,1);
 			}
 			showSuccessMessage("Approved");
 			flowResult = FLOW_RET_OK;
 
-			// this->mConfigProvider->set(CONFIG_TERMINAL_LAST_PAN,params.cardPAN);
+			// this->AppComponents::getInstance()->getConfig()->set(CONFIG_TERMINAL_LAST_PAN,params.cardPAN);
 		}
 
 		//--HSHM--200518--
@@ -457,7 +461,8 @@ void PurchaseFlow::doCommit()//--HSHM--200518--
 			   LOGF_TRACE("check if update Batch open time needed");
 			   std:string batchOpenTime;
 			   std::string currTime;
-				mConfigProvider->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
+	//			mConfigProvider->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
+				AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
 
 				long long ll_batchOpenTime=0L;
 
@@ -472,7 +477,9 @@ void PurchaseFlow::doCommit()//--HSHM--200518--
 					utility::getCurrentDateTime(utility::YYYYMMDD,batchOpenTime);
 					utility::getCurrentDateTime(utility::HHMMSS, currTime);
 					batchOpenTime=batchOpenTime+currTime;
-					if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime))
+				//	if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime))
+					if (false==AppComponents::getInstance()->getConfig()->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime))
+
 					{
 						LOGF_TRACE("Failed to set  Batch open time: %s",batchOpenTime.c_str());
 					}
@@ -687,7 +694,7 @@ bool PurchaseFlow::PrepareFlowExecution()//--HSHM--071117--
 	unsigned char ch_hex=0;
     str.clear();
     std::string hexValue;
-    if ((mConfigProvider->get(config::CONFIG_TERMINAL_PURCHASE_ENABLED, str)==false) || (str == "NA"))
+    if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_PURCHASE_ENABLED, str)==false) || (str == "NA"))
     {
     	LOGF_TRACE("Failed to get if purchase enabled");
     	return false;
@@ -739,7 +746,8 @@ bool PurchaseFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	std::string allowedServices ="";
 
-	this->mConfigProvider->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
+//	this->mConfigProvider->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
 
 	char cardService='0';
 	int serviceType= common::SaleService;
@@ -844,10 +852,14 @@ int PurchaseFlow::retryError65(vfiafc::Purchase &txn) {
 bool PurchaseFlow::checkEGPBIN(int cardEntryMode){
 
 	std::string egpBin ="";
-	this->mConfigProvider->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
+//	this->mConfigProvider->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
+
 	if(egpBin == "1"){
 		std::string currencyCode ="";
-		this->mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+//		this->mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+
 		if(currencyCode == "818")
 			return false;
 
