@@ -44,21 +44,21 @@ VoidFlow::VoidFlow() : BaseFlow() {
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,params.type);//--HSHM--071117--use container
 
     std::string strConfigParam;
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 	    params.merchantName=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 	    params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
@@ -66,7 +66,7 @@ VoidFlow::VoidFlow() : BaseFlow() {
 	}
 
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCountry=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
@@ -252,7 +252,7 @@ void VoidFlow::doCommit()//--HSHM--200518--
 		   LOGF_TRACE("check if update Batch open time needed");
 		   std:string batchOpenTime;
 		   std::string currTime;
-			mConfigProvider->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
+		   AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
 
 			long long ll_batchOpenTime=0L;
 
@@ -378,7 +378,7 @@ bool VoidFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	std::string allowedServices ="";
 
-	this->mConfigProvider->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
 
 	char cardService='0';
 

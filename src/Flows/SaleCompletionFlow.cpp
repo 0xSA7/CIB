@@ -42,14 +42,14 @@ SaleCompletionFlow::SaleCompletionFlow() : BaseFlow() {
 	mVendingResult=false;
 #endif
 	std::string strConfigParam;
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantName=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
@@ -57,14 +57,14 @@ SaleCompletionFlow::SaleCompletionFlow() : BaseFlow() {
 	}
 
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCountry=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
@@ -236,11 +236,11 @@ if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_CA
 
 		}else{
 			if(utility::util::checkDCCFullPan(params.cardPAN)){
-				int result = acquirer->GetExchangeRate(m_FlowContainer);
-				if(result == CANCEL_TXN){
-					presentCardVC.alertRemoveCard();
-					return FLOW_RET_CANCEL;
-				}
+				// int result = acquirer->GetExchangeRate(m_FlowContainer);
+				// if(result == CANCEL_TXN){
+				// 	presentCardVC.alertRemoveCard();
+				// 	return FLOW_RET_CANCEL;
+				// }
 			}
 		}
 	}
@@ -343,7 +343,7 @@ void SaleCompletionFlow::doCommit()//--HSHM--200518--
 		   LOGF_TRACE("check if update Batch open time needed");
 		   std:string batchOpenTime;
 		   std::string currTime;
-			mConfigProvider->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
+		   AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
 
 			long long ll_batchOpenTime=0L;
 
@@ -483,7 +483,7 @@ bool SaleCompletionFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	std::string allowedServices ="";
 
-	this->mConfigProvider->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
 
 	char cardService='0';
 
@@ -532,10 +532,10 @@ return true;
 bool SaleCompletionFlow::checkEGPBIN(int cardEntryMode){
 
 	std::string egpBin ="";
-	this->mConfigProvider->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
 	if(egpBin == "1"){
 		std::string currencyCode ="";
-		this->mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
 		if(currencyCode == "818")
 			return false;
 

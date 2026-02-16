@@ -41,7 +41,7 @@ FlowReturn SettlementFlow::execute() {
 	}
 	//--MPGS
 	std::string DefTrx;
-	mConfigProvider->get(config::CONFIG_TERMINAL_DEFTRX, DefTrx);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, DefTrx);
 
 
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
@@ -146,7 +146,7 @@ FlowReturn SettlementFlow::execute() {
 		int WrkeyResult = s.CheckWorkingKey();
 
 		std::string tmsOn ="";
-		if ( mConfigProvider->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
+		if ( AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
 			//--EMAD--200122--
 			journal::VFIJournal *ljournal =
 					(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
@@ -222,7 +222,7 @@ FlowReturn SettlementFlow::execute() {
 	int WrkeyResult = s.CheckWorkingKey();
 
 	std::string tmsOn ="";
-	if ( mConfigProvider->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
+	if ( AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_TMSON, tmsOn) && tmsOn == "1"){
 		//--EMAD--200122--
 			journal::VFIJournal *ljournal =
 					(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
@@ -250,7 +250,7 @@ FlowReturn SettlementFlow::autoExecute() {
 	}
 	//--MPGS
 	std::string DefTrx;
-	mConfigProvider->get(config::CONFIG_TERMINAL_DEFTRX, DefTrx);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, DefTrx);
 
 
 	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
@@ -272,22 +272,22 @@ FlowReturn SettlementFlow::autoExecute() {
 	GetApprovedCount(totalapproved);
 	if(totalapproved==0)
 	{
-		transaction::GenericDataContainer dataContainer;
-		std::string cashierOn = "";
-			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
-
-				generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
-				NoBatch receipt("NoBatch.html",&dataContainer);
-				receipt.SetTransactionDataContainer(&dataContainer);
-				receipt.execute();
-
-				if(cashierOn == "1"){
-					CashierMngr* cashierMgr = CashierMngr::GetInstance();
-					if(cashierMgr->isCashierTxn()){
-						SerialComm* lSerCom = SerialComm::GetInstance();
-						lSerCom->SendErrorResponse();
-					}
-				}
+//		transaction::GenericDataContainer dataContainer;
+//		std::string cashierOn = "";
+//			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+//
+//				generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
+//				NoBatch receipt("NoBatch.html",&dataContainer);
+//				receipt.SetTransactionDataContainer(&dataContainer);
+//				receipt.execute();
+//
+//				if(cashierOn == "1"){
+//					CashierMngr* cashierMgr = CashierMngr::GetInstance();
+//					if(cashierMgr->isCashierTxn()){
+//						SerialComm* lSerCom = SerialComm::GetInstance();
+//						lSerCom->SendErrorResponse();
+//					}
+//				}
 				return FLOW_RET_CANCEL;
 	}
 

@@ -611,7 +611,7 @@ void RefPayAppLogoViewController::startTimers(long long nearstSttelDateTime)
 		if(nearstSttelDateTime<20)
 			nearstSttelDateTime=20;
 		SettlementTimerId = BaseEvents::getInstance()->startTimer(nearstSttelDateTime * 1000);
-		DBGF_TRACE("start timeout %d. handle %ld", nearstSttelDateTime, SttlementTimerId);
+		DBGF_TRACE("start timeout %d. handle %ld", nearstSttelDateTime, SettlementTimerId);
 
 
 	}
@@ -637,7 +637,7 @@ int RefPayAppLogoViewController::cancelAllTimers() {
 int RefPayAppLogoViewController::handleTimerEvent(long timerId)
 {
 	int lReprotUpdateSuccessTimerId=ReprotUpdateSuccessTimerId;
-	int nearstSttelDateTime=-1;
+	int lnearstSttelDateTime=SettlementTimerId;
 	resetPeriodicPreoccessing();
     DBGF_TRACE("received a timer event. handle %ld", timerId);
 
@@ -673,7 +673,7 @@ int RefPayAppLogoViewController::handleTimerEvent(long timerId)
 //		}
 
     }
-	else if(SettlementTimerId==timerId)
+	else if(lnearstSttelDateTime==timerId)
 	{
 		int ret =utility::util::DoSettlementMultiApps();
 
@@ -685,7 +685,7 @@ int RefPayAppLogoViewController::handleTimerEvent(long timerId)
 		//
 	}
 
-	setPeriodicPreoccessing(nearstSttelDateTime);
+	setPeriodicPreoccessing(lnearstSttelDateTime);
 	BViewController::scheduleRefreshView();
 
    // BaseEvents::getInstance()->stopTimer(BatchUploadChecktTimerId);

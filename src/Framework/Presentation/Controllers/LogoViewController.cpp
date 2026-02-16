@@ -46,7 +46,7 @@ const int LogoViewController::QR_MENU = 12;
 const int LogoViewController::CURRENT_IP = 13;
 LogoViewController::LogoViewController() :
     BViewController(view_controller::vcIDIdle) {
-	mConfigProvider = AppComponents::getInstance()->getConfig();
+//	mConfigProvider = AppComponents::getInstance()->getConfig();
 }
 
 LogoViewController::~LogoViewController() {
@@ -75,8 +75,10 @@ void LogoViewController::init() {
        // Magic numbers!
     view->setInputDataType(presentation::IDLE_AMOUNT);
     int currencyExponent = 2;
-    mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent);
-    view->setInputPrecision(currencyExponent);
+//    mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent);
+    AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent);
+
+	view->setInputPrecision(currencyExponent);
     view->setMaxSize(8);
     view->setInputSize(8);
 
@@ -98,8 +100,10 @@ void LogoViewController::init() {
 
     std::string lData;
     lData.clear();
-       mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
-   	if(!lData.empty()){
+//       mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+    AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+  
+	if(!lData.empty()){
    		view->setAppName(lData);
    		}
     addView(view->getID(), view) ;
@@ -254,7 +258,9 @@ int LogoViewController::handleUIEvent(int viewRetunValue) {
 	lData.clear();
 
 	config::IConfigProvider* mConfigProvider=AppComponents::getInstance()->getConfig();
-	mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_APP_NAME), lData);
+//	mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_APP_NAME), lData);
+	AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_APP_NAME), lData);
+
 	if(!lData.empty()){
 		view->setAppName(lData);
 		}
