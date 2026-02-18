@@ -37,7 +37,7 @@ const int IdleViewController::CANCEL = 6;
 
 IdleViewController::IdleViewController() :
     BViewController(view_controller::vcIDIdle) {
-	mConfigProvider = AppComponents::getInstance()->getConfig();
+//	mConfigProvider = AppComponents::getInstance()->getConfig();
 }
 
 IdleViewController::~IdleViewController() {
@@ -60,7 +60,7 @@ void IdleViewController::init(common::TransactionType Type) {
     // Magic numbers!
     view->setInputDataType(presentation::IDLE_AMOUNT);
     int currencyExponent = 2;
-    mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent);
+    AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent);
     view->setInputPrecision(currencyExponent);
     view->setMaxSize(12);
     view->setInputSize(12);

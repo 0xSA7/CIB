@@ -344,7 +344,7 @@ bool MPGSPreAuthFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	std::string allowedServices ="";
 
-	this->mConfigProvider->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
 
 	char cardService='0';
 
@@ -388,10 +388,10 @@ return true;
 bool MPGSPreAuthFlow::checkEGPBIN(int cardEntryMode){
 
 	std::string egpBin ="";
-	this->mConfigProvider->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
 	if(egpBin == "1"){
 		std::string currencyCode ="";
-		this->mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
 		if(currencyCode == "818")
 			return false;
 

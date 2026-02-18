@@ -45,14 +45,14 @@ MPGSSaleCompletionFlow::MPGSSaleCompletionFlow() : BaseFlow() {
 	mVendingResult=false;
 #endif
 	std::string strConfigParam;
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantName=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
@@ -60,14 +60,14 @@ MPGSSaleCompletionFlow::MPGSSaleCompletionFlow() : BaseFlow() {
 	}
 
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCountry=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
@@ -291,7 +291,7 @@ void MPGSSaleCompletionFlow::doCommit()//--HSHM--200518--
 		   LOGF_TRACE("check if update Batch open time needed");
 		   std:string batchOpenTime;
 		   std::string currTime;
-			mConfigProvider->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
+		   AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, batchOpenTime);
 
 			long long ll_batchOpenTime=0L;
 
@@ -405,7 +405,7 @@ bool MPGSSaleCompletionFlow::PrepareCardFlowExecution()//--HSHM--071117--
 
 	std::string allowedServices ="";
 
-	this->mConfigProvider->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_CARD_GLOBAL_SERVICES,allowedServices);
 
 	char cardService='0';
 
@@ -449,10 +449,10 @@ return true;
 bool MPGSSaleCompletionFlow::checkEGPBIN(int cardEntryMode){
 
 	std::string egpBin ="";
-	this->mConfigProvider->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_EGPBIN,egpBin);
 	if(egpBin == "1"){
 		std::string currencyCode ="";
-		this->mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_CODE,currencyCode);
 		if(currencyCode == "818")
 			return false;
 
@@ -493,7 +493,7 @@ bool MPGSSaleCompletionFlow::GetTrxnData() {
 	textInput.setHeader("Enter Order Number");
 	textInput.setInputType(presentation::INPUT_NUMBERS);
 	string lastOrderID;
-	this->mConfigProvider->get(config::CONFIG_ACQUIRER_MPGS_ORDER_ID,lastOrderID);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_MPGS_ORDER_ID,lastOrderID);
 #ifdef _DEBUG
 	textInput.setData(lastOrderID);
 #endif

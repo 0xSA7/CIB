@@ -54,12 +54,12 @@ FlowReturn IPNRefundFlow::execute(common::Amount amount) {
 	//	}
 
 	std::string api_key="";
-	if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY_1, tempString)==true) && (tempString != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_API_KEY_1, tempString)==true) && (tempString != "NA"))
 	{
 		api_key=tempString;
 		tempString.clear();
 
-		if ((mConfigProvider->get(config::CONFIG_IPN_API_KEY_2, tempString)==true) && (tempString != "NA"))
+		if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_IPN_API_KEY_2, tempString)==true) && (tempString != "NA"))
 		{
 			api_key+=tempString;
 			m_FlowContainer.SetDataString(TAG_IPN_api_key, api_key);

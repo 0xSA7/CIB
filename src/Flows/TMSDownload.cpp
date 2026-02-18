@@ -1709,7 +1709,7 @@ FlowReturn TMSDownloadFlow::DoCheckUpdate(){
 	mMasterDir="";
 
 		do{
-			sleep(2);
+//			sleep(2);
 			currentBaseDir.clear();
 			checkUpdate.clear();
 			mBaseDir=BASE_DIR;

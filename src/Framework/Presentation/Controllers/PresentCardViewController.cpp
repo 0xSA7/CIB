@@ -77,7 +77,7 @@ PresentCardViewController::PresentCardViewController(vfiafc::TransactionParams &
         BViewController(view_controller::vcIDPresentCard), card::PresentCardMonitor()
 {
     this->params = params;
-	mConfigProvider = AppComponents::getInstance()->getConfig();
+//	mConfigProvider = AppComponents::getInstance()->getConfig();
     eventMask = EVENT_KBD | EVENT_USER | EVENT_CTLS;
     m_Card = NULL;
 	m_cancelled = false;
@@ -102,7 +102,7 @@ PresentCardViewController::PresentCardViewController(vfiafc::TransactionParams &
         BViewController(view_controller::vcIDPresentCard), card::PresentCardMonitor()
 {
     this->params = params;
-	mConfigProvider = AppComponents::getInstance()->getConfig();
+//	mConfigProvider = AppComponents::getInstance()->getConfig();
     eventMask = EVENT_KBD | EVENT_USER | EVENT_CTLS;
     m_Card = NULL;
 	m_cancelled = false;
@@ -188,7 +188,7 @@ void PresentCardViewController::init()
     // Set Currency Code
     str.clear();
     std::string hexValue;
-    if (mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_CODE, str) && str != "NA")
+    if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_CODE, str) && str != "NA")
     {
     	std::stringstream strm;
         strm.str(std::string());
@@ -201,14 +201,14 @@ void PresentCardViewController::init()
     }
 
     int fallbackTryCount = 0;
-    if (mConfigProvider->get(config::CONFIG_TERMINAL_FALLBACK_TRY_COUNT, fallbackTryCount))
+    if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_FALLBACK_TRY_COUNT, fallbackTryCount))
     {
         m_ChipMaxRetry = fallbackTryCount;
         DBGF_TRACE("Fallback try count[%d]", m_ChipMaxRetry);
     }
 
     int currencyExponent = 0;
-    if (mConfigProvider->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent) && currencyExponent != 0)
+    if (AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CURRENCY_DECIMALS, currencyExponent) && currencyExponent != 0)
     {
         m_DataContainer->SetDataInt(TAG_CARD_5F36_TXN_CURRENCY_EXPO, currencyExponent);
         LOGF_TRACE("5F36 [%d]", currencyExponent);
@@ -223,7 +223,7 @@ void PresentCardViewController::init()
         unsigned long long totalAmount=0LL;
         totalAmt.GetValue(totalAmount);
         std::string ctlsTxnLimitstr="";
-        mConfigProvider->get(config::CONFIG_TERMINAL_CTLS_LIMIT,ctlsTxnLimitstr);
+        AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CTLS_LIMIT,ctlsTxnLimitstr);
 
         utility::strtoull((const char *)ctlsTxnLimitstr.c_str(), &ctlsTxnLimit, 10);
         //ctlsTxnLimit = std::stoull(ctlsTxnLimitstr);
@@ -512,7 +512,7 @@ PresentCardViewController::~PresentCardViewController()
 int PresentCardViewController::processManual()
 {
 	std::string terminalGlobalServices="";
-	mConfigProvider->get(config::CONFIG_TERMINAL_GLOBAL_SERVICES, terminalGlobalServices);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_GLOBAL_SERVICES, terminalGlobalServices);
 
 	if(terminalGlobalServices.size() >common::KeyedService){
 		if(terminalGlobalServices[common::KeyedService] == '0'){
@@ -522,7 +522,7 @@ int PresentCardViewController::processManual()
 		if(terminalGlobalServices[common::KeyedService] == '3' || terminalGlobalServices[common::KeyedService] == '4'){
 
 			std::string PWD ="";
-			mConfigProvider->get(config::CONFIG_TERMINAL_MANUAL_PWD, PWD);
+			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_MANUAL_PWD, PWD);
 			std::string trxPassword = utility::util::getPassword();
 			if(trxPassword != PWD){
 				generic::AlertMessageViewController::displayError("Keyed","Invalid Password");

@@ -251,13 +251,13 @@ bool DBParams::SetDBParameter(std::string& param,std::string& value,bool isCommP
 		{
 			ret = LoadConfig(param,rowid);
 			if(ret == true){
-				ret = mConfigProvider->set(param,value);
+				ret = AppComponents::getInstance()->getConfig()->set(param,value);
 				if(ret)
 					LOGF_INFO("SetDBParameter Success to set parm");
 				else{
 					LOGF_INFO("SetDBParameter Failed to  set parm, try to get value");
 					std::string temp="";
-					ret = mConfigProvider->get(param,temp);
+					ret = AppComponents::getInstance()->getConfig()->get(param,temp);
 					if(!ret){
 						LOGF_INFO("SetDBParameter get also failed, add new config");
 						ret = AddNewConfig(param);
@@ -293,7 +293,7 @@ void DBParams::PrintParamValue(std::string& param)
 		return;
 
 	std::string value;
-	mConfigProvider->get(param,value);
+	AppComponents::getInstance()->getConfig()->get(param,value);
 	LOGF_INFO("DB Parameter [%s]=[%s]", param.c_str(),value.c_str());
 }
 int DBParams::ProcessConfigParams(std::string aBaseDir)
