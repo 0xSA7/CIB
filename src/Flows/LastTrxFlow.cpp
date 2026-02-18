@@ -40,28 +40,28 @@ LastTrxFlow::LastTrxFlow() : BaseFlow() {
     m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE,params.type);
 
     std::string strConfigParam;
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 	    params.merchantName=strConfigParam;
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 	    params.merchantAddress=strConfigParam;
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCity=strConfigParam;
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCountry=strConfigParam;

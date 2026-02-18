@@ -158,7 +158,7 @@ namespace RefPayApp {
 bool BaseFlow::CheckSIMandBATBar(){
 	std::string strConfigParam;
 	strConfigParam.clear();
-	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_SIGBAR, strConfigParam)==true))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SIGBAR, strConfigParam)==true))
 	{
 		int Signal =0;
 		Signal = AppComponents::getInstance()->getNetworkProfile()->GetIntSIMSignal();
@@ -183,7 +183,7 @@ bool BaseFlow::CheckSIMandBATBar(){
 
 
 	strConfigParam.clear();
-	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_BATBAR, strConfigParam)==true))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_BATBAR, strConfigParam)==true))
 	{
 		int isBatteryLevel = 0;
 		vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_BATTERY_CHARGE_LEVEL ,&isBatteryLevel);
@@ -213,7 +213,7 @@ bool BaseFlow::CheckBATBar(){
 
 	std::string strConfigParam;
 	strConfigParam.clear();
-	if ((this->mConfigProvider->get(config::CONFIG_TERMINAL_BATBAR, strConfigParam)==true))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_BATBAR, strConfigParam)==true))
 	{
 		int isBatteryLevel = 0;
 		vfisysinfo::sysGetPropertyInt(vfisysinfo::SYS_PROP_BATTERY_CHARGE_LEVEL ,&isBatteryLevel);
@@ -262,7 +262,7 @@ bool BaseFlow::CheckTMSStatus(){
 	//(mostly with slave application), the app try to download TMS parameter
 	//if download parameters failed, cancel the trx
 	std::string softwareVersion="";
-	this->mConfigProvider->get(config::CONFIG_TERMINAL_SW_VER, softwareVersion);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_SW_VER, softwareVersion);
 		if(softwareVersion != SOFTWARE_VERSION)
 		{
 			//generic::AlertMessageViewController::displayDetailedWarning("TMS", "Different Software Version","Update Application");

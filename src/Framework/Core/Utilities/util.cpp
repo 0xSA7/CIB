@@ -824,7 +824,7 @@ std::string GetSettelTime()
 
 int DoSettlementMultiApps(){
 
-		int settlResult_overall=SUCCESS;
+		bool settlResult_overall=false;
 	    std::string lAppName;
 	    int lNumberOfApps=getApplication()->getApplicationsCount();
 	    vfiafc::AppStrct lApp;
@@ -859,12 +859,13 @@ int DoSettlementMultiApps(){
 
 
 			int settlResult = (lSettlFlow.autoExecute()==RefPayApp::FLOW_RET_OK)?SUCCESS:-1;
-			settlResult_overall|=settlResult;
+			if(settlResult==SUCCESS)
+			settlResult_overall=true;
 
 			lNumberOfApps--;
 	      }while(lNumberOfApps>0);
 
-	    if(SUCCESS==settlResult_overall)
+	    if(settlResult_overall)
 	    {
 
 					getApplication()->setLastSettlState(1);

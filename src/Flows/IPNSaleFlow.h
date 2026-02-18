@@ -54,7 +54,7 @@ private:
 	int extendedError = 0;
 	std::string timedOut, transactionId, payment_token, tempString;
 	transaction::GenericDataContainer additional_FlowContainer;
-	config::IConfigProvider* mConfigProvider=AppComponents::getInstance()->getConfig();
+//	config::IConfigProvider* mConfigProvider=AppComponents::getInstance()->getConfig();
 	vfiafc::IPNTransaction* theTransaction;
 
 };

@@ -77,7 +77,7 @@ private:
     void setPrompt(const std::string & header);
 
 private:
-    config::IConfigProvider* mConfigProvider;
+ //   config::IConfigProvider* mConfigProvider;
     int m_FallbackOptions;
     int m_EnabledTechnologies;
     int m_TimeOut;

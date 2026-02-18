@@ -576,7 +576,7 @@ void RefPayAppLogoViewController::setPeriodicPreoccessing(long long nearstSttelD
 
 if(utility::util::CheckSettelmentStatusMultiAPPS())
 {
-	nearstSttelDateTime=40;
+	nearstSttelDateTime=20;
 }
 	//check for configuration
 	startTimers(nearstSttelDateTime);

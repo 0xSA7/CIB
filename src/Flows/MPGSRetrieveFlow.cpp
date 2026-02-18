@@ -54,26 +54,26 @@ MPGSRetrieveFlow::MPGSRetrieveFlow(bool bOffline) : BaseFlow(), allowedCashback(
 
 	strConfigParam.clear();
 
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_NAME, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 	    params.merchantName=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_MERCHANT_ADDRESS, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 	    params.merchantAddress=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_CITY, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCity=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
 
 	}
 	strConfigParam.clear();
-	if ((mConfigProvider->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
+	if ((AppComponents::getInstance()->getConfig()->get(config::CONFIG_MERCHANT_COUNTRY_AMEX, strConfigParam)==true) && (strConfigParam != "NA"))
 	{
 
 		params.merchantCountry=strConfigParam; // CONFIG_MERCHANT_MERCHANT_NAME = "Dr Max Payne"
@@ -294,8 +294,8 @@ bool MPGSRetrieveFlow::GetTrxnData() {
 	logIn.setInputType(presentationLogin::INPUT_NUMBERS);
 	logIn.setInputType_2(presentationLogin::INPUT_NUMBERS);
 
-	mConfigProvider->get(config::CONFIG_ACQUIRER_MPGS_ORDER_ID,orderId);
-	mConfigProvider->get(config::CONFIG_ACQUIRER_MPGS_TRANSACTION_ID,trxId);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_MPGS_ORDER_ID,orderId);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_ACQUIRER_MPGS_TRANSACTION_ID,trxId);
 #ifdef _DEBUG
 
 	if (orderId.length()>=20 && trxId.length()>=20)
