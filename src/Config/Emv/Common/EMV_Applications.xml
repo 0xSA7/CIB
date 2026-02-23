@@ -184,7 +184,7 @@
     <AIP_CVM_NotSupported>00</AIP_CVM_NotSupported>
     <POS_EntryMode>05</POS_EntryMode>
     <AdditionalVersionNumbers>01010002FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF</AdditionalVersionNumbers>
-    <AppFlowCap>3F1F170000</AppFlowCap>
+    <AppFlowCap>3F1F170500</AppFlowCap>
     <AdditionalTagsTRM>9F530152</AdditionalTagsTRM>
     <AdditionalTagsCRD>9F5C08</AdditionalTagsCRD>
     <MandatoryTaglistCRD></MandatoryTaglistCRD>
