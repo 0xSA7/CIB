@@ -152,8 +152,9 @@ FlowReturn SettlementFlow::execute() {
 					(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
 			ljournal->DeleteJournal();
 
-			TMSDownloadFlow flow;
-			flow.Execute_PartialDld();
+			//--Seif220226--
+//			TMSDownloadFlow flow;
+//			flow.Execute_PartialDld();
 		}
 
 		//--EMAD--
@@ -288,7 +289,7 @@ FlowReturn SettlementFlow::autoExecute() {
 //						lSerCom->SendErrorResponse();
 //					}
 //				}
-				return FLOW_RET_CANCEL;
+				return FLOW_RET_OK;
 	}
 
 

@@ -93,9 +93,15 @@ vfiafc::AppResult RefPayAppApp::onIdle() {
 			 Flow.execute();
 		 }
 
-		 if(utility::util::CheckSettelmentStatus(0)){
-			 RefPayApp::SettlementFlow SettlFlow(0) ;
-			 SettlFlow.execute();
+		 if(utility::util::CheckSettelmentStatusMultiAPPS()){
+			 bool autosettle = 0;
+			 int ret =utility::util::DoSettlementMultiApps(autosettle);
+
+			 		if (ret==SUCCESS){
+			 					getApplication()->setLastSettlState(0);
+			 				}
+			 				else
+			 					getApplication()->setLastSettlState(1);
 		 }else{
 			std::ifstream inFile("./flash/ver.txt");
 			std::string fileVersion ="";

@@ -822,9 +822,9 @@ std::string GetSettelTime()
    return settelTime;
 }
 
-int DoSettlementMultiApps(){
+int DoSettlementMultiApps(bool IsManualSettle){
 
-		bool settlResult_overall=false;
+		int settlResult_overall=SUCCESS;
 	    std::string lAppName;
 	    int lNumberOfApps=getApplication()->getApplicationsCount();
 	    vfiafc::AppStrct lApp;
@@ -857,15 +857,25 @@ int DoSettlementMultiApps(){
 
 			RefPayApp::SettlementFlow lSettlFlow(0);
 
+			// int trxType = 0;
+			// m_FlowContainer.GetDataInt(TAG_TXN_TRN_TYPE, trxType);
+		if(IsManualSettle)
+		{
+			int settlResult = (lSettlFlow.execute()==RefPayApp::FLOW_RET_OK)?SUCCESS:-1;
+			settlResult_overall|=settlResult;
 
-			int settlResult = (lSettlFlow.autoExecute()==RefPayApp::FLOW_RET_OK)?SUCCESS:-1;
-			if(settlResult==SUCCESS)
-			settlResult_overall=true;
-
+		}
+		else
+		{
+					int settlResult = (lSettlFlow.autoExecute()==RefPayApp::FLOW_RET_OK)?SUCCESS:-1;
+					// if(settlResult==SUCCESS)
+					// settlResult_overall=true;
+					settlResult_overall|=settlResult;
+		}
 			lNumberOfApps--;
 	      }while(lNumberOfApps>0);
 
-	    if(settlResult_overall)
+	    if(settlResult_overall==SUCCESS)
 	    {
 
 					getApplication()->setLastSettlState(1);

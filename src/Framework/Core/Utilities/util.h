@@ -79,7 +79,7 @@ bool checkCIBCards(std::string pan);
 bool CheckSettelmentStatusMultiAPPS();
 bool CheckSettelmentStatus(int showMessage = 1);
 std::string GetSettelTime();
-int DoSettlementMultiApps();
+int DoSettlementMultiApps(bool IsManualSettle);
 
 int setComTech(int simTech);
 

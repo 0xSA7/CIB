@@ -675,7 +675,8 @@ int RefPayAppLogoViewController::handleTimerEvent(long timerId)
     }
 	else if(lnearstSttelDateTime==timerId)
 	{
-		int ret =utility::util::DoSettlementMultiApps();
+		
+		int ret =utility::util::DoSettlementMultiApps(0);  //auto settle
 
 		if (ret==SUCCESS){
 					getApplication()->setLastSettlState(0);

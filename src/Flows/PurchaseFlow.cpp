@@ -117,7 +117,7 @@ FlowReturn PurchaseFlow::execute() {
 		return FLOW_RET_CANCEL;
 	}
 
-	//Seif test Remove later
+	//Seif test uncomment later
 	if(CheckTMSStatus()){
 		return FLOW_RET_CANCEL;
 	}
