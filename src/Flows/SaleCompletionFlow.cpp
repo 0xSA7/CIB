@@ -235,13 +235,13 @@ if(AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_CA
 		if((issuerName == "MASTERCARD" || issuerName == "MAESTRO" ) && cardEntryMode == card::ICard::CTLS && totalAMT <= cvm){
 
 		}else{
-			if(utility::util::checkDCCFullPan(params.cardPAN)){
+		//	if(utility::util::checkDCCFullPan(params.cardPAN)){
 				// int result = acquirer->GetExchangeRate(m_FlowContainer);
 				// if(result == CANCEL_TXN){
 				// 	presentCardVC.alertRemoveCard();
 				// 	return FLOW_RET_CANCEL;
 				// }
-			}
+		//	}
 		}
 	}
 

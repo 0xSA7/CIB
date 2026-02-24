@@ -1804,7 +1804,7 @@ bool TMSDownloadFlow::isBatchExist()
 	bool isMultiapps=false;
 	std::string currentBaseDir="";
 	do{
-		sleep(2);
+//		sleep(2);
 		currentBaseDir.clear();
 		mBaseDir=BASE_DIR;
 		if(lNumberOfApps>0)
