@@ -124,6 +124,8 @@ void MainMenuVC::init() {
 	view->addButton(generic::Button("BATCH", common::BATCH_MENU));
 	view->addButton(generic::Button("REPORTS", common::REPORTS_MENU));
 	view->addButton(generic::Button("FUNCTIONS", common::FUNCTIONS_MENU));
+	view->addButton(generic::Button("Switch Sim", common::SWITCH_SIM));
+
 
 	std::string upgOn = "";
 	if (AppComponents::getInstance()->getConfig()->get(
@@ -1125,6 +1127,32 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				BViewController::scheduleRefreshView();
 				break;
 			}
+				//Seif --050426--
+			case common::SWITCH_SIM:
+			{
+				int selectedSIM = -1;
+				std::string profile = "";
+				int result = -1;
+
+				profile = AppComponents::getInstance()->getNetworkProfile()->ApplyCurrentProfile();
+				com_ErrorCodes com_errno;
+
+				result = com_GetDevicePropertyInt(COM_PROP_SELECT_SIM_SLOT, &selectedSIM,
+												  &com_errno);
+				DBGF_TRACE("Current SIM %d, %d", selectedSIM, com_errno);
+
+				if (!AppComponents::getInstance()->getNetworkProfile()->SwitchSIM(
+						profile, selectedSIM))
+				{
+					DBGF_TRACE("Failed to Switch");
+					generic::AlertMessageViewController::displayError("Switch SIM", "Error Switching SIM");
+				}
+				else
+					generic::AlertMessageViewController::displayNotification("Switch SIM", "SIM SWITCHED");
+
+				break;
+			}
+
 			case common::SELECT_TECH: {
 				backTrx = common::UNDEFINED;
 				vdefc::ScrollListView *view =

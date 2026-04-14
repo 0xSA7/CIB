@@ -306,6 +306,7 @@ enum class CommandType
 		MPGS_COMPLETION,
 		MPGS_RETRIEVE,
 		MPGS_REVERSAL,
+		SWITCH_SIM,
 		// Should be at last
 		TRANSACTION_END
 
