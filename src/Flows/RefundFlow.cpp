@@ -351,64 +351,89 @@ FlowReturn RefundFlow::execute() {
 		SerialComm* lSerCom = SerialComm::GetInstance();
 		lSerCom->SendMessage("Processing Transaction");
 	}
-	m_ptr_refund=new vfiafc::Refund(params,&m_FlowContainer);////--HSHM--200518--
-	if(true == m_bOffline)
-		{
+	vfiafc::TransactionParams paramsStateBeforeProcessing = params;
+	transaction::GenericDataContainer m_FlowContainerStateBeforeProcessing = m_FlowContainer;
+
+	if(!m_bOffline){
+		m_ptr_refund=new vfiafc::Refund(params,&m_FlowContainer);////--HSHM--200518--
 		m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::REFUND);
+		m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_REFUND));//--HSHM--071117--use container
 
-			if(processOffline(*m_ptr_refund))
-			{
-				mCardResult = true;
-				flowResult = FLOW_RET_OK;
+		if(!processOnline())//get RRN
+		{
 
-				mTransaction_result=true;			}
-			else
-			{
-				showError("Failed");
-				flowResult = FLOW_RET_FAIL;
-			}
-		}else{
+			showError("Failed");
+			return flowResult = FLOW_RET_FAIL;
+		}
 
-			m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::REFUND);
+		int extendedError = 0;
+		bool result = m_ptr_refund->execute(extendedError);//purchase.execute(extendedError);
+		mTransaction_result=result;//--HSHM--200518--
 
-			if(!processOnline())//get RRN
-			{
+		std::string resCode;
+		resCode.clear();
+		if (m_FlowContainer.GetDataString(TAG_TXN_HOST_RESPONSE_CODE, resCode) == transaction::TAG_FOUND){
+			DBGF_TRACE("Host Response Code: %s", resCode.c_str());
 
-				showError("Failed");
-				return flowResult = FLOW_RET_FAIL;
-			}
+			if(resCode != "00" && resCode != "09" && resCode != "61")
+				m_bOffline = true;
 
-			int extendedError = 0;
-			bool result = m_ptr_refund->execute(extendedError);//purchase.execute(extendedError);
-			mTransaction_result=result;//--HSHM--200518--
+		}
 
-			//
-			int cardresult = presentCardVC.completeCardProcessing();
+		//
+		int cardresult = presentCardVC.completeCardProcessing();
 
-			mCardResult=result;//(cardresult==CARD_SUCCESS);//--HSHM--200518--
-			//
-			if (!mCardResult)//should be considered failed if card decision failed or the flow result is failure
+		mCardResult=result;//(cardresult==CARD_SUCCESS);//--HSHM--200518--
+		//
+		if (!mCardResult)//should be considered failed if card decision failed or the flow result is failure
+		{
+			if(!m_bOffline)
 			{
 				DBGF_TRACE("refund failed, error = %d", extendedError);
 				std::string statusAdditionalText;
 				m_FlowContainer.GetDataString(TAG_TXN_RECEIPT_ADDITIONAL_STATUS_TEXT, statusAdditionalText);
 				showError("Failed\n"+statusAdditionalText);
 				flowResult = FLOW_RET_FAIL;
-
 			}
 
-			else
+		}
+		else
+		{
+			if(!m_bOffline)
 			{
 				showSuccessMessage("Approved");
 				flowResult = FLOW_RET_OK;
 			}
-
-			//--HSHM--200518--
-		#ifndef SEE_UX
-			doCommit();//--HSHM--190418-- update transaction record and send reversal if needed
-		#endif
-
 		}
+
+		//--HSHM--200518--
+		#ifndef SEE_UX
+			if(!m_bOffline)
+				doCommit();//--HSHM--190418-- update transaction record and send reversal if needed
+		#endif
+	}
+
+	if(m_bOffline){
+		params = paramsStateBeforeProcessing;
+		m_FlowContainer = m_FlowContainerStateBeforeProcessing;
+		m_ptr_refund=new vfiafc::Refund(params,&m_FlowContainer);////--HSHM--200518--
+
+		m_FlowContainer.SetDataInt(TAG_TXN_TRN_TYPE, common::REFUND);
+		m_FlowContainer.SetDataString(TAG_TXN_TRN_NAME, tr(UI_STR_TRANSACTION_OFFLINE_REFUND));//--HSHM--071117--use container
+
+		if(processOffline(*m_ptr_refund))
+		{
+			mCardResult = true;
+			flowResult = FLOW_RET_OK;
+
+			mTransaction_result=true;
+		}
+		else
+		{
+			showError("Failed");
+			flowResult = FLOW_RET_FAIL;
+		}
+	}
 
 	presentCardVC.alertRemoveCard();
 	return flowResult;

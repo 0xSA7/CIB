@@ -260,6 +260,7 @@
 #define UI_STR_TRANSACTION_PRINT                "transaction_print"
 #define UI_STR_TRANSACTION_RKI                  "transaction_rki"
 #define UI_STR_TRANSACTION_REFUND               "transaction_refund"
+#define UI_STR_TRANSACTION_OFFLINE_REFUND       "transaction_offline_refund"
 #define UI_STR_TRANSACTION_INSTALMMENT          "transaction_instalment"
 #define UI_STR_TRANSACTION_PREAUTH              "transaction_preauth"
 #define UI_STR_TRANSACTION_COMPLETION           "transaction_completion"
