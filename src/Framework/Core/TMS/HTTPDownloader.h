@@ -17,6 +17,14 @@
 #include "curl/curl.h"
 
 using namespace std;
+
+struct SizeWithUnit{
+    double size;
+    std::string unit;
+};
+
+SizeWithUnit formatSize(double bytes);
+
 /**
  * A non-threadsafe simple libcURL-easy based HTTP downloader
  */

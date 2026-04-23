@@ -99,11 +99,11 @@
 								</key>
 								<key>
 									<node_name>address</node_name>
-									<value>192.168.160.247</value>
+									<value>192.168.160.243</value>
 								</key>
 								<key>
 									<node_name>port</node_name>
-									<value>80</value>
+									<value>8085</value>
 								</key>
 								<key>
 									<node_name>timeout</node_name>
@@ -125,11 +125,11 @@
 								</key>
 								<key>
 									<node_name>address</node_name>
-									<value>192.168.160.247</value>
+									<value>192.168.160.243</value>
 								</key>
 								<key>
 									<node_name>port</node_name>
-									<value>8097</value>
+									<value>8085</value>
 								</key>
 								<key>
 									<node_name>timeout</node_name>

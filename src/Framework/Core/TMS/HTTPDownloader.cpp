@@ -363,6 +363,23 @@ bool HTTPDownloader::ParseParamsFile(const char* FileName,std::map<std::string,s
 	return result;
 }
 
+SizeWithUnit formatSize(double bytes) {
+    SizeWithUnit result;
+
+    if (bytes >= 1024 * 1024) {
+        result.size = bytes / (1024 * 1024);
+        result.unit = "MB";
+    } else if (bytes >= 1024) {
+        result.size = bytes / 1024;
+        result.unit = "KB";
+    } else {
+        result.size = bytes;
+        result.unit = "B";
+    }
+
+    return result;
+}
+
 int CURL_debug_download_app(CURL *handle, curl_infotype type, char *data,
 		size_t size, void *userdata) {
 	//DBGF_TRACE("libcurl debug_callback start");
@@ -401,44 +418,36 @@ int CURL_debug_download_app(CURL *handle, curl_infotype type, char *data,
 					((HTTPDownloader*) userdata)->appTotalSize
 					)  *100;
 			DBGF_TRACE("percentage:%d",percentage);
-			if(percentage <10){
-				percentage =0;
-			}else if(percentage <20){
-				percentage =10;
-			}
-			else if(percentage <30){
-				percentage =20;
-			}
-			else if(percentage <40){
-				percentage =30;
-			}
-			else if(percentage <50){
-				percentage =40;
-			}
-			else if(percentage <60){
-				percentage =50;
-			}
-			else if(percentage <70){
-				percentage =60;
-			}
-			else if(percentage <80){
-				percentage =70;
-			}
-			else if(percentage <90){
-				percentage =80;
-			}
-			else if(percentage <100){
-				percentage =90;
-			}
-			else if(percentage ==100){
-				percentage =100;
+
+			int interval = 10;
+			for(int step=0; step<=100; step+=interval){
+				if(percentage < step){
+					percentage = step-interval;
+					break;
+				}
 			}
 
+			double downloadRate;
+			curl_easy_getinfo(handle, CURLINFO_SPEED_DOWNLOAD, &downloadRate);
+
+			auto rate = formatSize(downloadRate);
+			auto currentSize = formatSize(((HTTPDownloader*)userdata)->currenSize);
+			auto appTotalSize = formatSize(((HTTPDownloader*)userdata)->appTotalSize);
+
+			char buffer[256];
+			snprintf(buffer, sizeof(buffer),
+					"Downloading.... %d%%\n%.2f %s/s\n%.2f %s / %.2f %s\nDon't Turn OFF The Terminal",
+					percentage,
+					rate.size, rate.unit.c_str(),
+					currentSize.size, currentSize.unit.c_str(),
+					appTotalSize.size, appTotalSize.unit.c_str());
+			
 			DBGF_TRACE("current:%d, stored:%d",percentage,((HTTPDownloader*) userdata)->percentage);
 			if(percentage >((HTTPDownloader*) userdata)->percentage){
 				((HTTPDownloader*) userdata)->percentage = percentage;
-				generic::StatusVC::displaySplashScreen("Downloading....  "+std::to_string(percentage) +  "% \nDon't Turn OFF The Terminal", percentage);
+				generic::StatusVC::displaySplashScreen(buffer, percentage);
 			}
+
 			break;
 	}
 
