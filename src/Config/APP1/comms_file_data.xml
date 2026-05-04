@@ -23,7 +23,7 @@
 								</key>
 								<key>
 									<node_name>address</node_name>
-									<value>192.168.1.110</value>
+									<value>10.10.10.49</value>
 								</key>
 								<key>
 									<node_name>port</node_name>
@@ -35,7 +35,7 @@
 								</key>
 								<key>
 									<node_name>bind</node_name>
-									<value>1</value>
+									<value>0</value>
 								</key>
 							</key>
 						</key>
