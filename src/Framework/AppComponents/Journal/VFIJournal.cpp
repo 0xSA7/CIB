@@ -576,6 +576,14 @@ int VFIJournal::GetTotals(std::vector<VFIIssuerTotals> &issuerTotals)
     if((result = ComputeIssuerTip(issuerTotals)) != SUCCESS)
         ERROR_RETURN(result);
 
+    // Get Discount on online sale amount and count
+    if((result = ComputeIssuerDiscount(issuerTotals, common::PURCHASE)) != SUCCESS)
+        ERROR_RETURN(result);
+    
+    // Get Discount on offline sale amount and count
+    if((result = ComputeIssuerDiscount(issuerTotals, common::PURCHASE_OFFLINE)) != SUCCESS)
+        ERROR_RETURN(result);
+
     // Refund amount
     if((result = ComputeIssuerRefund(issuerTotals)) != SUCCESS)
         ERROR_RETURN(result);
@@ -817,6 +825,7 @@ static const BaseJournal::JournalFields VFIJournalFields[] = {
 {TAG_TXN_TIP_AMOUNT, BaseJournal::Amount},
 {TAG_TXN_TRN_STATUS, BaseJournal::Integer},
 {TAG_TXN_CASHBACK_AMT, BaseJournal::Amount},
+{TAG_TXN_DISCOUNT_AMT, BaseJournal::Amount},
 {TAG_TXN_TOTAL_AMT, BaseJournal::Amount},
 {TAG_TXN_PARENT_TOTAL_AMT, BaseJournal::Amount},
 {TAG_TXN_INFO, BaseJournal::Long},
@@ -1998,6 +2007,58 @@ int VFIJournal::ComputeIssuerTip(std::vector<VFIIssuerTotals> &issuerTotals)
 
             totals.SetTipCount(it->second.count);
             totals.SetTipAmount(it->second.total);
+
+            issuerTotals.push_back(totals);
+        }
+    }
+
+    return SUCCESS;
+}
+
+int VFIJournal::ComputeIssuerDiscount(std::vector<VFIIssuerTotals> &issuerTotals, int type)
+{
+    VFIIssuerTotals totals;
+    std::map<std::string, CountAndTotal> countandTotal;
+    std::string data = "";
+    std::string sqlQuery = "";
+    int result = -1;
+
+    data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_NAME, 2);
+    sqlQuery = "SELECT COUNT(*), \"" + data + "\",";
+    data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_DISCOUNT_AMT, 2);
+    sqlQuery += "SUM(\"" + data + "\")";
+    sqlQuery += " FROM " + journalNameIt->second;
+    data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_STATUS, 2);
+    sqlQuery += " WHERE \"" + data + "\" = " + utility::inttostr(common::APPROVED);
+    data = utility::bytes_to_hex((const unsigned char *)TAG_ACQ_HOST_BUSINESS_DAY, 2);
+    sqlQuery += " AND \"" + data + "\" = \'" + bussinessDay + "\'";
+    data = utility::bytes_to_hex((const unsigned char *)TAG_TXN_IS_DCC, 2);
+	sqlQuery += " AND \"" + data + "\" IS NOT 1";
+    data = utility::bytes_to_hex((const unsigned char*)TAG_TXN_TRN_TYPE, 2);
+    if(type==common::PURCHASE)
+        sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE)+ ")";
+    else if(type==common::PURCHASE_OFFLINE)
+        sqlQuery += " AND (\"" + data + "\" = " + utility::inttostr(common::PURCHASE_OFFLINE)+ ")";
+    data = utility::bytes_to_hex((const unsigned char*)TAG_CARD_ISSUER_ID, 2);
+    sqlQuery += " GROUP BY \"" + data + "\";";
+
+    if((result = GetJournalCountAndTotal(sqlQuery, countandTotal)) != SUCCESS)
+        ERROR_RETURN(result);
+
+    for(std::map<std::string, CountAndTotal>::iterator it = countandTotal.begin(); it != countandTotal.end(); it++)
+    {
+        std::vector<VFIIssuerTotals>::iterator it1 = std::find(issuerTotals.begin(), issuerTotals.end(), it->first);
+        if(it1 != issuerTotals.end())
+        {
+            it1->SetDiscountCount(it->second.count, type);
+            it1->SetDiscountAmount(it->second.total, type);
+        }
+        else
+        {
+            totals.SetIssuerLabel(it->first);
+
+            totals.SetDiscountCount(it->second.count, type);
+            totals.SetDiscountAmount(it->second.total, type);
 
             issuerTotals.push_back(totals);
         }

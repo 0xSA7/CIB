@@ -1028,6 +1028,7 @@
 #define UI_STR_TC
 #define UI_STR_ARQC
 #define UI_STR_TIP_AMT
+#define UI_STR_DISCOUNT_AMT
 #define UI_STR_FEE_AMT
 #define UI_STR_TSI
 #define UI_STR_TVR

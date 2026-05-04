@@ -209,6 +209,17 @@ bool Settlement::PrintSettlement(transaction::GenericDataContainer *transactionD
 			lGrandDCCTotals.SetTipCount(lGrandDCCTotals.GetTipCount()+it->GetTipCount());
 			lGeneralGrandTotals.SetTipCount(lGeneralGrandTotals.GetTipCount()+it->GetTipCount());
 
+			DBGF_TRACE("Online Discount count: %d", it->GetDiscountCount(common::PURCHASE));
+			lGrandTotals.SetDiscountCount(lGrandTotals.GetDiscountCount(common::PURCHASE)+it->GetDiscountCount(common::PURCHASE), common::PURCHASE);
+			lGrandDCCTotals.SetDiscountCount(lGrandDCCTotals.GetDiscountCount(common::PURCHASE)+it->GetDiscountCount(common::PURCHASE), common::PURCHASE);
+			lGeneralGrandTotals.SetDiscountCount(lGeneralGrandTotals.GetDiscountCount(common::PURCHASE)+it->GetDiscountCount(common::PURCHASE), common::PURCHASE);
+
+			DBGF_TRACE("Offline Discount count: %d", it->GetDiscountCount(common::PURCHASE_OFFLINE));
+			lGrandTotals.SetDiscountCount(lGrandTotals.GetDiscountCount(common::PURCHASE_OFFLINE)+it->GetDiscountCount(common::PURCHASE_OFFLINE), common::PURCHASE_OFFLINE);
+			lGrandDCCTotals.SetDiscountCount(lGrandDCCTotals.GetDiscountCount(common::PURCHASE_OFFLINE)+it->GetDiscountCount(common::PURCHASE_OFFLINE), common::PURCHASE_OFFLINE);
+			lGeneralGrandTotals.SetDiscountCount(lGeneralGrandTotals.GetDiscountCount(common::PURCHASE_OFFLINE)+it->GetDiscountCount(common::PURCHASE_OFFLINE), common::PURCHASE_OFFLINE);
+
+
 			DBGF_TRACE("Refund count: %d", it->GetRefundCount());
 			lGrandTotals.SetRefundCount(lGrandTotals.GetRefundCount()+it->GetRefundCount());
 			lGrandDCCTotals.SetRefundCount(lGrandDCCTotals.GetRefundCount()+it->GetRefundCount());
@@ -313,6 +324,25 @@ bool Settlement::PrintSettlement(transaction::GenericDataContainer *transactionD
 			amount = lGeneralGrandTotals.GetTipAmount()+it->GetTipAmount();
 			lGeneralGrandTotals.SetTipAmount(amount);
 			DBGF_TRACE("Tip amount: %s", amount.GetValue().c_str());
+	////////////////////
+
+			amount = lGrandTotals.GetDiscountAmount(common::PURCHASE)+it->GetDiscountAmount(common::PURCHASE);
+			lGrandTotals.SetDiscountAmount(amount, common::PURCHASE);
+			amount = lGrandDCCTotals.GetDiscountAmount(common::PURCHASE)+it->GetDiscountAmount(common::PURCHASE);
+			lGrandDCCTotals.SetDiscountAmount(amount, common::PURCHASE);
+			amount = lGeneralGrandTotals.GetDiscountAmount(common::PURCHASE)+it->GetDiscountAmount(common::PURCHASE);
+			lGeneralGrandTotals.SetDiscountAmount(amount, common::PURCHASE);
+			DBGF_TRACE("Online Discount amount: %s", amount.GetValue().c_str());
+
+	////////////////////
+
+			amount = lGrandTotals.GetDiscountAmount(common::PURCHASE_OFFLINE)+it->GetDiscountAmount(common::PURCHASE_OFFLINE);
+			lGrandTotals.SetDiscountAmount(amount, common::PURCHASE_OFFLINE);
+			amount = lGrandDCCTotals.GetDiscountAmount(common::PURCHASE_OFFLINE)+it->GetDiscountAmount(common::PURCHASE_OFFLINE);
+			lGrandDCCTotals.SetDiscountAmount(amount, common::PURCHASE_OFFLINE);
+			amount = lGeneralGrandTotals.GetDiscountAmount(common::PURCHASE_OFFLINE)+it->GetDiscountAmount(common::PURCHASE_OFFLINE);
+			lGeneralGrandTotals.SetDiscountAmount(amount, common::PURCHASE_OFFLINE);
+			DBGF_TRACE("Offline Discount amount: %s", amount.GetValue().c_str());
 	////////////////
 			amount = lGrandTotals.GetRefundAmount()+it->GetRefundAmount();
 			lGrandTotals.SetRefundAmount(amount);

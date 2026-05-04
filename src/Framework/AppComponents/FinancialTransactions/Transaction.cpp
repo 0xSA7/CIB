@@ -65,7 +65,8 @@ void Transaction::InitDataContainer(transaction::GenericDataContainer * dataCont
 		dataContainer->SetDataAmount(TAG_TXN_BASE_AMT, mParams.baseAmount);
 		dataContainer->SetDataAmount(TAG_TXN_TIP_AMOUNT, mParams.tipAmount);
 		dataContainer->SetDataAmount(TAG_TXN_CASHBACK_AMT, mParams.cashoutAmount);
-		mParams.totalAmount = mParams.baseAmount + mParams.tipAmount + mParams.cashoutAmount;
+		dataContainer->SetDataAmount(TAG_TXN_DISCOUNT_AMT, mParams.discountAmount);
+		// mParams.totalAmount = mParams.baseAmount + mParams.tipAmount + mParams.cashoutAmount - mParams.discountAmount;
 		dataContainer->SetDataAmount(TAG_TXN_TOTAL_AMT, mParams.totalAmount);
 
 		// User
@@ -118,7 +119,8 @@ void Transaction::InitDataContainer() {
 	m_pTxnDC->SetDataAmount(TAG_TXN_BASE_AMT, mParams.baseAmount);
 	m_pTxnDC->SetDataAmount(TAG_TXN_TIP_AMOUNT, mParams.tipAmount);
 	m_pTxnDC->SetDataAmount(TAG_TXN_CASHBACK_AMT, mParams.cashoutAmount);
-	mParams.totalAmount = mParams.baseAmount + mParams.tipAmount + mParams.cashoutAmount;
+	m_pTxnDC->SetDataAmount(TAG_TXN_DISCOUNT_AMT, mParams.discountAmount);
+	// mParams.totalAmount = mParams.baseAmount + mParams.tipAmount + mParams.cashoutAmount - mParams.discountAmount;
 	m_pTxnDC->SetDataAmount(TAG_TXN_TOTAL_AMT, mParams.totalAmount);
 
 	// User

@@ -99,6 +99,8 @@ extern const char* const CONFIG_TERMINAL_FORCE_SIM;//--EMAD--041223--
 extern const char* const CONFIG_TERMINAL_CIB_CARDS;
 extern const char* const CONFIG_TERMINAL_REPORT_UPDATE_DATETIME;
 extern const char* const CONFIG_TERMINAL_REPORT_UPDATE_SUCCESS;
+extern const char* const CONFIG_TERMINAL_CIB_DISCOUNT; //--Mostafa--Discount on CIB Cards only
+extern const char* const CONFIG_TERMINAL_CIB_DISCOUNT_EXPIRE; //--Mostafa--CIB Cards Discount Expiry Date
 /********************AcquirerTable************************************/
 extern const char* const CONFIG_ACQUIRER;
 extern const char* const CONFIG_ACQUIRER_ID;

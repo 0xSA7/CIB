@@ -30,6 +30,7 @@
 #include "Framework/AppComponents/Cashier/Cashier.h"
 
 #include "Framework/AppComponents/Acquirer/IPN_Tags.h"
+#include <cmath>
 //#include "Flows/IPNSaleFlow.h"
 
 using namespace netutils;
@@ -227,6 +228,16 @@ FlowReturn PurchaseFlow::execute() {
 			if(!processTipAmount())
 				return FLOW_RET_CANCEL;
 		}
+
+		// Get CIB Cards Discount
+		if(checkCIBCardsDiscount()){
+			DBGF_TRACE("Applying Discount for this card");
+		}
+		else
+		{
+			DBGF_TRACE("No Discount for this card");
+		}
+		
 	//	std::string totalAmt = params.totalAmount.GetValue();
 	DBGF_TRACE("Total Amount %s", params.totalAmount.GetValue().c_str());
 
@@ -677,6 +688,155 @@ bool PurchaseFlow::processTipAmount() {
 	}
 
 	return success;
+}
+
+bool PurchaseFlow::checkCIBCardsDiscount(){
+
+	std::string pan = params.cardPAN;
+	std::string discountParamsStr = "";
+	std::string discountPrcntStr = "";
+	std::string minTxnAmountStr = "";
+	std::string maxDiscountAmountStr = "";
+	std::string startAndEndDateStr = "";
+	std::string discountStartDateStr = "";
+	std::string discountEndDateStr = "";
+	std::string currentDateStr;
+
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_DISCOUNT, discountParamsStr);
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_DISCOUNT_EXPIRE, startAndEndDateStr);
+
+	utility::getCurrentDateTime(utility::YYYYMMDD,currentDateStr);
+
+	// ensure card bins is CIB
+	if(!utility::util::checkCIBCards(pan))
+		return false;
+
+	// ensure discount is still applying
+	std::vector<std::string> discountParams = utility::SplitString(discountParamsStr, ",");
+	if (discountParams.size() == 3)
+	{
+		discountPrcntStr = discountParams[0];
+		minTxnAmountStr = discountParams[1];
+		maxDiscountAmountStr = discountParams[2];
+	}
+	else if (discountParams.size() == 2)
+	{
+		// handle error or ignore
+		discountPrcntStr = discountParams[0];
+		minTxnAmountStr = discountParams[1];
+	}
+	else if (discountParams.size() == 1)
+	{
+		discountPrcntStr = discountParams[0];
+	}
+	else
+	{
+		return false; // invalid config
+	}
+
+	if(discountPrcntStr.empty() || discountPrcntStr == "NA")
+		return false;
+	if(minTxnAmountStr.empty() || minTxnAmountStr == "NA")
+		minTxnAmountStr = "0"; // no minimum amount
+	if(maxDiscountAmountStr.empty() || maxDiscountAmountStr == "NA")
+		maxDiscountAmountStr = "0"; // no max discount
+
+	// ================= DATE LOGIC =================
+	
+	std::vector<std::string> dateParts = utility::SplitString(startAndEndDateStr, ",");
+
+	bool applyDiscount = false;
+
+	// Case 1: only one value
+	if (dateParts.size() == 1)
+	{
+		discountEndDateStr = dateParts[0];
+		discountStartDateStr = currentDateStr;
+
+		if (!discountEndDateStr.empty())
+		{
+			applyDiscount = true; // valid till end date from now
+		}
+	}
+
+	// Case 2: two values
+	else if (dateParts.size() == 2)
+	{
+		discountStartDateStr = dateParts[0];
+		discountEndDateStr   = dateParts[1];
+
+		if (discountStartDateStr.empty() && !discountEndDateStr.empty())
+		{
+			// (,end) → from now till end
+			applyDiscount = true;
+			discountStartDateStr = currentDateStr;
+		}
+		else if (!discountStartDateStr.empty() && discountEndDateStr.empty())
+		{
+			// (start,) → no discount
+			applyDiscount = false;
+		}
+		else if (!discountStartDateStr.empty() && !discountEndDateStr.empty())
+		{
+			// (start,end) → normal case
+			applyDiscount = true;
+		}
+	}
+
+	if(!applyDiscount)
+		return false;
+	
+	long long currentDate =0L;
+	long long discountExpiryDate =0L;
+	long long discountStartDate =0L;
+	long long discountEndDate =0L;
+	double minTxnAmount = 0.0;
+
+	utility::strtoll(currentDateStr.c_str(), currentDate, 10);
+	utility::strtoll(discountStartDateStr.c_str(), discountStartDate, 10);
+	utility::strtoll(discountEndDateStr.c_str(), discountEndDate, 10);
+
+	minTxnAmount = std::stod(minTxnAmountStr);
+
+	if(currentDate < discountStartDate || currentDate > discountEndDate)
+		return false;
+	
+	//check if txn amount above certain minimum amount to apply discount
+	common::Amount baseAmt = params.baseAmount;
+	long long amountValueBeforeDiscount = 0L;
+	if(baseAmt.GetValue(amountValueBeforeDiscount) != AMOUNT_SUCCESS)
+		return false;
+
+	if(amountValueBeforeDiscount < (std::llround(minTxnAmount * 100)))
+		return false;
+	
+	if(!processCIBCardsDiscount(discountPrcntStr, maxDiscountAmountStr))
+		return false;
+	
+	return true;
+
+}
+
+bool PurchaseFlow::processCIBCardsDiscount(std::string discountPrcntStr, std::string maxDiscountAmtStr) {
+	
+	double percentage = std::stod(discountPrcntStr);
+	double maxDiscountAmt = std::stod(maxDiscountAmtStr); //convert to cents
+	maxDiscountAmt = std::llround(maxDiscountAmt * 100);
+	
+	common::Amount baseAmt = params.baseAmount;
+	long long amountValueBeforeDiscount =0L;
+	long long amountValueOfDiscount =0L;
+	if(baseAmt.GetValue(amountValueBeforeDiscount) != AMOUNT_SUCCESS)
+		return false;
+	amountValueOfDiscount = amountValueBeforeDiscount * (percentage/100.0);
+	if(amountValueOfDiscount > maxDiscountAmt && maxDiscountAmt!=0)
+		amountValueOfDiscount = maxDiscountAmt;
+	
+	params.discountAmount = common::Amount(amountValueOfDiscount);
+	params.totalAmount -= params.discountAmount;
+	DBGF_TRACE("CIB Cards Discount Amount %s", params.discountAmount.GetValue().c_str());
+
+	return true;
 }
 
 void PurchaseFlow::setTipsAllowedStatus(bool status) {

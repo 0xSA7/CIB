@@ -741,6 +741,12 @@ std::vector<std::string> SplitString(const std::string &str, const std::string &
 
     if (str.empty() || delimiter.empty())
         return outStrs;
+    
+    if(str.find(delimiter) == std::string::npos)
+    {
+        outStrs.push_back(str);
+        return outStrs;
+    }
 
     bool continueLoop = true;
     size_t pos = 0;

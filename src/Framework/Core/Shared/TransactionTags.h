@@ -109,9 +109,10 @@
 
 //#define TAG_TXN_FIELD_14							"\x1E\x4F"
 
-#define TAG_TXN_DATE 					"\x1E\x60"
-#define TAG_TXN_TIME 					"\x1E\x61"
+#define TAG_TXN_DATE 					            "\x1E\x60"
+#define TAG_TXN_TIME 					            "\x1E\x61"
 
-#define TAG_TXN_CARREFOUR				"\x1E\x62"
-#define TAG_TXN_INSTALLMENT_CANCEL_FEES			"\x1E\x63"
+#define TAG_TXN_CARREFOUR				            "\x1E\x62"
+#define TAG_TXN_INSTALLMENT_CANCEL_FEES			    "\x1E\x63"
+#define TAG_TXN_DISCOUNT_AMT  			            "\x1E\x64"
 #endif /* TAGS_TXN_H_ */

@@ -38,6 +38,8 @@ private:
     bool PrepareCardFlowExecution();
     bool checkEGPBIN(int cardEntryMode);
     int retryError65(vfiafc::Purchase &txn);
+	bool checkCIBCardsDiscount();
+	bool processCIBCardsDiscount(std::string discountPrcntStr, std::string maxDiscountAmtStr);
 	bool allowedCashback;
 	bool allowedTips;
 	vfiafc::Purchase* m_ptr_purchase;//--HSHM--200518--

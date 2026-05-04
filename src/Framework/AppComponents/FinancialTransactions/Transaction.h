@@ -43,6 +43,7 @@ public:
 			// Amount
 			baseAmount = other.baseAmount;
 			tipAmount = other.tipAmount;
+			discountAmount = other.discountAmount;
 			cashoutAmount = other.cashoutAmount;
 			totalAmount = other.totalAmount;
 
@@ -92,6 +93,7 @@ public:
 	// Amount
 	common::Amount baseAmount; //TAG_TXN_BASE_AMT
 	common::Amount tipAmount; //TAG_TXN_TIP_AMOUNT
+	common::Amount discountAmount; //TAG_TXN_DISCOUNT_AMOUNT
 	common::Amount cashoutAmount; //TAG_TXN_CASHBACK_AMT
 	common::Amount totalAmount; //TAG_TXN_TOTAL_AMT // Calculate this. Remove this from here.
 

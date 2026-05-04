@@ -6,6 +6,7 @@
  */
 
 #include "VFIIssuerTotals.h"
+#include "Framework/Core/Shared/Common.h"
 
 using namespace journal;
 
@@ -77,6 +78,8 @@ void VFIIssuerTotals::Reset()
     tipCount = 0;
 	cashBackCount = 0;
 	surchargeCount = 0;
+    discountCount = 0;
+    discountCountOffline = 0;
 ///////////
 
 }
@@ -513,6 +516,32 @@ void VFIIssuerTotals::SetSurchargeAmount(common::Amount surchargeAmount)
 {
     this->surchargeAmount = surchargeAmount;
 }
+void VFIIssuerTotals::SetDiscountCount(int discountCount, int type)
+{
+    switch (type)
+    {
+        case common::PURCHASE:
+            this->discountCount = discountCount;
+            break;
+        case common::PURCHASE_OFFLINE:
+            this->discountCountOffline = discountCount;
+            break;
+    }
+    
+}
+void VFIIssuerTotals::SetDiscountAmount(common::Amount discountAmount, int type)
+{
+    switch (type)
+    {
+        case common::PURCHASE:
+            this->discountAmount = discountAmount;
+            break;
+        case common::PURCHASE_OFFLINE:
+            this->discountAmountOffline = discountAmount;
+            break;
+    }
+    
+}
 common::Amount VFIIssuerTotals::GetTipAmount()
 {
     return tipAmount;
@@ -525,6 +554,19 @@ common::Amount VFIIssuerTotals::GetSurchargeAmount()
 {
     return surchargeAmount;
 }
+common::Amount VFIIssuerTotals::GetDiscountAmount(int type)
+{
+    switch (type)
+    {
+        case common::PURCHASE:
+            return discountAmount;
+            break;
+        case common::PURCHASE_OFFLINE:
+            return discountAmountOffline;
+            break;
+    }
+    
+}
 int VFIIssuerTotals::GetTipCount()
 {
     return  tipCount;
@@ -536,5 +578,17 @@ int VFIIssuerTotals::GetCashBackCount()
 int VFIIssuerTotals::GetSurchargeCount()
 {
     return surchargeCount;
+}
+int VFIIssuerTotals::GetDiscountCount(int type)
+{
+    switch (type)
+    {
+        case common::PURCHASE:
+            return discountCount;
+            break;
+        case common::PURCHASE_OFFLINE:
+            return discountCountOffline;
+            break;
+    }
 }
 ///////////

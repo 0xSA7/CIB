@@ -363,6 +363,12 @@
 <field name="FORCE_SIM" type="TEXT">
 <xattr name="path" value="FORCE_SIM"/>
 </field>
+<field name="DISCOUNT" type="TEXT">
+<xattr name="path" value="DISCOUNT"/>
+</field>
+<field name="DISCOUNT_EXPIRE" type="TEXT">
+<xattr name="path" value="DISCOUNT_EXPIRE"/>
+</field>
 </record_type>
 <record_type name="TERMINAL_DEFINITION">
 <xattr name="path" value="/data/TERMINAL_DEFINITION/REC"/>

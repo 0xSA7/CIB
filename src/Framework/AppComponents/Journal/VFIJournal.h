@@ -125,6 +125,7 @@ private:
     int ComputeIssuerInstallmentRefundFeesByCID(std::vector<VFIIssuerTotals> &issuerTotals);
 
     int ComputeIssuerTip(std::vector<VFIIssuerTotals> &issuerTotals);
+    int ComputeIssuerDiscount(std::vector<VFIIssuerTotals> &issuerTotals, int type);
     int ComputeIssuerCashBack(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerRefund(std::vector<VFIIssuerTotals> &issuerTotals);
     int ComputeIssuerRefundDCC(std::vector<VFIIssuerTotals> &issuerTotals);
