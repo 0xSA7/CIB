@@ -757,10 +757,10 @@ bool checkDCCFullPan(std::string pan, int EGPBIN){
 
 
 //Abdelazim--#880--040625
-bool checkCIBCards(std::string pan){
+bool checkCIBCards(std::string pan, std::string fileName){
 	DBGF_TRACE("checkCIBCards %s",pan.c_str());
 
-	std::ifstream licensedFile("./flash/CIBLICENSEDBINS.TXT");
+	std::ifstream licensedFile(fileName);
 	std::string bin;
 	while(licensedFile >>bin){
 		//DBGF_TRACE("bin = %s", bin.c_str());

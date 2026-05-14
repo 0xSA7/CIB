@@ -702,13 +702,19 @@ bool PurchaseFlow::checkCIBCardsDiscount(){
 	std::string discountEndDateStr = "";
 	std::string currentDateStr;
 
-	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_DISCOUNT, discountParamsStr);
-	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_DISCOUNT_EXPIRE, startAndEndDateStr);
+	if(!AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_DISCOUNT, discountParamsStr)){
+		return false;
+	}
+	
+	if(!AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_DISCOUNT_EXPIRE, startAndEndDateStr)){
+		return false;
+	}
 
 	utility::getCurrentDateTime(utility::YYYYMMDD,currentDateStr);
 
 	// ensure card bins is CIB
-	if(!utility::util::checkCIBCards(pan))
+	pan = "5416748902058018145875";
+	if(!utility::util::checkCIBCards(pan, "./flash/DISCOUNTBINS.TXT"))
 		return false;
 
 	// ensure discount is still applying
