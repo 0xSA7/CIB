@@ -436,11 +436,11 @@ int CURL_debug_download_app(CURL *handle, curl_infotype type, char *data,
 
 			char buffer[256];
 			snprintf(buffer, sizeof(buffer),
-					"Downloading.... %d%%\n%.2f %s/s\n%.2f %s / %.2f %s\nDon't Turn OFF The Terminal",
-					percentage,
+					"Don't Turn OFF The Terminal\n%.2f %s/s\n%.2f %s / %.2f %s\nDownloading.... %d%%",
 					rate.size, rate.unit.c_str(),
 					currentSize.size, currentSize.unit.c_str(),
-					appTotalSize.size, appTotalSize.unit.c_str());
+					appTotalSize.size, appTotalSize.unit.c_str(),
+					percentage);
 			
 			DBGF_TRACE("current:%d, stored:%d",percentage,((HTTPDownloader*) userdata)->percentage);
 			if(percentage >((HTTPDownloader*) userdata)->percentage){
@@ -481,7 +481,7 @@ bool HTTPDownloader::DownloadBundle(const char* FileName,const char* url,transac
 		ERROR_RETURN(CURLE_FAILED_INIT);
 	}
 
-	generic::StatusVC::displaySplashScreen("Downloading....0%\nDon't Turn OFF The Terminal", percentage);
+	generic::StatusVC::displaySplashScreen("Don't Turn OFF The Terminal\nDownloading....0%", percentage);
 
 	 CURLcode res;
 	  curl_easy_setopt(mptrCurlHnd, CURLOPT_CUSTOMREQUEST, "GET");
