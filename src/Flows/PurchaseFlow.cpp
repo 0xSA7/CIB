@@ -713,7 +713,6 @@ bool PurchaseFlow::checkCIBCardsDiscount(){
 	utility::getCurrentDateTime(utility::YYYYMMDD,currentDateStr);
 
 	// ensure card bins is CIB
-	pan = "5416748902058018145875";
 	if(!utility::util::checkCIBCards(pan, "./flash/DISCOUNTBINS.TXT"))
 		return false;
 
