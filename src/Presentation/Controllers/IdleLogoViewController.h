@@ -26,6 +26,7 @@ public:
 	void setPeriodicPreoccessing(long long nearstSttelDateTime);
 private:
 	long ReprotUpdateSuccessTimerId;
+	long SettlementTimerId;
 protected:
 	virtual int handleUIEvent(int retcode);
 	virtual int handleCOM1Event();

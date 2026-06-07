@@ -152,8 +152,9 @@ FlowReturn SettlementFlow::execute() {
 					(journal::VFIJournal*) AppComponents::getInstance()->getJournal();
 			ljournal->DeleteJournal();
 
-			TMSDownloadFlow flow;
-			flow.Execute_PartialDld();
+			//--Seif220226--
+//			TMSDownloadFlow flow;
+//			flow.Execute_PartialDld();
 		}
 
 		//--EMAD--
@@ -238,6 +239,176 @@ FlowReturn SettlementFlow::execute() {
 	if (Geo_On == "1") {
 	RM_Geolocation().execute(); // executing Geo location every settlement
 	}
+	return FLOW_RET_OK;
+}
+
+
+
+FlowReturn SettlementFlow::autoExecute() {
+
+	if(CheckBATBar()){
+		return FLOW_RET_FAIL;
+	}
+	//--MPGS
+	std::string DefTrx;
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_DEFTRX, DefTrx);
+
+
+	IAcquirer* acquirer = AppComponents::getInstance()->getCIBAcquirer();
+	long batchNumber=0;
+	acquirer->GetBatchNumber(batchNumber);
+	stringstream strm;
+	strm << setfill('0') << setw(6) << std::right << batchNumber;
+
+	vfiafc::TransactionParams params;
+	vfiafc::Settlement s(params,strm.str());
+
+	LOGF_TRACE("Getting Confirmation");
+	if(showMessage == 1)
+		if(!confirmTxn(s))
+			return FLOW_RET_CANCEL;
+
+		//--EMAD--230122--
+	int totalapproved=0;
+	GetApprovedCount(totalapproved);
+	if(totalapproved==0)
+	{
+//		transaction::GenericDataContainer dataContainer;
+//		std::string cashierOn = "";
+//			AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+//
+//				generic::AlertMessageViewController::displayError("Batch", "No Batch Exist");
+//				NoBatch receipt("NoBatch.html",&dataContainer);
+//				receipt.SetTransactionDataContainer(&dataContainer);
+//				receipt.execute();
+//
+//				if(cashierOn == "1"){
+//					CashierMngr* cashierMgr = CashierMngr::GetInstance();
+//					if(cashierMgr->isCashierTxn()){
+//						SerialComm* lSerCom = SerialComm::GetInstance();
+//						lSerCom->SendErrorResponse();
+//					}
+//				}
+				return FLOW_RET_OK;
+	}
+
+
+	int totalOnlineApproved = 0;
+	int totalAdvice = 0;
+	GetOnlineCount(totalOnlineApproved);
+	GetAdviceCount(totalAdvice);
+	common::Amount purchases, refunds, terminalTotals;
+	vfiafc::Transaction p(params);
+	p.GetTotals(purchases, refunds, terminalTotals);
+
+	if((std::stol(terminalTotals.GetValue()) ==0 && totalOnlineApproved ==0 && totalAdvice ==0)||DefTrx=="2")
+	{
+		std::string message = "GB " + strm.str() + " ACCEPTED";
+		generic::AlertMessageViewController::displayNotification("Settlement", message);
+
+		DBGF_TRACE("Settl success. Deleting JOURNAL");
+
+			string M_ID="";
+			if(false == acquirer->GetMerchantID(M_ID))
+			{
+				DBGF_TRACE("Get M_ID failed");
+				return FLOW_RET_CANCEL;
+			}
+
+		s.PrintSettlement(M_ID,strm.str() );
+
+
+		if(p.DeleteJrn() != SUCCESS){
+			return FLOW_RET_CANCEL;
+		}
+
+
+		if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, "00000000000000"))
+		{
+			LOGF_TRACE("Failed to set  Batch open time: %s","00000000000000");
+		}
+
+
+		mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "2");
+		//	showSuccessMessage();
+
+
+		long batchNumber = std::stol(strm.str());
+		acquirer->IncrementBatchNumber();
+		acquirer->CommitAcquirerConfig();
+
+
+		//unlock batch after delete it
+		long txInfo = 0L ;
+		mConfigProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txInfo);
+
+
+		std::string cashierOn = "";
+		AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+		if(cashierOn == "1"){
+			CashierMngr* cashierMgr = CashierMngr::GetInstance();
+			if(cashierMgr->isCashierTxn()){
+				SerialComm* lSerCom = SerialComm::GetInstance();
+				lSerCom->SendOKResponse();
+			}
+		}
+
+		int WrkeyResult = s.CheckWorkingKey();
+		return FLOW_RET_OK;
+	}
+
+
+	long txnInfo = 0L;
+	txnInfo |=  TXN_SETTLEMENT_INFO_REPEAT_SETTLEMENT;
+	if ( mConfigProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txnInfo)==false)
+	{
+		//CONFIG_MERCHANT_LAST_SETTLEMENT_INFO = 0
+		DBGF_TRACE("Failed to set CONFIG_MERCHANT_LAST_SETTLEMENT_INFO  lastSettlementInfo: %d", txnInfo);
+	}
+
+
+	showProgress();
+
+	int err = 0;
+	if(!s.execute(err)) {
+		showError("Communication Error");
+		//???
+	}
+
+	if(err!= SUCCESS) //--HSHM--190418--
+	{
+		showError("Failed!");
+		//int WrkeyResult = s.CheckWorkingKey();
+		return FLOW_RET_FAIL;
+	}
+
+	//--HSHM--190418-- her we need to reset the batch open time
+	if (false==mConfigProvider->set(config::CONFIG_ACQUIRER_BATCH_OPEN_TIME, "00000000000000"))
+	{
+		LOGF_TRACE("Failed to set  Batch open time: %s","00000000000000");
+	}
+
+	//unlock batch after delete it
+	long txInfo = 0L ;
+	mConfigProvider->set(config::CONFIG_MERCHANT_LAST_SETTLEMENT_INFO, txInfo);
+
+
+	mConfigProvider->set(config::CONFIG_TERMINAL_LAST_PAN, "2");
+//	showSuccessMessage();
+
+
+	std::string cashierOn = "";
+	AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CASHIERON,cashierOn);
+	if(cashierOn == "1"){
+		CashierMngr* cashierMgr = CashierMngr::GetInstance();
+		if(cashierMgr->isCashierTxn()){
+			SerialComm* lSerCom = SerialComm::GetInstance();
+			lSerCom->SendOKResponse();
+		}
+	}
+
+	int WrkeyResult = s.CheckWorkingKey();
+
 	return FLOW_RET_OK;
 }
 

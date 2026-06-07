@@ -17,6 +17,8 @@ public:
     virtual ~SettlementFlow();
 
     virtual FlowReturn execute();
+    FlowReturn autoExecute();
+
     int GetApprovedCount(int &nApprovedCount);
 private:
 	bool confirmTxn(vfiafc::Transaction &txn);

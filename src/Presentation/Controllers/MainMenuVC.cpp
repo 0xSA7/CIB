@@ -397,7 +397,17 @@ int MainMenuVC::handleUIEvent(int retcode) {
 				backTrx = common::UNDEFINED;
 				if (utility::util::checkPassword(common::MANUAL_SETTLEMENT)) {
 					SettlementFlow SettlFlow;		// = new SettlementFlow();
-					SettlFlow.execute();
+//					SettlFlow.execute();      --Seif220226--
+//					SettlFlow.autoExecute();
+//					SettlFlow.DoSettlementMultiApps(1); //manual settle
+
+					 int ret =utility::util::DoSettlementMultiApps(0);
+
+					 		if (ret==SUCCESS){
+					 					getApplication()->setLastSettlState(0);
+					 				}
+					 				else
+					 					getApplication()->setLastSettlState(1);
 				}
 				BViewController::scheduleRefreshView();
 				break;
