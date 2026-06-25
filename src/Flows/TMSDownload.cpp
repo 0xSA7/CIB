@@ -1875,7 +1875,8 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 			return FLOW_RET_FAIL;
 		}
 
-
+	std::string currApp = getApplication()->getApplicationBaseDire();
+	
 	if( FLOW_RET_OK!=DoCheckUpdate())
 	{//no application has update
 		return FLOW_RET_FAIL;
@@ -1884,8 +1885,17 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 
 	if(mMasterDir!="")
 		getApplication()->switchApplication(mMasterDir);
+	
+	FlowReturn retVal = ProcessPartialDownload();
 
-	return ProcessPartialDownload();
+	vfiafc::AppStrct lApp;
+	int lNumberOfApps=getApplication()->getApplicationsCount();
+	if (currApp != "" && lNumberOfApps > 1) {
+		getApplication()->getApplicationByFileName(currApp, lApp);
+		getApplication()->switchApplication(lApp.BaseDir);
+	}
+
+	return retVal;
 
 }
 

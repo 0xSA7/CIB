@@ -245,8 +245,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 		std::string lData;
 		 lData.clear();
-		 mConfigProvider=AppComponents::getInstance()->getConfig();
-		 mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+		 AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
 		if(!lData.empty()){
 			view->setAppName(lData);
 			}
@@ -292,8 +291,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 				getApplication()->switchApplication(lApp.BaseDir);
 				std::string lData;
 				 lData.clear();
-				 mConfigProvider=AppComponents::getInstance()->getConfig();
-				 mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+				 AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
 				if(!lData.empty()){
 					view->setAppName(lData);
 					}
@@ -396,8 +394,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 
 						std::string lData;
 						 lData.clear();
-						 mConfigProvider=AppComponents::getInstance()->getConfig();
-						 mConfigProvider->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
+						 AppComponents::getInstance()->getConfig()->get(std::string(config::CONFIG_ACQUIRER_DISPNAME), lData);
 						if(!lData.empty()){
 							view->setAppName(lData);
 							}
@@ -469,7 +466,7 @@ int RefPayAppLogoViewController::handleUIEvent(int viewRetunValue) {
 int RefPayAppLogoViewController::handleCOM1Event()
 {
 	LOGF_TRACE("handleCOM1Event()");
-	mConfigProvider = AppComponents::getInstance()->getConfig();
+	config::IConfigProvider* mConfigProvider = AppComponents::getInstance()->getConfig();
 	if(!mConfigProvider)
 	{
 		DBGF_TRACE("ConfigProvider is NULL");

@@ -69,7 +69,6 @@ protected:
      * This function handles view events appropriately
      */
     virtual int handleUIEvent(int retcode) ;
-    config::IConfigProvider* mConfigProvider;
 private:
     /**
      * IConfigProvider interface member variable to get default configuration data
