@@ -1891,8 +1891,7 @@ FlowReturn TMSDownloadFlow::Execute_PartialDld()
 	vfiafc::AppStrct lApp;
 	int lNumberOfApps=getApplication()->getApplicationsCount();
 	if (currApp != "" && lNumberOfApps > 1) {
-		getApplication()->getApplicationByFileName(currApp, lApp);
-		getApplication()->switchApplication(lApp.BaseDir);
+		getApplication()->switchApplication(currApp);
 	}
 
 	return retVal;
