@@ -65,6 +65,9 @@
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\libc\usr\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi\bits&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\lib\gcc\arm-linux-gnueabihf\4.7.3\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\include\arm-linux-gnueabi\bits&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf&quot;"/>
 								</option>
 								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.662167988" languageId="org.eclipse.cdt.core.assembly" languageName="Assembly" sourceContentType="org.eclipse.cdt.core.asmSource" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -78,7 +81,10 @@
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\local\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\libc\usr\include&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi\bits&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\lib\gcc\arm-linux-gnueabihf\4.7.3\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\include\arm-linux-gnueabi\bits&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf&quot;"/>
 								</option>
 								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.145248313" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
@@ -93,6 +99,9 @@
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\libc\usr\include&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf\arm-linux-gnueabi\bits&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\lib\gcc\arm-linux-gnueabihf\4.7.3\include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\SDKs\vos2\adk-sdk-vos2-4.7.5-879\usr\include\arm-linux-gnueabi\bits&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;C:\VDE\toolchains\windows\vos2\gcc-linaro-arm-linux-gnueabihf-4.7-2013.03\arm-linux-gnueabihf\include\c++\4.7.3\arm-linux-gnueabihf&quot;"/>
 								</option>
 								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1895067696" languageId="org.eclipse.cdt.core.gcc" languageName="GNU C" sourceContentType="org.eclipse.cdt.core.cSource,org.eclipse.cdt.core.cHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>

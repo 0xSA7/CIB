@@ -21,7 +21,8 @@
 #include <fstream>
 #include "version.h"
 #include "Framework\Core\Utilities\SystemUtils.h"
-
+#include <string.h>
+#include <algorithm>
 using namespace cashier;
 namespace RefPayApp {
 
@@ -893,13 +894,19 @@ bool BaseFlow::isRussianBinMasterCard(std::string pan) //--Mirna--160322
 
 	}
 
-	std::string bin;
+//	std::string bin;
 	std::string line;
 
-	bin = pan.substr(0, 6);
+	//bin = pan.substr(0, 6);
 
-	while (inFile >> line) {
-		if (bin == line) {
+	//while (inFile >> line)
+	while(std::getline(inFile, line))
+	{
+
+		line.erase(std::remove(line.begin(), line.end(), '\r'), line.end());
+		//if (bin == line)
+		if(0==pan.find(line))
+		{
 			inFile.close();
 			return true;
 		}
