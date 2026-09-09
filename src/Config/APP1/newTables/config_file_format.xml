@@ -36,8 +36,39 @@
 		<field name="MER_RRN" type="TEXT">
 			<xattr name="path" value="MER_RRN" />
 		</field>
-		
-		
-		
 	</record_type>
+	<record_type name="DISCOUNT">
+		<xattr name="path" value="/data/DISCOUNT/REC" />
+		<field name="ID" type="INTEGER">
+			<xattr name="path" value="ID" />
+		</field>
+		<field name="BINS" type="TEXT">
+			<xattr name="path" value="BINS" />
+		</field>
+	</record_type>
+	<record_type name="DISCOUNT_DEFINITION">
+		<xattr name="path" value="/data/DISCOUNT_DEFINITION/REC" />
+		<field name="ID" type="INTEGER">
+			<xattr name="path" value="ID" />
+		</field>
+		<field name="FIELD_NAME" type="TEXT">
+			<xattr name="path" value="FIELD_NAME" />
+		</field>
+		<field name="PROMPT_NAME" type="TEXT">
+			<xattr name="path" value="PROMPT_NAME" />
+		</field>
+		<field name="TYPE" type="INTEGER">
+			<xattr name="path" value="TYPE" />
+		</field>
+		<field name="VIEW_OPTION" type="INTEGER">
+			<xattr name="path" value="VIEW_OPTION" />
+		</field>
+		<field name="EDIT_OPTION" type="INTEGER">
+			<xattr name="path" value="EDIT_OPTION" />
+		</field>
+		<field name="TITLE" type="INTEGER">
+			<xattr name="path" value="TITLE" />
+		</field>
+	</record_type>
+
 </f:format>

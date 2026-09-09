@@ -200,5 +200,11 @@ extern const char* const CONFIG_IPN_ACTIVE_MEDIA;
 extern const char* const CONFIG_IPN_API_KEY_1 ;
 extern const char* const CONFIG_IPN_API_KEY_2 ;
 extern const char* const CONFIG_IPN_MER_RRN;
+/********************DISC**********************************************/
+
+extern  const char* const CONFIG_DISC;
+extern const char* const CONFIG_DISC_ID;
+extern const char* const CONFIG_DISC_BINS;
 /*********************************************************************/
+
 }

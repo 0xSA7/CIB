@@ -200,5 +200,11 @@ const char* const CONFIG_IPN_API_KEY_2 =	"CONFIG.IPN.API_KEY_2";
 const char* const CONFIG_IPN_MER_RRN =	"CONFIG.IPN.MER_RRN";
 
 
+/********************DISCOUNT**********************************************/
+const char* const CONFIG_DISC =	"CONFIG.DISC";
+const char* const CONFIG_DISC_ID =	"CONFIG.DISC.ID";
+const char* const CONFIG_DISC_BINS	=	"CONFIG.DISC.BINS";
+
 /*********************************************************************/
+
 }

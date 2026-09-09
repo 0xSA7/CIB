@@ -15,7 +15,18 @@
 		<column default="" name="API_KEY_2" type="TEXT" />
 		<column default="" name="MER_RRN" type="TEXT" />
 		
-		
-		
+	</table>
+	<table create="true" name="DISCOUNT">
+	<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+	<column default="NA" name="BINS" type="TEXT"/>
+	</table>
+	<table create="true" name="DISCOUNT_DEFINITION">
+	<column default="0" name="ID" nullable="false" primary_key="true" type="INTEGER"/>
+	<column default="NA" name="FIELD_NAME" type="TEXT"/>
+	<column default="NA" name="PROMPT_NAME" type="TEXT"/>
+	<column default="0" name="TYPE" type="INTEGER"/>
+	<column default="0" name="VIEW_OPTION" type="INTEGER"/>
+	<column default="0" name="EDIT_OPTION" type="INTEGER"/>
+	<column default="0" name="TITLE" type="INTEGER"/>   
 	</table>
 </db:schema>
