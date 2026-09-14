@@ -201,9 +201,9 @@ const char* const CONFIG_IPN_MER_RRN =	"CONFIG.IPN.MER_RRN";
 
 
 /********************DISCOUNT**********************************************/
-const char* const CONFIG_DISC =	"CONFIG.DISC";
-const char* const CONFIG_DISC_ID =	"CONFIG.DISC.ID";
-const char* const CONFIG_DISC_BINS	=	"CONFIG.DISC.BINS";
+const char* const CONFIG_DISC =	"CONFIG.DISCOUNT";
+const char* const CONFIG_DISC_ID =	"CONFIG.DISCOUNT.ID";
+const char* const CONFIG_DISC_BINS	=	"CONFIG.DISCOUNT.BINS";
 
 /*********************************************************************/
 

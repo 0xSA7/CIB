@@ -18,6 +18,7 @@
 #include "Framework\Presentation\Controllers\PresentCardViewController.h"
 
 #include "Framework\Core\Utilities\bcd_utils.h"//--HSHM--071117--
+#include "Framework\AppComponents\Config\ConfigSQLite\ConfigManager.h"
 
 #include "Framework\AppComponents\Config\keys.h"//--HSHM--071117--
 #include "Framework/Core/Communication/FTP_Com_Util.h"
@@ -26,6 +27,8 @@
 #include "Framework/AppComponents/Acquirer/CIBAcquirer/AcquirerError.h"
 #include "Framework\Core\Card\CardTags.h"
 #include "Framework\Core\Utilities\util.h"
+#include "Framework/Core/Card/CardValidator.h"
+
 #include "Framework/AppComponents/Network/SerialComm.h"
 #include "Framework/AppComponents/Cashier/Cashier.h"
 
@@ -35,6 +38,9 @@
 
 using namespace netutils;
 using namespace cashier;
+using namespace config;
+using namespace card;
+
 namespace RefPayApp {
 
 PurchaseFlow::PurchaseFlow(bool bOffline, bool bIPN) : BaseFlow(), allowedCashback(false), allowedTips(false) {
@@ -692,6 +698,7 @@ bool PurchaseFlow::processTipAmount() {
 
 bool PurchaseFlow::checkCIBCardsDiscount(){
 
+	common::Amount baseAmt = params.baseAmount;
 	std::string pan = params.cardPAN;
 	std::string discountParamsStr = "";
 	std::string discountPrcntStr = "";
@@ -701,6 +708,10 @@ bool PurchaseFlow::checkCIBCardsDiscount(){
 	std::string discountStartDateStr = "";
 	std::string discountEndDateStr = "";
 	std::string currentDateStr;
+	int discountStoredRows;
+	vector <std::string> discountRecordNames;
+	// std::vector<std::string> vRecordStroedPANs;
+	std::string recordStroedPANs;
 
 	if(!AppComponents::getInstance()->getConfig()->get(config::CONFIG_TERMINAL_CIB_DISCOUNT, discountParamsStr)){
 		return false;
@@ -713,8 +724,43 @@ bool PurchaseFlow::checkCIBCardsDiscount(){
 	utility::getCurrentDateTime(utility::YYYYMMDD,currentDateStr);
 
 	// ensure card bins is CIB
-	if(!utility::util::checkCIBCards(pan, "./flash/DISCOUNTBINS.TXT"))
-		return false;
+	// if(!utility::util::checkCIBCards(pan, "./flash/DISCOUNTBINS.TXT")) // remove DISCOUNTBINS.TXT by the table rows or create a function for that logic.
+	// 	return false;
+
+	std::string configId = config::CONFIG_DISC;
+
+	//TODO: It should loop over CONFIG_DISC_BINS rows and store it into vector to be scaned then.
+	config::ConfigManager * configProvider = (config::ConfigManager *)AppComponents::getInstance()->getConfig();
+
+	configProvider->getConfigRecordCount(configId,discountStoredRows,discountRecordNames);
+	// Here read discountRecordNames
+	DBGF_TRACE("[checkCIBCardsDiscount] RecordNames size [%d]", discountRecordNames.size());
+	std::map<std::string, std::string> searchContext;
+	//Loop over here.
+	for (int rowId = 1; rowId <= discountStoredRows; rowId++)
+	{
+		DBGF_TRACE("[checkCIBCardsDiscount] %s Selecting Row [%d]",configId.c_str(), rowId);
+		searchContext.clear();
+		recordStroedPANs.clear();
+		// here 1 will be the iterator.
+		searchContext[CONFIG_DISC_ID] = utility::inttostr(rowId);
+		configProvider->loadConfig(configId, searchContext);
+		configProvider->get(CONFIG_DISC_BINS, recordStroedPANs);
+		searchContext.clear();
+		// TODO: Loop over the vector version of {recordStroedPANs} to check if the BIN is in one of these rows or not.
+		// for (std::string rowStoredBINData : recordStroedPANs)
+		if (utility::util::checkCIBPANfromSearchContext(pan, recordStroedPANs))
+		{
+			break;
+		}
+		else {
+			if (rowId == discountStoredRows)
+			{
+				return false;
+			}
+			continue;
+		}
+	}
 
 	// ensure discount is still applying
 	std::vector<std::string> discountParams = utility::SplitString(discountParamsStr, ",");
@@ -724,27 +770,32 @@ bool PurchaseFlow::checkCIBCardsDiscount(){
 		minTxnAmountStr = discountParams[1];
 		maxDiscountAmountStr = discountParams[2];
 	}
-	else if (discountParams.size() == 2)
-	{
-		// handle error or ignore
-		discountPrcntStr = discountParams[0];
-		minTxnAmountStr = discountParams[1];
-	}
-	else if (discountParams.size() == 1)
-	{
-		discountPrcntStr = discountParams[0];
-	}
+	// else if (discountParams.size() == 2)
+	// {
+	// 	// handle error or ignore
+	// 	discountPrcntStr = discountParams[0];
+	// 	minTxnAmountStr = discountParams[1];
+	// }
+	// else if (discountParams.size() == 1)
+	// {
+	// 	discountPrcntStr = discountParams[0];
+	// }
 	else
 	{
 		return false; // invalid config
 	}
 
-	if(discountPrcntStr.empty() || discountPrcntStr == "NA")
+	if (discountPrcntStr.empty() || minTxnAmountStr.empty() || maxDiscountAmountStr.empty() ||
+		discountPrcntStr == "NA" || minTxnAmountStr == "NA" || maxDiscountAmountStr == "NA"	)
+	{
 		return false;
-	if(minTxnAmountStr.empty() || minTxnAmountStr == "NA")
-		minTxnAmountStr = "0"; // no minimum amount
-	if(maxDiscountAmountStr.empty() || maxDiscountAmountStr == "NA")
-		maxDiscountAmountStr = "0"; // no max discount
+	}
+	// if(discountPrcntStr.empty() || discountPrcntStr == "NA")
+	// 	return false;
+	// if(minTxnAmountStr.empty() || minTxnAmountStr == "NA")
+	// 	minTxnAmountStr = "0"; // no minimum amount
+	// if(maxDiscountAmountStr.empty() || maxDiscountAmountStr == "NA")
+	// 	maxDiscountAmountStr = "0"; // no max discount
 
 	// ================= DATE LOGIC =================
 	
@@ -807,7 +858,6 @@ bool PurchaseFlow::checkCIBCardsDiscount(){
 		return false;
 	
 	//check if txn amount above certain minimum amount to apply discount
-	common::Amount baseAmt = params.baseAmount;
 	long long amountValueBeforeDiscount = 0L;
 	if(baseAmt.GetValue(amountValueBeforeDiscount) != AMOUNT_SUCCESS)
 		return false;

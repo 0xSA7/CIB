@@ -757,7 +757,52 @@ bool checkDCCFullPan(std::string pan, int EGPBIN){
 	return true;
 }// checkDCC
 
+//Add new function takes pan, row that contains bins data (range/single ban)
+bool checkCIBPANfromSearchContext(std::string pan, std::string searchContext)
+{
+    DBGF_TRACE("[checkCIBPANfromSearchContext] checkCIBDiscountPANs %s", pan.c_str());
+    DBGF_TRACE("[checkCIBPANfromSearchContext] Context %s", searchContext.c_str());
+    std::string context = searchContext;
+    std::vector<std::string> recordStroedPANs = SplitString(context, ",");
 
+    for (std::string item : recordStroedPANs)
+    {
+        // std::ifstream licensedFile(context);
+        // while(licensedFile >>bin){
+        DBGF_TRACE("context item= %s", item.c_str());
+
+        size_t Pos = item.find('-');
+        if (Pos == std::string::npos)
+        {
+            if (pan.compare(0, item.length(), item) == 0)
+            {
+                // licensedFile.close();
+                DBGF_TRACE("context item found = %s", item.c_str());
+                return true;
+            }
+        }
+        else // if file in ranges
+        {
+            std::string startStr = item.substr(0, Pos);
+            std::string endStr = item.substr(Pos + 1);
+
+            long long start = std::stoll(startStr);
+            long long end = std::stoll(endStr);
+            long long number = std::stoll(pan.substr(0, startStr.length()));
+
+            if (number >= start && number <= end)
+            {
+                // licensedFile.close();
+                DBGF_TRACE("context item found = %s", item.c_str());
+                return true;
+            }
+        }
+    }
+    // licensedFile.close();
+
+    DBGF_TRACE("DCC Card");
+    return false;
+}
 
 //Abdelazim--#880--040625
 bool checkCIBCards(std::string pan, std::string fileName){
