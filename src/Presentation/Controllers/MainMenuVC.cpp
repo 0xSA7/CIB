@@ -401,7 +401,7 @@ int MainMenuVC::handleUIEvent(int retcode) {
 //					SettlFlow.autoExecute();
 //					SettlFlow.DoSettlementMultiApps(1); //manual settle
 
-					 int ret =utility::util::DoSettlementMultiApps(0);
+					 int ret =utility::util::DoSettlementMultiApps(1);
 
 					 		if (ret==SUCCESS){
 					 					getApplication()->setLastSettlState(0);
