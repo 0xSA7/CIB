@@ -12,26 +12,27 @@
 #include "Framework/AppComponents/Config/ConfigSQLite/ConfigManager.h"
 
 #include "RefPayAppApp.h"
-namespace vfiafc {
+namespace vfiafc
+{
 
-class AppSelectionList: public BViewController {
-public:
-	AppSelectionList();
-	~AppSelectionList();
-	AppStrct getSelectedApp();
+	class AppSelectionList : public BViewController
+	{
+	public:
+		AppSelectionList();
+		~AppSelectionList();
+		AppStrct getSelectedApp();
 
-protected:
+	protected:
+		virtual int handleUIEvent(int retcode);
+		virtual void preExecute();
 
-	virtual int handleUIEvent(int retcode);
-	   virtual void preExecute();
-private:
-	   AppStrct mSelecctedApp;
-	std::vector<AppStrct> mAvailableApps;
+	private:
+		AppStrct mSelecctedApp;
+		std::vector<AppStrct> mAvailableApps;
 
-
-	const std::string AppSelectionListId;
-	BaseView *m_AppSelectionListView;
-};
+		const std::string AppSelectionListId;
+		BaseView *m_AppSelectionListView;
+	};
 
 } /* namespace vfiafc */
 
